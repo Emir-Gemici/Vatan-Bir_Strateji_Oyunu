@@ -23,10 +23,12 @@ import com.vatan.gpu.GpuPreference;
 import com.vatan.gpu.NvmlTelemetryBridge;
 import com.vatan.graphics.RenderStats;
 import com.vatan.graphics.RendererBackendType;
+import com.vatan.ui.model.ColorblindMode;
 import com.vatan.ui.model.DisplayPreset;
 import com.vatan.ui.model.EraTheme;
 import com.vatan.ui.model.GraphicsQuality;
 import com.vatan.ui.model.GraphicsSettings;
+import com.vatan.ui.model.KeyBindings;
 import com.vatan.ui.model.HistoricalGazetteer;
 import com.vatan.ui.model.HudSnapshot;
 import com.vatan.ui.model.RegionFocusDetector;
@@ -160,6 +162,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private final SaveManager saveManager = new SaveManager();
     private final ProfileManager profileManager = new ProfileManager();
     private final PlatformBridge platformBridge = new SteamPlatformBridge();
+    private final KeyBindings keyBindings = new KeyBindings();
+    private GamepadBridge gamepadBridge;
+    private ColorblindMode activeColorblindMode = ColorblindMode.NONE;
     private final List<KararKaydi> activeHistory = Collections.synchronizedList(new ArrayList<>());
     private final Map<Integer, Long> turnDurationsSec = Collections.synchronizedMap(new LinkedHashMap<>());
     private volatile long activeTurnStartMs = 0L;
@@ -373,6 +378,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cinematicOverlay.setVisible(false);
 
         rootStack = new StackPane(mapView, hudPane, atlasPane, flowchartPane, menuOverlay, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel);
+        keyBindings.loadFromMap(profileManager.getKeyBindings());
+        applyColorblindMode(ColorblindMode.fromString(profileManager.getColorblindMode()));
+        gamepadBridge = new GamepadBridge(this::handleGamepadEvent);
+        gamepadBridge.start();
         applyReadingPreferences();
         Scene scene = new Scene(rootStack, initW, initH);
         var cssUrl = getClass().getResource("/styles/vatan-theme.css");
@@ -381,20 +390,30 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
 
         scene.setOnKeyPressed(ev -> {
-            if (ev.getCode() == KeyCode.F3) {
+            if (keyBindings.matches(KeyBindings.Action.TELEMETRY, ev.getCode()) || ev.getCode() == KeyCode.F3) {
                 toggleTelemetryOverlay();
                 ev.consume();
                 return;
             }
-            if (ev.getCode() == KeyCode.F10) {
+            if (keyBindings.matches(KeyBindings.Action.SETTINGS, ev.getCode()) || ev.getCode() == KeyCode.F10) {
                 if (!modalLayer.isVisible()) showSettingsModal();
                 ev.consume();
                 return;
             }
-            if (ev.getCode() == KeyCode.F11) {
+            if (keyBindings.matches(KeyBindings.Action.FULLSCREEN, ev.getCode()) || ev.getCode() == KeyCode.F11) {
                 boolean nextFs = !primaryStage.isFullScreen();
                 primaryStage.setFullScreen(nextFs);
                 profileManager.setWindowMode(nextFs ? DisplayPreset.WindowMode.FULLSCREEN.name() : DisplayPreset.WindowMode.WINDOWED.name());
+                ev.consume();
+                return;
+            }
+            if (keyBindings.matches(KeyBindings.Action.DOSSIER, ev.getCode()) && !modalLayer.isVisible() && hudPane.isVisible()) {
+                showCharacterDossierModal(activeChapterId == null ? "ch1" : activeChapterId, lastEventSpeaker);
+                ev.consume();
+                return;
+            }
+            if (keyBindings.matches(KeyBindings.Action.FLOWCHART, ev.getCode()) && !modalLayer.isVisible() && hudPane.isVisible()) {
+                openFlowchartMode(activeChapterId == null ? "ch1" : activeChapterId, null);
                 ev.consume();
                 return;
             }
@@ -659,6 +678,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         MuzikKutusu.shutdown();
         OriginalAmbientAudio.shutdown();
         PortraitLibrary.clearCache();
+        if (gamepadBridge != null) gamepadBridge.stop();
         if (mapView != null) mapView.dispose();
         NvmlTelemetryBridge.shutdown();
         UiSoundEffects.shutdown();
@@ -2963,24 +2983,79 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
     private volatile boolean negotiationUsedThisRun = false;
 
-    private void showSettingsModal() {
-        VBox card = new VBox(10);
-        Label h = new Label(UiI18n.t("Ayarlar — Görsel, Ses, Okuma ve Destek", "Settings — Graphics, Audio, Reading & Support"));
-        h.getStyleClass().add("event-title");
+    private void applyColorblindMode(ColorblindMode mode) {
+        activeColorblindMode = mode == null ? ColorblindMode.NONE : mode;
+        if (rootStack == null) return;
+        for (ColorblindMode m : ColorblindMode.values()) {
+            if (!m.getCssClass().isBlank()) rootStack.getStyleClass().remove(m.getCssClass());
+        }
+        if (!activeColorblindMode.getCssClass().isBlank()) {
+            rootStack.getStyleClass().add(activeColorblindMode.getCssClass());
+        }
+    }
 
-        // 0) Ekran, Çözünürlük (16:10 / 16:9 / 21:9) & Pencere Modu
-        Label sec0 = new Label(UiI18n.t("EKRAN & ÇÖZÜNÜRLÜK (16:10 / 16:9 / 21:9)", "DISPLAY & RESOLUTION (16:10 / 16:9 / 21:9)"));
-        sec0.getStyleClass().add("chapter-card-num");
+    private void handleGamepadEvent(GamepadBridge.GamepadEvent ev) {
+        if (ev == null) return;
+        switch (ev) {
+            case START -> {
+                if (modalLayer.isVisible()) closeModal();
+                else showSettingsModal();
+            }
+            case BUTTON_B -> {
+                if (modalLayer.isVisible()) closeModal();
+                else if (flowchartPane.isVisible()) flowchartPane.closeChart();
+                else if (cinematicOverlay != null && cinematicOverlay.isVisible()) closeCinematicDialogue();
+            }
+            case BUTTON_A -> {
+                if (activeContinueFuture != null) {
+                    CompletableFuture<Void> f = activeContinueFuture;
+                    activeContinueFuture = null;
+                    f.complete(null);
+                }
+            }
+            case BUTTON_Y -> {
+                if (hudPane.isVisible() && !modalLayer.isVisible()) openCinematicDialogue();
+            }
+            case BUTTON_X -> {
+                if (hudPane.isVisible() && !modalLayer.isVisible()) showCharacterDossierModal(activeChapterId == null ? "ch1" : activeChapterId, lastEventSpeaker);
+            }
+            case LEFT_BUMPER -> mapView.zoomByKey(-80);
+            case RIGHT_BUMPER -> mapView.zoomByKey(80);
+            case DPAD_LEFT -> mapView.panByKey(-35, 0);
+            case DPAD_RIGHT -> mapView.panByKey(35, 0);
+            case DPAD_UP -> mapView.panByKey(0, -35);
+            case DPAD_DOWN -> mapView.panByKey(0, 35);
+        }
+    }
+
+    private void showSettingsModal() {
+        boolean en = UiI18n.isEnglish();
+        VBox root = new VBox(10);
+        Label h = new Label(UiI18n.t("Ayarlar — VATAN v6.0.0 Definitive Edition", "Settings — VATAN v6.0.0 Definitive Edition"));
+        h.getStyleClass().add("event-title");
+        if (MuzikKutusu.isCommercialCleanBuild()) {
+            Label cleanBadge = new Label("✓ " + UiI18n.commercialCleanBadge());
+            cleanBadge.setStyle("-fx-text-fill: #4ade80; -fx-font-size: 11px; -fx-font-weight: bold;");
+            root.getChildren().add(cleanBadge);
+        }
+
+        TabPane tabs = new TabPane();
+        tabs.getStyleClass().add("vatan-tabs");
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+
+        // --- TAB 1: EKRAN & GPU ---
+        VBox dispPane = new VBox(9);
+        dispPane.setPadding(new Insets(12));
         int curW = (int) Math.round(primaryStage.getScene() == null ? 0 : primaryStage.getScene().getWidth());
         int curH = (int) Math.round(primaryStage.getScene() == null ? 0 : primaryStage.getScene().getHeight());
-        Label curDisp = new Label(UiI18n.t("Aktif Ekran: ", "Active: ") + curW + "×" + curH
-                + "  (" + DisplayPreset.detectAspectLabel(curW, curH) + ")  •  F11: Tam Ekran");
+        Label curDisp = new Label(UiI18n.t("Aktif Ekran: ", "Active Display: ") + curW + "×" + curH
+                + " (" + DisplayPreset.detectAspectLabel(curW, curH) + ") • F11: " + UiI18n.t("Tam Ekran", "Fullscreen"));
         curDisp.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 11px;");
 
         ComboBox<DisplayPreset.ResolutionOption> resBox = new ComboBox<>();
         resBox.getItems().addAll(DisplayPreset.all());
         resBox.setValue(DisplayPreset.findById(profileManager.getDisplayResolution()));
-        resBox.setPrefWidth(270);
+        resBox.setPrefWidth(280);
 
         HBox ratioBar = new HBox(6);
         for (DisplayPreset.AspectFilter af : DisplayPreset.AspectFilter.values()) {
@@ -2999,14 +3074,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         ComboBox<DisplayPreset.WindowMode> winModeBox = new ComboBox<>();
         winModeBox.getItems().addAll(DisplayPreset.WindowMode.values());
         winModeBox.setValue(DisplayPreset.WindowMode.fromString(profileManager.getWindowMode()));
-        winModeBox.setCellFactory(lv -> new ListCell<>() {
-            @Override protected void updateItem(DisplayPreset.WindowMode item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? "" : item.getLabel());
-            }
-        });
-        winModeBox.setButtonCell(winModeBox.getCellFactory().call(null));
-
         ComboBox<String> scaleBox = new ComboBox<>();
         scaleBox.getItems().addAll(DisplayPreset.UI_SCALE_MODES);
         scaleBox.setValue(profileManager.getUiScaleMode());
@@ -3024,59 +3091,216 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             showToast(UiI18n.t("Ekran ayarları uygulandı: ", "Display applied: ") + chosen.label());
         });
 
-        // 1) Görsel & Performans
-        Label sec1 = new Label(UiI18n.t("GÖRSEL & PERFORMANS", "GRAPHICS & PERFORMANCE"));
-        sec1.getStyleClass().add("chapter-card-num");
+        Label gpuHdr = new Label(UiI18n.t("GPU YÖNLENDİRME & DOĞRULAMA", "GPU ROUTING & VERIFICATION"));
+        gpuHdr.getStyleClass().add("chapter-card-num");
+        java.util.List<com.vatan.gpu.GpuAdapterInfo> adapters = GpuDiscoveryService.enumerateAdapters();
+        GraphicsSettings curGs = mapView.getGraphicsSettings();
+        ActiveGpuContextReport liveGpu = mapView.getActiveGpuContextReport();
+
+        Label liveGpuLbl = new Label(UiI18n.t("Gerçekte Kullanılan GPU: ", "Actual Render GPU: ")
+                + liveGpu.actualRenderer() + " (" + liveGpu.graphicsApi() + ")\n"
+                + UiI18n.t("VRAM: ", "VRAM: ") + liveGpu.formatVramText()
+                + "  •  GPU: " + liveGpu.formatUtilText() + "  •  " + liveGpu.formatPowerText());
+        liveGpuLbl.setStyle("-fx-text-fill: " + (liveGpu.actualMatchesRequested() ? "#4ade80" : "#facc15") + "; -fx-font-size: 11px;");
+        liveGpuLbl.setWrapText(true);
+
+        ComboBox<GpuPreference> gpuPrefBox = new ComboBox<>();
+        gpuPrefBox.getItems().addAll(GpuPreference.values());
+        gpuPrefBox.setValue(curGs.gpuPreference());
+        gpuPrefBox.setCellFactory(lv -> new ListCell<>() {
+            @Override protected void updateItem(GpuPreference item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : item.getLabel(en));
+            }
+        });
+        gpuPrefBox.setButtonCell(gpuPrefBox.getCellFactory().call(null));
+
+        ComboBox<com.vatan.gpu.GpuAdapterInfo> manualGpuBox = new ComboBox<>();
+        manualGpuBox.getItems().addAll(adapters);
+        if (!adapters.isEmpty()) {
+            manualGpuBox.setValue(adapters.stream()
+                    .filter(a -> a.id().equalsIgnoreCase(curGs.manualGpuId()))
+                    .findFirst().orElse(adapters.get(0)));
+        }
+        manualGpuBox.setCellFactory(lv -> new ListCell<>() {
+            @Override protected void updateItem(com.vatan.gpu.GpuAdapterInfo item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : item.displayLabel(en));
+            }
+        });
+        manualGpuBox.setButtonCell(manualGpuBox.getCellFactory().call(null));
+        manualGpuBox.setDisable(gpuPrefBox.getValue() != GpuPreference.MANUAL);
+        Label gpuNoteLbl = new Label("");
+        gpuNoteLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 10.5px;");
+        gpuNoteLbl.setWrapText(true);
+        Runnable refreshGpuNote = () -> {
+            GpuPreference gp = gpuPrefBox.getValue();
+            manualGpuBox.setDisable(gp != GpuPreference.MANUAL);
+            String mId = manualGpuBox.getValue() == null ? "" : manualGpuBox.getValue().id();
+            var plan = GpuDiscoveryService.selectTargetAdapter(adapters, gp, mId);
+            String msg = !plan.manualPinLimitationNote().isBlank() ? plan.manualPinLimitationNote() : plan.fallbackReason();
+            gpuNoteLbl.setText(msg.isBlank()
+                    ? UiI18n.t("Windows başlatıcısı (.vgpu PE ihracı) bir sonraki yeniden başlatmada yeni GPU tercihini uygular.",
+                            "Native launcher (.vgpu PE export) applies the selected GPU preference on next restart.")
+                    : msg);
+        };
+        gpuPrefBox.setOnAction(e -> refreshGpuNote.run());
+        manualGpuBox.setOnAction(e -> refreshGpuNote.run());
+        refreshGpuNote.run();
+
+        Button saveGpuBtn = new Button(UiI18n.t("GPU Tercihini Kaydet", "Save GPU Preference"));
+        saveGpuBtn.getStyleClass().add("action-btn");
+        saveGpuBtn.setOnAction(ev -> {
+            GpuPreference gp = gpuPrefBox.getValue() == null ? GpuPreference.AUTO_DGPU : gpuPrefBox.getValue();
+            com.vatan.gpu.GpuAdapterInfo man = manualGpuBox.getValue();
+            String mId = (gp == GpuPreference.MANUAL && man != null) ? man.id() : "";
+            String mKind = (gp == GpuPreference.MANUAL && man != null) ? man.kind().name() : "";
+            GraphicsSettings next = new GraphicsSettings(curGs.rendererBackend(), curGs.quality(), gp, mId,
+                    curGs.renderScale(), curGs.shadowResolution(), curGs.textureQuality(), curGs.reflectionQuality(),
+                    curGs.terrainLod(), curGs.foliageDensity(), curGs.particleQuality(), curGs.antiAliasing(),
+                    curGs.fpsLimit(), curGs.vsync());
+            profileManager.saveGraphicsSettings(next, mKind);
+            showToast(UiI18n.t("GPU tercihi kaydedildi (yeniden başlatmada aktif olur).", "GPU preference saved (applies on restart)."));
+        });
+
+        dispPane.getChildren().addAll(curDisp, ratioBar,
+                labeledRow(UiI18n.t("Çözünürlük:", "Resolution:"), resBox),
+                labeledRow(UiI18n.t("Pencere Modu:", "Window Mode:"), winModeBox),
+                labeledRow(UiI18n.t("Arayüz Ölçeği:", "UI Scale:"), scaleBox),
+                applyDispBtn, new Separator(), gpuHdr, liveGpuLbl,
+                labeledRow(UiI18n.t("GPU Modu:", "GPU Mode:"), gpuPrefBox),
+                labeledRow(UiI18n.t("Adaptör (Manuel):", "Adapter (Manual):"), manualGpuBox),
+                gpuNoteLbl, saveGpuBtn);
+
+        // --- TAB 2: GRAFİK (6 PROFİL) ---
+        VBox gfxPane = new VBox(8);
+        gfxPane.setPadding(new Insets(12));
+        ComboBox<RendererBackendType> backendBox = new ComboBox<>();
+        backendBox.getItems().addAll(RendererBackendType.values());
+        backendBox.setValue(curGs.rendererBackend());
+        backendBox.setCellFactory(lv -> new ListCell<>() {
+            @Override protected void updateItem(RendererBackendType item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : item.getLabel(en));
+            }
+        });
+        backendBox.setButtonCell(backendBox.getCellFactory().call(null));
+
         ComboBox<GraphicsQuality> qBox = new ComboBox<>();
         qBox.getItems().addAll(GraphicsQuality.values());
-        qBox.setValue(mapView.getGraphicsQuality());
+        qBox.setValue(curGs.quality());
         qBox.setCellFactory(lv -> new ListCell<>() {
             @Override protected void updateItem(GraphicsQuality item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty || item == null ? "" : item.getLabel() + " (" + item.getTargetFps() + " FPS • stride " + item.getTerrainStride() + ")");
+                setText(empty || item == null ? "" : item.getLabel(en) + " (" + item.getTargetFps() + " FPS • " + item.getShadowResolution() + "px • " + item.getFoliageTrees() + " ağaç)");
             }
         });
         qBox.setButtonCell(qBox.getCellFactory().call(null));
-        qBox.setOnAction(e -> {
-            if (qBox.getValue() != null) applyGraphicsQuality(qBox.getValue());
-        });
 
-        CheckBox reducedCb = new CheckBox(UiI18n.t("Azaltılmış Hareket / Daktilo Efektini Kapat", "Reduced Motion"));
-        reducedCb.setSelected(profileManager.isReducedMotion());
-        reducedCb.setStyle("-fx-text-fill: #f5ebd7;");
-        reducedCb.setOnAction(e -> {
-            profileManager.setReducedMotion(reducedCb.isSelected());
-            applyReadingPreferences();
-        });
-
-        CheckBox teleCb = new CheckBox(UiI18n.t("Canlı Performans Göstergesi (F3: FPS / Üçgen / Bellek)", "Live Telemetry Overlay (F3)"));
+        ComboBox<Integer> shadowBox = new ComboBox<>();
+        shadowBox.getItems().addAll(0, 512, 1024, 2048, 4096);
+        shadowBox.setValue(curGs.shadowResolution());
+        ComboBox<Integer> aaBox = new ComboBox<>();
+        aaBox.getItems().addAll(0, 2, 4);
+        aaBox.setValue(curGs.antiAliasing());
+        ComboBox<Integer> fpsBox = new ComboBox<>();
+        fpsBox.getItems().addAll(30, 60, 120, 144, 0);
+        fpsBox.setValue(curGs.fpsLimit());
+        ComboBox<String> lodBox = new ComboBox<>();
+        lodBox.getItems().addAll("COARSE", "BALANCED", "FINE");
+        lodBox.setValue(curGs.terrainLod());
+        ComboBox<String> reflBox = new ComboBox<>();
+        reflBox.getItems().addAll("OFF", "BASIC", "FRESNEL", "HIGH_FRESNEL");
+        reflBox.setValue(curGs.reflectionQuality());
+        ComboBox<String> partBox = new ComboBox<>();
+        partBox.getItems().addAll("OFF", "LOW", "MEDIUM", "HIGH", "ULTRA");
+        partBox.setValue(curGs.particleQuality());
+        Slider scaleSlider = makeVolumeSlider(curGs.renderScale() - 0.5, v -> { });
+        Slider foliageSlider = makeVolumeSlider(curGs.foliageDensity() / 2.0, v -> { });
+        CheckBox vsyncCb = new CheckBox("VSync");
+        vsyncCb.setSelected(curGs.vsync());
+        vsyncCb.setStyle("-fx-text-fill: #f5ebd7;");
+        CheckBox teleCb = new CheckBox(UiI18n.t("Canlı Telemetri Göstergesi (F3)", "Live Telemetry Overlay (F3)"));
         teleCb.setSelected(telemetryLabel != null && telemetryLabel.isVisible());
         teleCb.setStyle("-fx-text-fill: #f5ebd7;");
         teleCb.setOnAction(e -> {
-            if ((telemetryLabel != null && telemetryLabel.isVisible()) != teleCb.isSelected()) {
-                toggleTelemetryOverlay();
-            }
+            if ((telemetryLabel != null && telemetryLabel.isVisible()) != teleCb.isSelected()) toggleTelemetryOverlay();
         });
 
-        // 2) Bağımsız Ses Mikseri
-        Label sec2 = new Label(UiI18n.t("SES MİKSERİ", "AUDIO MIXER"));
-        sec2.getStyleClass().add("chapter-card-num");
+        qBox.setOnAction(e -> {
+            if (qBox.getValue() == null) return;
+            GraphicsSettings p = GraphicsSettings.fromProfile(qBox.getValue(), backendBox.getValue(), curGs.gpuPreference(), curGs.manualGpuId());
+            shadowBox.setValue(p.shadowResolution());
+            aaBox.setValue(p.antiAliasing());
+            fpsBox.setValue(p.fpsLimit());
+            lodBox.setValue(p.terrainLod());
+            reflBox.setValue(p.reflectionQuality());
+            partBox.setValue(p.particleQuality());
+            scaleSlider.setValue(Math.max(0.0, Math.min(1.0, p.renderScale() - 0.5)));
+            foliageSlider.setValue(Math.max(0.0, Math.min(1.0, p.foliageDensity() / 2.0)));
+            vsyncCb.setSelected(p.vsync());
+        });
+
+        Button autoDetectBtn = new Button(UiI18n.t("Donanımı Algıla & Öner", "Auto-Detect & Recommend"));
+        autoDetectBtn.getStyleClass().add("toolbar-btn");
+        autoDetectBtn.setOnAction(e -> {
+            GraphicsQuality rec = GraphicsSettings.recommendForHardware(adapters);
+            qBox.setValue(rec);
+            showToast(UiI18n.t("Önerilen profil: ", "Recommended profile: ") + rec.getLabel(en));
+        });
+        Button applyGfxBtn = new Button(UiI18n.t("Grafik Ayarlarını Uygula", "Apply Graphics"));
+        applyGfxBtn.getStyleClass().add("action-btn");
+        applyGfxBtn.setOnAction(e -> {
+            GraphicsQuality q = qBox.getValue() == null ? GraphicsQuality.HIGH : qBox.getValue();
+            RendererBackendType bt = backendBox.getValue() == null ? RendererBackendType.AUTO : backendBox.getValue();
+            GraphicsSettings next = new GraphicsSettings(
+                    bt, q, curGs.gpuPreference(), curGs.manualGpuId(),
+                    Math.max(0.5, Math.min(1.5, 0.5 + scaleSlider.getValue())),
+                    shadowBox.getValue() == null ? q.getShadowResolution() : shadowBox.getValue(),
+                    q.name(),
+                    reflBox.getValue() == null ? "FRESNEL" : reflBox.getValue(),
+                    lodBox.getValue() == null ? "FINE" : lodBox.getValue(),
+                    Math.max(0.0, Math.min(2.0, foliageSlider.getValue() * 2.0)),
+                    partBox.getValue() == null ? "HIGH" : partBox.getValue(),
+                    aaBox.getValue() == null ? q.getMsaaSamples() : aaBox.getValue(),
+                    fpsBox.getValue() == null ? q.getTargetFps() : fpsBox.getValue(),
+                    vsyncCb.isSelected()
+            );
+            profileManager.saveGraphicsSettings(next, null);
+            mapView.configureGraphics(next);
+            if (menuQualityBtn != null) menuQualityBtn.setText("Grafik: " + q.getLabel(en));
+            showToast(UiI18n.t("Grafik ayarları uygulandı: ", "Graphics applied: ") + q.getLabel(en));
+        });
+
+        gfxPane.getChildren().addAll(
+                labeledRow(UiI18n.t("Render Motoru:", "Renderer:"), backendBox),
+                labeledRow(UiI18n.t("Profil (6 Seviye):", "Profile (6 Tiers):"), qBox),
+                new HBox(10, autoDetectBtn, applyGfxBtn),
+                new Separator(),
+                labeledRow(UiI18n.t("Render Ölçeği (0.5x–1.5x):", "Render Scale:"), scaleSlider),
+                labeledRow(UiI18n.t("Gölge Çözünürlüğü (px):", "Shadow Resolution:"), shadowBox),
+                labeledRow(UiI18n.t("Yansıma / Su Kalitesi:", "Water Reflections:"), reflBox),
+                labeledRow(UiI18n.t("Arazi LOD:", "Terrain LOD:"), lodBox),
+                labeledRow(UiI18n.t("Bitki Yoğunluğu:", "Foliage Density:"), foliageSlider),
+                labeledRow(UiI18n.t("Parçacık Kalitesi:", "Particles:"), partBox),
+                labeledRow(UiI18n.t("Kenar Yumuşatma (MSAA):", "Anti-Aliasing:"), aaBox),
+                labeledRow(UiI18n.t("FPS Sınırı (0=Sınırsız):", "FPS Limit (0=Uncap):"), fpsBox),
+                new HBox(16, vsyncCb, teleCb)
+        );
+
+        // --- TAB 3: SES ---
+        VBox audioPane = new VBox(10);
+        audioPane.setPadding(new Insets(12));
         CheckBox masterCb = new CheckBox(UiI18n.t("Tüm Sesler Açık", "Master Audio Enabled"));
         masterCb.setSelected(MuzikKutusu.isSesEtkin());
         masterCb.setStyle("-fx-text-fill: #f5ebd7;");
         masterCb.setOnAction(e -> {
             MuzikKutusu.setSesEtkin(masterCb.isSelected());
-            if (!masterCb.isSelected()) {
-                OriginalAmbientAudio.stop();
-            } else if (MuzikKutusu.isCleanAudioOnly()) {
-                OriginalAmbientAudio.start(activeChapterId == null ? "menu" : activeChapterId);
-            }
+            if (!masterCb.isSelected()) OriginalAmbientAudio.stop();
+            else if (MuzikKutusu.isCleanAudioOnly()) OriginalAmbientAudio.start(activeChapterId == null ? "menu" : activeChapterId);
             syncAudioButtonText();
         });
-
-        CheckBox cleanAudioCb = new CheckBox(UiI18n.t(
-                "Özgün Telifsiz Atmosfer (Yayıncı / Temiz Ses Modu)",
-                "Original Royalty-Free Ambient (Streamer / Clean Audio)"));
+        CheckBox cleanAudioCb = new CheckBox(UiI18n.t("Özgün Telifsiz Atmosfer (Temiz Ses Modu)", "Original Royalty-Free Ambient (Clean Audio)"));
         cleanAudioCb.setSelected(MuzikKutusu.isCleanAudioOnly());
         cleanAudioCb.setDisable(MuzikKutusu.isCommercialCleanBuild());
         cleanAudioCb.setStyle("-fx-text-fill: #8ecae6;");
@@ -3084,80 +3308,113 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             boolean clean = cleanAudioCb.isSelected();
             profileManager.setCleanAudioOnly(clean);
             MuzikKutusu.setCleanAudioOnly(clean);
-            if (clean) {
-                if (MuzikKutusu.isSesEtkin()) {
-                    OriginalAmbientAudio.start(activeChapterId == null ? "menu" : activeChapterId);
-                }
-            } else {
-                OriginalAmbientAudio.stop();
-                if (MuzikKutusu.isSesEtkin() && (gameThread == null || !gameThread.isAlive())) {
-                    new MuzikKutusu().oynatOpsiyonelAsync("secim.mp3", -12.0f);
-                }
+            if (clean && MuzikKutusu.isSesEtkin()) OriginalAmbientAudio.start(activeChapterId == null ? "menu" : activeChapterId);
+            else if (!clean) OriginalAmbientAudio.stop();
+        });
+        Slider musicSlider = makeVolumeSlider(profileManager.getMusicVolume(), v -> { MuzikKutusu.setMusicVolume(v); profileManager.setMusicVolume(v); });
+        Slider voiceSlider = makeVolumeSlider(profileManager.getVoiceVolume(), v -> { MuzikKutusu.setVoiceVolume(v); profileManager.setVoiceVolume(v); });
+        Slider sfxSlider = makeVolumeSlider(profileManager.getSfxVolume(), v -> { UiSoundEffects.setSfxVolume(v); profileManager.setSfxVolume(v); });
+        audioPane.getChildren().addAll(masterCb, cleanAudioCb,
+                labeledRow(UiI18n.t("Müzik Seviyesi:", "Music Volume:"), musicSlider),
+                labeledRow(UiI18n.t("Seslendirme:", "Voice Volume:"), voiceSlider),
+                labeledRow(UiI18n.t("Arayüz Efektleri:", "SFX Volume:"), sfxSlider));
+
+        // --- TAB 4: ERİŞİLEBİLİRLİK & TUŞLAR ---
+        VBox accPane = new VBox(8);
+        accPane.setPadding(new Insets(12));
+        ComboBox<String> langBox = new ComboBox<>();
+        langBox.getItems().addAll("tr", "en");
+        langBox.setValue(UiI18n.getLanguage());
+        langBox.setOnAction(e -> {
+            if (langBox.getValue() != null) {
+                UiI18n.setLanguage(langBox.getValue());
+                profileManager.setLanguage(langBox.getValue());
+                showToast(UiI18n.t("Dil değişti (menü yenileniyor).", "Language changed (refreshing menu)."));
             }
         });
-
-        Slider musicSlider = makeVolumeSlider(profileManager.getMusicVolume(), v -> {
-            MuzikKutusu.setMusicVolume(v);
-            profileManager.setMusicVolume(v);
+        ComboBox<ColorblindMode> cbBox = new ComboBox<>();
+        cbBox.getItems().addAll(ColorblindMode.values());
+        cbBox.setValue(activeColorblindMode);
+        cbBox.setCellFactory(lv -> new ListCell<>() {
+            @Override protected void updateItem(ColorblindMode item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : item.getLabel(en));
+            }
         });
-        Slider voiceSlider = makeVolumeSlider(profileManager.getVoiceVolume(), v -> {
-            MuzikKutusu.setVoiceVolume(v);
-            profileManager.setVoiceVolume(v);
+        cbBox.setButtonCell(cbBox.getCellFactory().call(null));
+        cbBox.setOnAction(e -> {
+            if (cbBox.getValue() != null) {
+                applyColorblindMode(cbBox.getValue());
+                profileManager.setColorblindMode(cbBox.getValue().name());
+            }
         });
-        Slider sfxSlider = makeVolumeSlider(profileManager.getSfxVolume(), v -> {
-            UiSoundEffects.setSfxVolume(v);
-            profileManager.setSfxVolume(v);
-        });
-
-        // 3) Okuma & Erişilebilirlik
-        Label sec3 = new Label(UiI18n.t("OKUMA & ERİŞİLEBİLİRLİK", "READING & ACCESSIBILITY"));
-        sec3.getStyleClass().add("chapter-card-num");
         ComboBox<String> speedBox = new ComboBox<>();
         speedBox.getItems().addAll("INSTANT", "FAST", "NORMAL", "CINEMATIC");
         speedBox.setValue(profileManager.getTextSpeed());
-        speedBox.setOnAction(e -> {
-            if (speedBox.getValue() != null) {
-                profileManager.setTextSpeed(speedBox.getValue());
-                applyReadingPreferences();
-            }
-        });
+        speedBox.setOnAction(e -> { if (speedBox.getValue() != null) { profileManager.setTextSpeed(speedBox.getValue()); applyReadingPreferences(); } });
         ComboBox<Integer> fontBox = new ComboBox<>();
         fontBox.getItems().addAll(-2, 0, 2, 4);
         fontBox.setValue(profileManager.getFontSizeOffset());
-        fontBox.setOnAction(e -> {
-            if (fontBox.getValue() != null) {
-                profileManager.setFontSizeOffset(fontBox.getValue());
-                applyReadingPreferences();
-            }
-        });
+        fontBox.setOnAction(e -> { if (fontBox.getValue() != null) { profileManager.setFontSizeOffset(fontBox.getValue()); applyReadingPreferences(); } });
+        CheckBox reducedCb = new CheckBox(UiI18n.t("Azaltılmış Hareket / Daktilo Efektini Kapat", "Reduced Motion"));
+        reducedCb.setSelected(profileManager.isReducedMotion());
+        reducedCb.setStyle("-fx-text-fill: #f5ebd7;");
+        reducedCb.setOnAction(e -> { profileManager.setReducedMotion(reducedCb.isSelected()); applyReadingPreferences(); });
         CheckBox subCb = new CheckBox(UiI18n.t("Seslendirme Altyazı Şeridi", "Voiceover Subtitles"));
         subCb.setSelected(profileManager.isSubtitlesEnabled());
         subCb.setStyle("-fx-text-fill: #f5ebd7;");
-        subCb.setOnAction(e -> {
-            profileManager.setSubtitlesEnabled(subCb.isSelected());
-            if (subtitleStrip != null) {
-                boolean show = subCb.isSelected() && activeVoiceAudio != null && !activeVoiceAudio.isBlank();
-                subtitleStrip.setVisible(show);
-                subtitleStrip.setManaged(show);
-            }
-        });
+        subCb.setOnAction(e -> profileManager.setSubtitlesEnabled(subCb.isSelected()));
 
+        Label padStatus = new Label(gamepadBridge != null && gamepadBridge.isConnected()
+                ? ("🎮 " + gamepadBridge.getControllerName())
+                : UiI18n.t("Oyun kolu: Bağlı değil (klavye + fare aktif)", "Gamepad: Not connected (keyboard + mouse active)"));
+        padStatus.setStyle("-fx-text-fill: #94d2bd; -fx-font-size: 11px;");
+
+        VBox keysList = new VBox(4);
+        for (KeyBindings.Action act : KeyBindings.Action.values()) {
+            Button kbBtn = new Button(keyBindings.get(act).getName());
+            kbBtn.getStyleClass().add("toolbar-btn");
+            kbBtn.setPrefWidth(120);
+            kbBtn.setOnAction(ev -> {
+                kbBtn.setText(UiI18n.t("Tuşa basın...", "Press key..."));
+                kbBtn.setOnKeyPressed(ke -> {
+                    keyBindings.rebind(act, ke.getCode());
+                    profileManager.setKeyBindings(keyBindings.toMap());
+                    kbBtn.setText(ke.getCode().getName());
+                    kbBtn.setOnKeyPressed(null);
+                    ke.consume();
+                });
+            });
+            keysList.getChildren().add(labeledRow(act.getLabel(en) + ":", kbBtn));
+        }
+        Button resetKeysBtn = new Button(UiI18n.t("Tuşları Varsayılana Sıfırla", "Reset Keys"));
+        resetKeysBtn.getStyleClass().add("toolbar-btn");
+        resetKeysBtn.setOnAction(e -> {
+            keyBindings.resetDefaults();
+            profileManager.setKeyBindings(keyBindings.toMap());
+            showSettingsModal();
+        });
+        accPane.getChildren().addAll(
+                labeledRow(UiI18n.t("Dil / Language:", "Language:"), langBox),
+                labeledRow(UiI18n.t("Renk Körlüğü Modu:", "Colorblind Mode:"), cbBox),
+                labeledRow(UiI18n.t("Metin Hızı:", "Text Speed:"), speedBox),
+                labeledRow(UiI18n.t("Yazı Boyutu Farkı:", "Font Offset:"), fontBox),
+                reducedCb, subCb, padStatus, new Separator(), keysList, resetKeysBtn);
+
+        // --- TAB 5: OYNANIŞ & BETA ---
+        VBox playPane = new VBox(10);
+        playPane.setPadding(new Insets(12));
         CheckBox timerCb = new CheckBox(UiI18n.t("Kriz Karar Sayacı (25 sn)", "Crisis Timer (25s)"));
         timerCb.setSelected(tensionTimerEnabled);
         timerCb.setStyle("-fx-text-fill: #f5ebd7;");
-        timerCb.setOnAction(e -> {
-            tensionTimerEnabled = timerCb.isSelected();
-            if (!tensionTimerEnabled) stopTensionTimer();
-        });
-
+        timerCb.setOnAction(e -> { tensionTimerEnabled = timerCb.isSelected(); if (!tensionTimerEnabled) stopTensionTimer(); });
         CheckBox extendedCb = new CheckBox(UiI18n.t(
-                "Genişletilmiş Sinematik Mod (Ch3/Ch5 karakter yankıları & hedefler — statları değiştirmez)",
-                "Extended Cinematic Mode (Ch3/Ch5 character echoes & agendas — stats unchanged)"));
+                "Genişletilmiş Sinematik Mod (Ch3/Ch5 karakter yankıları — statları değiştirmez)",
+                "Extended Cinematic Mode (Ch3/Ch5 character echoes — stats unchanged)"));
         extendedCb.setSelected(profileManager.isExtendedStoryMode());
         extendedCb.setStyle("-fx-text-fill: #8ecae6;");
         extendedCb.setWrapText(true);
         extendedCb.setOnAction(e -> profileManager.setExtendedStoryMode(extendedCb.isSelected()));
-
         ComboBox<DifficultyMode> diffBox = new ComboBox<>();
         diffBox.getItems().addAll(DifficultyMode.values());
         diffBox.setValue(DifficultyMode.fromString(profileManager.getDifficultyMode()));
@@ -3169,22 +3426,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         });
         diffBox.setButtonCell(diffBox.getCellFactory().call(null));
         diffBox.setOnAction(e -> {
-            if (diffBox.getValue() != null) {
-                profileManager.setDifficultyMode(diffBox.getValue().name());
-                showToast(UiI18n.t("Zorluk güncellendi: ", "Difficulty set: ")
-                        + UiI18n.t(diffBox.getValue().getLabelTr(), diffBox.getValue().getLabelEn()));
-            }
+            if (diffBox.getValue() != null) profileManager.setDifficultyMode(diffBox.getValue().name());
         });
+        CheckBox metricsCb = new CheckBox(UiI18n.t(
+                "Kapalı Beta Yerel Ölçümü (Ağsız, Kişisel Veri İçermez)",
+                "Closed Beta Local Metrics (Offline, Zero PII)"));
+        metricsCb.setSelected(profileManager.isLocalMetricsOptIn());
+        metricsCb.setStyle("-fx-text-fill: #c7b493;");
+        metricsCb.setOnAction(e -> profileManager.setLocalMetricsOptIn(metricsCb.isSelected()));
 
-        // 4) Destek & Rehber
-        HBox supportRow = new HBox(10);
         Button replayTut = new Button(UiI18n.t("Rehberi Yeniden Göster", "Replay Tutorial"));
         replayTut.getStyleClass().add("toolbar-btn");
-        replayTut.setOnAction(e -> {
-            profileManager.setTutorialCompleted(false);
-            closeModal();
-            showTutorialStep(0);
-        });
+        replayTut.setOnAction(e -> { profileManager.setTutorialCompleted(false); closeModal(); showTutorialStep(0); });
         Button feedbackBtn = new Button(UiI18n.t("Tanı / Geri Bildirim Raporu Kaydet", "Export Feedback Report"));
         feedbackBtn.getStyleClass().add("toolbar-btn");
         feedbackBtn.setOnAction(e -> {
@@ -3201,57 +3454,37 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 java.nio.file.Path out = FeedbackReporter.writeReport(
                         mapView.getPipelineName(), mapView.getGraphicsQuality().name(),
                         activeChapterId, lastSnapshot == null ? 0 : lastSnapshot.turn(),
-                        snapHist, "Oyun içi Ayarlar üzerinden oluşturuldu.", snapPacing);
+                        snapHist, "v6.0.0 Ayarlar ekranı üzerinden oluşturuldu.", snapPacing);
                 showToast("Rapor kaydedildi: " + out.getFileName());
             } catch (Exception ex) {
                 onError("Rapor yazılamadı: " + ex.getMessage());
             }
         });
-        supportRow.getChildren().addAll(replayTut, feedbackBtn);
+        playPane.getChildren().addAll(
+                labeledRow(UiI18n.t("Zorluk Modu:", "Difficulty:"), diffBox),
+                timerCb, extendedCb, metricsCb, new Separator(), new HBox(10, replayTut, feedbackBtn));
 
-        CheckBox metricsCb = new CheckBox(UiI18n.t(
-                "Kapalı Beta Yerel Ölçümü (Ağsız, Kişisel Veri İçermez)",
-                "Closed Beta Local Metrics (Offline, Zero PII)"));
-        metricsCb.setSelected(profileManager.isLocalMetricsOptIn());
-        metricsCb.setStyle("-fx-text-fill: #c7b493;");
-        metricsCb.setOnAction(e -> profileManager.setLocalMetricsOptIn(metricsCb.isSelected()));
+        tabs.getTabs().addAll(
+                new Tab(UiI18n.t("Ekran & GPU", "Display & GPU"), wrapScroll(dispPane)),
+                new Tab(UiI18n.t("Grafik (6 Profil)", "Graphics (6 Tiers)"), wrapScroll(gfxPane)),
+                new Tab(UiI18n.t("Ses", "Audio"), wrapScroll(audioPane)),
+                new Tab(UiI18n.t("Erişilebilirlik & Tuşlar", "Accessibility & Keys"), wrapScroll(accPane)),
+                new Tab(UiI18n.t("Oynanış & Beta", "Gameplay & Beta"), wrapScroll(playPane))
+        );
+        VBox.setVgrow(tabs, Priority.ALWAYS);
 
         Button close = new Button(UiI18n.t("Tamam", "Done"));
         close.getStyleClass().add("continue-btn");
         close.setOnAction(e -> closeModal());
+        root.getChildren().addAll(h, tabs, close);
+        showModal(root, 780, 660);
+    }
 
-        if (MuzikKutusu.isCommercialCleanBuild()) {
-            Label cleanBadge = new Label("✓ " + UiI18n.commercialCleanBadge());
-            cleanBadge.setStyle("-fx-text-fill: #4ade80; -fx-font-size: 11px; -fx-font-weight: bold;");
-            card.getChildren().add(cleanBadge);
-        }
-        card.getChildren().addAll(h,
-                sec0, curDisp, ratioBar,
-                labeledRow(UiI18n.t("Çözünürlük:", "Resolution:"), resBox),
-                labeledRow(UiI18n.t("Pencere Modu:", "Window Mode:"), winModeBox),
-                labeledRow(UiI18n.t("Arayüz Ölçeği:", "UI Scale:"), scaleBox),
-                applyDispBtn,
-                new Separator(),
-                sec1, labeledRow(UiI18n.t("3D Grafik Kalitesi:", "3D Quality:"), qBox), reducedCb, teleCb,
-                new Separator(),
-                sec2, masterCb, cleanAudioCb,
-                labeledRow(UiI18n.t("Müzik Seviyesi:", "Music Volume:"), musicSlider),
-                labeledRow(UiI18n.t("Seslendirme:", "Voice Volume:"), voiceSlider),
-                labeledRow(UiI18n.t("Arayüz Efektleri:", "SFX Volume:"), sfxSlider),
-                new Separator(),
-                sec3,
-                labeledRow(UiI18n.t("Metin Hızı:", "Text Speed:"), speedBox),
-                labeledRow(UiI18n.t("Yazı Boyutu Farkı:", "Font Offset:"), fontBox),
-                subCb, timerCb, extendedCb,
-                labeledRow(UiI18n.t("Zorluk Modu:", "Difficulty:"), diffBox),
-                metricsCb,
-                new Separator(), supportRow, close);
-        ScrollPane sp = new ScrollPane(card);
+    private ScrollPane wrapScroll(VBox inner) {
+        ScrollPane sp = new ScrollPane(inner);
         sp.setFitToWidth(true);
         sp.getStyleClass().add("transparent-scroll");
-        VBox wrap = new VBox(sp);
-        VBox.setVgrow(sp, Priority.ALWAYS);
-        showModal(wrap, 700, 670);
+        return sp;
     }
 
     private void applyDisplaySettings(DisplayPreset.ResolutionOption res, DisplayPreset.WindowMode wm, String scaleMode) {
