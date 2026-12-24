@@ -12,10 +12,10 @@ $dest = if ($OutDir) { $OutDir } else { Join-Path $PWD "target\windows-$([guid]:
 $inputDir = "$dest\input"
 $runtime = "$dest\runtime"
 $exe = "$dest\$ExeName"
-New-Item -ItemType Directory -Force -Path $inputDir | Out-Null
 
 .\mvnw.cmd -B clean package
 if ($LASTEXITCODE) { throw "Maven failed" }
+New-Item -ItemType Directory -Force -Path $inputDir | Out-Null
 [xml]$pom = Get-Content pom.xml -Raw -Encoding UTF8
 $jar = "$($pom.project.artifactId)-$($pom.project.version).jar"
 Copy-Item -LiteralPath "target\$jar" -Destination "$inputDir\vatan.jar"

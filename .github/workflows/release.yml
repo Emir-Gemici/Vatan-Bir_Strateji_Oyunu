@@ -72,6 +72,7 @@ jobs:
         shell: pwsh
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = Get-ChildItem -Path target\windows-* -Filter "VATAN-3D-Windows-x64.exe" -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
           if (-not $exe) { throw "VATAN-3D-Windows-x64.exe not produced" }
           New-Item -ItemType Directory -Force release-win | Out-Null
