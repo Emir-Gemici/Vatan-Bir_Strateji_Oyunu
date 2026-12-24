@@ -301,4 +301,13 @@ public class ProfileManager {
         p.setCleanAudioOnly(cleanOnly);
         save(p);
     }
+
+    public synchronized String getDisplayResolution() { return load().getDisplayResolution(); }
+    public synchronized void setDisplayResolution(String res) { PlayerProfile p = load(); p.setDisplayResolution(res); save(p); }
+
+    public synchronized String getWindowMode() { return load().getWindowMode(); }
+    public synchronized void setWindowMode(String mode) { PlayerProfile p = load(); p.setWindowMode(mode); save(p); }
+
+    public synchronized String getUiScaleMode() { return load().getUiScaleMode(); }
+    public synchronized void setUiScaleMode(String mode) { PlayerProfile p = load(); p.setUiScaleMode(mode); save(p); }
 }

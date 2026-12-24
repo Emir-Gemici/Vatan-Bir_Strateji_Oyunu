@@ -104,6 +104,41 @@ public final class PortraitLibrary {
         }
     }
 
+    /**
+     * Tarihsel dönem, tahmini yaş/safha ve rol bilgisini gösteren kısa karakter künyesi üretir.
+     */
+    public static String characterBioTag(String speaker, String chapterId, int turn, int totalTurns) {
+        String ch = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
+        double progress = totalTurns <= 1 ? 0.0 : Math.max(0.0, Math.min(1.0, (turn - 1) / (double) (totalTurns - 1)));
+        return switch (ch) {
+            case "ch1" -> {
+                int year = 1541 + (int) Math.round(progress * 12.0);
+                String sp = WarMapLayout.normalize(speaker);
+                if (sp.contains("yahya")) yield year + " • Şair & Divan Tanığı";
+                if (sp.contains("lala") || sp.contains("cafer")) yield year + " • Şehzade Lalası";
+                if (sp.contains("yeniceri") || sp.contains("corbaci")) yield year + " • Ocak Temsilcisi";
+                yield year + " • Amasya Sancağı (Şehzade " + (26 + (year - 1541)) + " yaş)";
+            }
+            case "ch2" -> {
+                int year = 1876 + (int) Math.round(progress * 32.0);
+                yield year + " • Yıldız Sarayı (" + (34 + (year - 1876)) + " yaş)";
+            }
+            case "ch3" -> {
+                int year = 1912 + (int) Math.round(progress * 10.0);
+                yield year + " • Harbiye Nezareti (" + (31 + (year - 1912)) + " yaş)";
+            }
+            case "ch4" -> {
+                int year = 1919 + (int) Math.round(progress * 2.0);
+                yield year + " • Doğu Cephesi (" + (37 + (year - 1919)) + " yaş)";
+            }
+            case "ch5" -> {
+                int year = 1993 + (int) Math.round(progress * 2.0);
+                yield year + " • Hakkari Dağ Tugayı";
+            }
+            default -> "Tarihî Sahne";
+        };
+    }
+
     public static synchronized void clearCache() {
         CACHE.clear();
     }

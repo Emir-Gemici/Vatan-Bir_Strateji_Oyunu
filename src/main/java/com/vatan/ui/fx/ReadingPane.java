@@ -143,8 +143,13 @@ final class ReadingPane extends VBox {
         }
         revealIndex = 0;
         body.setText("");
-        int step = Math.max(1, pageText.length() > 260 ? 3 : 2);
+        int step = Math.max(1, pageText.length() > 300 ? 2 : 1);
+        final int[] pauseTicks = {0};
         typeTimer = new Timeline(new KeyFrame(Duration.millis(textSpeed.msPerChar), ev -> {
+            if (pauseTicks[0] > 0) {
+                pauseTicks[0]--;
+                return;
+            }
             revealIndex = Math.min(pageText.length(), revealIndex + step);
             if (revealIndex > 0 && revealIndex < pageText.length() && Character.isHighSurrogate(pageText.charAt(revealIndex - 1))) {
                 revealIndex++;
@@ -152,6 +157,16 @@ final class ReadingPane extends VBox {
             body.setText(pageText.substring(0, revealIndex));
             if (revealIndex >= pageText.length()) {
                 stopAnimations();
+                return;
+            }
+            // Doğal konuşma ritmi: noktalama ve duraklamalarda anlamlı nefes boşluğu
+            char ch = pageText.charAt(revealIndex - 1);
+            if (ch == '…' || ch == '—') {
+                pauseTicks[0] = 6;
+            } else if (ch == '.' || ch == '!' || ch == '?') {
+                pauseTicks[0] = 4;
+            } else if (ch == ',' || ch == ';' || ch == ':') {
+                pauseTicks[0] = 2;
             }
         }));
         typeTimer.setCycleCount(Timeline.INDEFINITE);

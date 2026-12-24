@@ -24,6 +24,9 @@ public class PlayerProfile {
     private boolean tutorialCompleted = false;
     private Set<String> unlockedCodexIds = new LinkedHashSet<>();
     private boolean cleanAudioOnly = false;
+    private String displayResolution = "AUTO";
+    private String windowMode = "WINDOWED";
+    private String uiScaleMode = "AUTO";
     private int bestQuizScore;
     private int totalQuizQuestions;
     private int commandActionsUsed;
@@ -129,6 +132,21 @@ public class PlayerProfile {
 
     public boolean isCleanAudioOnly() { return cleanAudioOnly; }
     public void setCleanAudioOnly(boolean cleanAudioOnly) { this.cleanAudioOnly = cleanAudioOnly; }
+
+    public String getDisplayResolution() { return displayResolution; }
+    public void setDisplayResolution(String displayResolution) {
+        this.displayResolution = (displayResolution == null || displayResolution.isBlank()) ? "AUTO" : displayResolution.trim();
+    }
+
+    public String getWindowMode() { return windowMode; }
+    public void setWindowMode(String windowMode) {
+        this.windowMode = (windowMode == null || windowMode.isBlank()) ? "WINDOWED" : windowMode.trim();
+    }
+
+    public String getUiScaleMode() { return uiScaleMode; }
+    public void setUiScaleMode(String uiScaleMode) {
+        this.uiScaleMode = (uiScaleMode == null || uiScaleMode.isBlank()) ? "AUTO" : uiScaleMode.trim();
+    }
 
     private static double clampUnit(double value, double fallback) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return fallback;

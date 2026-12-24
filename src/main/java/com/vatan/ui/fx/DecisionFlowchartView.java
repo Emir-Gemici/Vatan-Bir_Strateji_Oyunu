@@ -38,6 +38,9 @@ public class DecisionFlowchartView extends BorderPane {
     private final ProgressBar progressBar = new ProgressBar(0);
     private final ScrollPane scrollPane = new ScrollPane();
     private final Pane canvasPane = new Pane();
+    private final Group zoomGroup = new Group();
+    private double zoomLevel = 1.0;
+    private final Label zoomLbl = new Label("100%");
     private final VBox inspectorPane = new VBox(8);
     private final Label inspectorTitle = new Label("Düğüm İnceleyici");
     private final Label inspectorBody = new Label("Ayrıntıları görmek için şemadaki herhangi bir düğüme tıklayın.");
@@ -83,6 +86,15 @@ public class DecisionFlowchartView extends BorderPane {
 
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
+        Button zOut = new Button("−");
+        zOut.getStyleClass().add("toolbar-btn");
+        zOut.setOnAction(e -> setZoom(zoomLevel - 0.15));
+        zoomLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 11px; -fx-font-weight: bold; -fx-min-width: 38; -fx-alignment: center;");
+        Button zIn = new Button("+");
+        zIn.getStyleClass().add("toolbar-btn");
+        zIn.setOnAction(e -> setZoom(zoomLevel + 0.15));
+        zoomLbl.setOnMouseClicked(e -> setZoom(1.0));
+        zoomLbl.setTooltip(new Tooltip("Sıfırlamak için tıklayın (Ctrl+Tekerlek)"));
         progressBar.setPrefWidth(130);
         progressBar.setPrefHeight(8);
         progressBar.setStyle("-fx-accent: #56c5e8;");
@@ -91,16 +103,26 @@ public class DecisionFlowchartView extends BorderPane {
         Button closeBtn = new Button("Kapat");
         closeBtn.getStyleClass().add("continue-btn");
         closeBtn.setOnAction(e -> onClose.run());
-        top.getChildren().addAll(sp, progressLbl, progressBar, closeBtn);
+        top.getChildren().addAll(sp, zOut, zoomLbl, zIn, progressLbl, progressBar, closeBtn);
         setTop(top);
 
-        // Center scrollable flowchart
+        // Center scrollable flowchart with zoomable wrapper
         scrollPane.setPannable(true);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setFitToHeight(true);
+        scrollPane.setFitToWidth(false);
+        scrollPane.setFitToHeight(false);
         canvasPane.setMinSize(USE_PREF_SIZE, USE_PREF_SIZE);
         canvasPane.setMaxSize(USE_PREF_SIZE, USE_PREF_SIZE);
-        scrollPane.setContent(new StackPane(canvasPane));
+        zoomGroup.getChildren().add(canvasPane);
+        StackPane zoomHolder = new StackPane(zoomGroup);
+        zoomHolder.setPadding(new Insets(16));
+        zoomHolder.setStyle("-fx-background-color: #0a0c10;");
+        scrollPane.setContent(zoomHolder);
+        scrollPane.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, ev -> {
+            if (ev.isControlDown()) {
+                setZoom(zoomLevel + (ev.getDeltaY() > 0 ? 0.12 : -0.12));
+                ev.consume();
+            }
+        });
         canvasPane.setStyle("-fx-background-color: radial-gradient(center 50% 50%, radius 75%, #161b24, #0a0c10);");
         setCenter(scrollPane);
 
@@ -155,6 +177,13 @@ public class DecisionFlowchartView extends BorderPane {
     }
 
     public void closeChart() { onClose.run(); }
+
+    public void setZoom(double next) {
+        this.zoomLevel = Math.max(0.55, Math.min(1.65, next));
+        canvasPane.setScaleX(this.zoomLevel);
+        canvasPane.setScaleY(this.zoomLevel);
+        zoomLbl.setText(Math.round(this.zoomLevel * 100) + "%");
+    }
 
     public void loadChapter(String chapterId, Map<String, Set<String>> activeRunNodes) {
         this.activeChapterId = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
