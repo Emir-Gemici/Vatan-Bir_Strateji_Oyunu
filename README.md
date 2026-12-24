@@ -1,10 +1,11 @@
-# VATAN: Tarihsel Strateji Simülasyonu (`v4.6`)
+# VATAN: Tarihsel Strateji Simülasyonu (`v4.7`)
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
 **VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla Osmanlı İmparatorluğu'nun ve Türkiye Cumhuriyeti'nin kaderine yön verdiğiniz strateji tabanlı tarihsel simülasyon oyunudur. **v4.x** hattıyla birlikte proje:
 
 - **5/5 oynanabilir bölüm** (Chapter 1–5 eksiksiz aktif, toplam **127 olay**),
+- ***Detroit: Become Human* Kalibresinde Anlatı Deneyimi (`v4.7`):** etkileşimli **Karar Akış Şeması (Flowchart)** ve kalıcı **`% Keşif`** takibi, kilitli/açılan özel yol göstergeleri (`🔒 KİLİTLİ` / `🔓 ÖZEL YOL`), sol üst anlık ilişki/bayrak/rota dalga bildirimleri, dönem/rol bazlı **konuşmacı portre madalyonu** ve opsiyonel **25 sn Kriz Zamanlayıcısı**,
 - **45 karakter bazlı duygusal Türkçe MP3 seslendirme** (Chapter 1, 2, 4 — `tools/generate_chapter_voices.py`, benzersiz kast & dönem akustiği, `Tekrar` dinleme butonu),
 - **Gerçek dünya dijital ikiz 3D haritalar** (NASA SRTM/GEBCO uydu DEM + Natural Earth 1:50m kıyı/göl + 1:10m nehir + doğrulanmış WGS84/rakım + Payitaht / Sancak Konağı / Askerî Karargâh / Cephe Kalesi 3D ayrımı),
 - **Orijinal v3.0 tam parametre paritesi** (Chapter 3 tüm 12 stat + 10 bölge, Chapter 5 tüm 7 stat + 9 Hakkari bölgesi, tam kapsamlı `Osman` Kader/OHAL konsolları),
@@ -103,10 +104,10 @@ Yeni bir bölüm eklemek için Java sınıfı kopyalamaya gerek yoktur. `src/mai
 ./mvnw clean package     # Windows: .\mvnw.cmd clean package
 
 # 3D Harekat Odası (varsayılan masaüstü modu)
-java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.6.0.jar
+java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.7.0.jar
 
 # Klasik renkli terminal modu
-java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.6.0.jar --cli
+java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.7.0.jar --cli
 ```
 
 Dağıtım paketleri (`vatan-<sürüm>.jar`, `vatan.bat`, `vatan-cli.bat`, `vatan.sh`, `Vatan-<sürüm>-windows-x64.zip` ve `SHA256SUMS.txt`) MediaFire yerine **GitHub Actions + GitHub Releases** üzerinden otomatik üretilir.

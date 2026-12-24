@@ -51,9 +51,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private WarMap3DView mapView;
     private BorderPane hudPane;
     private BorderPane atlasPane;
+    private DecisionFlowchartView flowchartPane;
     private StackPane menuOverlay;
     private StackPane modalLayer;
     private StackPane toastLayer;
+    private VBox pulseStack;
 
     // HUD controls
     private Label eraBadge;
@@ -67,6 +69,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
     // Briefing controls
     private HeraldryCanvas heraldryCanvas;
+    private CharacterPortraitCanvas portraitCanvas;
+    private ProgressBar tensionTimerBar;
+    private javafx.animation.Timeline tensionTimeline;
+    private volatile boolean tensionTimerEnabled = false;
+    private Button timerToggleBtn;
     private VBox outcomeBanner;
     private Label outcomeTitle;
     private Label outcomeText;
@@ -122,7 +129,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private volatile HudSnapshot lastSnapshot;
     private volatile String[] lastChoices = new String[0];
     private volatile List<String> activeChoicePostures = List.of();
+    private volatile List<ChoiceSlot> activeChoiceSlots = List.of();
+    private final Map<String, Set<String>> activeRunNodesByChapter = new HashMap<>();
+    private final Map<String, Label> chapterDiscoveryLabels = new HashMap<>();
     private final Map<String, Integer> previousStats = new HashMap<>();
+
+    private record ChoiceSlot(String text, String posture, boolean locked, boolean unlockedSpecial, String hint) {}
 
     public static void launchApp(String[] args) {
         Application.launch(VatanFxApplication.class, args);
@@ -147,6 +159,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         atlasPane = buildAtlasPane();
         atlasPane.setVisible(false);
 
+        flowchartPane = new DecisionFlowchartView(profileManager, () -> {
+            flowchartPane.setVisible(false);
+            Runnable ret = pendingModalReturn;
+            if (ret != null) {
+                pendingModalReturn = null;
+                ret.run();
+            } else if (!hudPane.isVisible()) {
+                menuOverlay.setVisible(true);
+            }
+        });
+        flowchartPane.setVisible(false);
+
         menuOverlay = buildMainMenuOverlay();
         modalLayer = new StackPane();
         modalLayer.setVisible(false);
@@ -158,7 +182,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         toastLayer.setAlignment(Pos.TOP_CENTER);
         toastLayer.setPadding(new Insets(122, 0, 0, 0));
 
-        rootStack = new StackPane(mapView, hudPane, atlasPane, menuOverlay, modalLayer, toastLayer);
+        pulseStack = new VBox(5);
+        pulseStack.setPickOnBounds(false);
+        pulseStack.setMouseTransparent(true);
+        pulseStack.setAlignment(Pos.TOP_LEFT);
+        pulseStack.setMaxWidth(340);
+        pulseStack.setPadding(new Insets(138, 0, 0, 16));
+        StackPane.setAlignment(pulseStack, Pos.TOP_LEFT);
+
+        rootStack = new StackPane(mapView, hudPane, atlasPane, flowchartPane, menuOverlay, modalLayer, pulseStack, toastLayer);
         Scene scene = new Scene(rootStack, 1400, 860);
         var cssUrl = getClass().getResource("/styles/vatan-theme.css");
         if (cssUrl != null) {
@@ -219,6 +251,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             Platform.runLater(() -> {
                 switch (m) {
                     case "atlas" -> openAtlasMode();
+                    case "flowchart" -> openFlowchartMode("ch1", null);
                     case "quiz" -> showQuizModal();
                     case "medals" -> showMedalsModal();
                     default -> { }
@@ -340,6 +373,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         atlasBtn.getStyleClass().add("toolbar-btn");
         atlasBtn.setOnAction(e -> openAtlasMode());
 
+        Button flowBtn = new Button("Karar Akış Şeması");
+        flowBtn.getStyleClass().add("toolbar-btn");
+        flowBtn.setOnAction(e -> openFlowchartMode("ch1", null));
+
         Button quizBtn = new Button("Tarihî Bilgi Sınavı (25)");
         quizBtn.getStyleClass().add("toolbar-btn");
         quizBtn.setOnAction(e -> showQuizModal());
@@ -370,7 +407,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             Platform.exit();
         });
 
-        actionRow.getChildren().addAll(loadBtn, atlasBtn, quizBtn, medalsBtn, creditsBtn, toggleAudio, exitBtn);
+        actionRow.getChildren().addAll(loadBtn, flowBtn, atlasBtn, quizBtn, medalsBtn, creditsBtn, toggleAudio, exitBtn);
         content.getChildren().addAll(versionTag, brand, subtitle, cards, actionRow);
         overlay.getChildren().add(content);
         return overlay;
@@ -396,7 +433,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         chapterBadgeLabels.put(chapterId, badgeLbl);
         chapterBadgeDefaults.put(chapterId, badge);
 
-        card.getChildren().addAll(eraLbl, titleLbl, descLbl, badgeLbl);
+        Label discLbl = new Label(discoveryBadgeText(chapterId));
+        discLbl.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 10.5px; -fx-font-weight: bold;");
+        chapterDiscoveryLabels.put(chapterId, discLbl);
+        HBox badgeRow = new HBox(8, badgeLbl, discLbl);
+        badgeRow.setAlignment(Pos.CENTER_LEFT);
+
+        card.getChildren().addAll(eraLbl, titleLbl, descLbl, badgeRow);
         card.setOnMouseEntered(e -> {
             mapView.setIdleOrbit(false);
             mapView.previewChapter(chapterId, theme);
@@ -518,17 +561,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         HBox topRow = new HBox(8);
         topRow.setAlignment(Pos.CENTER_LEFT);
         VBox titleBox = new VBox(1);
+        titleBox.setMinWidth(Region.USE_PREF_SIZE);
         hudTitle = new Label("VATAN");
         hudTitle.getStyleClass().add("hud-title");
+        hudTitle.setMinWidth(Region.USE_PREF_SIZE);
         hudSubtitle = new Label("");
         hudSubtitle.getStyleClass().add("hud-subtitle");
+        hudSubtitle.setMinWidth(Region.USE_PREF_SIZE);
         titleBox.getChildren().addAll(hudTitle, hudSubtitle);
 
         eraBadge = new Label("TARİHSEL");
         eraBadge.getStyleClass().add("era-badge");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        eraBadge.setMinWidth(Region.USE_PREF_SIZE);
 
         commandBtn = new Button("Emir (1/2)");
         commandBtn.getStyleClass().add("action-btn");
@@ -547,6 +591,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Button historyBtn = new Button("Vekayiname");
         historyBtn.getStyleClass().add("toolbar-btn");
         historyBtn.setOnAction(e -> showHistoryModal());
+
+        Button flowHudBtn = new Button("Akış");
+        flowHudBtn.getStyleClass().add("toolbar-btn");
+        flowHudBtn.setTooltip(new Tooltip("Karar Akış Şeması"));
+        flowHudBtn.setOnAction(e -> openFlowchartMode(activeChapterId == null ? "ch1" : activeChapterId, null));
+
+        timerToggleBtn = new Button("Süre: Kapalı");
+        timerToggleBtn.getStyleClass().add("toolbar-btn");
+        timerToggleBtn.setOnAction(e -> {
+            tensionTimerEnabled = !tensionTimerEnabled;
+            timerToggleBtn.setText(tensionTimerEnabled ? "Süre: Açık" : "Süre: Kapalı");
+            if (!tensionTimerEnabled) stopTensionTimer();
+        });
 
         Button archiveBtn = new Button("Arşiv");
         archiveBtn.getStyleClass().add("toolbar-btn");
@@ -583,7 +640,17 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         menuBtn.getStyleClass().add("toolbar-btn");
         menuBtn.setOnAction(e -> returnToMainMenu());
 
-        topRow.getChildren().addAll(titleBox, eraBadge, spacer, commandBtn, councilBtn, saveBtn, historyBtn, archiveBtn, focusBtn, resetCamBtn, audioBtn, cheatBtn, menuBtn);
+        Button[] hudButtons = { commandBtn, councilBtn, flowHudBtn, saveBtn, historyBtn, archiveBtn, focusBtn, resetCamBtn, timerToggleBtn, audioBtn, cheatBtn, menuBtn };
+        for (Button b : hudButtons) {
+            b.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        FlowPane toolbarPane = new FlowPane(5, 4);
+        toolbarPane.setAlignment(Pos.CENTER_RIGHT);
+        toolbarPane.setPrefWrapLength(980);
+        toolbarPane.getChildren().addAll(hudButtons);
+        HBox.setHgrow(toolbarPane, Priority.ALWAYS);
+
+        topRow.getChildren().addAll(titleBox, eraBadge, toolbarPane);
 
         statsFlow = new FlowPane(8, 5);
         statsFlow.setAlignment(Pos.CENTER_LEFT);
@@ -653,7 +720,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         HBox headerRow = new HBox(12);
         headerRow.setAlignment(Pos.CENTER_LEFT);
-        heraldryCanvas = new HeraldryCanvas(44);
+        heraldryCanvas = new HeraldryCanvas(34);
+        portraitCanvas = new CharacterPortraitCanvas(48);
         VBox titleMetaBox = new VBox(2);
         HBox titleLine = new HBox(10);
         titleLine.setAlignment(Pos.BASELINE_LEFT);
@@ -688,7 +756,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 vp.oynatTekSefer(path, 0.0f);
             }
         });
-        headerRow.getChildren().addAll(heraldryCanvas, titleMetaBox, hdrSpacer, replayVoiceBtn);
+        headerRow.getChildren().addAll(portraitCanvas, heraldryCanvas, titleMetaBox, hdrSpacer, replayVoiceBtn);
+
+        tensionTimerBar = new ProgressBar(1.0);
+        tensionTimerBar.setMaxWidth(Double.MAX_VALUE);
+        tensionTimerBar.setPrefHeight(5);
+        tensionTimerBar.setStyle("-fx-accent: #f87171;");
+        tensionTimerBar.setVisible(false);
+        tensionTimerBar.setManaged(false);
 
         eventTextLabel = new Label("");
         eventTextLabel.getStyleClass().add("event-text");
@@ -700,7 +775,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         eventScroll.setMaxHeight(104);
 
         choicesBox = new VBox(6);
-        briefing.getChildren().addAll(outcomeBanner, headerRow, eventScroll, choicesBox);
+        briefing.getChildren().addAll(outcomeBanner, headerRow, tensionTimerBar, eventScroll, choicesBox);
         hud.setBottom(briefing);
 
         return hud;
@@ -845,6 +920,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         };
 
         try {
+            Set<String> runNodes = activeRunNodesByChapter.computeIfAbsent(chapterId, k -> Collections.synchronizedSet(new LinkedHashSet<>()));
+            runNodes.clear();
             currentTrack = updateScenarioMusic(def, state, bgMusic, currentTrack);
             for (int i = startIndex; i < def.getEvents().size(); i++) {
                 if (fxUI.isAborted() || state.isEnded()) break;
@@ -858,6 +935,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     syncCommandButton();
                 }
                 turnRef.set(i + 1);
+                runNodes.add(ev.getId());
+                profileManager.recordNodeVisited(chapterId, ev.getId());
 
                 final int currentIdx = i;
                 activeSaveAction = () -> saveScenarioSlot(def, state, currentIdx);
@@ -873,6 +952,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 updateReplayVoiceButton();
                 if (!activeVoiceAudio.isBlank()) evMusic.oynatTekSefer(activeVoiceAudio, 0.0f);
 
+                List<ChoiceSlot> slots = new ArrayList<>();
+                for (ScenarioChoice c : ev.getChoices()) {
+                    String hint = FlowchartModel.conditionHint(c.getCondition());
+                    boolean ok = (c.getCondition() == null) || c.getCondition().matches(state);
+                    slots.add(new ChoiceSlot(c.getText(), c.getPosture() == null ? "" : c.getPosture(), !ok, ok && !hint.isBlank(), hint));
+                }
+                activeChoiceSlots = slots;
                 String[] choiceTexts = available.stream().map(ScenarioChoice::getText).toArray(String[]::new);
                 activeChoicePostures = available.stream().map(c -> c.getPosture() == null ? "" : c.getPosture()).toList();
                 fxUI.showEvent(ev.getTitle(), ev.getSpeaker(), ev.getText(), choiceTexts);
@@ -880,11 +966,20 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 evMusic.durdur();
 
                 ScenarioChoice choice = available.get(picked - 1);
+                int originalIdx = ev.getChoices().indexOf(choice) + 1;
+                if (originalIdx > 0) {
+                    runNodes.add(ev.getId() + "#" + originalIdx);
+                    profileManager.recordChoicePicked(chapterId, ev.getId(), originalIdx);
+                }
                 if (available.stream().anyMatch(ScenarioChoice::isHistoricalChoice)) {
                     historicalDecisionTotal++;
                     if (choice.isHistoricalChoice()) historicalChoiceCount++;
                 }
+                String prevRoute = state.getRoute();
+                Set<String> prevFlags = new HashSet<>(state.getFlags());
+                Map<String, Integer> prevVals = new HashMap<>(state.getStats());
                 engine.applyChoice(def, state, choice, true);
+                emitScenarioPulses(def, state, prevVals, prevFlags, prevRoute);
                 activeHistory.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute()));
 
                 String summary = buildChoiceDeltaSummary(def, choice);
@@ -897,6 +992,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (fxUI.isAborted()) return;
 
             ScenarioEnding ending = engine.resolveEnding(def, state);
+            runNodes.add("END:" + ending.getId());
+            profileManager.recordEndingReached(chapterId, ending.getId());
             int histPct = historicalDecisionTotal > 0 ? (int) Math.round(100.0 * historicalChoiceCount / historicalDecisionTotal) : -1;
             List<Achievement> unlocked = profileManager.recordChapterCompletion(chapterId, ending.getTone(), histPct);
             String realHist = HistoricalComparison.realHistoryFor(chapterId, def.getRealHistorySummary());
@@ -904,6 +1001,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             Platform.runLater(() -> showEndingModal(def.getTitle(), ending.getTitle(), ending.getRank(),
                     ending.getText(), realHist, align, def.getClosingTribute(), ending.getTone(), unlocked));
         } finally {
+            activeChoiceSlots = List.of();
             activeVoiceAudio = "";
             activeVoicePlayer = null;
             updateReplayVoiceButton();
@@ -1300,40 +1398,96 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         eventSpeakerLabel.setText(resolvedSpeaker);
         eventTextLabel.setText(resolvedText.strip());
         eventScroll.setVvalue(0);
+        if (portraitCanvas != null && lastSnapshot != null) {
+            portraitCanvas.draw(resolvedSpeaker, lastSnapshot.chapterId(), lastSnapshot.theme(), lastSnapshot.crisisLevel());
+        }
 
         choicesBox.getChildren().clear();
-        for (int i = 0; i < this.lastChoices.length; i++) {
-            int choiceNum = i + 1;
-            String posture = i < activeChoicePostures.size() ? activeChoicePostures.get(i) : "";
-            HBox row = new HBox(8);
-            row.setAlignment(Pos.CENTER_LEFT);
-            row.getStyleClass().add("choice-card");
-            row.setMaxWidth(Double.MAX_VALUE);
-            row.setFocusTraversable(true);
-            Label numLbl = new Label("[" + choiceNum + "]");
-            numLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-weight: bold;");
-            numLbl.setMinWidth(Region.USE_PREF_SIZE);
-            row.getChildren().add(numLbl);
-            if (posture != null && !posture.isBlank()) {
-                Label pill = new Label(posture);
-                pill.getStyleClass().add("posture-pill");
-                pill.setMinWidth(Region.USE_PREF_SIZE);
-                row.getChildren().add(pill);
-            }
-            Label txt = new Label(this.lastChoices[i]);
-            txt.setStyle("-fx-text-fill: #f5ebd7; -fx-font-size: 12.5px;");
-            txt.setWrapText(true);
-            txt.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(txt, Priority.ALWAYS);
-            row.getChildren().add(txt);
-
-            row.setOnMouseClicked(e -> submitChoice(choiceNum));
-            row.setOnKeyPressed(e -> {
-                if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) {
-                    submitChoice(choiceNum);
+        List<ChoiceSlot> slotsSnapshot = activeChoiceSlots;
+        if (!slotsSnapshot.isEmpty()) {
+            int availNum = 0;
+            for (ChoiceSlot slot : slotsSnapshot) {
+                if (slot.locked()) {
+                    HBox lockedRow = new HBox(8);
+                    lockedRow.setAlignment(Pos.CENTER_LEFT);
+                    lockedRow.getStyleClass().add("choice-card-locked");
+                    Label lockBadge = new Label("🔒 KİLİTLİ");
+                    lockBadge.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 9.8px; -fx-font-weight: bold;");
+                    lockBadge.setMinWidth(Region.USE_PREF_SIZE);
+                    Label lt = new Label(slot.text() + (slot.hint().isBlank() ? "" : "  (" + slot.hint() + ")"));
+                    lt.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11.2px;");
+                    lt.setWrapText(true);
+                    HBox.setHgrow(lt, Priority.ALWAYS);
+                    lockedRow.getChildren().addAll(lockBadge, lt);
+                    choicesBox.getChildren().add(lockedRow);
+                } else {
+                    availNum++;
+                    final int choiceNum = availNum;
+                    HBox row = new HBox(8);
+                    row.setAlignment(Pos.CENTER_LEFT);
+                    row.getStyleClass().add(slot.unlockedSpecial() ? "choice-card-unlocked" : "choice-card");
+                    row.setMaxWidth(Double.MAX_VALUE);
+                    row.setFocusTraversable(true);
+                    Label numLbl = new Label("[" + choiceNum + "]");
+                    numLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-weight: bold;");
+                    numLbl.setMinWidth(Region.USE_PREF_SIZE);
+                    row.getChildren().add(numLbl);
+                    if (slot.unlockedSpecial()) {
+                        Label spec = new Label("🔓 ÖZEL YOL");
+                        spec.setStyle("-fx-background-color: rgba(110, 231, 183, 0.2); -fx-border-color: #6ee7b7; -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #a7f3d0; -fx-font-size: 9.5px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
+                        spec.setMinWidth(Region.USE_PREF_SIZE);
+                        row.getChildren().add(spec);
+                    }
+                    if (!slot.posture().isBlank()) {
+                        Label pill = new Label(slot.posture());
+                        pill.getStyleClass().add("posture-pill");
+                        pill.setMinWidth(Region.USE_PREF_SIZE);
+                        row.getChildren().add(pill);
+                    }
+                    Label txt = new Label(slot.text());
+                    txt.setStyle("-fx-text-fill: #f5ebd7; -fx-font-size: 12.5px;");
+                    txt.setWrapText(true);
+                    txt.setMaxWidth(Double.MAX_VALUE);
+                    HBox.setHgrow(txt, Priority.ALWAYS);
+                    row.getChildren().add(txt);
+                    row.setOnMouseClicked(e -> submitChoice(choiceNum));
+                    row.setOnKeyPressed(e -> {
+                        if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) submitChoice(choiceNum);
+                    });
+                    choicesBox.getChildren().add(row);
                 }
-            });
-            choicesBox.getChildren().add(row);
+            }
+        } else {
+            for (int i = 0; i < this.lastChoices.length; i++) {
+                int choiceNum = i + 1;
+                String posture = i < activeChoicePostures.size() ? activeChoicePostures.get(i) : "";
+                HBox row = new HBox(8);
+                row.setAlignment(Pos.CENTER_LEFT);
+                row.getStyleClass().add("choice-card");
+                row.setMaxWidth(Double.MAX_VALUE);
+                row.setFocusTraversable(true);
+                Label numLbl = new Label("[" + choiceNum + "]");
+                numLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-weight: bold;");
+                numLbl.setMinWidth(Region.USE_PREF_SIZE);
+                row.getChildren().add(numLbl);
+                if (posture != null && !posture.isBlank()) {
+                    Label pill = new Label(posture);
+                    pill.getStyleClass().add("posture-pill");
+                    pill.setMinWidth(Region.USE_PREF_SIZE);
+                    row.getChildren().add(pill);
+                }
+                Label txt = new Label(this.lastChoices[i]);
+                txt.setStyle("-fx-text-fill: #f5ebd7; -fx-font-size: 12.5px;");
+                txt.setWrapText(true);
+                txt.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(txt, Priority.ALWAYS);
+                row.getChildren().add(txt);
+                row.setOnMouseClicked(e -> submitChoice(choiceNum));
+                row.setOnKeyPressed(e -> {
+                    if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) submitChoice(choiceNum);
+                });
+                choicesBox.getChildren().add(row);
+            }
         }
     }
 
@@ -1342,6 +1496,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         activeChoiceMin = min;
         activeChoiceMax = max;
         activeChoiceFuture = future;
+        startTensionTimerIfEnabled(min, max);
     }
 
     @Override
@@ -1382,12 +1537,112 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void submitChoice(int num) {
+        stopTensionTimer();
         CompletableFuture<Integer> f = activeChoiceFuture;
         if (f != null && !f.isDone()) {
             UiSoundEffects.playDecisionConfirm();
             activeChoiceFuture = null;
             f.complete(num);
         }
+    }
+
+    private void openFlowchartMode(String chapterId, Runnable returnAction) {
+        pendingModalReturn = returnAction;
+        if (flowchartPane == null) return;
+        menuOverlay.setVisible(false);
+        atlasPane.setVisible(false);
+        flowchartPane.loadChapter(chapterId, activeRunNodesByChapter);
+        flowchartPane.setVisible(true);
+    }
+
+    private String discoveryBadgeText(String chapterId) {
+        var g = FlowchartModel.build(chapterId,
+                profileManager.discoveredNodesFor(chapterId),
+                profileManager.discoveredEndingsFor(chapterId),
+                Set.of());
+        return "Keşif: %" + g.completionPercent();
+    }
+
+    private void startTensionTimerIfEnabled(int min, int max) {
+        stopTensionTimer();
+        if (!tensionTimerEnabled || max <= min || tensionTimerBar == null) return;
+        tensionTimerBar.setProgress(1.0);
+        tensionTimerBar.setVisible(true);
+        tensionTimerBar.setManaged(true);
+        tensionTimeline = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(Duration.ZERO, new javafx.animation.KeyValue(tensionTimerBar.progressProperty(), 1.0)),
+                new javafx.animation.KeyFrame(Duration.seconds(25), new javafx.animation.KeyValue(tensionTimerBar.progressProperty(), 0.0))
+        );
+        tensionTimeline.setOnFinished(e -> {
+            showPulse("pulse-bad", "⏱ SÜRE DOLDU • Temkinli karar alındı");
+            submitChoice(min);
+        });
+        tensionTimeline.play();
+    }
+
+    private void stopTensionTimer() {
+        if (tensionTimeline != null) {
+            tensionTimeline.stop();
+            tensionTimeline = null;
+        }
+        if (tensionTimerBar != null) {
+            tensionTimerBar.setVisible(false);
+            tensionTimerBar.setManaged(false);
+        }
+    }
+
+    private void emitScenarioPulses(ScenarioDefinition def, ScenarioState state,
+                                    Map<String, Integer> prevVals, Set<String> prevFlags, String prevRoute) {
+        List<String[]> queued = new ArrayList<>();
+        if (!Objects.equals(prevRoute, state.getRoute())) {
+            queued.add(new String[]{"pulse-cyan", "⚡ KADER DÖNÜMÜ: ROTA → " + state.getRoute()});
+        }
+        for (String f : state.getFlags()) {
+            if (!prevFlags.contains(f)) {
+                queued.add(new String[]{"pulse-gold", "🔓 MÜHÜRLENDİ: " + FlowchartModel.flagLabel(f)});
+            }
+        }
+        for (StatDefinition sd : def.getStats()) {
+            int before = prevVals.getOrDefault(sd.getId(), sd.getInitial());
+            int after = state.getStat(sd.getId());
+            int delta = after - before;
+            if (delta != 0) {
+                boolean positive = sd.isInverted() ? delta < 0 : delta > 0;
+                String arrow = delta > 0 ? "▲ " : "▼ ";
+                queued.add(new String[]{positive ? "pulse-good" : "pulse-bad",
+                        arrow + sd.getLabel() + " (" + (delta > 0 ? "+" : "") + delta + ")"});
+            }
+        }
+        int limit = Math.min(4, queued.size());
+        for (int i = 0; i < limit; i++) {
+            String[] q = queued.get(i);
+            showPulse(q[0], q[1]);
+        }
+    }
+
+    private void showPulse(String styleClass, String text) {
+        Platform.runLater(() -> {
+            if (pulseStack == null) return;
+            Label lbl = new Label(text);
+            lbl.setStyle("-fx-text-fill: #f8fafc; -fx-font-size: 11.5px; -fx-font-weight: bold;");
+            HBox box = new HBox(lbl);
+            box.getStyleClass().add(styleClass);
+            box.setMaxWidth(330);
+            box.setOpacity(0);
+            if (pulseStack.getChildren().size() >= 4) {
+                pulseStack.getChildren().remove(0);
+            }
+            pulseStack.getChildren().add(box);
+            FadeTransition fin = new FadeTransition(Duration.millis(220), box);
+            fin.setToValue(1.0);
+            PauseTransition hold = new PauseTransition(Duration.millis(3100));
+            FadeTransition fout = new FadeTransition(Duration.millis(480), box);
+            fout.setToValue(0.0);
+            fout.setOnFinished(e -> pulseStack.getChildren().remove(box));
+            fin.setOnFinished(e -> hold.play());
+            hold.setOnFinished(e -> fout.play());
+            fin.play();
+        });
     }
 
     // --- Modals ---
@@ -2076,7 +2331,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Button medalBtn = new Button("Nişanlar");
         medalBtn.getStyleClass().add("toolbar-btn");
         medalBtn.setOnAction(e -> showMedalsModal());
-        card.getChildren().addAll(tribLbl, new HBox(10, menuBtn, histBtn, medalBtn));
+        Button flowEndBtn = new Button("Akış Şemasını Gör");
+        flowEndBtn.getStyleClass().add("toolbar-btn");
+        flowEndBtn.setOnAction(e -> openFlowchartMode(activeChapterId == null ? "ch1" : activeChapterId,
+                () -> showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked)));
+        card.getChildren().addAll(tribLbl, new HBox(10, menuBtn, flowEndBtn, histBtn, medalBtn));
         showModal(card, 860, 660);
     }
 
@@ -2109,6 +2368,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         for (Map.Entry<String, Label> e : chapterBadgeLabels.entrySet()) {
             String base = chapterBadgeDefaults.getOrDefault(e.getKey(), "");
             e.getValue().setText(doneSet.contains(e.getKey()) ? base + "  ✓" : base);
+        }
+        for (Map.Entry<String, Label> e : chapterDiscoveryLabels.entrySet()) {
+            e.getValue().setText(discoveryBadgeText(e.getKey()));
         }
     }
 
@@ -2168,6 +2430,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         refreshChapterBadges();
         hudPane.setVisible(false);
         atlasPane.setVisible(false);
+        if (flowchartPane != null) flowchartPane.setVisible(false);
         menuOverlay.setVisible(true);
         mapView.setIdleOrbit(true);
         mapView.resetCamera();
@@ -2175,6 +2438,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void stopActiveGame() {
+        stopTensionTimer();
         FxGameUI fx = activeFxUI;
         activeFxUI = null;
         if (fx != null) fx.abort();

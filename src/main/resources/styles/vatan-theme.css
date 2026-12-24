@@ -72,6 +72,25 @@
     -fx-border-color: #f3d98f;
 }
 
+.hud-top-bar .toolbar-btn {
+    -fx-font-size: 11px;
+    -fx-padding: 5 8.5 5 8.5;
+}
+
+.hud-top-bar .action-btn {
+    -fx-font-size: 11px;
+    -fx-padding: 5 9 5 9;
+}
+
+.hud-top-bar .era-badge {
+    -fx-font-size: 10.5px;
+    -fx-padding: 3 8 3 8;
+}
+
+.hud-top-bar .hud-title {
+    -fx-font-size: 15px;
+}
+
 .briefing-panel {
     -fx-background-color: linear-gradient(to bottom, rgba(24, 18, 13, 0.95), rgba(14, 11, 8, 0.98));
     -fx-border-color: rgba(212, 168, 67, 0.65) transparent transparent transparent;
@@ -331,4 +350,103 @@
     -fx-border-radius: 8;
     -fx-background-radius: 8;
     -fx-padding: 8 16 8 16;
+}
+
+/* v4.7 Detroit: Become Human styles */
+.choice-card-unlocked {
+    -fx-background-color: linear-gradient(to right, rgba(32, 60, 46, 0.95), rgba(34, 42, 24, 0.95));
+    -fx-border-color: #6ee7b7;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 9 14 9 14;
+    -fx-alignment: CENTER_LEFT;
+    -fx-cursor: hand;
+}
+
+.choice-card-unlocked:hover {
+    -fx-background-color: linear-gradient(to right, rgba(44, 84, 62, 0.98), rgba(50, 62, 34, 0.98));
+    -fx-border-color: #fde68a;
+}
+
+.choice-card-locked {
+    -fx-background-color: rgba(20, 19, 18, 0.68);
+    -fx-border-color: rgba(110, 108, 102, 0.32);
+    -fx-border-style: dashed;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 6 14 6 14;
+    -fx-alignment: CENTER_LEFT;
+    -fx-opacity: 0.72;
+}
+
+.pulse-good {
+    -fx-background-color: rgba(18, 52, 34, 0.94);
+    -fx-border-color: #4ade80;
+    -fx-border-width: 0 0 0 3.5;
+    -fx-background-radius: 4;
+    -fx-padding: 6 12 6 12;
+}
+
+.pulse-bad {
+    -fx-background-color: rgba(62, 20, 22, 0.94);
+    -fx-border-color: #f87171;
+    -fx-border-width: 0 0 0 3.5;
+    -fx-background-radius: 4;
+    -fx-padding: 6 12 6 12;
+}
+
+.pulse-gold {
+    -fx-background-color: rgba(60, 44, 16, 0.96);
+    -fx-border-color: #f6dc93;
+    -fx-border-width: 0 0 0 3.5;
+    -fx-background-radius: 4;
+    -fx-padding: 6 12 6 12;
+}
+
+.pulse-cyan {
+    -fx-background-color: rgba(16, 44, 62, 0.95);
+    -fx-border-color: #56c5e8;
+    -fx-border-width: 0 0 0 3.5;
+    -fx-background-radius: 4;
+    -fx-padding: 6 12 6 12;
+}
+
+.flow-node-active {
+    -fx-background-color: rgba(58, 44, 18, 0.96);
+    -fx-border-color: #f6dc93;
+    -fx-border-width: 2;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 6 10 6 10;
+    -fx-effect: dropshadow(gaussian, rgba(246, 220, 147, 0.35), 10, 0.25, 0, 0);
+}
+
+.flow-node-discovered {
+    -fx-background-color: rgba(20, 34, 48, 0.92);
+    -fx-border-color: #56c5e8;
+    -fx-border-width: 1.4;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 6 10 6 10;
+}
+
+.flow-node-ending {
+    -fx-background-color: rgba(24, 48, 38, 0.94);
+    -fx-border-color: #4ade80;
+    -fx-border-width: 1.8;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 6 10 6 10;
+}
+
+.flow-node-locked {
+    -fx-background-color: rgba(18, 22, 28, 0.80);
+    -fx-border-color: rgba(100, 116, 139, 0.45);
+    -fx-border-style: dashed;
+    -fx-border-width: 1;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 6 10 6 10;
 }

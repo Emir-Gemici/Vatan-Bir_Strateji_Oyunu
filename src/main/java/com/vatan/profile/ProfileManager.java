@@ -124,4 +124,42 @@ public class ProfileManager {
         save(p);
         return unlocked;
     }
+
+    public void recordNodeVisited(String chapterId, String nodeId) {
+        if (chapterId == null || nodeId == null || nodeId.isBlank()) return;
+        PlayerProfile p = load();
+        p.getDiscoveredNodes()
+                .computeIfAbsent(chapterId.toLowerCase(), k -> new java.util.LinkedHashSet<>())
+                .add(nodeId);
+        save(p);
+    }
+
+    public void recordChoicePicked(String chapterId, String eventId, int choiceIndexOneBased) {
+        recordNodeVisited(chapterId, eventId + "#" + choiceIndexOneBased);
+    }
+
+    public void recordEndingReached(String chapterId, String endingId) {
+        if (chapterId == null || endingId == null || endingId.isBlank()) return;
+        PlayerProfile p = load();
+        p.getDiscoveredEndings()
+                .computeIfAbsent(chapterId.toLowerCase(), k -> new java.util.LinkedHashSet<>())
+                .add(endingId);
+        save(p);
+    }
+
+    public java.util.Set<String> discoveredNodesFor(String chapterId) {
+        if (chapterId == null) return java.util.Set.of();
+        return load().getDiscoveredNodes().getOrDefault(chapterId.toLowerCase(), java.util.Set.of());
+    }
+
+    public java.util.Set<String> discoveredEndingsFor(String chapterId) {
+        if (chapterId == null) return java.util.Set.of();
+        return load().getDiscoveredEndings().getOrDefault(chapterId.toLowerCase(), java.util.Set.of());
+    }
+
+    public int discoveryPercent(String chapterId, int totalNodes) {
+        if (totalNodes <= 0) return 0;
+        int found = discoveredNodesFor(chapterId).size() + discoveredEndingsFor(chapterId).size();
+        return Math.min(100, (int) Math.round((100.0 * found) / totalNodes));
+    }
 }
