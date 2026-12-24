@@ -12,7 +12,12 @@ public enum Achievement {
     ALT_HISTORY("Kaderi Değiştiren", "Bir bölümü %45 altı tarihsel uyumla alternatif yoldan bitirdiniz."),
     MAP_COMMANDER("3D Harekât Uzmanı", "3D harita üzerinden stratejik harekât emri uyguladınız."),
     COUNCIL_LISTENER("Divan İstişarecisi", "Divan / Kurmay Heyeti ile istişare ettiniz."),
-    QUIZ_MASTER("Baş Müverrih", "Tarihî Bilgi Sınavı'nda %80 ve üzeri başarı gösterdiniz.");
+    QUIZ_MASTER("Baş Müverrih", "Tarihî Bilgi Sınavı'nda %80 ve üzeri başarı gösterdiniz."),
+    DIPLOMAT_MASTER("Masa Ustası", "Bir Diplomatik Müzakere'de Tarihî Zafer kazandınız."),
+    TRUSTED_LEADER("Gönüllerin Lideri", "Bir karakterin güvenini +60 üzerine çıkardınız."),
+    ECHO_SURVIVOR("Geçmişin Yankısı", "Bir kararınızın gecikmeli sonucuna tanık oldunuz."),
+    FLOWCHART_EXPLORER("Zaman Kâşifi", "Bir bölümün Karar Akış Şeması'nda %40+ keşfe ulaştınız."),
+    CHECKPOINT_REPLAY("Tarihi Yeniden Yazan", "Akış Şeması üzerindeki bir kayıt noktasından yeniden oynadınız.");
 
     private final String title;
     private final String description;

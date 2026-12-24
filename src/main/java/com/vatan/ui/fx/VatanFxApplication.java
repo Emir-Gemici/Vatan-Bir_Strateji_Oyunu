@@ -169,6 +169,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         skipIntroFlag = rawArgs.contains("--skip-intro") || getParameters().getNamed().containsKey("screenshot");
 
         UiSoundEffects.setSfxEnabled(profileManager.isSfxEnabled());
+        UiSoundEffects.setSfxVolume(profileManager.getSfxVolume());
+        MuzikKutusu.setMusicVolume(profileManager.getMusicVolume());
+        MuzikKutusu.setVoiceVolume(profileManager.getVoiceVolume());
         mapView = new WarMap3DView();
         String qualityParam = getParameters().getNamed().get("quality");
         GraphicsQuality initialQuality = (qualityParam != null && !qualityParam.isBlank())
@@ -188,18 +191,31 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         atlasPane = buildAtlasPane();
         atlasPane.setVisible(false);
 
-        flowchartPane = new DecisionFlowchartView(profileManager, () -> {
-            flowchartPane.setVisible(false);
-            mapView.setRenderingPaused(false);
-            if (tensionTimeline != null) tensionTimeline.play();
-            Runnable ret = pendingModalReturn;
-            if (ret != null) {
-                pendingModalReturn = null;
-                ret.run();
-            } else if (!hudPane.isVisible()) {
-                menuOverlay.setVisible(true);
-            }
-        });
+        flowchartPane = new DecisionFlowchartView(
+                profileManager,
+                () -> {
+                    flowchartPane.setVisible(false);
+                    mapView.setRenderingPaused(false);
+                    if (tensionTimeline != null) tensionTimeline.play();
+                    Runnable ret = pendingModalReturn;
+                    if (ret != null) {
+                        pendingModalReturn = null;
+                        ret.run();
+                    } else if (!hudPane.isVisible()) {
+                        menuOverlay.setVisible(true);
+                    }
+                },
+                saveManager::hasCheckpoint,
+                (chId, nodeId) -> saveManager.loadCheckpoint(chId, nodeId).ifPresent(ckpt -> {
+                    flowchartPane.setVisible(false);
+                    mapView.setRenderingPaused(false);
+                    if (profileManager.load().unlock(Achievement.CHECKPOINT_REPLAY)) {
+                        profileManager.save(profileManager.load());
+                        showToast("Nişan Kazanıldı: " + Achievement.CHECKPOINT_REPLAY.getTitle());
+                    }
+                    startChapter(chId, ckpt);
+                })
+        );
         flowchartPane.setVisible(false);
 
         menuOverlay = buildMainMenuOverlay();
@@ -351,6 +367,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String screenshotPath = getParameters().getNamed().get("screenshot");
         String autoClose = getParameters().getNamed().get("auto-close-ms");
         String perfProbePath = getParameters().getNamed().get("perf-probe");
+        if (getParameters().getRaw().contains("--show-intro")) {
+            skipIntroFlag = false;
+        }
 
         if (perfProbePath != null && !perfProbePath.isBlank()) {
             startPerfProbe(perfProbePath, stage);
@@ -365,6 +384,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     case "flowchart" -> openFlowchartMode(autoStart == null ? "ch1" : autoStart, null);
                     case "quiz" -> showQuizModal();
                     case "medals" -> showMedalsModal();
+                    case "settings" -> showSettingsModal();
+                    case "negotiation" -> {
+                        activeChapterId = autoStart == null ? "ch1" : autoStart;
+                        showNegotiationModal();
+                    }
                     default -> { }
                 }
             });
@@ -585,14 +609,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             showLoadModal();
         });
 
-        Button langBtn = new Button(UiI18n.isEnglish() ? "TR / EN" : "TR / EN");
+        Button langBtn = new Button(UiI18n.isEnglish() ? "EN → TR" : "TR → EN");
         langBtn.getStyleClass().add("toolbar-btn");
         langBtn.setOnAction(e -> {
             String next = UiI18n.isEnglish() ? "tr" : "en";
             UiI18n.setLanguage(next);
             profileManager.setLanguage(next);
-            menuSubtitleLbl.setText(UiI18n.tagline());
-            continueSaveBtn.setText(UiI18n.continueLabel());
+            StackPane rebuilt = buildMainMenuOverlay();
+            int idx = rootStack.getChildren().indexOf(menuOverlay);
+            if (idx >= 0) {
+                rootStack.getChildren().set(idx, rebuilt);
+                menuOverlay = rebuilt;
+            }
             showToast(UiI18n.t("Arayüz dili: Türkçe", "Interface language: English"));
         });
         ctaCol.getChildren().addAll(continueSaveBtn, langBtn);
@@ -1395,6 +1423,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         activeHistory.clear();
         previousStats.clear();
         commandPoints = save != null ? save.getCommandPoints() : 1;
+        negotiationUsedThisRun = false;
         historicalChoiceCount = save != null ? save.getHistoricalChoiceCount() : 0;
         historicalDecisionTotal = save != null ? save.getHistoricalDecisionTotal() : 0;
         activeVoiceAudio = "";
@@ -1525,6 +1554,26 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     String echoMsg = "GEÇMİŞİN YANKISI: " + echo.getTitle();
                     showEchoToast(echoMsg);
                     fxUI.showOutcome("Geçmişin Yankısı — " + echo.getTitle(), echo.getText());
+                    if (profileManager.load().unlock(Achievement.ECHO_SURVIVOR)) {
+                        profileManager.save(profileManager.load());
+                        showToast("Nişan Kazanıldı: " + Achievement.ECHO_SURVIVOR.getTitle());
+                    }
+                }
+
+                // Kritik dallanma noktalarında otomatik Akış Şeması Checkpoint kaydı
+                if (ev.isCriticalEvent() || i == 0 || i == 4 || i == 9 || i == 12) {
+                    SaveData ckpt = new SaveData();
+                    ckpt.setChapterId(chapterId);
+                    ckpt.setChapterTitle(def.getTitle());
+                    ckpt.setCurrentQuestionIndex(i);
+                    ckpt.setCommandPoints(commandPoints);
+                    ckpt.setHistoricalChoiceCount(historicalChoiceCount);
+                    ckpt.setHistoricalDecisionTotal(historicalDecisionTotal);
+                    synchronized (activeHistory) {
+                        ckpt.setKararGecmisi(new ArrayList<>(activeHistory));
+                    }
+                    ckpt.setScenarioState(state.copy());
+                    saveManager.saveCheckpoint(chapterId, ev.getId(), ckpt);
                 }
 
                 runNodes.add(ev.getId());
@@ -1576,6 +1625,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 activeFlags = new HashSet<>(state.getFlags());
                 if (choice.getMemoryNote() != null && !choice.getMemoryNote().isBlank()) {
                     showMemoryToast(choice.getMemoryNote());
+                }
+                for (Integer trust : state.getRelationships().values()) {
+                    if (trust >= 60 && profileManager.load().unlock(Achievement.TRUSTED_LEADER)) {
+                        profileManager.save(profileManager.load());
+                        showToast("Nişan Kazanıldı: " + Achievement.TRUSTED_LEADER.getTitle());
+                        break;
+                    }
                 }
                 emitScenarioPulses(def, state, prevVals, prevFlags, prevRoute);
                 activeHistory.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute()));
@@ -1654,6 +1710,17 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 turnRef.set(displayTurn);
                 final int idx = i;
                 activeSaveAction = () -> saveCh3Slot(ind, idx, secici.getSonSecilenIndex());
+                if (displayTurn == 11 || displayTurn == 22 || displayTurn == 55) {
+                    SaveData ckpt = new SaveData();
+                    ckpt.setChapterId("ch3");
+                    ckpt.setChapterTitle("Chapter 3: Enver Paşa");
+                    ckpt.setCurrentQuestionIndex(idx);
+                    ckpt.setLastRandomEventIndex(secici.getSonSecilenIndex());
+                    ckpt.setCommandPoints(commandPoints);
+                    synchronized (activeHistory) { ckpt.setKararGecmisi(new ArrayList<>(activeHistory)); }
+                    ckpt.setCh3State(SaveData.Ch3State.from(ind));
+                    saveManager.saveCheckpoint("ch3", "TURN:" + displayTurn, ckpt);
+                }
                 activeCheatAction = () -> Platform.runLater(() -> showCh3CheatModal(ind, turnRef.get(), storyTotal));
                 activeCh3Track = updateCh3Music(sarki, ind, i, activeCh3Track);
 
@@ -1769,6 +1836,17 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 turnRef.set(displayTurn);
                 final int idx = i;
                 activeSaveAction = () -> saveCh5Slot(ind, idx, secici.getSonSecilenIndex());
+                if (displayTurn == 3) {
+                    SaveData ckpt = new SaveData();
+                    ckpt.setChapterId("ch5");
+                    ckpt.setChapterTitle("Chapter 5: Osman Pamukoğlu");
+                    ckpt.setCurrentQuestionIndex(idx);
+                    ckpt.setLastRandomEventIndex(secici.getSonSecilenIndex());
+                    ckpt.setCommandPoints(commandPoints);
+                    synchronized (activeHistory) { ckpt.setKararGecmisi(new ArrayList<>(activeHistory)); }
+                    ckpt.setCh5State(SaveData.Ch5State.from(ind));
+                    saveManager.saveCheckpoint("ch5", "TURN:3", ckpt);
+                }
                 activeCheatAction = () -> Platform.runLater(() -> showCh5CheatModal(ind, turnRef.get(), storyTotal));
 
                 Olay<IndikatorlerCh5> olay = events.get(i);
@@ -2400,11 +2478,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
     }
 
+    private volatile boolean negotiationUsedThisRun = false;
+
     private void showSettingsModal() {
-        VBox card = new VBox(12);
-        Label h = new Label("Ayarlar — Grafik, Ses ve Performans");
+        VBox card = new VBox(10);
+        Label h = new Label(UiI18n.t("Ayarlar — Görsel, Ses, Okuma ve Destek", "Settings — Graphics, Audio, Reading & Support"));
         h.getStyleClass().add("event-title");
 
+        // 1) Görsel & Performans
+        Label sec1 = new Label(UiI18n.t("GÖRSEL & PERFORMANS", "GRAPHICS & PERFORMANCE"));
+        sec1.getStyleClass().add("chapter-card-num");
         ComboBox<GraphicsQuality> qBox = new ComboBox<>();
         qBox.getItems().addAll(GraphicsQuality.values());
         qBox.setValue(mapView.getGraphicsQuality());
@@ -2419,32 +2502,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (qBox.getValue() != null) applyGraphicsQuality(qBox.getValue());
         });
 
-        CheckBox musicCb = new CheckBox("Müzik ve Seslendirme Açık");
-        musicCb.setSelected(MuzikKutusu.isSesEtkin());
-        musicCb.setStyle("-fx-text-fill: #f5ebd7;");
-        musicCb.setOnAction(e -> {
-            MuzikKutusu.setSesEtkin(musicCb.isSelected());
-            syncAudioButtonText();
+        CheckBox reducedCb = new CheckBox(UiI18n.t("Azaltılmış Hareket / Daktilo Efektini Kapat", "Reduced Motion"));
+        reducedCb.setSelected(profileManager.isReducedMotion());
+        reducedCb.setStyle("-fx-text-fill: #f5ebd7;");
+        reducedCb.setOnAction(e -> {
+            profileManager.setReducedMotion(reducedCb.isSelected());
+            applyReadingPreferences();
         });
 
-        CheckBox sfxCb = new CheckBox("Arayüz Ses Efektleri (Mühür & Onay)");
-        sfxCb.setSelected(UiSoundEffects.isSfxEnabled());
-        sfxCb.setStyle("-fx-text-fill: #f5ebd7;");
-        sfxCb.setOnAction(e -> {
-            UiSoundEffects.setSfxEnabled(sfxCb.isSelected());
-            profileManager.setSfxEnabled(sfxCb.isSelected());
-        });
-
-        CheckBox timerCb = new CheckBox("Kriz Karar Sayacı (25 sn)");
-        timerCb.setSelected(tensionTimerEnabled);
-        timerCb.setStyle("-fx-text-fill: #f5ebd7;");
-        timerCb.setOnAction(e -> {
-            tensionTimerEnabled = timerCb.isSelected();
-            if (timerToggleBtn != null) timerToggleBtn.setText(tensionTimerEnabled ? "Süre: Açık" : "Süre: Kapalı");
-            if (!tensionTimerEnabled) stopTensionTimer();
-        });
-
-        CheckBox teleCb = new CheckBox("Canlı Performans Göstergesi (F3: FPS / Üçgen / Bellek)");
+        CheckBox teleCb = new CheckBox(UiI18n.t("Canlı Performans Göstergesi (F3: FPS / Üçgen / Bellek)", "Live Telemetry Overlay (F3)"));
         teleCb.setSelected(telemetryLabel != null && telemetryLabel.isVisible());
         teleCb.setStyle("-fx-text-fill: #f5ebd7;");
         teleCb.setOnAction(e -> {
@@ -2453,15 +2519,202 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             }
         });
 
-        Label keys = new Label("Klavye: WASD / Ok Tuşları (Kaydır) • +/- (Yakınlaştır) • R (Kamera Sıfırla) • F (Cephe Odak) • F3 (Telemetri) • F10 (Ayarlar)");
-        keys.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 11px;");
-        keys.setWrapText(true);
+        // 2) Bağımsız Ses Mikseri
+        Label sec2 = new Label(UiI18n.t("SES MİKSERİ", "AUDIO MIXER"));
+        sec2.getStyleClass().add("chapter-card-num");
+        CheckBox masterCb = new CheckBox(UiI18n.t("Tüm Sesler Açık", "Master Audio Enabled"));
+        masterCb.setSelected(MuzikKutusu.isSesEtkin());
+        masterCb.setStyle("-fx-text-fill: #f5ebd7;");
+        masterCb.setOnAction(e -> {
+            MuzikKutusu.setSesEtkin(masterCb.isSelected());
+            syncAudioButtonText();
+        });
 
-        Button close = new Button("Tamam");
+        Slider musicSlider = makeVolumeSlider(profileManager.getMusicVolume(), v -> {
+            MuzikKutusu.setMusicVolume(v);
+            profileManager.setMusicVolume(v);
+        });
+        Slider voiceSlider = makeVolumeSlider(profileManager.getVoiceVolume(), v -> {
+            MuzikKutusu.setVoiceVolume(v);
+            profileManager.setVoiceVolume(v);
+        });
+        Slider sfxSlider = makeVolumeSlider(profileManager.getSfxVolume(), v -> {
+            UiSoundEffects.setSfxVolume(v);
+            profileManager.setSfxVolume(v);
+        });
+
+        // 3) Okuma & Erişilebilirlik
+        Label sec3 = new Label(UiI18n.t("OKUMA & ERİŞİLEBİLİRLİK", "READING & ACCESSIBILITY"));
+        sec3.getStyleClass().add("chapter-card-num");
+        ComboBox<String> speedBox = new ComboBox<>();
+        speedBox.getItems().addAll("INSTANT", "FAST", "NORMAL", "CINEMATIC");
+        speedBox.setValue(profileManager.getTextSpeed());
+        speedBox.setOnAction(e -> {
+            if (speedBox.getValue() != null) {
+                profileManager.setTextSpeed(speedBox.getValue());
+                applyReadingPreferences();
+            }
+        });
+        ComboBox<Integer> fontBox = new ComboBox<>();
+        fontBox.getItems().addAll(-2, 0, 2, 4);
+        fontBox.setValue(profileManager.getFontSizeOffset());
+        fontBox.setOnAction(e -> {
+            if (fontBox.getValue() != null) {
+                profileManager.setFontSizeOffset(fontBox.getValue());
+                applyReadingPreferences();
+            }
+        });
+        CheckBox subCb = new CheckBox(UiI18n.t("Seslendirme Altyazı Şeridi", "Voiceover Subtitles"));
+        subCb.setSelected(profileManager.isSubtitlesEnabled());
+        subCb.setStyle("-fx-text-fill: #f5ebd7;");
+        subCb.setOnAction(e -> profileManager.setSubtitlesEnabled(subCb.isSelected()));
+
+        CheckBox timerCb = new CheckBox(UiI18n.t("Kriz Karar Sayacı (25 sn)", "Crisis Timer (25s)"));
+        timerCb.setSelected(tensionTimerEnabled);
+        timerCb.setStyle("-fx-text-fill: #f5ebd7;");
+        timerCb.setOnAction(e -> {
+            tensionTimerEnabled = timerCb.isSelected();
+            if (!tensionTimerEnabled) stopTensionTimer();
+        });
+
+        // 4) Destek & Rehber
+        HBox supportRow = new HBox(10);
+        Button replayTut = new Button(UiI18n.t("Rehberi Yeniden Göster", "Replay Tutorial"));
+        replayTut.getStyleClass().add("toolbar-btn");
+        replayTut.setOnAction(e -> {
+            profileManager.setTutorialCompleted(false);
+            closeModal();
+            showTutorialStep(0);
+        });
+        Button feedbackBtn = new Button(UiI18n.t("Tanı / Geri Bildirim Raporu Kaydet", "Export Feedback Report"));
+        feedbackBtn.getStyleClass().add("toolbar-btn");
+        feedbackBtn.setOnAction(e -> {
+            try {
+                List<KararKaydi> snapHist;
+                synchronized (activeHistory) { snapHist = new ArrayList<>(activeHistory); }
+                java.nio.file.Path out = FeedbackReporter.writeReport(
+                        mapView.getPipelineName(), mapView.getGraphicsQuality().name(),
+                        activeChapterId, lastSnapshot == null ? 0 : lastSnapshot.turn(),
+                        snapHist, "Oyun içi Ayarlar üzerinden oluşturuldu.");
+                showToast("Rapor kaydedildi: " + out.getFileName());
+            } catch (Exception ex) {
+                onError("Rapor yazılamadı: " + ex.getMessage());
+            }
+        });
+        supportRow.getChildren().addAll(replayTut, feedbackBtn);
+
+        Button close = new Button(UiI18n.t("Tamam", "Done"));
         close.getStyleClass().add("continue-btn");
         close.setOnAction(e -> closeModal());
-        card.getChildren().addAll(h, labeledRow("3D Grafik Kalitesi:", qBox), musicCb, sfxCb, timerCb, teleCb, new Separator(), keys, close);
-        showModal(card, 620, 440);
+
+        card.getChildren().addAll(h,
+                sec1, labeledRow(UiI18n.t("3D Grafik Kalitesi:", "3D Quality:"), qBox), reducedCb, teleCb,
+                new Separator(),
+                sec2, masterCb,
+                labeledRow(UiI18n.t("Müzik Seviyesi:", "Music Volume:"), musicSlider),
+                labeledRow(UiI18n.t("Seslendirme:", "Voice Volume:"), voiceSlider),
+                labeledRow(UiI18n.t("Arayüz Efektleri:", "SFX Volume:"), sfxSlider),
+                new Separator(),
+                sec3,
+                labeledRow(UiI18n.t("Metin Hızı:", "Text Speed:"), speedBox),
+                labeledRow(UiI18n.t("Yazı Boyutu Farkı:", "Font Offset:"), fontBox),
+                subCb, timerCb,
+                new Separator(), supportRow, close);
+        ScrollPane sp = new ScrollPane(card);
+        sp.setFitToWidth(true);
+        sp.getStyleClass().add("transparent-scroll");
+        VBox wrap = new VBox(sp);
+        VBox.setVgrow(sp, Priority.ALWAYS);
+        showModal(wrap, 680, 610);
+    }
+
+    private Slider makeVolumeSlider(double initial, java.util.function.DoubleConsumer onChange) {
+        Slider s = new Slider(0.0, 1.0, initial);
+        s.setPrefWidth(260);
+        s.valueProperty().addListener((obs, o, n) -> onChange.accept(n.doubleValue()));
+        return s;
+    }
+
+    private void showNegotiationModal() {
+        String chId = activeChapterId == null ? "ch1" : activeChapterId;
+        DiplomaticNegotiationEngine.Session session = DiplomaticNegotiationEngine.startSession(chId);
+        renderNegotiationStep(session);
+    }
+
+    private void renderNegotiationStep(DiplomaticNegotiationEngine.Session session) {
+        VBox card = new VBox(12);
+        Label badge = new Label("MÜZAKERE MASASI  •  " + session.getDef().counterpartName());
+        badge.getStyleClass().add("era-badge");
+        Label title = new Label(session.getDef().title());
+        title.getStyleClass().add("event-title");
+
+        ProgressBar levBar = new ProgressBar(session.getLeverage() / 100.0);
+        levBar.setPrefWidth(200);
+        levBar.setStyle("-fx-accent: #4ade80;");
+        ProgressBar tenBar = new ProgressBar(session.getTension() / 100.0);
+        tenBar.setPrefWidth(200);
+        tenBar.setStyle("-fx-accent: #f87171;");
+        HBox meters = new HBox(20,
+                new VBox(2, new Label("Koz / Üstünlük: " + session.getLeverage() + "/100"), levBar),
+                new VBox(2, new Label("Gerilim: " + session.getTension() + "/100"), tenBar));
+        meters.setStyle("-fx-text-fill: #f5ebd7; -fx-font-size: 11px;");
+
+        card.getChildren().addAll(badge, title, meters);
+
+        if (session.isFinished()) {
+            DiplomaticNegotiationEngine.Outcome out = session.getOutcome();
+            Label resTitle = new Label(out.getTitle());
+            resTitle.getStyleClass().add("event-title");
+            resTitle.setTextFill(Color.web(out == DiplomaticNegotiationEngine.Outcome.TRIUMPH ? "#4ade80"
+                    : (out == DiplomaticNegotiationEngine.Outcome.COMPROMISE ? "#f6dc93" : "#f87171")));
+            Label resBody = new Label(out.getSummary() + "\n\n" + session.getLastFeedback());
+            resBody.getStyleClass().add("event-text");
+            resBody.setWrapText(true);
+            negotiationUsedThisRun = true;
+            if (out == DiplomaticNegotiationEngine.Outcome.TRIUMPH) {
+                if (commandPoints < 2) { commandPoints++; syncCommandButton(); }
+                if (profileManager.load().unlock(Achievement.DIPLOMAT_MASTER)) {
+                    profileManager.save(profileManager.load());
+                    showToast("Nişan Kazanıldı: " + Achievement.DIPLOMAT_MASTER.getTitle());
+                }
+            }
+            UiSoundEffects.playEndingChord(out != DiplomaticNegotiationEngine.Outcome.BREAKDOWN);
+            Button done = new Button("Masadan Kalk");
+            done.getStyleClass().add("continue-btn");
+            done.setOnAction(e -> closeModal());
+            card.getChildren().addAll(new Separator(), resTitle, resBody, done);
+            showModal(card, 680, 440);
+            return;
+        }
+
+        DiplomaticNegotiationEngine.RoundDef r = session.currentRound();
+        Label roundHdr = new Label(r.title());
+        roundHdr.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 13.5px; -fx-font-weight: bold;");
+        Label line = new Label(r.counterpartLine());
+        line.getStyleClass().add("event-text");
+        line.setWrapText(true);
+        Label fb = new Label(session.getLastFeedback());
+        fb.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 11px; -fx-font-style: italic;");
+        fb.setWrapText(true);
+        card.getChildren().addAll(new Separator(), roundHdr, line, fb);
+
+        for (DiplomaticNegotiationEngine.Stance st : DiplomaticNegotiationEngine.Stance.values()) {
+            Button b = new Button(st.getLabel() + "  —  " + st.getDescription());
+            b.getStyleClass().add("choice-card");
+            b.setMaxWidth(Double.MAX_VALUE);
+            b.setWrapText(true);
+            b.setOnAction(e -> {
+                UiSoundEffects.playDecisionConfirm();
+                session.playStance(st);
+                renderNegotiationStep(session);
+            });
+            card.getChildren().add(b);
+        }
+        Button cancel = new Button("Vazgeç");
+        cancel.getStyleClass().add("toolbar-btn");
+        cancel.setOnAction(e -> closeModal());
+        card.getChildren().add(cancel);
+        showModal(card, 700, 480);
     }
 
     private void showCommandModal() {
@@ -2572,7 +2825,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Button close = new Button("İstişareyi Kapat");
         close.getStyleClass().add("continue-btn");
         close.setOnAction(e -> closeModal());
-        card.getChildren().add(close);
+        Button negBtn = new Button("Diplomatik Müzakere Masası");
+        negBtn.getStyleClass().add("action-btn");
+        negBtn.setDisable(negotiationUsedThisRun);
+        negBtn.setOnAction(e -> { closeModal(); showNegotiationModal(); });
+        card.getChildren().add(new HBox(10, negBtn, close));
         showModal(card, 740, 560);
     }
 

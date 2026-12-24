@@ -15,6 +15,7 @@ import java.util.concurrent.Executors;
 public final class UiSoundEffects {
     private static final float SAMPLE_RATE = 44100.0f;
     private static volatile boolean sfxEnabled = true;
+    private static volatile double sfxVolume = 0.80;
     private static final ExecutorService SFX_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "vatan-sfx-worker");
         t.setDaemon(true);
@@ -30,6 +31,15 @@ public final class UiSoundEffects {
 
     public static boolean isSfxEnabled() {
         return sfxEnabled;
+    }
+
+    public static void setSfxVolume(double volume) {
+        if (Double.isNaN(volume) || Double.isInfinite(volume)) return;
+        sfxVolume = Math.max(0.0, Math.min(1.0, volume));
+    }
+
+    public static double getSfxVolume() {
+        return sfxVolume;
     }
 
     public static void shutdown() {
@@ -50,7 +60,8 @@ public final class UiSoundEffects {
     }
 
     private static void playAsync(double[] freqs, int[] durationsMs, double volume) {
-        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
+        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled || sfxVolume <= 0.001) return;
+        double scaled = volume * sfxVolume;
         SFX_EXECUTOR.submit(() -> {
             if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
             try {
@@ -63,7 +74,7 @@ public final class UiSoundEffects {
                         byte[] buf = new byte[samples * 2];
                         for (int i = 0; i < samples; i++) {
                             double env = Math.sin(Math.PI * i / samples);
-                            double val = Math.sin(2.0 * Math.PI * freqs[idx] * i / SAMPLE_RATE) * env * volume;
+                            double val = Math.sin(2.0 * Math.PI * freqs[idx] * i / SAMPLE_RATE) * env * scaled;
                             short s = (short) (val * Short.MAX_VALUE);
                             buf[i * 2] = (byte) (s & 0xFF);
                             buf[i * 2 + 1] = (byte) ((s >> 8) & 0xFF);
@@ -78,7 +89,8 @@ public final class UiSoundEffects {
     }
 
     private static void playChordAsync(double[] freqs, int durationMs, double volume) {
-        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
+        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled || sfxVolume <= 0.001) return;
+        double scaled = volume * sfxVolume;
         SFX_EXECUTOR.submit(() -> {
             if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
             try {
@@ -94,7 +106,7 @@ public final class UiSoundEffects {
                         for (double f : freqs) {
                             sum += Math.sin(2.0 * Math.PI * f * i / SAMPLE_RATE);
                         }
-                        short s = (short) ((sum / freqs.length) * env * volume * Short.MAX_VALUE);
+                        short s = (short) ((sum / freqs.length) * env * scaled * Short.MAX_VALUE);
                         buf[i * 2] = (byte) (s & 0xFF);
                         buf[i * 2 + 1] = (byte) ((s >> 8) & 0xFF);
                     }

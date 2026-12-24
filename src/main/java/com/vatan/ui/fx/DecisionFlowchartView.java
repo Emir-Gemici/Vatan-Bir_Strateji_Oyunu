@@ -31,6 +31,8 @@ public class DecisionFlowchartView extends BorderPane {
 
     private final ProfileManager profileManager;
     private final Runnable onClose;
+    private final java.util.function.BiPredicate<String, String> hasCheckpoint;
+    private final java.util.function.BiConsumer<String, String> onReplayCheckpoint;
     private final Label titleLbl = new Label();
     private final Label progressLbl = new Label();
     private final ProgressBar progressBar = new ProgressBar(0);
@@ -40,12 +42,23 @@ public class DecisionFlowchartView extends BorderPane {
     private final Label inspectorTitle = new Label("Düğüm İnceleyici");
     private final Label inspectorBody = new Label("Ayrıntıları görmek için şemadaki herhangi bir düğüme tıklayın.");
     private final Label inspectorBadge = new Label("DETAY");
+    private final Button replayCheckpointBtn = new Button("Bu Karardan Yeniden Oyna");
+    private String inspectedNodeId;
     private String activeChapterId = "ch1";
     private Map<String, Set<String>> runNodesByChapter = Map.of();
 
     public DecisionFlowchartView(ProfileManager profileManager, Runnable onClose) {
+        this(profileManager, onClose, (ch, node) -> false, null);
+    }
+
+    public DecisionFlowchartView(ProfileManager profileManager,
+                                 Runnable onClose,
+                                 java.util.function.BiPredicate<String, String> hasCheckpoint,
+                                 java.util.function.BiConsumer<String, String> onReplayCheckpoint) {
         this.profileManager = profileManager;
         this.onClose = onClose;
+        this.hasCheckpoint = hasCheckpoint == null ? (ch, node) -> false : hasCheckpoint;
+        this.onReplayCheckpoint = onReplayCheckpoint;
         getStyleClass().add("modal-card");
         setStyle("-fx-background-color: rgba(10, 12, 16, 0.98); -fx-padding: 0;");
 
@@ -105,7 +118,17 @@ public class DecisionFlowchartView extends BorderPane {
         inspectorScroll.setFitToWidth(true);
         inspectorScroll.getStyleClass().add("transparent-scroll");
         VBox.setVgrow(inspectorScroll, Priority.ALWAYS);
-        inspectorPane.getChildren().addAll(inspectorBadge, inspectorTitle, new Separator(), inspectorScroll);
+        replayCheckpointBtn.getStyleClass().add("continue-btn");
+        replayCheckpointBtn.setMaxWidth(Double.MAX_VALUE);
+        replayCheckpointBtn.setVisible(false);
+        replayCheckpointBtn.setManaged(false);
+        replayCheckpointBtn.setOnAction(e -> {
+            if (this.onReplayCheckpoint != null && inspectedNodeId != null) {
+                UiSoundEffects.playDecisionConfirm();
+                this.onReplayCheckpoint.accept(activeChapterId, inspectedNodeId);
+            }
+        });
+        inspectorPane.getChildren().addAll(inspectorBadge, inspectorTitle, new Separator(), inspectorScroll, replayCheckpointBtn);
         setRight(inspectorPane);
 
         // Bottom Legend
@@ -245,8 +268,12 @@ public class DecisionFlowchartView extends BorderPane {
 
     private void inspectNode(FlowchartModel.FlowNode n) {
         if (n == null) return;
+        this.inspectedNodeId = n.id();
         inspectorBadge.setText(n.visitedThisRun() ? "BU OTURUM" : (n.discovered() ? "KEŞFEDİLDİ" : "KİLİTLİ (?)"));
         inspectorTitle.setText(n.label());
         inspectorBody.setText(FlowchartModel.describeNode(activeChapterId, n));
+        boolean canReplay = onReplayCheckpoint != null && n.discovered() && hasCheckpoint.test(activeChapterId, n.id());
+        replayCheckpointBtn.setVisible(canReplay);
+        replayCheckpointBtn.setManaged(canReplay);
     }
 }

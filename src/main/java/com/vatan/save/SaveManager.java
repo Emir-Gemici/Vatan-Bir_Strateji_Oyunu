@@ -97,6 +97,60 @@ public class SaveManager {
         }
     }
 
+    public Path checkpointPath(String chapterId, String nodeId) {
+        Path base = saveDir.getParent() == null ? saveDir.resolve("checkpoints") : saveDir.getParent().resolve("checkpoints");
+        String safeCh = sanitizeSlotName(chapterId).toLowerCase(Locale.ROOT);
+        String safeNode = sanitizeSlotName(nodeId);
+        return base.resolve(safeCh).resolve(safeNode + ".json");
+    }
+
+    public boolean hasCheckpoint(String chapterId, String nodeId) {
+        try {
+            return Files.exists(checkpointPath(chapterId, nodeId));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    public void saveCheckpoint(String chapterId, String nodeId, SaveData veri) {
+        if (veri == null) return;
+        Path hedef = checkpointPath(chapterId, nodeId);
+        Path dir = hedef.getParent();
+        Path gecici = null;
+        try {
+            if (dir != null) Files.createDirectories(dir);
+            veri.stampNow();
+            gecici = Files.createTempFile(dir == null ? Path.of(".") : dir, "ckpt.", ".tmp");
+            mapper.writeValue(gecici.toFile(), veri);
+            try {
+                Files.move(gecici, hedef, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(gecici, hedef, StandardCopyOption.REPLACE_EXISTING);
+            }
+            gecici = null;
+        } catch (IOException ex) {
+            System.err.println("Checkpoint kaydedilemedi (" + chapterId + "/" + nodeId + "): " + ex.getMessage());
+        } finally {
+            if (gecici != null) {
+                try { Files.deleteIfExists(gecici); } catch (IOException ignored) { }
+            }
+        }
+    }
+
+    public Optional<SaveData> loadCheckpoint(String chapterId, String nodeId) {
+        Path dosya = checkpointPath(chapterId, nodeId);
+        if (!Files.exists(dosya)) return Optional.empty();
+        try {
+            SaveData veri = mapper.readValue(dosya.toFile(), SaveData.class);
+            if (veri == null || veri.getChapterId() == null || veri.getChapterId().isBlank()) {
+                return Optional.empty();
+            }
+            return Optional.of(veri);
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
     public List<SlotOzeti> slotlariListele() {
         List<SlotOzeti> ozetler = new ArrayList<>();
         if (!Files.exists(saveDir)) {
