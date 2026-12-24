@@ -61,7 +61,7 @@ public final class EraWorldBuilder {
     }
 
     public static float worldZFromNz(double nz) {
-        return (float) (-nz * (MAP_D * 0.5));
+        return (float) (nz * (MAP_D * 0.5));
     }
 
     public static double nxFromWorldX(float wx) {
@@ -69,7 +69,7 @@ public final class EraWorldBuilder {
     }
 
     public static double nzFromWorldZ(float wz) {
-        return -wz / (MAP_D * 0.5);
+        return wz / (MAP_D * 0.5);
     }
 
     private static float sampleWorldY(TerrainGrid grid, WarMapLayout.MapProfile profile, float wx, float wz, float fallbackY) {
@@ -491,6 +491,14 @@ public final class EraWorldBuilder {
             double nz = (rnd.nextDouble() * 1.86) - 0.93;
             double h = grid.sampleHeightNormalized(nx, nz);
             if (h < minH || h > maxTreeH) continue;
+            int rows = grid.getRows(), cols = grid.getCols();
+            int gr = Math.max(0, Math.min(rows - 1, (int) Math.round((nz + 1.0) * 0.5 * (rows - 1))));
+            int gc = Math.max(0, Math.min(cols - 1, (int) Math.round((nx + 1.0) * 0.5 * (cols - 1))));
+            if (!grid.isLand(gr, gc)
+                    || !grid.isLand(Math.max(0, gr - 1), gc) || !grid.isLand(Math.min(rows - 1, gr + 1), gc)
+                    || !grid.isLand(gr, Math.max(0, gc - 1)) || !grid.isLand(gr, Math.min(cols - 1, gc + 1))) {
+                continue;
+            }
             float wx = worldXFromNx(nx);
             float wz = worldZFromNz(nz);
             boolean tooClose = false;

@@ -376,7 +376,7 @@ public class WarMap3DView extends StackPane {
         float sz = EraWorldBuilder.MAP_D / (float) MAP_DEPTH;
         float px = (float) camPivot.getX() * sx;
         float py = (float) (-camPivot.getY() * 0.14);
-        float pz = (float) camPivot.getZ() * sz;
+        float pz = (float) (-camPivot.getZ() * sz);
         float dist = (float) Math.max(22.0, Math.min(180.0, Math.abs(camDistance.getZ()) * 0.105));
         glBackend.setCamera(px, Math.max(0f, py), pz, (float) camYaw.getAngle(), (float) camPitch.getAngle(), dist);
     }

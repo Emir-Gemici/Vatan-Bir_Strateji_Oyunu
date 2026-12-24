@@ -1,8 +1,11 @@
 package com.vatan.graphics;
 
 import com.vatan.gpu.GpuAdapterInfo;
+import com.vatan.ui.model.DigitalTwinTerrainLoader;
 import com.vatan.ui.model.GraphicsQuality;
 import com.vatan.ui.model.GraphicsSettings;
+import com.vatan.ui.model.TerrainGrid;
+import com.vatan.ui.model.WarMapLayout;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -88,5 +91,31 @@ class GraphicsEngineCoreTest {
         String h3 = ShaderProgramCache.hashSources("pbr", "vs2", "fs1", "RTX 5080");
         assertEquals(h1, h2);
         assertNotEquals(h1, h3);
+    }
+
+    @Test
+    void worldZMatchesNorthUpTerrainGridAndForestNeverSpawnsInSea() {
+        assertEquals(-EraWorldBuilder.MAP_D * 0.5f, EraWorldBuilder.worldZFromNz(-1.0), 1e-4f);
+        assertEquals(EraWorldBuilder.MAP_D * 0.5f, EraWorldBuilder.worldZFromNz(1.0), 1e-4f);
+        assertEquals(-0.42, EraWorldBuilder.nzFromWorldZ(EraWorldBuilder.worldZFromNz(-0.42)), 1e-4);
+
+        TerrainGrid grid = DigitalTwinTerrainLoader.load(WarMapLayout.MapProfile.OTTOMAN_GRAND);
+        assertNotNull(grid, "ottoman_dem.bin.gz kaynak dosyasi yuklenebilmeli");
+
+        float[] trees = EraWorldBuilder.buildForestInstances("ch1", WarMapLayout.MapProfile.OTTOMAN_GRAND, grid, 800);
+        int placed = trees.length / 4;
+        assertTrue(placed >= 500, "En az 500 agac kara uzerine yerlesmeli; yerlesen=" + placed);
+
+        int rows = grid.getRows();
+        int cols = grid.getCols();
+        for (int i = 0; i < placed; i++) {
+            float wx = trees[i * 4];
+            float wz = trees[i * 4 + 2];
+            double nx = EraWorldBuilder.nxFromWorldX(wx);
+            double nz = EraWorldBuilder.nzFromWorldZ(wz);
+            int gr = Math.max(0, Math.min(rows - 1, (int) Math.round((nz + 1.0) * 0.5 * (rows - 1))));
+            int gc = Math.max(0, Math.min(cols - 1, (int) Math.round((nx + 1.0) * 0.5 * (cols - 1))));
+            assertTrue(grid.isLand(gr, gc), "Agac deniz hucresine yerlestirilemez: wx=" + wx + ", wz=" + wz + ", r=" + gr + ", c=" + gc);
+        }
     }
 }
