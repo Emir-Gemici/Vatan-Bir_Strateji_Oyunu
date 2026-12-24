@@ -746,7 +746,7 @@ public class WarMap3DView extends StackPane {
     private void buildParticles() {
         Random rnd = new Random(1923L);
         for (int i = 0; i < 40; i++) {
-            Sphere s = new Sphere(1.4 + rnd.nextDouble() * 1.6);
+            Sphere s = new Sphere(0.55 + rnd.nextDouble() * 0.65);
             s.setMaterial(particleMaterial);
             double x = (rnd.nextDouble() - 0.5) * MAP_WIDTH;
             double z = (rnd.nextDouble() - 0.5) * MAP_DEPTH;
@@ -766,11 +766,11 @@ public class WarMap3DView extends StackPane {
         crisisLight.setColor(Color.web("#ff3b30").interpolate(Color.web(theme.getAccentHex()), 1.0 - c * 0.78));
 
         Color particleColor = "WINTER".equals(seasonOverride)
-                ? Color.web("#eaf6ff", 0.80)
+                ? Color.web("#eaf6ff", 0.72)
                 : switch (theme.getParticleKind()) {
-                    case GOLD_DUST -> Color.web("#f5d77f", 0.68);
-                    case EMBERS -> Color.web("#ff7a33", 0.80);
-                    case SNOW -> Color.web("#eaf6ff", 0.76);
+                    case GOLD_DUST -> Color.web("#f5d77f", 0.55);
+                    case EMBERS -> Color.web("#ff7a33", 0.68);
+                    case SNOW -> Color.web("#eaf6ff", 0.72);
                 };
         particleMaterial.setDiffuseColor(particleColor);
     }

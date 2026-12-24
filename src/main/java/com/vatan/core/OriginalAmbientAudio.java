@@ -1,0 +1,168 @@
+package com.vatan.core;
+
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.SourceDataLine;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * %100 özgün, harici örnek içermeyen, ticari ve yayıncı (YouTube/Twitch/Steam) dostu
+ * prosedürel dönem atmosfer müziği sentezleyicisi (16-bit 44.1 kHz PCM).
+ */
+public final class OriginalAmbientAudio {
+    private static final float SAMPLE_RATE = 44100.0f;
+    private static final int CHUNK_SAMPLES = 2048;
+
+    private static final AtomicInteger SESSION_GEN = new AtomicInteger(0);
+    private static volatile String activeChapter = null;
+    private static volatile boolean running = false;
+    private static Thread workerThread = null;
+
+    private OriginalAmbientAudio() {
+    }
+
+    /**
+     * Verilen bölüm ve zaman (saniye) için [-1.0, 1.0] aralığında tekil PCM örneği üretir.
+     * Ses donanımı gerektirmeden test edilebilir.
+     */
+    public static double synthesizeSample(String chapterId, double tSec) {
+        String ch = chapterId == null ? "menu" : chapterId.trim().toLowerCase(Locale.ROOT);
+        double slowLfo = 0.5 + 0.5 * Math.sin(2.0 * Math.PI * 0.08 * tSec);
+        double breath = 0.65 + 0.35 * Math.sin(2.0 * Math.PI * 0.17 * tSec + 0.7);
+        double raw;
+
+        switch (ch) {
+            case "ch1" -> {
+                // 16. yy sıcak makam drone (Re - La - Fa# hafif tanbur/ney harmonisi)
+                double f1 = 146.83;
+                double f2 = 220.00;
+                double f3 = 293.66 * (1.0 + 0.0018 * Math.sin(2.0 * Math.PI * 0.25 * tSec));
+                double ney = Math.sin(2.0 * Math.PI * (329.63 + 1.2 * Math.sin(2.0 * Math.PI * 4.5 * tSec)) * tSec) * (0.12 + 0.10 * slowLfo);
+                raw = 0.36 * Math.sin(2.0 * Math.PI * f1 * tSec)
+                        + 0.26 * Math.sin(2.0 * Math.PI * f2 * tSec) * breath
+                        + 0.14 * Math.sin(2.0 * Math.PI * f3 * tSec)
+                        + ney;
+            }
+            case "ch2" -> {
+                // 19. yy sonu Yıldız gece oda müziği (Do# - Sol# - Mi yavaş yaylı hissiyatı)
+                double pad1 = Math.sin(2.0 * Math.PI * 138.59 * tSec) * 0.32;
+                double pad2 = Math.sin(2.0 * Math.PI * 207.65 * tSec) * (0.24 * breath);
+                double minor = Math.sin(2.0 * Math.PI * 164.81 * tSec) * (0.18 * (0.4 + 0.6 * slowLfo));
+                double tick = Math.exp(-Math.pow((tSec % 2.0) * 18.0, 2.0)) * Math.sin(2.0 * Math.PI * 520.0 * tSec) * 0.04;
+                raw = pad1 + pad2 + minor + tick;
+            }
+            case "ch3" -> {
+                // 1914–1918 Harbiye düşük nabızlı davul & koyu bakır tonu
+                double beatPhase = tSec % 1.6;
+                double drum = Math.exp(-beatPhase * 9.5) * Math.sin(2.0 * Math.PI * (52.0 - 18.0 * Math.min(1.0, beatPhase * 4.0)) * tSec) * 0.38;
+                double brass = (Math.sin(2.0 * Math.PI * 98.0 * tSec) + 0.35 * Math.sin(2.0 * Math.PI * 146.83 * tSec)) * (0.22 + 0.10 * slowLfo);
+                double fifth = Math.sin(2.0 * Math.PI * 196.0 * tSec) * 0.08 * breath;
+                raw = drum + brass + fifth;
+            }
+            case "ch4" -> {
+                // 1919–1921 Doğu Anadolu yüksek yayla rüzgârı & yanık yaylı drone
+                double wind = pseudoNoise(tSec * 210.0) * (0.10 + 0.10 * slowLfo);
+                double lowStr = Math.sin(2.0 * Math.PI * 123.47 * tSec) * 0.32
+                        + Math.sin(2.0 * Math.PI * 185.00 * tSec) * 0.22 * breath;
+                double high = Math.sin(2.0 * Math.PI * 246.94 * tSec) * 0.12 * slowLfo;
+                raw = wind + lowStr + high;
+            }
+            case "ch5" -> {
+                // 1993–1995 soğuk alpine rüzgâr & alçak taktiksel uğultu
+                double alpineWind = pseudoNoise(tSec * 330.0) * (0.14 + 0.12 * slowLfo);
+                double sub = Math.sin(2.0 * Math.PI * 65.41 * tSec) * 0.30;
+                double hum = Math.sin(2.0 * Math.PI * 110.0 * tSec + 0.4 * Math.sin(2.0 * Math.PI * 0.13 * tSec)) * 0.18;
+                double ping = Math.exp(-((tSec % 4.0) * 6.0)) * Math.sin(2.0 * Math.PI * 660.0 * tSec) * 0.03;
+                raw = alpineWind + sub + hum + ping;
+            }
+            default -> {
+                // Ana menü — asil, dingin tarihî salon drone (La - Mi - Do)
+                raw = 0.32 * Math.sin(2.0 * Math.PI * 110.0 * tSec)
+                        + 0.24 * Math.sin(2.0 * Math.PI * 164.81 * tSec) * breath
+                        + 0.14 * Math.sin(2.0 * Math.PI * 220.0 * tSec) * (0.6 + 0.4 * slowLfo)
+                        + 0.08 * Math.sin(2.0 * Math.PI * 261.63 * tSec) * slowLfo;
+            }
+        }
+        return Math.max(-1.0, Math.min(1.0, raw * 0.55));
+    }
+
+    private static double pseudoNoise(double x) {
+        // Deterministik, ucuz, bant-sınırlı benzeri rüzgâr dokusu (alloc yok)
+        return 0.5 * Math.sin(x * 0.73) + 0.3 * Math.sin(x * 1.91 + 1.3) + 0.2 * Math.sin(x * 3.17 + 2.1);
+    }
+
+    public static synchronized void start(String chapterId) {
+        String normalized = (chapterId == null || chapterId.isBlank()) ? "menu" : chapterId.trim().toLowerCase(Locale.ROOT);
+        if (running && normalized.equals(activeChapter)) {
+            return;
+        }
+        activeChapter = normalized;
+        int myGen = SESSION_GEN.incrementAndGet();
+        running = true;
+
+        Thread prev = workerThread;
+        if (prev != null && prev.isAlive()) {
+            prev.interrupt();
+        }
+        Thread t = new Thread(() -> runLoop(myGen, normalized), "vatan-original-ambient-" + myGen);
+        t.setDaemon(true);
+        workerThread = t;
+        t.start();
+    }
+
+    public static synchronized void stop() {
+        SESSION_GEN.incrementAndGet();
+        running = false;
+        activeChapter = null;
+        if (workerThread != null) {
+            workerThread.interrupt();
+            workerThread = null;
+        }
+    }
+
+    public static void shutdown() {
+        stop();
+    }
+
+    public static boolean isRunning() {
+        return running;
+    }
+
+    private static void runLoop(int myGen, String chapterId) {
+        AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
+        SourceDataLine line = null;
+        try {
+            line = AudioSystem.getSourceDataLine(fmt);
+            line.open(fmt, CHUNK_SAMPLES * 4);
+            line.start();
+            byte[] buf = new byte[CHUNK_SAMPLES * 2];
+            long sampleIndex = 0;
+            double fadeIn = 0.0;
+            while (running && SESSION_GEN.get() == myGen && !Thread.currentThread().isInterrupted()) {
+                double vol = (MuzikKutusu.isSesEtkin() ? MuzikKutusu.getMusicVolume() : 0.0) * 0.28;
+                for (int i = 0; i < CHUNK_SAMPLES; i++) {
+                    if (fadeIn < 1.0) fadeIn = Math.min(1.0, fadeIn + 0.00004);
+                    double tSec = sampleIndex++ / (double) SAMPLE_RATE;
+                    double s = vol <= 0.0001 ? 0.0 : synthesizeSample(chapterId, tSec) * vol * fadeIn;
+                    short pcm = (short) (Math.max(-1.0, Math.min(1.0, s)) * Short.MAX_VALUE);
+                    buf[i * 2] = (byte) (pcm & 0xFF);
+                    buf[i * 2 + 1] = (byte) ((pcm >> 8) & 0xFF);
+                }
+                line.write(buf, 0, buf.length);
+            }
+        } catch (LineUnavailableException | IllegalArgumentException | SecurityException ignored) {
+            // Başsız (headless) veya ses donanımsız ortamda sessizce kapan
+        } finally {
+            if (line != null) {
+                try {
+                    line.stop();
+                    line.flush();
+                    line.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+}

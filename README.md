@@ -22,9 +22,13 @@
 |---|---|
 | ![Chapter 3](docs/screenshots/ch3_warroom.png) | ![Chapter 5](docs/screenshots/ch5_hakkari.png) |
 
-| Karar Akış Şeması & Checkpoint Tekrarı | 3D Tarihî Atlas (WGS84 & Haversine İntikal) |
+| Karar Akış Şeması & Checkpoint Tekrarı | Tarihî Arşiv Koleksiyonu (25 Belgelik Codex) |
 |---|---|
-| ![Karar Akış Şeması](docs/screenshots/flowchart.png) | ![3D Tarihî Atlas](docs/screenshots/atlas3d.png) |
+| ![Karar Akış Şeması](docs/screenshots/flowchart.png) | ![Tarihî Arşiv Codex](docs/screenshots/codex.png) |
+
+| 3D Tarihî Atlas (WGS84 & Haversine İntikal) | — |
+|---|---|
+| ![3D Tarihî Atlas](docs/screenshots/atlas3d.png) | |
 
 ---
 
@@ -34,18 +38,16 @@
 |---|---|---|
 | Geliştirme Yöntemi | %100 el emeği (AI öncesi) | Orijinal çekirdek korundu + `v5.0` sinematik katman |
 | Oynanabilir Bölüm | 2 / 5 (Ch3, Ch5) | **5 / 5** (Ch1–Ch5 — **127 olay**) |
-| Görsel & Sanat | ANSI renkli terminal | **14 özgün yağlıboya illüstrasyon** (key art, bölüm bannerları, **9 portre**)* + JavaFX 21 3D + `--cli` |
-| 3D Harita & Mimari | Metin tabanlı bölge puanları | **NASA SRTM / GEBCO DEM + Natural Earth 1:50m/1:10m**, DEM bump-map kabartma, **5 döneme özgü 3D mimari** (taş kale → telgraf konağı → tabya → bazalt kale → modern beton karakol/helipad), Haversine mesafe & dönem intikal süresi |
-| Hikâye & Nedensellik | Doğrusal metin akışı | **Karakter güveni (`-100..+100`)**, `DialogueVariant` hafızası, `DelayedConsequence` ("Geçmişin Yankısı"), **`CausalityEntry` Nedensellik Defteri**, kritik karar vurgusu, alternatif tarih sapma kaydı (`divergenceTurn`) |
-| Oynanış & Etkileşim | Yalnız klavye numara | **3 turlu Diplomatik Müzakere mini oyunu**, stratejik emirler (fırsat maliyetli), `WASD`/Ok kamera, `R`/`F`, `F3` telemetri, `F10` sekmeli Ayarlar, canlı **TR/EN** geçişi, `--demo` modu |
+| Görsel & Sanat | ANSI renkli terminal | **15/15 müstakil özgün yağlıboya illüstrasyon** (key art, 5 bölüm bannerı, **9 portre**) + koyu bronz arayüz + JavaFX 21 3D + `--cli` |
+| 3D Harita & Mimari | Metin tabanlı bölge puanları | **NASA SRTM / GEBCO DEM + Natural Earth 1:50m/1:10m**, DEM bump-map, **5 döneme özgü 3D mimari & dönem duyarlı lejant**, rafine atmosfer parçacıkları, Haversine mesafe & dönem intikal süresi |
+| Hikâye & Nedensellik | Doğrusal metin akışı | **Karakter güveni (`-100..+100`)** + Ch3/Ch5 salt-okunur ilişki/nedensellik paralelliği, `DialogueVariant`, `DelayedConsequence`, **`CausalityEntry`**, **25 maddelik `HistoricalCodex`** (kaynaklı) |
+| Oynanış & Etkileşim | Yalnız klavye numara | **3 turlu portreli Diplomatik Müzakere** (gerçek güven & Emir Puanı ödüllü), fırsat maliyetli emirler, `WASD`/Ok kamera, `R`/`F`, `F3`, `F10`, canlı **TR/EN**, `--demo` |
 | Karar Ağacı & Tekrar | Yok | Etkileşimli **Karar Akış Şeması + Düğüm İnceleyici + Checkpoint'ten Yeniden Oyna** (`checkpoints/`) |
-| Ses & Mikser | Ch3 ve Ch5 | Ch3/Ch5 + **45 yeni Türkçe seslendirme** + **bağımsız Müzik/Seslendirme/SFX ses mikseri** & yumuşak fade |
+| Ses & Mikser | Ch3 ve Ch5 | Ch3/Ch5 + **45 Türkçe seslendirme** + **Müzik/Seslendirme/SFX mikseri** + **telifsiz prosedürel `OriginalAmbientAudio`** (`--clean-audio` yayıncı modu) |
 | Kaydet / Yükle | Yok | **Atomik JSON Save/Load** (`slot1`–`slot3`, `autosave`, `saveExecutor` arka plan yazımı) + Vekayiname |
 | Gerçekçilik & Ajanlar | Yok | **4 kalıcı stüdyo ajanı** + **9 Eksenli Gerçekçilik Kalite Kapısı** ([REALISM_AUDIT.md](docs/REALISM_AUDIT.md)) |
-| Otomatik Test & CI | Yok | **93 JUnit 5 testi** (`en_US` + `tr-TR` locale matrisi; sıfır hata) |
+| Otomatik Test & CI | Yok | **100 JUnit 5 testi** (`en_US` + `tr-TR` locale matrisi; sıfır hata) + gerçek **`1366×768`**, **`1920×1080`**, **`1.5×` High-DPI** görsel doğrulama |
 | Dağıtım | Haricî bağlantı | **Fat JAR + tek dosya Windows x64 EXE** (gömülü Java 21 + BOM'suz SHA-256) |
-
-*\*`ch3_banner.jpg`, görsel üretim kotası (`HTTP 429`) nedeniyle `vatan_keyart.jpg` üzerinden kızıl tonlu kırpma olarak üretilmiştir; ayrıntılar [ASSET_LICENSES.md](docs/ASSET_LICENSES.md) dosyasındadır.*
 
 ---
 
@@ -93,21 +95,21 @@ flowchart TD
 ## Ölçülen Test ve Performans Sonuçları (`v5.0.0`)
 
 ### JUnit 5 Doğrulama (`en_US` ve `tr-TR` Locale Matrisi)
-- **Toplam:** **`93 / 93`** test **BAŞARILI** (`0` başarısız, `0` hata, `0` atlandı) — hem `en_US` hem `tr-TR` yerel ayarında.
-- **Yeni v5 Test Sınıfları:** `RealismAndConsistencyAuditTest` (7), `RelationshipAndConsequenceTest` (5), `DiplomaticNegotiationTest` (4), `UiI18nAndAudioMixerTest` (2), `FlowchartCheckpointTest` (1), `AssetIntegrityV5Test` (2).
+- **Toplam:** **`100 / 100`** test **BAŞARILI** (`0` başarısız, `0` hata, `0` atlandı) — hem `en_US` hem `tr-TR` yerel ayarında.
+- **Yeni v5 Test Sınıfları:** `HistoricalCodexAndAudioTest` (7), `RealismAndConsistencyAuditTest` (7), `RelationshipAndConsequenceTest` (5), `DiplomaticNegotiationTest` (4), `UiI18nAndAudioMixerTest` (2), `FlowchartCheckpointTest` (1), `AssetIntegrityV5Test` (2).
 
 ### 3D Harekat Odası Kararlı-Durum Ölçümleri (`--perf-probe`, 1,5 sn JIT Isınma Sonrası)
 **Ortam:** Windows 11 • JDK `21.0.11` • JavaFX `21.0.5` • **`com.sun.prism.d3d.D3DPipeline`** (donanım hızlandırmalı Direct3D).
 
 | Bölüm | Kalite | Köşe (Vertices) | Üçgen (Triangles) | FPS | Ort. Kare (ms) | p95 Kare (ms) | Arazi İnşa (ms) | JVM Heap (MB) | CPU (ms / 2,4s) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Ch1 | `LOW` *(30 FPS sınırı)* | 2.928 | 5.640 | 31,43 | 32,00 | 33,75 | 0,07 *(önbellek)* | 83,11 | 1.656 |
-| Ch1 | `MEDIUM` *(4× az üçgen)* | 6.461 | 12.600 | **62,45** | **16,10** | **16,85** | 0,09 *(önbellek)* | 84,15 | 1.250 |
-| Ch1 | `HIGH` | 25.200 | 49.762 | **62,29** | **16,11** | 17,20 | **0,05** *(önbellek)* | **80,45** | **765** |
-| Ch5 | `HIGH` | 17.600 | 34.662 | **61,96** | **16,44** | 17,06 | 39,55 *(ilk yükleme)* | **97,49** | **562** |
+| Ch1 | `LOW` *(30 FPS sınırı)* | 2.928 | 5.640 | 31,41 | 32,00 | 33,14 | 0,06 *(önbellek)* | 81,94 | 1.281 |
+| Ch1 | `MEDIUM` *(4× az üçgen)* | 6.461 | 12.600 | **62,82** | **16,11** | **16,88** | 0,05 *(önbellek)* | 83,29 | 1.234 |
+| Ch1 | `HIGH` | 25.200 | 49.762 | **62,72** | **16,01** | 17,12 | **0,06** *(önbellek)* | **79,83** | 1.015 |
+| Ch5 | `HIGH` | 17.600 | 34.662 | **62,76** | **16,22** | **16,96** | 39,67 *(ilk yükleme)* | **86,56** | **656** |
 
-- **Tepe İşletim Sistemi Bellek Kullanımı (Working Set RSS):** **`680,50 MB`** (`v4.8.0`: `678,14 MB` — yağlıboya görseller, bump map'ler ve 5 dönemlik 3D mimariye rağmen yalnızca `+2,36 MB`).
-- **Heap & CPU Optimizasyonu:** `TerrainMeshBuilder.buildBumpMap` zero-alloc `pw.setArgb(...)` ve `WarMap3DView.updateFloatingLabels()` ön-ayrılmış tamponu sayesinde `Ch1 HIGH` heap kullanımı **`171,28 MB` → `80,45 MB` (-%53)**, CPU süresi **`1.296 ms` → `765 ms` (-%41)** düştü.
+- **Tepe İşletim Sistemi Bellek Kullanımı (Working Set RSS):** **`701,91 MB`** (15 özgün yağlıboya görsel, 25 maddelik Codex, `OriginalAmbientAudio`, bump map'ler ve 5 dönemlik 3D mimari dahil).
+- **Zero-Alloc Heap Kazanımı:** `TerrainMeshBuilder.buildBumpMap` `pw.setArgb(...)` ve ön-ayrılmış etiket tamponu sayesinde `Ch1 HIGH` heap kullanımı `171,28 MB` → **`79,83 MB` (-%53)** düzeyine indi.
 
 ---
 

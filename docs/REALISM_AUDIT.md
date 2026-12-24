@@ -98,7 +98,8 @@
 | Ch4 (1919–1921) | Kar çatılı siyah bazalt kale | Doğu Anadolu kış sisi |
 | Ch5 (1993–1995) | Beton dağ karakolu + helipad + radar | Soğuk alpine çelik grisi |
 
-- **Bilinen Görsel Eksik (Dürüst Beyan):** `ch3_banner.jpg` görsel üretim kotası (`HTTP 429`) nedeniyle `vatan_keyart.jpg` üzerinden kızıl tonlu kırpma olarak üretilmiştir; bağımsız yeni illüstrasyon kota sıfırlandıktan sonra yenilenmelidir (`docs/ASSET_LICENSES.md`).
+- **Görsel bütünlük:** 5 bölümün tamamı (`ch1_banner.jpg`–`ch5_banner.jpg`), ana key art ve 9 karakter portresi (**15/15 müstakil yağlıboya illüstrasyon**) metinsiz ve döneme uygun olarak üretilmiştir ([ASSET_LICENSES.md](ASSET_LICENSES.md)). *Not: `ch3_banner.jpg` üzerindeki kemer oymaları Batı/Neogotik esintili olabilir; sonraki sanat cilasında saf Osmanlı sivri kemeriyle rafine edilebilir.*
+- **Telifsiz Ses Seçeneği:** `OriginalAmbientAudio.java` üzerinden 5 döneme özgü, harici örnek içermeyen prosedürel PCM atmosfer müziği eklenmiştir (`--clean-audio` veya F10 Ayarlar).
 
 ---
 

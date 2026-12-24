@@ -22,6 +22,8 @@ public class PlayerProfile {
     private boolean reducedMotion = false;
     private String language = "tr";
     private boolean tutorialCompleted = false;
+    private Set<String> unlockedCodexIds = new LinkedHashSet<>();
+    private boolean cleanAudioOnly = false;
     private int bestQuizScore;
     private int totalQuizQuestions;
     private int commandActionsUsed;
@@ -113,6 +115,20 @@ public class PlayerProfile {
 
     public boolean isTutorialCompleted() { return tutorialCompleted; }
     public void setTutorialCompleted(boolean tutorialCompleted) { this.tutorialCompleted = tutorialCompleted; }
+
+    public Set<String> getUnlockedCodexIds() { return unlockedCodexIds; }
+    public void setUnlockedCodexIds(Set<String> unlockedCodexIds) {
+        Set<String> clean = new LinkedHashSet<>();
+        if (unlockedCodexIds != null) {
+            for (String id : unlockedCodexIds) {
+                if (id != null && !id.isBlank()) clean.add(id.trim());
+            }
+        }
+        this.unlockedCodexIds = clean;
+    }
+
+    public boolean isCleanAudioOnly() { return cleanAudioOnly; }
+    public void setCleanAudioOnly(boolean cleanAudioOnly) { this.cleanAudioOnly = cleanAudioOnly; }
 
     private static double clampUnit(double value, double fallback) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return fallback;

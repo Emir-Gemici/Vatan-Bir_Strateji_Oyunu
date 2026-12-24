@@ -22,9 +22,13 @@
 |---|---|
 | ![Chapter 3](docs/screenshots/ch3_warroom.png) | ![Chapter 5](docs/screenshots/ch5_hakkari.png) |
 
-| Decision Flowchart & Checkpoint Replay | 3D Historical Atlas (WGS84 & Haversine Travel Time) |
+| Decision Flowchart & Checkpoint Replay | Historical Archive (25-Entry Codex) |
 |---|---|
-| ![Decision Flowchart](docs/screenshots/flowchart.png) | ![3D Historical Atlas](docs/screenshots/atlas3d.png) |
+| ![Decision Flowchart](docs/screenshots/flowchart.png) | ![Historical Archive Codex](docs/screenshots/codex.png) |
+
+| 3D Historical Atlas (WGS84 & Haversine Travel Time) | — |
+|---|---|
+| ![3D Historical Atlas](docs/screenshots/atlas3d.png) | |
 
 ---
 
@@ -34,39 +38,37 @@
 |---|---|---|
 | Origin | 100% hand-crafted (pre-AI) | Original core preserved + `v5.0` cinematic layer |
 | Playable Chapters | 2 / 5 (Ch3, Ch5) | **5 / 5** (Ch1–Ch5 — **127 events**) |
-| Visuals & Art | ANSI-colored terminal | **14 painterly oil illustrations** (key art, chapter banners, **9 portraits**)* + JavaFX 21 3D + `--cli` |
-| 3D Map & Architecture | Text-based region scores | **NASA SRTM / GEBCO DEM + Natural Earth 1:50m/1:10m**, DEM bump-map relief, **5-era 3D architecture** (stone citadel → telegraph konak → redoubt → basalt fortress → alpine concrete outpost/helipad), Haversine distance & period travel time |
-| Narrative & Causality | Linear text flow | **Character trust (`-100..+100`)**, `DialogueVariant` memory, `DelayedConsequence` echoes, **`CausalityEntry` ledger**, critical decision framing, `divergenceTurn` tracking |
-| Gameplay & UX | Number keys only | **3-round Diplomatic Negotiation mini-game**, opportunity-cost strategic commands, `WASD`/Arrows, `R`/`F`, `F3` telemetry, `F10` tabbed Settings, live **TR/EN** toggle, `--demo` mode |
+| Visuals & Art | ANSI-colored terminal | **15/15 standalone original oil illustrations** (key art, 5 chapter banners, **9 portraits**) + dark bronze UI + JavaFX 21 3D + `--cli` |
+| 3D Map & Architecture | Text-based region scores | **NASA SRTM / GEBCO DEM + Natural Earth 1:50m/1:10m**, DEM bump-map relief, **5-era 3D architecture & era-aware legend**, refined atmospheric motes, Haversine distance & period travel time |
+| Narrative & Causality | Linear text flow | **Character trust (`-100..+100`)** + read-only Ch3/Ch5 parity, `DialogueVariant`, `DelayedConsequence`, **`CausalityEntry`**, **25-entry cited `HistoricalCodex`** |
+| Gameplay & UX | Number keys only | **3-round portrait Diplomatic Negotiation** (real trust & Command Point stakes), opportunity-cost commands, `WASD`/Arrows, `R`/`F`, `F3`, `F10`, live **TR/EN**, `--demo` |
 | Branching & Replay | None | Interactive **Decision Flowchart + Node Inspector + Checkpoint Replay** (`checkpoints/`) |
-| Audio & Mixer | Ch3 & Ch5 | Ch3/Ch5 + **45 Turkish voiceovers** + **independent Music/Voice/SFX volume mixer** with async fade |
+| Audio & Mixer | Ch3 & Ch5 | Ch3/Ch5 + **45 Turkish voiceovers** + **Music/Voice/SFX mixer** + **royalty-free procedural `OriginalAmbientAudio`** (`--clean-audio` streamer mode) |
 | Save / Load | None | **Atomic JSON Save/Load** (`slot1`–`slot3`, `autosave`, background `saveExecutor`) + history log |
 | Realism & Agents | None | **4 persistent studio agents** + **9-Axis Realism Quality Gate** ([REALISM_AUDIT.md](docs/REALISM_AUDIT.md)) |
-| Automated Tests & CI | None | **93 JUnit 5 tests** (`en_US` + `tr-TR` locale matrix; 0 failures) |
+| Automated Tests & CI | None | **100 JUnit 5 tests** (`en_US` + `tr-TR` locale matrix; 0 failures) + real **`1366×768`**, **`1920×1080`**, **`1.5×` High-DPI** verification |
 | Distribution | External link | **Fat JAR + self-contained Windows x64 EXE** (bundled Java 21 + BOM-free SHA-256) |
-
-*\*`ch3_banner.jpg` is currently a crimson-graded crop of `vatan_keyart.jpg` pending image-generation quota reset (`HTTP 429`); tracked in [ASSET_LICENSES.md](docs/ASSET_LICENSES.md).*
 
 ---
 
 ## Verified Test & Steady-State Performance (`v5.0.0`)
 
 ### JUnit 5 Suite (Verified under both `en_US` and `tr-TR` locales)
-- **Result:** **`93 / 93`** tests **PASSED** (`0` failures, `0` errors, `0` skipped).
-- **New v5 Suites:** `RealismAndConsistencyAuditTest` (7), `RelationshipAndConsequenceTest` (5), `DiplomaticNegotiationTest` (4), `UiI18nAndAudioMixerTest` (2), `FlowchartCheckpointTest` (1), `AssetIntegrityV5Test` (2).
+- **Result:** **`100 / 100`** tests **PASSED** (`0` failures, `0` errors, `0` skipped).
+- **New v5 Suites:** `HistoricalCodexAndAudioTest` (7), `RealismAndConsistencyAuditTest` (7), `RelationshipAndConsequenceTest` (5), `DiplomaticNegotiationTest` (4), `UiI18nAndAudioMixerTest` (2), `FlowchartCheckpointTest` (1), `AssetIntegrityV5Test` (2).
 
 ### Real 3D War Room Benchmarks (`--perf-probe`, after 1.5 s JIT Warmup)
 **Environment:** Windows 11 • JDK `21.0.11` • JavaFX `21.0.5` • **`com.sun.prism.d3d.D3DPipeline`** (hardware-accelerated Direct3D).
 
 | Chapter | Quality | Vertices | Triangles | FPS | Avg Frame (ms) | p95 Frame (ms) | Terrain Build (ms) | JVM Heap (MB) | CPU (ms / 2.4s) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Ch1 | `LOW` *(30 FPS cap)* | 2,928 | 5,640 | 31.43 | 32.00 | 33.75 | 0.07 *(cached)* | 83.11 | 1,656 |
-| Ch1 | `MEDIUM` *(4× fewer tris)* | 6,461 | 12,600 | **62.45** | **16.10** | **16.85** | 0.09 *(cached)* | 84.15 | 1,250 |
-| Ch1 | `HIGH` | 25,200 | 49,762 | **62.29** | **16.11** | 17.20 | **0.05** *(cached)* | **80.45** | **765** |
-| Ch5 | `HIGH` | 17,600 | 34,662 | **61.96** | **16.44** | 17.06 | 39.55 *(first load)* | **97.49** | **562** |
+| Ch1 | `LOW` *(30 FPS cap)* | 2,928 | 5,640 | 31.41 | 32.00 | 33.14 | 0.06 *(cached)* | 81.94 | 1,281 |
+| Ch1 | `MEDIUM` *(4× fewer tris)* | 6,461 | 12,600 | **62.82** | **16.11** | **16.88** | 0.05 *(cached)* | 83.29 | 1,234 |
+| Ch1 | `HIGH` | 25,200 | 49,762 | **62.72** | **16.01** | 17.12 | **0.06** *(cached)* | **79.83** | 1,015 |
+| Ch5 | `HIGH` | 17,600 | 34,662 | **62.76** | **16.22** | **16.96** | 39.67 *(first load)* | **86.56** | **656** |
 
-- **Peak OS Working Set (RSS):** **`680.50 MB`** (`v4.8.0`: `678.14 MB` — only `+2.36 MB` despite 14 oil illustrations, bump maps & 5-era 3D architecture).
-- **Zero-Alloc Gains:** Converting `TerrainMeshBuilder.buildBumpMap` to `pw.setArgb(...)` and pre-allocating buffers in `WarMap3DView.updateFloatingLabels()` cut `Ch1 HIGH` heap from **`171.28 MB` → `80.45 MB` (-53%)** and CPU from **`1,296 ms` → `765 ms` (-41%)**.
+- **Peak OS Working Set (RSS):** **`701.91 MB`** (including 15 standalone oil illustrations, 25-entry Codex, `OriginalAmbientAudio`, bump maps & 5-era 3D architecture).
+- **Zero-Alloc Gains:** Converting `TerrainMeshBuilder.buildBumpMap` to `pw.setArgb(...)` and pre-allocating buffers in `WarMap3DView.updateFloatingLabels()` cut `Ch1 HIGH` heap from `171.28 MB` → **`79.83 MB` (-53%)**.
 
 ---
 

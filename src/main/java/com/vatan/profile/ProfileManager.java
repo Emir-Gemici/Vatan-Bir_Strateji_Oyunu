@@ -275,4 +275,30 @@ public class ProfileManager {
 
     public synchronized boolean isTutorialCompleted() { return load().isTutorialCompleted(); }
     public synchronized void setTutorialCompleted(boolean done) { PlayerProfile p = load(); p.setTutorialCompleted(done); save(p); }
+
+    public synchronized boolean unlockCodex(String codexId) {
+        if (codexId == null || codexId.isBlank()) return false;
+        PlayerProfile p = load();
+        boolean added = p.getUnlockedCodexIds().add(codexId.trim());
+        if (added) save(p);
+        return added;
+    }
+
+    public synchronized boolean isCodexUnlocked(String codexId) {
+        return codexId != null && load().getUnlockedCodexIds().contains(codexId.trim());
+    }
+
+    public synchronized Set<String> getUnlockedCodexIds() {
+        return Set.copyOf(load().getUnlockedCodexIds());
+    }
+
+    public synchronized boolean isCleanAudioOnly() {
+        return load().isCleanAudioOnly();
+    }
+
+    public synchronized void setCleanAudioOnly(boolean cleanOnly) {
+        PlayerProfile p = load();
+        p.setCleanAudioOnly(cleanOnly);
+        save(p);
+    }
 }

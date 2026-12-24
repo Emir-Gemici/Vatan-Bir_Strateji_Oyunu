@@ -24,6 +24,7 @@ public class MuzikKutusu {
     private static final List<Clip> acikKlipler = new ArrayList<>();
     private static final List<Clip> fadingKlipler = new ArrayList<>();
     private static volatile boolean sesEtkin = true;
+    private static volatile boolean cleanAudioOnly = false;
     private static volatile double musicVolume = 0.72;
     private static volatile double voiceVolume = 0.95;
     private static final AtomicLong GLOBAL_GEN = new AtomicLong(0);
@@ -49,6 +50,33 @@ public class MuzikKutusu {
 
     public static boolean isSesEtkin() {
         return sesEtkin;
+    }
+
+    public static void setCleanAudioOnly(boolean enabled) {
+        cleanAudioOnly = enabled;
+        if (enabled) {
+            synchronized (acikKlipler) {
+                List<Clip> toStop = new ArrayList<>();
+                for (Clip c : acikKlipler) {
+                    ClipEntry meta = clipMeta.get(c);
+                    if (meta != null && meta.channel == AudioChannel.MUSIC) {
+                        toStop.add(c);
+                    }
+                }
+                for (Clip c : toStop) {
+                    acikKlipler.remove(c);
+                    clipMeta.remove(c);
+                    try { c.stop(); } catch (Exception ignored) { }
+                    CLOSE_EXECUTOR.submit(() -> {
+                        try { c.close(); } catch (Exception ignored) { }
+                    });
+                }
+            }
+        }
+    }
+
+    public static boolean isCleanAudioOnly() {
+        return cleanAudioOnly;
     }
 
     public static void setMusicVolume(double volume) {
@@ -169,6 +197,9 @@ public class MuzikKutusu {
 
     private void oynatInternal(String dosyaAdi, float desibel, boolean loop, long expectedGen, long expectedLocalGen) {
         if (!sesEtkin || expectedGen != GLOBAL_GEN.get() || expectedLocalGen != instanceGen.get()) {
+            return;
+        }
+        if (loop && cleanAudioOnly) {
             return;
         }
         try {

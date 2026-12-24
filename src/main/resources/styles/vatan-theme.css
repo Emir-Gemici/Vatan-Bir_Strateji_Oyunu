@@ -612,3 +612,28 @@
     -fx-border-width: 0 0 0 1.2;
     -fx-padding: 14 14 14 14;
 }
+
+/* ==================== DARK BRONZE SCROLLBARS (V5 POLISH) ==================== */
+.scroll-bar:vertical, .scroll-bar:horizontal {
+    -fx-background-color: rgba(14, 11, 8, 0.85);
+}
+.scroll-bar:vertical .track, .scroll-bar:horizontal .track {
+    -fx-background-color: rgba(18, 14, 11, 0.90);
+    -fx-border-color: rgba(212, 168, 67, 0.14);
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+.scroll-bar:vertical .thumb, .scroll-bar:horizontal .thumb {
+    -fx-background-color: rgba(184, 142, 66, 0.55);
+    -fx-background-radius: 4;
+}
+.scroll-bar:vertical .thumb:hover, .scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: rgba(246, 220, 147, 0.82);
+}
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-background-color: rgba(212, 168, 67, 0.55);
+}
