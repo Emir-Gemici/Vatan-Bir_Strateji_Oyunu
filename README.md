@@ -26,7 +26,7 @@
 
 ## Orijinal `v3.0` vs Güncel `v4.8`
 
-| Özellik | Orijinal `Beta V3.0` (`orijinal-v3`) | Güncel `v4.8` (`v4`) |
+| Özellik | Orijinal `Beta V3.0` (`orijinal-v3`) | Güncel `v4.8` (`main`) |
 |---|---|---|
 | Geliştirme Yöntemi | %100 el emeği (AI öncesi) | Orijinal çekirdek korundu + modernizasyon |
 | Oynanabilir Bölüm | 2 / 5 (Ch3, Ch5) | **5 / 5** (Ch1, Ch2, Ch3, Ch4, Ch5 — **127 olay**) |
@@ -136,7 +136,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-window
 |---|---|---|
 | `orijinal-v3` | `b9b9fe5609671a2201d80b189338a0b78a78c91b` | Dokunulmaz AI öncesi orijinal **Beta V3.0** |
 | `v3.0-orijinal` | `b9b9fe5609671a2201d80b189338a0b78a78c91b` | Dokunulmaz anı etiketi |
-| `origin/master` | `e74def636773279a18eef31e0892c3fa15a5711f` | Dokunulmaz ilk sürüm geçmişi |
+| Eski `master` commit'i | `e74def636773279a18eef31e0892c3fa15a5711f` | `orijinal-v3` geçmişinde korunuyor (`4dcbd20` merge'i; ayrı dal referansı temizlendi) |
 
 ---
 

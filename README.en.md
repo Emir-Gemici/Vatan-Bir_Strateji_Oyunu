@@ -26,7 +26,7 @@
 
 ## Original `v3.0` vs Current `v4.8`
 
-| Feature | Original `Beta V3.0` (`orijinal-v3`) | Current `v4.8` (`v4`) |
+| Feature | Original `Beta V3.0` (`orijinal-v3`) | Current `v4.8` (`main`) |
 |---|---|---|
 | Origin | 100% hand-crafted (pre-AI) | Original core preserved + modernized |
 | Playable Chapters | 2 / 5 (Ch3, Ch5) | **5 / 5** (Ch1–Ch5 — **127 events**) |
@@ -134,4 +134,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-window
 |---|---|---|
 | `orijinal-v3` | `b9b9fe5609671a2201d80b189338a0b78a78c91b` | Untouched pre-AI **Beta V3.0** |
 | `v3.0-orijinal` | `b9b9fe5609671a2201d80b189338a0b78a78c91b` | Untouched memorial tag |
-| `origin/master` | `e74def636773279a18eef31e0892c3fa15a5711f` | Untouched original history |
+| Legacy `master` commit | `e74def636773279a18eef31e0892c3fa15a5711f` | Preserved inside `orijinal-v3` history (merge `4dcbd20`; separate branch ref removed) |
