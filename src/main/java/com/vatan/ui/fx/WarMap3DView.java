@@ -1,8 +1,17 @@
 package com.vatan.ui.fx;
 
+import com.vatan.gpu.ActiveGpuContextReport;
+import com.vatan.gpu.GpuAdapterInfo;
+import com.vatan.gpu.GpuDiscoveryService;
+import com.vatan.graphics.EraWorldBuilder;
+import com.vatan.graphics.LwjglOffscreenRenderer;
+import com.vatan.graphics.MapRendererBackend;
+import com.vatan.graphics.RenderStats;
+import com.vatan.graphics.RendererBackendType;
 import com.vatan.ui.model.DigitalTwinTerrainLoader;
 import com.vatan.ui.model.EraTheme;
 import com.vatan.ui.model.GraphicsQuality;
+import com.vatan.ui.model.GraphicsSettings;
 import com.vatan.ui.model.HistoricalGazetteer;
 import com.vatan.ui.model.HudSnapshot;
 import com.vatan.ui.model.TerrainGrid;
@@ -80,6 +89,13 @@ public class WarMap3DView extends StackPane {
     private final PointLight crisisLight = new PointLight();
 
     private final SubScene subScene;
+    private MapRendererBackend glBackend;
+    private boolean glActive = false;
+    private String glFallbackReason = "";
+    private GraphicsSettings graphicsSettings = GraphicsSettings.defaults();
+    private double lastCrisisLevel = 0.2;
+    private float currentTimeOfDay = 0.35f;
+    private final Map<String, HudSnapshot.RegionSnapshot> lastRegionStates = new LinkedHashMap<>();
     private final Pane backdropPane = new Pane();
     private final Pane vignettePane = new Pane();
     private MeshView terrainView;
@@ -187,6 +203,8 @@ public class WarMap3DView extends StackPane {
         rebuildTerrain("ch1", WarMapLayout.MapProfile.OTTOMAN_GRAND, EraTheme.OTTOMAN_GOLDEN);
 
         getChildren().addAll(backdropPane, subScene, vignettePane, labelOverlay);
+        widthProperty().addListener((obs, o, n) -> { if (glBackend != null) glBackend.resize((int) Math.round(n.doubleValue()), (int) Math.round(getHeight())); });
+        heightProperty().addListener((obs, o, n) -> { if (glBackend != null) glBackend.resize((int) Math.round(getWidth()), (int) Math.round(n.doubleValue())); });
         installCameraControls();
 
         animTimer = new AnimationTimer() {
@@ -250,14 +268,153 @@ public class WarMap3DView extends StackPane {
         return quality;
     }
 
+    public GraphicsSettings getGraphicsSettings() {
+        return graphicsSettings;
+    }
+
+    public boolean isGlRendererActive() {
+        return glActive && glBackend != null && glBackend.isInitialized();
+    }
+
+    public String getGlFallbackReason() {
+        return glFallbackReason;
+    }
+
+    public void configureGraphics(GraphicsSettings settings) {
+        if (settings == null) return;
+        this.graphicsSettings = settings;
+        setGraphicsQuality(settings.quality());
+        RendererBackendType wanted = settings.rendererBackend();
+        boolean preferGl = wanted == RendererBackendType.LWJGL_OPENGL
+                || (wanted == RendererBackendType.AUTO && settings.quality() != GraphicsQuality.POTATO);
+        if (preferGl) {
+            ensureGlBackend();
+        } else {
+            disableGlBackend(wanted == RendererBackendType.JAVAFX_COMPAT
+                    ? "Kullanıcı JavaFX 3D uyumluluk modunu seçti."
+                    : "Uyumluluk / Potato profili için güvenli JavaFX 3D modu etkin.");
+        }
+        if (glActive && glBackend != null) {
+            glBackend.applySettings(settings);
+        }
+    }
+
+    private void ensureGlBackend() {
+        if (disposed) return;
+        if (glActive && glBackend != null && glBackend.isInitialized()) return;
+        if (glBackend == null) {
+            LwjglOffscreenRenderer candidate = new LwjglOffscreenRenderer();
+            int w = (int) Math.max(640, Math.round(getWidth() > 100 ? getWidth() : 1280));
+            int h = (int) Math.max(400, Math.round(getHeight() > 100 ? getHeight() : 720));
+            if (candidate.initialize(w, h, graphicsSettings)) {
+                glBackend = candidate;
+                glActive = true;
+                glFallbackReason = "";
+                javafx.scene.image.ImageView view = glBackend.getOutputView();
+                if (!getChildren().contains(view)) {
+                    int idx = getChildren().indexOf(subScene);
+                    getChildren().add(Math.max(0, idx + 1), view);
+                }
+                view.setVisible(true);
+                subScene.setVisible(false);
+                glBackend.setPaused(renderingPaused);
+                syncGlSceneState();
+            } else {
+                glFallbackReason = candidate.getInitFailureReason().isBlank()
+                        ? "LWJGL OpenGL 3.3 başlatılamadı; JavaFX 3D uyumluluk moduna düşüldü."
+                        : candidate.getInitFailureReason();
+                candidate.dispose();
+                glActive = false;
+                subScene.setVisible(true);
+            }
+        }
+    }
+
+    private void disableGlBackend(String reason) {
+        this.glFallbackReason = reason == null ? "" : reason;
+        if (glBackend != null) {
+            javafx.scene.image.ImageView view = glBackend.getOutputView();
+            getChildren().remove(view);
+            glBackend.dispose();
+            glBackend = null;
+        }
+        glActive = false;
+        if (subScene != null) subScene.setVisible(true);
+    }
+
+    private void syncGlSceneState() {
+        if (!glActive || glBackend == null) return;
+        String tex = DigitalTwinTerrainLoader.textureResourceFor(currentChapterId);
+        glBackend.loadEra(currentChapterId, currentProfile, currentTheme, currentGrid, tex);
+        glBackend.setRegionStates(lastRegionStates, activeFocusRegion);
+        glBackend.setAtmosphere(lastCrisisLevel, seasonOverride, currentTimeOfDay);
+        syncGlCamera();
+    }
+
+    private void syncGlCamera() {
+        if (!glActive || glBackend == null) return;
+        // Map JavaFX camera coordinates (1080×810) into LWJGL world coordinates (140×88)
+        float sx = EraWorldBuilder.MAP_W / (float) MAP_WIDTH;
+        float sz = EraWorldBuilder.MAP_D / (float) MAP_DEPTH;
+        float px = (float) camPivot.getX() * sx;
+        float py = (float) (-camPivot.getY() * 0.14);
+        float pz = (float) camPivot.getZ() * sz;
+        float dist = (float) Math.max(22.0, Math.min(180.0, Math.abs(camDistance.getZ()) * 0.105));
+        glBackend.setCamera(px, Math.max(0f, py), pz, (float) camYaw.getAngle(), (float) camPitch.getAngle(), dist);
+    }
+
+    public void setTimeOfDay(float normalizedTimeOfDay) {
+        this.currentTimeOfDay = Math.max(0f, Math.min(1f, normalizedTimeOfDay));
+        if (glActive && glBackend != null) {
+            glBackend.setAtmosphere(lastCrisisLevel, seasonOverride, this.currentTimeOfDay);
+        }
+    }
+
+    public ActiveGpuContextReport getActiveGpuContextReport() {
+        if (glActive && glBackend != null) {
+            return glBackend.getGpuContextReport();
+        }
+        GpuDiscoveryService.GpuSelectionPlan plan = GpuDiscoveryService.selectTargetAdapter(
+                GpuDiscoveryService.enumerateAdapters(), graphicsSettings.gpuPreference(), graphicsSettings.manualGpuId());
+        String pipe = getPipelineName();
+        return new ActiveGpuContextReport(
+                "JavaFX-3D (" + pipe + ")",
+                "JavaFX Prism",
+                "Prism " + pipe + " (compatibility renderer)",
+                "JavaFX Prism " + pipe,
+                System.getProperty("java.version"),
+                plan.targetAdapter().name(),
+                graphicsSettings.gpuPreference().name(),
+                false,
+                glFallbackReason.isBlank() ? "JavaFX 3D uyumluluk modu aktif." : glFallbackReason,
+                -1, -1, -1, -1.0,
+                "Prism D3D/ES2"
+        );
+    }
+
+    public RenderStats getActiveRenderStats() {
+        if (glActive && glBackend != null) {
+            return glBackend.getRenderStats();
+        }
+        PerformanceSnapshot ps = snapshotPerf();
+        return new RenderStats("JavaFX-3D", ps.frames(), ps.fps(), ps.p95FrameMs() > 0 ? 1000.0 / ps.p95FrameMs() : ps.fps(),
+                ps.avgFrameMs(), ps.p95FrameMs(), ps.p95FrameMs(), ps.lastTerrainBuildMs(),
+                1, ps.meshTriangles(), 0, quality.getFoliageTrees(), quality.getParticleCount(), 0, 0);
+    }
+
     public void setGraphicsQuality(GraphicsQuality newQuality) {
         GraphicsQuality resolved = newQuality == null ? GraphicsQuality.HIGH : newQuality;
         if (this.quality == resolved) {
             return;
         }
         this.quality = resolved;
+        this.graphicsSettings = GraphicsSettings.fromProfile(resolved, graphicsSettings.rendererBackend(),
+                graphicsSettings.gpuPreference(), graphicsSettings.manualGpuId());
         applyQualityToSceneObjects();
         rebuildTerrain(currentChapterId, currentProfile, currentTheme);
+        if (glActive && glBackend != null) {
+            glBackend.applySettings(this.graphicsSettings);
+        }
     }
 
     public void setRenderingPaused(boolean paused) {
@@ -271,6 +428,9 @@ public class WarMap3DView extends StackPane {
         } else {
             resetPerfStats();
             animTimer.start();
+        }
+        if (glBackend != null) {
+            glBackend.setPaused(paused);
         }
     }
 
@@ -293,6 +453,9 @@ public class WarMap3DView extends StackPane {
         renderedFrames = 0;
         frameDeltasMs.clear();
         perfWindowStartNs = System.nanoTime();
+        if (glBackend != null) {
+            glBackend.resetStats();
+        }
     }
 
     private PhongMaterial pooledMaterial(String key, Color diffuse, Color specular, double specPower) {
@@ -353,16 +516,16 @@ public class WarMap3DView extends StackPane {
     }
 
     private void applyQualityToSceneObjects() {
-        int activeParticles = quality.getParticleCount();
+        int activeParticles = Math.min(particles.size(), quality.getParticleCount());
         for (int i = 0; i < particles.size(); i++) {
             particles.get(i).node.setVisible(i < activeParticles);
         }
         particleGroup.setVisible(activeParticles > 0);
         fleetGroup.setVisible(quality.isShowFleet() && currentProfile == WarMapLayout.MapProfile.OTTOMAN_GRAND);
-        boolean showProps = quality != GraphicsQuality.LOW && camDistance.getZ() > -1180;
+        boolean showProps = quality != GraphicsQuality.LOW && quality != GraphicsQuality.POTATO && camDistance.getZ() > -1180;
         propGroup.setVisible(showProps);
         lastPropsVisible = showProps;
-        roadGroup.setVisible(quality != GraphicsQuality.LOW);
+        roadGroup.setVisible(quality != GraphicsQuality.LOW && quality != GraphicsQuality.POTATO);
     }
 
     public void setOnRegionClicked(Consumer<String> handler) {
@@ -376,6 +539,7 @@ public class WarMap3DView extends StackPane {
     public void dispose() {
         disposed = true;
         animTimer.stop();
+        disableGlBackend("Disposed");
         if (cameraFlight != null) {
             cameraFlight.stop();
             cameraFlight = null;
@@ -623,6 +787,7 @@ public class WarMap3DView extends StackPane {
         updateAtmosphereBackdrop(theme);
         updateLighting(theme, 0.2);
         lastTerrainBuildNs = System.nanoTime() - t0;
+        syncGlSceneState();
     }
 
     private void rebuildEnvironmentalProps(String chapterId, WarMapLayout.MapProfile profile) {
@@ -957,6 +1122,10 @@ public class WarMap3DView extends StackPane {
 
     private void updateLighting(EraTheme theme, double crisisLevel) {
         double c = Math.max(0.0, Math.min(1.0, crisisLevel));
+        this.lastCrisisLevel = c;
+        if (glActive && glBackend != null) {
+            glBackend.setAtmosphere(c, seasonOverride, currentTimeOfDay);
+        }
         ambientLight.setColor(Color.web(theme.getLightHex()).interpolate(Color.rgb(120, 112, 108), 0.62));
         keyLight.setColor(Color.web(theme.getLightHex()));
         crisisLight.setLightOn(c >= 0.35);
@@ -1273,6 +1442,11 @@ public class WarMap3DView extends StackPane {
             int pb = b.name.equalsIgnoreCase(focusRegion) ? 0 : (b.name.equalsIgnoreCase(currentCapital) ? 1 : 2);
             return Integer.compare(pa, pb);
         });
+        lastRegionStates.clear();
+        if (regions != null) lastRegionStates.putAll(regions);
+        if (glActive && glBackend != null) {
+            glBackend.setRegionStates(lastRegionStates, focusRegion);
+        }
         labelsDirty = true;
     }
 
@@ -1369,9 +1543,12 @@ public class WarMap3DView extends StackPane {
         if (idleOrbit && (cameraFlight == null || cameraFlight.getStatus() != Timeline.Status.RUNNING)) {
             camYaw.setAngle(Math.sin(elapsedSec * 0.16) * 18.0);
         }
+        if (glActive && glBackend != null) {
+            syncGlCamera();
+        }
         compassRing.setRotate(elapsedSec * 14.0);
 
-        boolean wantProps = quality != GraphicsQuality.LOW && camDistance.getZ() > -1180;
+        boolean wantProps = quality != GraphicsQuality.LOW && quality != GraphicsQuality.POTATO && camDistance.getZ() > -1180;
         if (wantProps != lastPropsVisible) {
             propGroup.setVisible(wantProps);
             lastPropsVisible = wantProps;
@@ -1455,12 +1632,20 @@ public class WarMap3DView extends StackPane {
         int maxBuf = labelBoxBuf.length / 4;
         for (int idx = 0; idx < orderedPins.size(); idx++) {
             RegionPin3D pin = orderedPins.get(idx);
-            Point3D rootPt = pin.marker.localToScene(0, pin.labelLocalY, 0, true);
-            if (rootPt == null) {
-                pin.label.setVisible(false);
-                continue;
+            Point2D localPt = null;
+            if (glActive && glBackend != null) {
+                WarMapLayout.RegionCoord rc = WarMapLayout.coordFor(currentProfile, pin.name);
+                if (rc != null) {
+                    float wx = EraWorldBuilder.worldXFromNx(rc.nx());
+                    float wz = EraWorldBuilder.worldZFromNz(rc.nz());
+                    float wy = EraWorldBuilder.worldYAt(currentGrid, currentProfile, rc.nx(), rc.nz()) + 2.6f;
+                    double[] proj = glBackend.projectWorldPoint(wx, wy, wz, getWidth(), getHeight());
+                    if (proj != null) localPt = new Point2D(proj[0], proj[1]);
+                }
+            } else {
+                Point3D rootPt = pin.marker.localToScene(0, pin.labelLocalY, 0, true);
+                if (rootPt != null) localPt = labelOverlay.sceneToLocal(rootPt.getX(), rootPt.getY());
             }
-            Point2D localPt = labelOverlay.sceneToLocal(rootPt.getX(), rootPt.getY());
             if (localPt == null) {
                 pin.label.setVisible(false);
                 continue;
@@ -1507,13 +1692,13 @@ public class WarMap3DView extends StackPane {
     }
 
     private void installCameraControls() {
-        subScene.setOnMousePressed(ev -> {
+        setOnMousePressed(ev -> {
             idleOrbit = false;
             if (cameraFlight != null) cameraFlight.stop();
             lastMouseX = ev.getSceneX();
             lastMouseY = ev.getSceneY();
         });
-        subScene.setOnMouseDragged(ev -> {
+        setOnMouseDragged(ev -> {
             double dx = ev.getSceneX() - lastMouseX;
             double dy = ev.getSceneY() - lastMouseY;
             lastMouseX = ev.getSceneX();
@@ -1532,13 +1717,29 @@ public class WarMap3DView extends StackPane {
                 camPivot.setZ(Math.max(-MAP_DEPTH * 0.55, Math.min(MAP_DEPTH * 0.55, nextZ)));
             }
         });
-        subScene.addEventHandler(ScrollEvent.SCROLL, ev -> {
+        addEventHandler(ScrollEvent.SCROLL, ev -> {
             double next = camDistance.getZ() + ev.getDeltaY() * 1.4;
             camDistance.setZ(Math.max(-1600, Math.min(-320, next)));
         });
-        subScene.setOnMouseClicked(ev -> {
+        setOnMouseClicked(ev -> {
             if (ev.getClickCount() == 2 && ev.getButton() == MouseButton.PRIMARY) {
                 resetCamera();
+            } else if (glActive && glBackend != null && ev.getClickCount() == 1 && ev.getButton() == MouseButton.PRIMARY) {
+                // Click picking against projected GL pin coordinates
+                String hit = null;
+                double bestD = 38.0;
+                for (RegionPin3D pin : orderedPins) {
+                    if (!pin.label.isVisible()) continue;
+                    double cx = pin.label.getLayoutX() + pin.label.getWidth() * 0.5;
+                    double cy = pin.label.getLayoutY() + 14.0;
+                    double d = Math.hypot(ev.getX() - cx, ev.getY() - cy);
+                    if (d < bestD) { bestD = d; hit = pin.name; }
+                }
+                if (hit != null) {
+                    UiSoundEffects.playSealClick();
+                    flyToRegion(hit, -600, -40);
+                    if (onRegionClicked != null) onRegionClicked.accept(hit);
+                }
             }
         });
     }

@@ -30,6 +30,22 @@ public class PlayerProfile {
     private boolean extendedStoryMode = true;
     private String difficultyMode = "BALANCED";
     private boolean localMetricsOptIn = false;
+    private String rendererBackend = "AUTO";
+    private String gpuPreference = "AUTO_DGPU";
+    private String manualGpuId = "";
+    private String manualGpuKind = "";
+    private double renderScale = 0.0;
+    private int shadowResolution = 0;
+    private String textureQuality = "";
+    private String reflectionQuality = "";
+    private String terrainLod = "";
+    private double foliageDensity = -1.0;
+    private String particleQuality = "";
+    private int antiAliasing = -1;
+    private int fpsLimit = 0;
+    private boolean vsync = true;
+    private String colorblindMode = "NONE";
+    private Map<String, String> keyBindings = new LinkedHashMap<>();
     private int bestQuizScore;
     private int totalQuizQuestions;
     private int commandActionsUsed;
@@ -161,6 +177,70 @@ public class PlayerProfile {
 
     public boolean isLocalMetricsOptIn() { return localMetricsOptIn; }
     public void setLocalMetricsOptIn(boolean localMetricsOptIn) { this.localMetricsOptIn = localMetricsOptIn; }
+
+    public String getRendererBackend() { return rendererBackend; }
+    public void setRendererBackend(String rendererBackend) {
+        this.rendererBackend = com.vatan.graphics.RendererBackendType.fromString(rendererBackend).name();
+    }
+
+    public String getGpuPreference() { return gpuPreference; }
+    public void setGpuPreference(String gpuPreference) {
+        this.gpuPreference = com.vatan.gpu.GpuPreference.fromString(gpuPreference).name();
+    }
+
+    public String getManualGpuId() { return manualGpuId; }
+    public void setManualGpuId(String manualGpuId) { this.manualGpuId = manualGpuId == null ? "" : manualGpuId.trim(); }
+
+    public String getManualGpuKind() { return manualGpuKind; }
+    public void setManualGpuKind(String manualGpuKind) { this.manualGpuKind = manualGpuKind == null ? "" : manualGpuKind.trim(); }
+
+    public double getRenderScale() { return renderScale; }
+    public void setRenderScale(double renderScale) { this.renderScale = renderScale; }
+
+    public int getShadowResolution() { return shadowResolution; }
+    public void setShadowResolution(int shadowResolution) { this.shadowResolution = Math.max(0, Math.min(4096, shadowResolution)); }
+
+    public String getTextureQuality() { return textureQuality; }
+    public void setTextureQuality(String textureQuality) { this.textureQuality = textureQuality == null ? "" : textureQuality.trim(); }
+
+    public String getReflectionQuality() { return reflectionQuality; }
+    public void setReflectionQuality(String reflectionQuality) { this.reflectionQuality = reflectionQuality == null ? "" : reflectionQuality.trim(); }
+
+    public String getTerrainLod() { return terrainLod; }
+    public void setTerrainLod(String terrainLod) { this.terrainLod = terrainLod == null ? "" : terrainLod.trim(); }
+
+    public double getFoliageDensity() { return foliageDensity; }
+    public void setFoliageDensity(double foliageDensity) { this.foliageDensity = foliageDensity; }
+
+    public String getParticleQuality() { return particleQuality; }
+    public void setParticleQuality(String particleQuality) { this.particleQuality = particleQuality == null ? "" : particleQuality.trim(); }
+
+    public int getAntiAliasing() { return antiAliasing; }
+    public void setAntiAliasing(int antiAliasing) { this.antiAliasing = Math.max(-1, Math.min(8, antiAliasing)); }
+
+    public int getFpsLimit() { return fpsLimit; }
+    public void setFpsLimit(int fpsLimit) { this.fpsLimit = Math.max(0, Math.min(360, fpsLimit)); }
+
+    public boolean isVsync() { return vsync; }
+    public void setVsync(boolean vsync) { this.vsync = vsync; }
+
+    public String getColorblindMode() { return colorblindMode; }
+    public void setColorblindMode(String colorblindMode) {
+        this.colorblindMode = (colorblindMode == null || colorblindMode.isBlank()) ? "NONE" : colorblindMode.trim().toUpperCase(java.util.Locale.ROOT);
+    }
+
+    public Map<String, String> getKeyBindings() { return keyBindings; }
+    public void setKeyBindings(Map<String, String> keyBindings) {
+        Map<String, String> clean = new LinkedHashMap<>();
+        if (keyBindings != null) {
+            for (Map.Entry<String, String> e : keyBindings.entrySet()) {
+                if (e.getKey() != null && !e.getKey().isBlank() && e.getValue() != null && !e.getValue().isBlank()) {
+                    clean.put(e.getKey().trim(), e.getValue().trim());
+                }
+            }
+        }
+        this.keyBindings = clean;
+    }
 
     private static double clampUnit(double value, double fallback) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return fallback;

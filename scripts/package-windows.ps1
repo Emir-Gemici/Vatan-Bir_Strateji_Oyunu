@@ -1,6 +1,8 @@
 ﻿param(
     [string]$OutDir = "",
-    [string]$ExeName = "VATAN-3D-Windows-x64.exe"
+    [string]$ExeName = "VATAN-v6.0.0-Definitive-Windows-x64.exe",
+    [switch]$CommercialClean,
+    [switch]$DemoBuild
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
@@ -13,20 +15,94 @@ $inputDir = "$dest\input"
 $runtime = "$dest\runtime"
 $exe = "$dest\$ExeName"
 
-.\mvnw.cmd -B clean package
+if ($CommercialClean) {
+    .\mvnw.cmd -B -Pcommercial-clean clean package
+} else {
+    .\mvnw.cmd -B clean package
+}
 if ($LASTEXITCODE) { throw "Maven failed" }
+
 New-Item -ItemType Directory -Force -Path $inputDir | Out-Null
 [xml]$pom = Get-Content pom.xml -Raw -Encoding UTF8
 $jar = "$($pom.project.artifactId)-$($pom.project.version).jar"
 Copy-Item -LiteralPath "target\$jar" -Destination "$inputDir\vatan.jar"
+
 & "$bin\jlink.exe" --add-modules java.se,jdk.unsupported,jdk.charsets,jdk.localedata,jdk.crypto.ec,jdk.zipfs,jdk.unsupported.desktop,jdk.accessibility,jdk.management --include-locales en,tr --strip-debug --no-header-files --no-man-pages --output $runtime
 if ($LASTEXITCODE) { throw "jlink failed" }
-& "$bin\jpackage.exe" --type app-image --name VATAN --input $inputDir --dest $dest --main-jar vatan.jar --main-class com.vatan.main.Vatan --runtime-image $runtime --java-options "-Dfile.encoding=UTF-8" --java-options "--enable-native-access=ALL-UNNAMED" --app-version $pom.project.version
+
+$jpArgs = @(
+    "--type", "app-image",
+    "--name", "VATAN",
+    "--input", $inputDir,
+    "--dest", $dest,
+    "--main-jar", "vatan.jar",
+    "--main-class", "com.vatan.main.Vatan",
+    "--runtime-image", $runtime,
+    "--java-options", "-Dfile.encoding=UTF-8",
+    "--java-options", "--enable-native-access=ALL-UNNAMED",
+    "--app-version", $pom.project.version
+)
+if ($DemoBuild) {
+    $jpArgs += @("--arguments", "--demo", "--arguments", "--clean-audio")
+}
+& "$bin\jpackage.exe" @jpArgs
 if ($LASTEXITCODE) { throw "jpackage failed" }
+
+# Native GPU Routing: keep unpatched VATAN-PowerSave.exe and patch primary VATAN.exe with .vgpu exports
+$nativeExe = "$dest\VATAN\VATAN.exe"
+$powerSaveExe = "$dest\VATAN\VATAN-PowerSave.exe"
+(Get-Item -LiteralPath $nativeExe).IsReadOnly = $false
+Copy-Item -LiteralPath $nativeExe -Destination $powerSaveExe -Force
+(Get-Item -LiteralPath $powerSaveExe).IsReadOnly = $false
+
+& "$bin\java.exe" -cp "target\$jar" com.vatan.gpu.PeGpuExportPatcher "$nativeExe"
+if ($LASTEXITCODE) { throw "PeGpuExportPatcher failed" }
+
+# Verify exports via Windows kernel LoadLibraryExW + GetProcAddress
+$verifyCode = @"
+using System;
+using System.Runtime.InteropServices;
+public static class ExportCheck {
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr LoadLibraryExW(string path, IntPtr file, uint flags);
+    [DllImport("kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true)]
+    static extern IntPtr GetProcAddress(IntPtr module, string name);
+    [DllImport("kernel32.dll")]
+    static extern bool FreeLibrary(IntPtr module);
+    public static void Verify(string discreteExe, string powerSaveExe) {
+        IntPtr h1 = LoadLibraryExW(discreteExe, IntPtr.Zero, 1);
+        if (h1 == IntPtr.Zero) throw new Exception("LoadLibraryExW failed on " + discreteExe);
+        try {
+            IntPtr pNv = GetProcAddress(h1, "NvOptimusEnablement");
+            IntPtr pAmd = GetProcAddress(h1, "AmdPowerXpressRequestHighPerformance");
+            IntPtr pJli = GetProcAddress(h1, "jvmLauncherGetAPI");
+            if (pNv == IntPtr.Zero || pAmd == IntPtr.Zero || pJli == IntPtr.Zero)
+                throw new Exception("Missing required exports on VATAN.exe");
+            int nvVal = Marshal.ReadInt32(pNv);
+            int amdVal = Marshal.ReadInt32(pAmd);
+            if (nvVal != 1 || amdVal != 1)
+                throw new Exception("Unexpected GPU export values: nv=" + nvVal + " amd=" + amdVal);
+            Console.WriteLine("GPU_EXPORTS_OK VATAN.exe NvOptimusEnablement=" + nvVal + " AmdPowerXpressRequestHighPerformance=" + amdVal + " jvmLauncherGetAPI=OK");
+        } finally { FreeLibrary(h1); }
+
+        IntPtr h2 = LoadLibraryExW(powerSaveExe, IntPtr.Zero, 1);
+        if (h2 == IntPtr.Zero) throw new Exception("LoadLibraryExW failed on " + powerSaveExe);
+        try {
+            if (GetProcAddress(h2, "NvOptimusEnablement") != IntPtr.Zero)
+                throw new Exception("VATAN-PowerSave.exe must not export NvOptimusEnablement");
+            Console.WriteLine("POWERSAVE_OK VATAN-PowerSave.exe unpatched");
+        } finally { FreeLibrary(h2); }
+    }
+}
+"@
+Add-Type -TypeDefinition $verifyCode
+[ExportCheck]::Verify($nativeExe, $powerSaveExe)
+
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory("$dest\VATAN", "$dest\game.zip", [IO.Compression.CompressionLevel]::Fastest, $false)
 & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/resource:$dest\game.zip,game.zip" "/out:$exe" scripts\WindowsLauncher.cs
 if ($LASTEXITCODE) { throw "Windows launcher build failed" }
+
 $check = Start-Process -FilePath $exe -ArgumentList "--extract `"$dest\check`"" -WindowStyle Hidden -Wait -PassThru
 if ($check.ExitCode) { throw "Extraction failed" }
 Get-ChildItem "$dest\VATAN" -File -Recurse | ForEach-Object {
@@ -34,6 +110,7 @@ Get-ChildItem "$dest\VATAN" -File -Recurse | ForEach-Object {
     if ((Get-FileHash -LiteralPath $_.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw "Mismatch: $copy" }
 }
 Remove-Item -LiteralPath "$dest\check" -Recurse -Force -ErrorAction SilentlyContinue
+
 $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
 $shaFile = "$exe.sha256"
 [IO.File]::WriteAllText($shaFile, "$sha  $ExeName`n", (New-Object Text.UTF8Encoding($false)))

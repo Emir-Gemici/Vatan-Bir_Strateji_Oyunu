@@ -17,9 +17,16 @@ import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
 import com.vatan.ui.StoryLocalization;
 import com.vatan.ui.UiI18n;
+import com.vatan.gpu.ActiveGpuContextReport;
+import com.vatan.gpu.GpuDiscoveryService;
+import com.vatan.gpu.GpuPreference;
+import com.vatan.gpu.NvmlTelemetryBridge;
+import com.vatan.graphics.RenderStats;
+import com.vatan.graphics.RendererBackendType;
 import com.vatan.ui.model.DisplayPreset;
 import com.vatan.ui.model.EraTheme;
 import com.vatan.ui.model.GraphicsQuality;
+import com.vatan.ui.model.GraphicsSettings;
 import com.vatan.ui.model.HistoricalGazetteer;
 import com.vatan.ui.model.HudSnapshot;
 import com.vatan.ui.model.RegionFocusDetector;
@@ -218,11 +225,26 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         boolean cleanAudioArg = rawArgs.contains("--clean-audio") || "true".equalsIgnoreCase(getParameters().getNamed().get("clean-audio"));
         MuzikKutusu.setCleanAudioOnly(profileManager.isCleanAudioOnly() || cleanAudioArg);
         mapView = new WarMap3DView();
+        GraphicsSettings baseGs = profileManager.getGraphicsSettings();
         String qualityParam = getParameters().getNamed().get("quality");
         GraphicsQuality initialQuality = (qualityParam != null && !qualityParam.isBlank())
                 ? GraphicsQuality.fromString(qualityParam)
-                : profileManager.getGraphicsQuality();
-        mapView.setGraphicsQuality(initialQuality);
+                : baseGs.quality();
+        String rendererParam = getParameters().getNamed().get("renderer");
+        RendererBackendType initialBackend = (rendererParam != null && !rendererParam.isBlank())
+                ? RendererBackendType.fromString(rendererParam)
+                : baseGs.rendererBackend();
+        String gpuModeParam = getParameters().getNamed().get("gpu-mode");
+        GpuPreference initialGpuPref = (gpuModeParam != null && !gpuModeParam.isBlank())
+                ? GpuPreference.fromString(gpuModeParam)
+                : baseGs.gpuPreference();
+        GraphicsSettings startupGs = (initialQuality == baseGs.quality())
+                ? new GraphicsSettings(initialBackend, initialQuality, initialGpuPref, baseGs.manualGpuId(),
+                        baseGs.renderScale(), baseGs.shadowResolution(), baseGs.textureQuality(),
+                        baseGs.reflectionQuality(), baseGs.terrainLod(), baseGs.foliageDensity(),
+                        baseGs.particleQuality(), baseGs.antiAliasing(), baseGs.fpsLimit(), baseGs.vsync())
+                : GraphicsSettings.fromProfile(initialQuality, initialBackend, initialGpuPref, baseGs.manualGpuId());
+        mapView.configureGraphics(startupGs);
         mapView.setOnRegionClicked(region -> {
             if (atlasPane != null && atlasPane.isVisible()) {
                 showAtlasIntel(region);
@@ -318,11 +340,20 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         telemetryTimeline = new javafx.animation.Timeline(
                 new javafx.animation.KeyFrame(Duration.millis(500), e -> {
                     if (telemetryLabel.isVisible()) {
-                        WarMap3DView.PerformanceSnapshot ps = mapView.snapshotPerf();
+                        RenderStats rs = mapView.getActiveRenderStats();
+                        ActiveGpuContextReport gpu = mapView.getActiveGpuContextReport();
                         Runtime rt = Runtime.getRuntime();
                         double heapMb = (rt.totalMemory() - rt.freeMemory()) / (1024.0 * 1024.0);
-                        telemetryLabel.setText(String.format(Locale.US, "%s • %s • %.0f FPS • %,d üçgen • %.0f MB",
-                                mapView.getPipelineName(), ps.quality().getLabel(), ps.fps(), ps.meshTriangles(), heapMb));
+                        String matchWarn = gpu.actualMatchesRequested() ? "" : " [UYARI: FARKLI GPU]";
+                        String fbLine = (gpu.fallbackReason() == null || gpu.fallbackReason().isBlank())
+                                ? "" : ("\nFallback: " + gpu.fallbackReason());
+                        telemetryLabel.setText(String.format(Locale.US,
+                                "%s • %s • %s%s\nAPI: %s • Sürücü: %s\nFPS: %.1f (%%1 Low: %.1f) • Ort: %.2f ms • p95/p99: %.2f/%.2f ms\nÜçgen: %,d • Elenen Chunk: %d • Ağaç: %d • Heap: %.0f MB\nGPU: %s • VRAM: %s • Güç: %s%s",
+                                rs.backendName(), mapView.getGraphicsQuality().getLabel(), gpu.actualRenderer(), matchWarn,
+                                gpu.graphicsApi(), gpu.driverVersion(),
+                                rs.fps(), rs.onePercentLowFps(), rs.avgFrameMs(), rs.p95FrameMs(), rs.p99FrameMs(),
+                                rs.triangles(), rs.culledChunks(), rs.activeTrees(), heapMb,
+                                gpu.formatUtilText(), gpu.formatVramText(), gpu.formatPowerText(), fbLine));
                     }
                 })
         );
@@ -513,8 +544,25 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String screenshotPath = getParameters().getNamed().get("screenshot");
         String autoClose = getParameters().getNamed().get("auto-close-ms");
         String perfProbePath = getParameters().getNamed().get("perf-probe");
+        String gpuProbeOut = getParameters().getNamed().get("gpu-probe-out");
         if (getParameters().getRaw().contains("--show-intro")) {
             skipIntroFlag = false;
+        }
+        if (gpuProbeOut != null && !gpuProbeOut.isBlank()) {
+            Thread gpThread = new Thread(() -> {
+                try {
+                    Thread.sleep(1600);
+                    ActiveGpuContextReport rep = mapView.getActiveGpuContextReport();
+                    File out = new File(gpuProbeOut);
+                    if (out.getParentFile() != null) out.getParentFile().mkdirs();
+                    java.nio.file.Files.writeString(out.toPath(), rep.toJson(), StandardCharsets.UTF_8);
+                    System.err.println("GPU_PROBE_SAVED:" + out.getAbsolutePath());
+                } catch (Exception ex) {
+                    ex.printStackTrace(System.err);
+                }
+            }, "vatan-gpu-probe-out");
+            gpThread.setDaemon(true);
+            gpThread.start();
         }
 
         if (perfProbePath != null && !perfProbePath.isBlank()) {
@@ -612,6 +660,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         OriginalAmbientAudio.shutdown();
         PortraitLibrary.clearCache();
         if (mapView != null) mapView.dispose();
+        NvmlTelemetryBridge.shutdown();
         UiSoundEffects.shutdown();
         platformBridge.shutdown();
     }

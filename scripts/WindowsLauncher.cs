@@ -4,13 +4,14 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("VATAN 3D")]
+[assembly: AssemblyTitle("VATAN 3D — Definitive Edition")]
 [assembly: AssemblyProduct("VATAN")]
-[assembly: AssemblyVersion("5.2.0.0")]
-[assembly: AssemblyFileVersion("5.2.0.0")]
+[assembly: AssemblyVersion("6.0.0.0")]
+[assembly: AssemblyFileVersion("6.0.0.0")]
 
 class WindowsLauncher {
     [STAThread]
@@ -26,9 +27,10 @@ class WindowsLauncher {
                     "VATAN",
                     assembly.ManifestModule.ModuleVersionId.ToString("N"));
             string root = rawRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            string game = Path.Combine(root, "VATAN.exe");
+            string gameDiscrete = Path.Combine(root, "VATAN.exe");
+            string gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
 
-            if (verify || !File.Exists(game)) {
+            if (verify || !File.Exists(gameDiscrete)) {
                 if (Directory.Exists(root)) throw new IOException("Hedef klasör zaten var: " + root);
                 staging = root + "." + Guid.NewGuid().ToString("N");
                 Directory.CreateDirectory(staging);
@@ -36,7 +38,7 @@ class WindowsLauncher {
                 using (var stream = assembly.GetManifestResourceStream("game.zip")) {
                     if (stream == null) throw new InvalidDataException("Gömülü game.zip kaynağı bulunamadı.");
                     using (var progress = new Form {
-                        Text = "VATAN  •  Oyun dosyaları hazırlanıyor",
+                        Text = "VATAN v6.0.0  •  Oyun dosyaları hazırlanıyor",
                         StartPosition = FormStartPosition.CenterScreen,
                         Width = 440, Height = 90,
                         ControlBox = false, FormBorderStyle = FormBorderStyle.FixedDialog
@@ -76,7 +78,7 @@ class WindowsLauncher {
                         break;
                     } catch (Exception ex) {
                         if (!(ex is IOException || ex is UnauthorizedAccessException)) throw;
-                        if (File.Exists(game)) {
+                        if (File.Exists(gameDiscrete)) {
                             moved = true;
                             break;
                         }
@@ -87,9 +89,11 @@ class WindowsLauncher {
                 if (!moved && lastErr != null) throw lastErr;
             }
 
-            if (!File.Exists(game)) throw new FileNotFoundException(game);
+            if (!File.Exists(gameDiscrete)) throw new FileNotFoundException(gameDiscrete);
             if (!verify) {
-                var psi = new ProcessStartInfo(game) {
+                bool usePowerSave = ShouldUsePowerSaveHost(args);
+                string targetExe = (usePowerSave && File.Exists(gamePowerSave)) ? gamePowerSave : gameDiscrete;
+                var psi = new ProcessStartInfo(targetExe) {
                     WorkingDirectory = root,
                     Arguments = string.Join(" ", args.Select(QuoteArg))
                 };
@@ -104,6 +108,44 @@ class WindowsLauncher {
                 try { Directory.Delete(staging, true); } catch { }
             }
         }
+    }
+
+    static bool ShouldUsePowerSaveHost(string[] args) {
+        // 1) CLI --gpu-mode=... always takes highest precedence
+        foreach (var raw in args) {
+            if (raw != null && raw.StartsWith("--gpu-mode=", StringComparison.OrdinalIgnoreCase)) {
+                string mode = raw.Substring("--gpu-mode=".Length).Trim().ToUpperInvariant();
+                if (mode == "POWER_SAVING" || mode == "INTEGRATED" || mode == "IGPU" || mode == "LOW_POWER") {
+                    return true;
+                }
+                if (mode == "AUTO_DGPU" || mode == "HIGH_PERFORMANCE" || mode == "DGPU") {
+                    return false;
+                }
+            }
+        }
+        // 2) Saved profile preference (~/.vatan/profile.json)
+        try {
+            string profilePath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                ".vatan", "profile.json");
+            if (File.Exists(profilePath)) {
+                string json = File.ReadAllText(profilePath);
+                var mPref = Regex.Match(json, "\"gpuPreference\"\\s*:\\s*\"([^\"]+)\"");
+                if (mPref.Success) {
+                    string pref = mPref.Groups[1].Value.Trim().ToUpperInvariant();
+                    if (pref == "POWER_SAVING") return true;
+                    if (pref == "MANUAL") {
+                        var mKind = Regex.Match(json, "\"manualGpuKind\"\\s*:\\s*\"([^\"]+)\"");
+                        if (mKind.Success && mKind.Groups[1].Value.Trim().ToUpperInvariant() == "INTEGRATED") {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch {
+            // Fall back safely to discrete-GPU-preferred native host
+        }
+        return false;
     }
 
     static string QuoteArg(string arg) {

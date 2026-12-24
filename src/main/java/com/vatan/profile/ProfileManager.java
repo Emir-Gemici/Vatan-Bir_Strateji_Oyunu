@@ -319,4 +319,52 @@ public class ProfileManager {
 
     public synchronized boolean isLocalMetricsOptIn() { return load().isLocalMetricsOptIn(); }
     public synchronized void setLocalMetricsOptIn(boolean optIn) { PlayerProfile p = load(); p.setLocalMetricsOptIn(optIn); save(p); }
+
+    public synchronized com.vatan.ui.model.GraphicsSettings getGraphicsSettings() {
+        PlayerProfile p = load();
+        GraphicsQuality q = GraphicsQuality.fromString(p.getGraphicsQuality());
+        com.vatan.graphics.RendererBackendType backend = com.vatan.graphics.RendererBackendType.fromString(p.getRendererBackend());
+        com.vatan.gpu.GpuPreference gp = com.vatan.gpu.GpuPreference.fromString(p.getGpuPreference());
+        com.vatan.ui.model.GraphicsSettings base = com.vatan.ui.model.GraphicsSettings.fromProfile(q, backend, gp, p.getManualGpuId());
+        return new com.vatan.ui.model.GraphicsSettings(
+                backend, q, gp, p.getManualGpuId(),
+                p.getRenderScale() > 0 ? p.getRenderScale() : base.renderScale(),
+                p.getShadowResolution() > 0 || q == GraphicsQuality.POTATO ? (p.getShadowResolution() > 0 ? p.getShadowResolution() : base.shadowResolution()) : base.shadowResolution(),
+                p.getTextureQuality().isBlank() ? base.textureQuality() : p.getTextureQuality(),
+                p.getReflectionQuality().isBlank() ? base.reflectionQuality() : p.getReflectionQuality(),
+                p.getTerrainLod().isBlank() ? base.terrainLod() : p.getTerrainLod(),
+                p.getFoliageDensity() >= 0 ? p.getFoliageDensity() : base.foliageDensity(),
+                p.getParticleQuality().isBlank() ? base.particleQuality() : p.getParticleQuality(),
+                p.getAntiAliasing() >= 0 ? p.getAntiAliasing() : base.antiAliasing(),
+                p.getFpsLimit() > 0 ? p.getFpsLimit() : base.fpsLimit(),
+                p.isVsync()
+        );
+    }
+
+    public synchronized void saveGraphicsSettings(com.vatan.ui.model.GraphicsSettings gs, String manualGpuKind) {
+        if (gs == null) return;
+        PlayerProfile p = load();
+        p.setRendererBackend(gs.rendererBackend().name());
+        p.setGraphicsQuality(gs.quality().name());
+        p.setGpuPreference(gs.gpuPreference().name());
+        p.setManualGpuId(gs.manualGpuId());
+        if (manualGpuKind != null) p.setManualGpuKind(manualGpuKind);
+        p.setRenderScale(gs.renderScale());
+        p.setShadowResolution(gs.shadowResolution());
+        p.setTextureQuality(gs.textureQuality());
+        p.setReflectionQuality(gs.reflectionQuality());
+        p.setTerrainLod(gs.terrainLod());
+        p.setFoliageDensity(gs.foliageDensity());
+        p.setParticleQuality(gs.particleQuality());
+        p.setAntiAliasing(gs.antiAliasing());
+        p.setFpsLimit(gs.fpsLimit());
+        p.setVsync(gs.vsync());
+        save(p);
+    }
+
+    public synchronized String getColorblindMode() { return load().getColorblindMode(); }
+    public synchronized void setColorblindMode(String mode) { PlayerProfile p = load(); p.setColorblindMode(mode); save(p); }
+
+    public synchronized java.util.Map<String, String> getKeyBindings() { return new java.util.LinkedHashMap<>(load().getKeyBindings()); }
+    public synchronized void setKeyBindings(java.util.Map<String, String> map) { PlayerProfile p = load(); p.setKeyBindings(map); save(p); }
 }
