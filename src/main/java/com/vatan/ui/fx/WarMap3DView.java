@@ -585,7 +585,10 @@ public class WarMap3DView extends StackPane {
         if (bakedTex != null) {
             mat.setDiffuseMap(bakedTex);
         } else {
-            mat.setDiffuseMap(TerrainMeshBuilder.buildReliefTexture(currentGrid, theme, 512, 384));
+            String texKey = "fallback:" + chapterId + ":" + theme.name();
+            Image fallbackTex = textureCache.computeIfAbsent(texKey,
+                    k -> TerrainMeshBuilder.buildReliefTexture(currentGrid, theme, 512, 384));
+            mat.setDiffuseMap(fallbackTex);
         }
         if (quality != GraphicsQuality.LOW) {
             Image bump = bumpCache.computeIfAbsent(profile.name(),
@@ -695,25 +698,41 @@ public class WarMap3DView extends StackPane {
         roadGroup.getChildren().clear();
         if (currentGrid == null || quality == GraphicsQuality.LOW) return;
         boolean railEra = "ch2".equalsIgnoreCase(chapterId) || "ch3".equalsIgnoreCase(chapterId) || "ch4".equalsIgnoreCase(chapterId);
-        String cacheKey = "roads:" + profile.name() + ":" + railEra;
+        // Tarihsel doğruluk: Ankara–Erzurum–Kars demiryolu 1939'da ulaştığından Ch2-Ch4'te doğu hattı taş/ikmal yoludur.
+        String[][] railPairs = profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
+                ? new String[0][]
+                : (railEra ? new String[][]{
+                        {"Istanbul", "Edirne"}, {"Edirne", "Selanik"}, {"Istanbul", "Ankara"},
+                        {"Ankara", "Konya"}, {"Konya", "Suriye"}
+                } : new String[0][]);
+        String[][] stonePairs = profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
+                ? new String[][]{
+                        {"Hakkari", "Yuksekova"}, {"Hakkari", "Cukurca"}, {"Yuksekova", "Ikiyaka"},
+                        {"Hakkari", "Kato"}, {"Ikiyaka", "Balkaya"}
+                }
+                : (railEra ? new String[][]{
+                        {"Ankara", "Amasya"}, {"Amasya", "Erzurum"}, {"Erzurum", "Kars"}, {"Istanbul", "Manisa"}
+                } : new String[][]{
+                        {"Istanbul", "Edirne"}, {"Edirne", "Selanik"}, {"Istanbul", "Ankara"},
+                        {"Ankara", "Amasya"}, {"Amasya", "Erzurum"}, {"Erzurum", "Kars"},
+                        {"Ankara", "Konya"}, {"Konya", "Suriye"}, {"Istanbul", "Manisa"}
+                });
+        addBatchedRoadLayer("roadsStone:" + profile.name() + ":" + railEra, profile, stonePairs, false);
+        if (railPairs.length > 0) {
+            addBatchedRoadLayer("roadsRail:" + profile.name() + ":" + railEra, profile, railPairs, true);
+        }
+    }
+
+    private void addBatchedRoadLayer(String cacheKey, WarMapLayout.MapProfile profile, String[][] pairs, boolean railLayer) {
+        if (pairs == null || pairs.length == 0) return;
         TriangleMesh roadMesh = meshCache.computeIfAbsent(cacheKey, k -> {
-            String[][] pairs = profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
-                    ? new String[][]{
-                            {"Hakkari", "Yuksekova"}, {"Hakkari", "Cukurca"}, {"Yuksekova", "Ikiyaka"},
-                            {"Hakkari", "Kato"}, {"Ikiyaka", "Balkaya"}
-                    }
-                    : new String[][]{
-                            {"Istanbul", "Edirne"}, {"Edirne", "Selanik"}, {"Istanbul", "Ankara"},
-                            {"Ankara", "Amasya"}, {"Amasya", "Erzurum"}, {"Erzurum", "Kars"},
-                            {"Ankara", "Konya"}, {"Konya", "Suriye"}, {"Istanbul", "Manisa"}
-                    };
             int segs = 10;
             int maxQuads = pairs.length * segs;
             float[] pts = new float[maxQuads * 4 * 3];
             float[] uvs = new float[]{0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f};
             int[] faces = new int[maxQuads * 2 * 6];
             double maxH = currentMaxHeight();
-            double halfW = railEra ? 0.95 : 1.25;
+            double halfW = railLayer ? 0.95 : 1.25;
             int pIdx = 0, fIdx = 0, count = 0;
             for (String[] pair : pairs) {
                 WarMapLayout.RegionCoord a = WarMapLayout.coordFor(profile, pair[0]);
@@ -753,8 +772,8 @@ public class WarMap3DView extends StackPane {
             return mesh;
         });
         if (roadMesh == null) return;
-        PhongMaterial roadMat = pooledMaterial(railEra ? "roadRail" : "roadStone",
-                railEra ? Color.web("#6b5c49", 0.78) : Color.web("#b59867", 0.68), null, 0);
+        PhongMaterial roadMat = pooledMaterial(railLayer ? "roadRail" : "roadStone",
+                railLayer ? Color.web("#6b5c49", 0.78) : Color.web("#b59867", 0.68), null, 0);
         MeshView mv = new MeshView(roadMesh);
         mv.setMaterial(roadMat);
         mv.setCullFace(CullFace.NONE);
@@ -956,8 +975,6 @@ public class WarMap3DView extends StackPane {
     private void updatePins(Map<String, HudSnapshot.RegionSnapshot> regions, String focusRegion) {
         activeSeaMat = null;
         pinGroup.getChildren().clear();
-        propGroup.getChildren().clear();
-        roadGroup.getChildren().clear();
         labelOverlay.getChildren().clear();
         pins.clear();
         if (regions == null || currentGrid == null) {

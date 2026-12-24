@@ -45,7 +45,15 @@ class WindowsLauncher {
                         progress.Controls.Add(bar);
                         if (!verify) progress.Show();
                         string stagingPrefix = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
+                        const int maxEntries = 2000;
+                        const long maxTotalBytes = 1024L * 1024L * 1024L;
+                        if (archive.Entries.Count > maxEntries)
+                            throw new InvalidDataException("Arşiv giriş sınırı aşıldı.");
+                        long totalExtracted = 0;
                         foreach (var entry in archive.Entries) {
+                            totalExtracted += entry.Length;
+                            if (totalExtracted > maxTotalBytes)
+                                throw new InvalidDataException("Arşiv boyut sınırı aşıldı.");
                             string file = Path.GetFullPath(Path.Combine(staging, entry.FullName));
                             if (!file.StartsWith(stagingPrefix, StringComparison.OrdinalIgnoreCase))
                                 throw new InvalidDataException("Geçersiz arşiv yolu: " + entry.FullName);
@@ -100,6 +108,22 @@ class WindowsLauncher {
     static string QuoteArg(string arg) {
         if (string.IsNullOrEmpty(arg)) return "\"\"";
         if (arg.IndexOfAny(new[] { ' ', '\t', '"' }) < 0) return arg;
-        return "\"" + arg.Replace("\"", "\\\"") + "\"";
+        var sb = new System.Text.StringBuilder();
+        sb.Append('"');
+        int bs = 0;
+        foreach (char c in arg) {
+            if (c == '\\') {
+                bs++;
+            } else if (c == '"') {
+                sb.Append('\\', bs * 2 + 1).Append('"');
+                bs = 0;
+            } else {
+                if (bs > 0) { sb.Append('\\', bs); bs = 0; }
+                sb.Append(c);
+            }
+        }
+        if (bs > 0) sb.Append('\\', bs * 2);
+        sb.Append('"');
+        return sb.ToString();
     }
 }

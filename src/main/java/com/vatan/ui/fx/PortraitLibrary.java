@@ -110,26 +110,36 @@ public final class PortraitLibrary {
     public static String characterBioTag(String speaker, String chapterId, int turn, int totalTurns) {
         String ch = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
         double progress = totalTurns <= 1 ? 0.0 : Math.max(0.0, Math.min(1.0, (turn - 1) / (double) (totalTurns - 1)));
+        String sp = WarMapLayout.normalize(speaker);
         return switch (ch) {
             case "ch1" -> {
                 int year = 1541 + (int) Math.round(progress * 12.0);
-                String sp = WarMapLayout.normalize(speaker);
                 if (sp.contains("yahya")) yield year + " • Şair & Divan Tanığı";
                 if (sp.contains("lala") || sp.contains("cafer")) yield year + " • Şehzade Lalası";
                 if (sp.contains("yeniceri") || sp.contains("corbaci")) yield year + " • Ocak Temsilcisi";
-                yield year + " • Amasya Sancağı (Şehzade " + (26 + (year - 1541)) + " yaş)";
+                if (sp.isBlank() || sp.contains("mustafa")) yield year + " • Amasya Sancağı (Şehzade " + (26 + (year - 1541)) + " yaş)";
+                yield year + " • Amasya Sancağı";
             }
             case "ch2" -> {
                 int year = 1876 + (int) Math.round(progress * 32.0);
-                yield year + " • Yıldız Sarayı (" + (34 + (year - 1876)) + " yaş)";
+                if (sp.isBlank() || sp.contains("abdulhamid") || sp.contains("hunkar") || sp.contains("padisah")) {
+                    yield year + " • Yıldız Sarayı (" + (34 + (year - 1876)) + " yaş)";
+                }
+                yield year + " • Yıldız Sarayı Dönemi";
             }
             case "ch3" -> {
                 int year = 1912 + (int) Math.round(progress * 10.0);
-                yield year + " • Harbiye Nezareti (" + (31 + (year - 1912)) + " yaş)";
+                if (sp.isBlank() || sp.contains("enver")) {
+                    yield year + " • Harbiye Nezareti (" + (31 + (year - 1912)) + " yaş)";
+                }
+                yield year + " • Harbiye Nezareti Dönemi";
             }
             case "ch4" -> {
                 int year = 1919 + (int) Math.round(progress * 2.0);
-                yield year + " • Doğu Cephesi (" + (37 + (year - 1919)) + " yaş)";
+                if (sp.isBlank() || sp.contains("karabekir") || sp.contains("kazim")) {
+                    yield year + " • Doğu Cephesi (" + (37 + (year - 1919)) + " yaş)";
+                }
+                yield year + " • Doğu Cephesi";
             }
             case "ch5" -> {
                 int year = 1993 + (int) Math.round(progress * 2.0);

@@ -9,15 +9,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * %100 özgün, harici örnek içermeyen, ticari ve yayıncı (YouTube/Twitch/Steam) dostu
- * prosedürel dönem atmosfer müziği sentezleyicisi (16-bit 44.1 kHz PCM).
+ * prosedürel dönem atmosfer müziği sentezleyicisi (16-bit 22.05 kHz döngüsel PCM).
  */
 public final class OriginalAmbientAudio {
-    private static final float SAMPLE_RATE = 44100.0f;
+    private static final float LOOP_SAMPLE_RATE = 22050.0f;
     private static final int CHUNK_SAMPLES = 2048;
 
     private static final AtomicInteger SESSION_GEN = new AtomicInteger(0);
     private static volatile String activeChapter = null;
     private static volatile boolean running = false;
+    private static volatile SourceDataLine activeLine = null;
     private static Thread workerThread = null;
 
     private OriginalAmbientAudio() {
@@ -102,6 +103,11 @@ public final class OriginalAmbientAudio {
         int myGen = SESSION_GEN.incrementAndGet();
         running = true;
 
+        SourceDataLine oldLine = activeLine;
+        activeLine = null;
+        if (oldLine != null) {
+            try { oldLine.stop(); oldLine.flush(); oldLine.close(); } catch (Exception ignored) { }
+        }
         Thread prev = workerThread;
         if (prev != null && prev.isAlive()) {
             prev.interrupt();
@@ -116,6 +122,11 @@ public final class OriginalAmbientAudio {
         SESSION_GEN.incrementAndGet();
         running = false;
         activeChapter = null;
+        SourceDataLine oldLine = activeLine;
+        activeLine = null;
+        if (oldLine != null) {
+            try { oldLine.stop(); oldLine.flush(); oldLine.close(); } catch (Exception ignored) { }
+        }
         if (workerThread != null) {
             workerThread.interrupt();
             workerThread = null;
@@ -131,7 +142,7 @@ public final class OriginalAmbientAudio {
     }
 
     private static void runLoop(int myGen, String chapterId) {
-        final float loopRate = 22050.0f;
+        final float loopRate = LOOP_SAMPLE_RATE;
         final int loopSamples = (int) (loopRate * 8.0f); // 8 sn önceden pişirilmiş kusursuz döngü (~%90 düşük CPU)
         final int xfadeSamples = (int) (loopRate * 0.45f);
         short[] prebaked = new short[loopSamples];
@@ -151,6 +162,7 @@ public final class OriginalAmbientAudio {
         SourceDataLine line = null;
         try {
             line = AudioSystem.getSourceDataLine(fmt);
+            activeLine = line;
             line.open(fmt, CHUNK_SAMPLES * 4);
             line.start();
             byte[] buf = new byte[CHUNK_SAMPLES * 2];
@@ -170,6 +182,7 @@ public final class OriginalAmbientAudio {
         } catch (LineUnavailableException | IllegalArgumentException | SecurityException ignored) {
             // Başsız (headless) veya ses donanımsız ortamda sessizce kapan
         } finally {
+            if (activeLine == line) activeLine = null;
             if (line != null) {
                 try {
                     line.stop();

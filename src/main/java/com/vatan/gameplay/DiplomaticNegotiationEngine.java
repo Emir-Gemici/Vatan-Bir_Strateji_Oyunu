@@ -148,14 +148,37 @@ public final class DiplomaticNegotiationEngine {
             if (stance == Stance.CONCESSION_OFFER) {
                 concessionUsed = true;
             }
+            // Kişiliğe bağlı tepki katsayıları
+            switch (def.personality()) {
+                case PRAGMATIC_BUREAUCRAT -> {
+                    if (stance == Stance.FIRM) baseTen += 4;
+                    if (stance == Stance.DIPLOMATIC) baseLev += 2;
+                }
+                case IMPERIAL_DIPLOMAT -> {
+                    if (stance == Stance.COVERT) baseLev += 2;
+                    if (stance == Stance.FIRM) baseTen += 3;
+                }
+                case MILITARY_HARDLINER -> {
+                    if (stance == Stance.CONCESSION_OFFER) baseTen += 4;
+                    if (stance == Stance.FIRM) baseLev += 2;
+                }
+                case CAUTIOUS_ENVOY -> {
+                    if (stance == Stance.DIPLOMATIC) baseTen -= 3;
+                    if (stance == Stance.COVERT) baseTen += 3;
+                }
+                case FIELD_COMMANDER -> {
+                    if (stance == Stance.COVERT) baseLev += 2;
+                    if (stance == Stance.DIPLOMATIC) baseLev += 1;
+                }
+            }
 
-            // Uyarlanabilir spam-karşıtı karşı hamle: aynı hamleyi üst üste yapmak etkisini yarıya indirir!
+            // Uyarlanabilir spam-karşıtı karşı hamle: aynı hamleyi üst üste yapmak etkisini yarıya indirir ve cezayı artırır!
             boolean adapted = (lastStance == stance);
             if (adapted) {
                 repeatCount++;
                 baseLev = Math.max(2, baseLev / 2);
-                baseTen += 10;
-                lastFeedback = def.counterpartName() + " aynı üslubu bekliyordu ve karşı hamle geliştirdi! (Etki yarıya indi, gerilim +10)";
+                baseTen += 10 * repeatCount;
+                lastFeedback = def.counterpartName() + " aynı üslubu bekliyordu ve karşı hamle geliştirdi! (Etki yarıya indi, gerilim +" + (10 * repeatCount) + ")";
             } else {
                 repeatCount = 0;
                 if (round != null && round.preferredHint().equalsIgnoreCase(stance.name())) {
@@ -232,7 +255,7 @@ public final class DiplomaticNegotiationEngine {
                     CounterpartPersonality.CAUTIOUS_ENVOY,
                     "Doğu sınırında fiilî durumu diplomasi masasında tescil ettirmek.",
                     List.of(
-                            new RoundDef("1. Tur: Kars & Sarıkamış Hattı", "\"Silahların derhal teslim edilip sınır dışına çekilmeniz talep ediliyor.\"", 8, "FIRM"),
+                            new RoundDef("1. Tur: Kars & Sarıkamış Hattı", "\"Fiilî sınır çizgisinin geri çekilip çekilmeyeceğini ve tarafsız bölge şartlarını sormaya geldik.\"", 8, "FIRM"),
                             new RoundDef("2. Tur: Demiryolu & Yetimhaneler", "\"Kış yaklaşırken ikmal ve sivil güvenlik teminatı gerekiyor.\"", 6, "DIPLOMATIC"),
                             new RoundDef("3. Tur: İstihbarat Raporları", "\"Cephe gerisindeki hareketlilik masada koz olarak açıldı.\"", 10, "COVERT")
                     ));
@@ -240,7 +263,7 @@ public final class DiplomaticNegotiationEngine {
                     CounterpartPersonality.FIELD_COMMANDER,
                     "Yüksek rakım kış koşullarında birlik güvenliğini ve harekât temposunu dengelemek.",
                     List.of(
-                            new RoundDef("1. Tur: Yüksek Rakım İntikali", "\"Kış fırtınasında hava desteği sınırlı kalabilir.\"", 8, "COVERT"),
+                            new RoundDef("1. Tur: Yüksek Rakım İntikali", "\"Kış fırtınasında hava desteği sınırlı; keşif ve istihbarat raporları nasıl değerlendirilecek?\"", 8, "COVERT"),
                             new RoundDef("2. Tur: Lojistik & Sağlık", "\"İleri üs bölgelerine kesintisiz mühimmat hattı şart.\"", 6, "DIPLOMATIC"),
                             new RoundDef("3. Tur: Operasyon İradesi", "\"Kaya geçitlerini tutmadan geri çekilme düşünülemez.\"", 8, "FIRM")
                     ));

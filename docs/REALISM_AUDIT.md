@@ -1,4 +1,4 @@
-# VATAN v5.0 — Gerçekçilik ve Tutarlılık Denetimi Raporu
+# VATAN `v5.1.0` — Gerçekçilik ve Tutarlılık Denetimi Raporu
 
 > Bu rapor, `v5-cinematic` dalındaki **5 bölüm / 127 olay** (`ch1`: 15, `ch2`: 15, `ch3`: 65, `ch4`: 15, `ch5`: 17) ile harita, ekonomi, diplomasi, danışman, görsel ve yazılım katmanlarının **9 eksenli gerçekçilik kalite kapısından** (`Tarihsel`, `Coğrafi`, `Ekonomik`, `Siyasi`, `Psikolojik`, `Görsel`, `Kronolojik`, `Nedensel`, `Yazılımsal`) geçirilmesiyle oluşturulmuştur.
 >
@@ -93,8 +93,8 @@
 | Bölüm | 3D Mimari İşaretçi | İklim / Atmosfer |
 |---|---|---|
 | Ch1 (1541–1553) | Taş kale burcu (Osmanlı klasik) | Ilık Anadolu amber/bozkır |
-| Ch2 (1876–1908) | Telgraf direkli geç Osmanlı konağı | Gece mavisi & yıldız sarayı pirinci |
-| Ch3 (1914–1922) | Alçak siper/tabya mevzisi | Kızıl duman / cephe barutu |
+| Ch2 (1876–1908) | Geç Osmanlı taş konağı / garnizon | Gece mavisi & yıldız sarayı pirinci |
+| Ch3 (1912–1922) | Alçak siper/tabya mevzisi | Kızıl duman / cephe barutu |
 | Ch4 (1919–1921) | Kar çatılı siyah bazalt kale | Doğu Anadolu kış sisi |
 | Ch5 (1993–1995) | Beton dağ karakolu + helipad + radar | Soğuk alpine çelik grisi |
 
@@ -122,3 +122,11 @@
 | Kronolojik | Otomatik doğrulandı | `jsonChaptersMaintainMonotonicChronology` |
 | Nedensel | Otomatik + oyun içi izlendi | `CausalityEntry`, `DelayedConsequence`, `divergenceTurn` |
 | Yazılımsal | Otomatik doğrulandı | `en_US` + `tr-TR` Maven doğrulaması (bkz. final rapor) |
+
+---
+
+## 7. `v5.1.0` Gerçekçilik & Tutarlılık Eki
+- **Salt-Okunur Klasik Bölüm Eşliği (`ClassicNarrativeOverlay`):** Orijinal el emeği `Chapter 3` (65 olay, `IndikatorlerCh3`) ve `Chapter 5` (17 olay, `IndikatorlerCh5`) sınıflarına ve stat matematiğine tek satır dokunulmadan, isteğe bağlı `extendedStoryMode` (F10 Ayarlar) üzerinden tarihî karakter hedefleri, dönemsel yankılar (Ch3: tur 6, 14, 26, 40, 56; Ch5: tur 3, 7, 11, 15) ve epilog notları eklendi.
+- **Uyarlanabilir Müzakere Gerçekçiliği (`DiplomaticNegotiationEngine`):** 5 dönem için farklı müzakere kişilikleri (`CounterpartPersonality`) ve gündemler tanımlandı. Aynı tavrın üst üste tekrarı etkiyi yarıya indirip gerilimi `+10` artırır; önceki güven düzeyi, kaynak oranı, emir puanı ve 3D harita cephe hazırlığı başlangıç koz/gerilim dengesine etki eder; 4. seçenek (`CONCESSION_OFFER`) kaynak/itibar bedelli `STRATEGIC_CONCESSION` sonucunu açar.
+- **Ticari Temiz Ses Ayrımı (`-Pcommercial-clean`):** Doğrulanmamış eski `.mp3` ve `voice/**` dosyalarını derlemeden çıkaran ve `OriginalAmbientAudio` telifsiz prosedürel atmosferini zorlayan Maven profili eklendi (`META-INF/vatan-build.properties` → `commercial.clean=true`).
+- **Doğrulanmamış Kalemler:** Harici insan oyun testi, EV/OV kod imzalama sertifikası, canlı Linux GPU koşusu ve fiziksel 4K monitör doğrulaması henüz yapılmamıştır (`docs/PLAYTEST_PROTOCOL.md`).

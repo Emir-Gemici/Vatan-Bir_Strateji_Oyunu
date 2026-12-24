@@ -126,8 +126,10 @@ public class CharacterPortraitCanvas extends Canvas {
             drawFallbackSilhouette(g, speaker, chapterId, w * 0.5, h * 0.48, Math.min(iw, ih) * 0.45);
         }
 
-        // Duygu ışık geçişi + zaman/yaşlanma patinası
-        double patina = 0.06 + prog * 0.16;
+        // Duygu ışık geçişi + bölüm yıl aralığına oranlı hafif zaman/yaşlanma patinası
+        double patinaScale = "ch2".equalsIgnoreCase(chapterId) ? 1.0
+                : (("ch1".equalsIgnoreCase(chapterId) || "ch3".equalsIgnoreCase(chapterId)) ? 0.65 : 0.25);
+        double patina = (0.04 + prog * 0.14) * patinaScale;
         g.setFill(mood == Mood.CRISIS
                 ? Color.rgb(120, 22, 18, 0.20)
                 : (mood == Mood.SOLEMN ? Color.rgb(34, 48, 66, 0.24)
@@ -236,7 +238,9 @@ public class CharacterPortraitCanvas extends Canvas {
             g.setFill(Color.web("#d4a843"));
             g.fillRect(cx - r * 0.24, cy - r * 0.26, r * 0.48, r * 0.08);
         } else if (sp.contains("pasa") || sp.contains("albay") || sp.contains("yuzbasi") || sp.contains("komutan")) {
-            g.setFill(Color.web(("ch4".equalsIgnoreCase(chapterId) || "ch5".equalsIgnoreCase(chapterId)) ? "#3a342e" : "#9e2a2b"));
+            // Tarihsel doğruluk: Fes 1829'da geldiğinden Ch1 (1541–1553) için kavuk rengi kullanılır
+            g.setFill(Color.web("ch1".equalsIgnoreCase(chapterId) ? "#efe6d2"
+                    : (("ch4".equalsIgnoreCase(chapterId) || "ch5".equalsIgnoreCase(chapterId)) ? "#3a342e" : "#9e2a2b")));
             g.fillRect(cx - r * 0.24, cy - r * 0.48, r * 0.48, r * 0.26);
         }
     }

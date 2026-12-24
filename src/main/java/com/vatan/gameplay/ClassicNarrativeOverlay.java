@@ -18,7 +18,7 @@ public final class ClassicNarrativeOverlay {
     public record MilestoneEcho(int turn, String speaker, String title, String text, String memoryNote) {}
 
     private static final List<CharacterAgenda> CH3_AGENDAS = List.of(
-            new CharacterAgenda("Talat Paşa", "Dahiliye Nazırı & Sadrazam",
+            new CharacterAgenda("Talat Paşa", "Dahiliye Nazırı (1917'den itibaren Sadrazam)",
                     "İttihat kabinesini ve devlet düzenini savaşın sarsıntısından ayakta tutmak.",
                     "Cephedeki hızlı kararlar ile payitahttaki diplomatik denge sık sık çatışır."),
             new CharacterAgenda("Cemal Paşa", "Bahriye Nazırı & 4. Ordu",
@@ -54,8 +54,8 @@ public final class ClassicNarrativeOverlay {
             new MilestoneEcho(40, "Teşkilat-ı Mahsusa Temsilcisi", "Cephe Gerisi Sessiz Fısıltılar",
                     "Uzayan harp, hem halkın sabrını hem ittifakın güvenini yıpratıyor. Şimdi yalnızca silahların değil, sabrın ve itidalin sınandığı dönemdeyiz.",
                     "İstihbarat, iç kamuoyundaki yorgunluğu izliyor."),
-            new MilestoneEcho(56, "Türkistan Kurmay Heyeti", "Son Safha ve Vicdan Muhasebesi",
-                    "Geriye bakıldığında, alınan her kararın insani bedeli harita sınırlarından çok daha uzun yaşar. Sürgün yolunda bile hatıralar bırakmaz.",
+            new MilestoneEcho(56, "Kurmay Heyeti", "Son Safha ve Vicdan Muhasebesi",
+                    "Geriye bakıldığında, alınan her kararın insani bedeli harita sınırlarından çok daha uzun yaşar. Zorlu yollar geçse de hatıralar peşimizi bırakmaz.",
                     "Tarihî yol ayrımının son yankısı kaydedildi.")
     );
 
@@ -66,10 +66,10 @@ public final class ClassicNarrativeOverlay {
             new MilestoneEcho(7, "Bölge Halkı", "Kışlık İkmal ve Sivil Güvenlik",
                     "Dağların ardında fırtına sertleşti. Köylüler güvenlik kadar adil muamele ve geçitlerin açık kalmasını bekliyor.",
                     "Bölge halkının güveni sahadaki tavrınıza bağlı."),
-            new MilestoneEcho(11, "Ankara / Genelkurmay", "Balkaya Öncesi Koordinasyon",
+            new MilestoneEcho(11, "Ankara / Genelkurmay", "Yüksek Rakım Koordinasyonu",
                     "Tugayın yüksek rakımdaki disiplini Ankara'da yakından takip ediliyor. Sivil kayıptan kaçınmak ve moral dengesini korumak zaferin yarısıdır.",
                     "Üst komuta koordinasyon disiplininizi değerlendiriyor."),
-            new MilestoneEcho(15, "Kurmay Başkanı", "Harekat Sonrası İnsani Bilanço",
+            new MilestoneEcho(15, "Kurmay Başkanı", "Harekât Sonrası İnsani Bilanço",
                     "Zirvelerdeki rüzgâr dinse de kaybedilen canların ve verilen emeğin ağırlığı tugay defterinde daima kalacaktır.",
                     "Harekâtın insani hatırası kayda geçti.")
     );
@@ -87,8 +87,20 @@ public final class ClassicNarrativeOverlay {
     }
 
     public static Optional<MilestoneEcho> echoForTurn(String chapterId, int turn) {
+        return echoForTurn(chapterId, turn, "TARIHSEL");
+    }
+
+    public static Optional<MilestoneEcho> echoForTurn(String chapterId, int turn, String routeKey) {
         if (chapterId == null) return Optional.empty();
-        List<MilestoneEcho> list = switch (chapterId.trim().toLowerCase(Locale.ROOT)) {
+        String ch = chapterId.trim().toLowerCase(Locale.ROOT);
+        String route = routeKey == null ? "TARIHSEL" : routeKey.trim().toUpperCase(Locale.ROOT);
+        // Rota-özel uyum: Ch3 Tur 26 yalnızca TARIHSEL/TURAN/SERIAT/PARCALANMA dışı ana cephe bağlamına uygundur
+        if ("ch3".equals(ch) && turn == 26 && ("CUMHURIYET".equals(route) || "SERIAT".equals(route))) {
+            return Optional.of(new MilestoneEcho(26, "Cemal Paşa", "Cephe Gerisi ve İç Denge Raporu",
+                    "Enver, cephelerin iaşe yükü kadar iç kamuoyundaki gerilim de büyüyor. Payitaht'ın düzeni sarsılırsa en güçlü ordu bile zayıflar.",
+                    "İç denge ve lojistik yükü arttı."));
+        }
+        List<MilestoneEcho> list = switch (ch) {
             case "ch3" -> CH3_ECHOES;
             case "ch5" -> CH5_ECHOES;
             default -> List.of();

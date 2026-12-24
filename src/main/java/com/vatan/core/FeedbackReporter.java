@@ -8,6 +8,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Kullanıcı geri bildirimi ve hata bildirimi için kişisel dosya içermeyen,
@@ -24,6 +25,18 @@ public final class FeedbackReporter {
             int activeTurn,
             List<KararKaydi> recentDecisions,
             String userNote
+    ) throws IOException {
+        return writeReport(pipelineName, qualityLabel, activeChapter, activeTurn, recentDecisions, userNote, Map.of());
+    }
+
+    public static Path writeReport(
+            String pipelineName,
+            String qualityLabel,
+            String activeChapter,
+            int activeTurn,
+            List<KararKaydi> recentDecisions,
+            String userNote,
+            Map<Integer, Long> turnDurationsSec
     ) throws IOException {
         Path dir = Paths.get(System.getProperty("user.home"), ".vatan", "feedback");
         Files.createDirectories(dir);
@@ -46,6 +59,26 @@ public final class FeedbackReporter {
             for (int i = start; i < recentDecisions.size(); i++) {
                 sb.append("  - ").append(recentDecisions.get(i).ozetSatiri()).append('\n');
             }
+        }
+        if (turnDurationsSec != null && !turnDurationsSec.isEmpty()) {
+            sb.append("\nTur Bazlı Ritim Özeti:\n");
+            long sum = 0L;
+            int flagged = 0;
+            for (Map.Entry<Integer, Long> e : turnDurationsSec.entrySet()) {
+                long sec = e.getValue() == null ? 0L : Math.max(0L, e.getValue());
+                sum += sec;
+                String note = "";
+                if (sec > 120L) {
+                    note = " [uzun / yoğun metin adayı]";
+                    flagged++;
+                } else if (sec < 5L) {
+                    note = " [hızlı / okumadan geçildi adayı]";
+                    flagged++;
+                }
+                sb.append("  - Tur ").append(e.getKey()).append(": ").append(sec).append(" sn").append(note).append('\n');
+            }
+            long avg = Math.round(sum / (double) turnDurationsSec.size());
+            sb.append("  Ortalama tur süresi: ").append(avg).append(" sn • İşaretlenen tur: ").append(flagged).append('\n');
         }
         sb.append("\nKullanıcı Notu:\n");
         sb.append(userNote == null || userNote.isBlank() ? "(Not eklenmedi)" : userNote.trim()).append('\n');
