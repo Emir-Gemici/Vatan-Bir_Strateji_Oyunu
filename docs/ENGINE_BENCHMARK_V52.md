@@ -15,7 +15,7 @@
 |---|---|---|---|
 | **Gerçek zamanlı gölgeler** | Yok (yalnız `PhongMaterial` + `PointLight` + sahte taban halkası) | **`2048×2048` 2-geçişli 3×3 PCF** yumuşak yönlü gölgeler (tüm dağ, kale ve 1.200 ağaç) | Yerleşik `DirectionalLightShadowRenderer` / PSSM (güçlü) |
 | **PBR materyaller** | Yok (`PhongMaterial` diffuse/specular/bump) | **Cook-Torrance GGX + Fresnel + ACES** ton eşleme GLSL 3.30 shader | Yerleşik PBR (`PBRLighting.j3md` + IBL) |
-| **Su yansımaları** | Yarı saydam düz renk düzlemi | **Çoklu dalga normalli Fresnel yansıması + güneş parıltısı** | Yerleşik `WaterFilter` / planaryansıma (güçlü) |
+| **Su yansımaları** | Yarı saydam düz renk düzlemi | **Çoklu dalga normalli Fresnel yansıması + güneş parıltısı** | Yerleşik `WaterFilter` / planar yansıma (güçlü) |
 | **Atmosferik sis** | CSS radyal arka plan gradyanı | **Üstel yükseklik + mesafe ufuk sisi** (gerçek 3B fragment bazlı) | Yerleşik `FogFilter` / post-processing |
 | **Arazi detayları** | 49.762 üçgen + prosedürel bump map | Tam DEM çözünürlük + yumuşak köşe normalleri + ACES kontrast | `TerrainQuad` + splat textures + LOD |
 | **Bitki örtüsü** | Tek `TriangleMesh` batch: `75` (`HIGH`) / `32` (`MEDIUM`) ağaç | **Tek `glDrawElementsInstanced` çağrısında `1.200` ağaç** (gölge dökerek) | Instancing + `BatchNode` |
@@ -37,5 +37,5 @@
    - Bu sürümde **Sinematik Sahne Yönetmeni, karakter psikolojisi, 6 perdeli gerilim, dinamik dünya, zorluk modları ve tam TR/EN hikâye yerelleştirmesi** gibi oyuncunun doğrudan hissettiği değerlere odaklanılmıştır.
 
 2. **Ölçülebilir Avantaj Nedeniyle `v6.0` Kademeli Entegrasyon Yolu (LWJGL 3 > jMonkeyEngine):**
-   - **LWJGL 3.3.4**, jMonkeyEngine'in aksine ekstra motor ağırlığı olmadan hem **%150 daha yüksek kare hızı (`152,6 FPS` vs `62,3 FPS`)**, hem **%40 daha düşük RAM RSS (`398 MB` vs `669 MB`)**, hem **%72 daha düşük CPU süresi (`297 ms` vs `1.062 ms`)** hem de **16× daha fazla ağaçla gerçek `2048²` PCF gölge** sağlamıştır.
+   - **LWJGL 3.3.4**, jMonkeyEngine'in aksine ekstra motor ağırlığı olmadan hem **%144,9 daha yüksek kare hızı (`152,6 FPS` vs `62,3 FPS`, `2,45×`)**, hem **%40 daha düşük RAM RSS (`398 MB` vs `669 MB`)**, hem **%72 daha düşük CPU süresi (`297 ms` vs `1.062 ms`)** hem de **16× daha fazla ağaçla gerçek `2048²` PCF gölge** sağlamıştır.
    - **Önerilen Adım:** `com.vatan.ui.fx.WarMap3DView` arkasına soyut bir `TerrainRenderBackend` arayüzü koyulup, `v6.0`'da `LWJGL3OffscreenBackend` (`GL_FRAMEBUFFER` → `javafx.scene.image.WritableImage` / `PixelBuffer` kopyası) **isteğe bağlı "Ultra / RTX" grafik profili** olarak eklenebilir. Böylece tüm JavaFX arayüzü, `SceneDirector` ve `120+` test %100 korunur.

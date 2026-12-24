@@ -1,0 +1,203 @@
+{
+  "chapterId": "ch2",
+  "title": "Chapter 2: Sultan Abdülhamid II",
+  "subtitle": "Yıldız Palace — The Art of Balance (1876–1908)",
+  "eraLabel": "1876–1908 • Yıldız Palace",
+  "events": {
+    "ch2_01_culus_kanun": {
+      "title": "Accession of 1876 and the First Constitution",
+      "speaker": "Grand Vizier Midhat Pasha",
+      "historicalDate": "December 1876",
+      "historicalNote": "Abdülhamid II ascended on 31 August 1876 and promulgated Kanun-ı Esasi on 23 December 1876 amid intense European pressure.",
+      "text": "Your Majesty, the Great Powers demand reforms while ministers press for the constitution to be proclaimed at once. How shall the empire begin your reign?",
+      "choices": [
+        { "text": "Proclaim Kanun-ı Esasi while preserving the Sultan's ultimate reserve powers.", "resultTitle": "CONSTITUTIONAL BALANCE", "resultText": "Europe's diplomats paused while reformists cheered and the palace retained firm constitutional leverage." },
+        { "text": "Grant sweeping parliamentary authority immediately to win European goodwill.", "resultTitle": "BOLD REFORM", "resultText": "The press celebrated, yet foreign pressure scarcely abated and palace conservatives grew wary." },
+        { "text": "Delay proclamation until imperial stability and border defenses are secured.", "resultTitle": "IRON CAUTION", "resultText": "Order hardened quickly, though reformists quietly began organizing behind closed doors." }
+      ]
+    },
+    "ch2_02_93_harbi": {
+      "title": "The Russo-Turkish War and Defense of Plevna (1877–1878)",
+      "speaker": "Serasker Pasha",
+      "historicalDate": "1877",
+      "historicalNote": "Gazi Osman Pasha's heroic defense of Plevna won international admiration despite devastating territorial losses in the 1877–1878 war.",
+      "text": "Your Majesty, Russian armies press across the Danube and Caucasus. At Plevna, Gazi Osman Pasha holds firm against overwhelming odds. Where do we throw our strained reserves?",
+      "choices": [
+        { "text": "Reinforce Plevna and mobilize diplomatic channels to halt a general collapse.", "resultTitle": "SPIRIT OF PLEVNA", "resultText": "Osman Pasha's epic resistance bought precious months and earned lasting renown across Europe." },
+        { "text": "Conserve forces along the final Çatalca line to shield Istanbul directly.", "resultTitle": "SHIELD OF THE CAPITAL", "resultText": "The capital held secure, though heavy anguish swept across the Balkan provinces." }
+      ]
+    },
+    "ch2_03_berlin_kibris": {
+      "title": "Congress of Berlin and the Cyprus Bargain (1878)",
+      "speaker": "Foreign Minister Safvet Pasha",
+      "historicalDate": "June–July 1878",
+      "historicalNote": "Following the Treaty of San Stefano, the Congress of Berlin redrew the Balkans while Britain obtained administrative control of Cyprus.",
+      "text": "Your Majesty, Britain offers a defensive shield against Russia in exchange for temporary administration of Cyprus. Every choice carries a painful price.",
+      "choices": [
+        { "text": "Accept the conditional Cyprus accord to soften the San Stefano losses.", "resultTitle": "PAINFUL COMPROMISE", "resultText": "Diplomacy prevented total dismemberment, though sovereignty over Cyprus weakened for decades." },
+        { "text": "Resist sharply and play European rivals against each other at the table.", "resultTitle": "HARD BARGAIN", "resultText": "Your poise startled foreign envoys, buying tighter treaty wording at the risk of isolation." }
+      ]
+    },
+    "ch2_04_duyun_umumiye": {
+      "title": "Decree of Muharrem and the Public Debt Administration (1881)",
+      "speaker": "Minister of Finance",
+      "historicalDate": "December 1881",
+      "historicalNote": "In 1881 the empire restructured massive defaulted loans through Düyun-ı Umumiye, restoring credit at the expense of fiscal autonomy.",
+      "text": "Your Majesty, creditors threaten intervention unless key revenue streams are pledged to debt service. How do we rescue the state treasury?",
+      "choices": [
+        { "text": "Sign the structured restructuring to avert bankruptcy and stabilize credit.", "resultTitle": "FISCAL SURVIVAL", "resultText": "Default ended and infrastructure borrowing resumed, though foreign commissioners entered the treasury." },
+        { "text": "Prioritize domestic austerity and refuse foreign oversight over vital revenues.", "resultTitle": "SOVEREIGN AUSTERITY", "resultText": "National pride surged, yet credit dried up and army arrears grew heavier." }
+      ]
+    },
+    "ch2_04b_misir_krizi": {
+      "title": "1882 Occupation of Egypt and the Suez Crisis",
+      "speaker": "Consul in Alexandria",
+      "historicalDate": "September 1882",
+      "historicalNote": "British forces occupied Egypt in 1882 to secure the Suez Canal, weakening Ottoman sovereignty in North Africa.",
+      "text": "Your Majesty, British warships have shelled Alexandria and seized the Suez corridor. Shall we risk confrontation or hold the diplomatic line?",
+      "choices": [
+        { "text": "Issue a formal protest asserting Ottoman sovereignty without launching a doomed war.", "resultTitle": "DIPLOMATIC PROTEST", "resultText": "Legal claims remained preserved on paper while the empire spared its exhausted army." },
+        { "text": "Leverage German and French jealousy to demand a firm withdrawal timetable.", "resultTitle": "RIVALRY OF EMPIRES", "resultText": "Europe fractured briefly over Suez, giving Yıldız modest breathing room." }
+      ]
+    },
+    "ch2_05_maarif_telgraf": {
+      "title": "Education, Telegraph, and Modernization Drive",
+      "speaker": "Minister of Education",
+      "historicalDate": "1882–1889",
+      "historicalNote": "Hundreds of Rüştiye/İdadi schools, modern hospitals, and thousands of kilometers of telegraph lines were constructed during this era.",
+      "text": "Your Majesty, funds are tight yet two urgent avenues beckon: expanding modern schools/hospitals/telegraphs or directing resources solely to military shipyards.",
+      "choices": [
+        { "text": "Give full backing to education, public health, and telegraph lines!", "resultTitle": "QUIET MODERNIZATION", "resultText": "Dispatches crossed Anatolia in minutes and a new generation of trained civil servants rose." },
+        { "text": "Direct the bulk of the budget solely to army modernization and shipyards.", "resultTitle": "PRIORITY OF STEEL", "resultText": "Frontier command grew sharper, while provincial literacy lagged behind." }
+      ]
+    },
+    "ch2_05b_ertugrul_darulaceze": {
+      "title": "The Frigate Ertuğrul and Japan Diplomacy (1890)",
+      "speaker": "Minister of the Navy",
+      "historicalDate": "16 September 1890",
+      "historicalNote": "After the tragic typhoon wreck of the frigate Ertuğrul on 16 September 1890, Japan rescued survivors and forged lasting friendship. Darülaceze foundation followed in 1892 (opening 31 January 1896).",
+      "text": "Your Majesty, tragic news arrives from Japan: the frigate Ertuğrul was lost in a typhoon with hundreds of sailors. Survivors were warmly cared for by the Japanese people. How shall the palace respond?",
+      "choices": [
+        { "text": "Grant pensions to bereaved families, send an order of gratitude to Japan, and establish Darülaceze.", "resultTitle": "LOYALTY AND COMPASSION", "resultText": "Your mercy honored the fallen sailors, deepened friendship with Japan, and birthed Darülaceze." },
+        { "text": "Direct the entire budget strictly toward new warships and coastal fortifications.", "resultTitle": "DEFENSE FIRST", "resultText": "Naval budgets expanded while public relief waited for gentler years." }
+      ]
+    },
+    "ch2_06b_hamidiye_alaylari": {
+      "title": "Hamidiye Regiments and Eastern Anatolian Security (1891)",
+      "speaker": "4th Army Commander",
+      "historicalDate": "1891",
+      "historicalNote": "Modeled loosely on Cossack formations, the Hamidiye cavalry aimed to strengthen frontier security while drawing fierce political debate.",
+      "text": "Your Majesty, eastern borders face rising unrest and Russian pressure. Commanders propose raising irregular tribal cavalry under imperial banners.",
+      "choices": [
+        { "text": "Authorize the regiments under strict army discipline and regular audits.", "resultTitle": "GUARDED FRONTIER", "resultText": "Border deterrence strengthened while oversight reduced local excesses." },
+        { "text": "Expand regular army garrisons instead to keep uniform law across every town.", "resultTitle": "UNIFORM LAW", "resultText": "Civil order improved, though treasury expenses rose steeply." }
+      ]
+    },
+    "ch2_08_domeke_zaferi": {
+      "title": "Battle of Domokos (1897)",
+      "speaker": "Marshal Edhem Pasha",
+      "historicalDate": "17 May 1897",
+      "historicalNote": "The decisive 1897 Ottoman military victory over Greece proved modern staff training worked, though Great Power intervention limited gains.",
+      "text": "Your Majesty, our armies have broken the Greek line at Domokos! The road to Athens opens, yet European ambassadors demand an immediate ceasefire.",
+      "choices": [
+        { "text": "Convert victory into diplomatic gain; sign peace with reparations and secure borders.", "resultTitle": "PRUDENT VICTORY", "resultText": "Europe respected your moderation and the state gained moral triumph plus war reparations." },
+        { "text": "Direct the siege live over the Yıldız telegraph network to harden our peace terms.", "resultTitle": "VICTORY AT THE TELEGRAPH", "resultText": "Real-time coordination from Yıldız sharpened Ottoman bargaining power." },
+        { "text": "March straight on Athens and defy the Great Powers.", "resultTitle": "RISKY ADVANCE", "resultText": "Great Powers reacted sharply, threatening broad diplomatic confrontation." }
+      ]
+    },
+    "ch2_06_bagdat_demiryolu": {
+      "title": "Kaiser Wilhelm II and the Baghdad Railway",
+      "speaker": "Yıldız Palace Secretary",
+      "historicalDate": "1898–1899",
+      "historicalNote": "The Berlin–Baghdad railway drew fierce competition between Britain, France, Russia, and Germany while promising vital Anatolian connectivity.",
+      "text": "Your Majesty, Germany seeks the concession to link Anatolia with Baghdad. London watches anxiously. How do we balance the imperial chessboard?",
+      "choices": [
+        { "text": "Grant the concession with strict sovereignty safeguards over stations and troops.", "resultTitle": "IRON ROAD TO BAGHDAD", "resultText": "Economic linkage accelerated across Anatolia while London and Paris hurried to rebalance." },
+        { "text": "Delay final approval to extract balanced guarantees from all European capitals.", "resultTitle": "MASTER OF DELAYS", "resultText": "Your celebrated patience kept every Great Power courting Yıldız Palace." }
+      ]
+    },
+    "ch2_09_hicaz_demiryolu": {
+      "title": "The Hejaz Railway (1900)",
+      "speaker": "Chief Engineer of the Hejaz Line",
+      "historicalDate": "1 September 1900",
+      "historicalNote": "Funded largely by domestic donations without foreign debt, the Hejaz Railway linked Damascus to Medina as a proud engineering triumph.",
+      "text": "Your Majesty, engineers propose laying rails across the harsh Arabian desert to Medina—financed by domestic subscription rather than European loans!",
+      "choices": [
+        { "text": "Build the line wholly with domestic means and donations across the Islamic world!", "resultTitle": "DEBT-FREE MONUMENT", "resultText": "Donations poured in across the Islamic world; the railway rose free of foreign debt." },
+        { "text": "Accelerate construction with German engineering expertise while retaining full Ottoman ownership.", "resultTitle": "TECHNICAL MOVE IN THE DESERT", "resultText": "Rail laying accelerated swiftly without sacrificing sovereignty over the line." },
+        { "text": "Use limited foreign credit to speed completion.", "resultTitle": "SWIFT COMPLETION", "resultText": "Tracks advanced quickly at the cost of fresh European debt obligations." }
+      ]
+    },
+    "ch2_07_filistin_herzl": {
+      "title": "Response to Theodor Herzl's Request on Palestine",
+      "speaker": "Chief Secretary Tahsin Pasha",
+      "historicalDate": "17 May 1901",
+      "historicalNote": "Archives document Abdülhamid II's refusal to grant land or autonomy in Palestine in exchange for debt relief. The widely quoted English line below summarizes the stance rather than a verbatim archival transcript.",
+      "text": "Your Majesty, Theodor Herzl offers substantial financial backing to retire imperial debt in exchange for settlement rights in Palestine. What is your decree?",
+      "choices": [
+        { "text": "Refuse firmly in defense of sovereignty (summarized stance: no imperial soil is for sale).", "resultTitle": "HISTORIC REFUSAL", "resultText": "The refusal passed into history as a ringing defense of sovereignty, leaving the debt burden intact." },
+        { "text": "Delay diplomatically without an outright refusal to buy time with European banks.", "resultTitle": "DIPLOMATIC DELAY", "resultText": "Time was gained in banking circles, though suspicion deepened over palace intent." }
+      ]
+    },
+    "ch2_10_yildiz_suikasti_selanik": {
+      "title": "The Yıldız Attempt and Unrest in Salonica (1905–1907)",
+      "speaker": "Chief of Palace Intelligence",
+      "historicalDate": "21 July 1905",
+      "historicalNote": "After the 1905 assassination attempt outside Yıldız Mosque, discontent accelerated among young officers in Macedonia and Salonica.",
+      "text": "Your Majesty, the bombing outside Yıldız Mosque shocked the empire, and whispers multiply among young officers in Salonica. How shall the palace respond?",
+      "choices": [
+        { "text": "Tighten the intelligence net and crush dissidents harshly (Iron Fist).", "resultTitle": "PATH OF THE IRON FIST", "resultText": "Plots were disrupted briefly, yet resentment deepened across the officer corps." },
+        { "text": "Reconcile with young officers and intellectuals; open the door to gradual constitutional reform.", "resultTitle": "CONSTITUTIONAL REFORM PATH", "resultText": "Tension softened across Macedonia as moderates welcomed a peaceful path." },
+        { "text": "Avoid both harsh rupture and surrender: maintain patient balance in diplomacy and intelligence.", "resultTitle": "PATH OF PATIENT BALANCE", "resultText": "Yıldız navigated between extremes, keeping fragile stability alive." },
+        { "text": "Neutralize foreign lobbying and assassination networks intensified after the Palestine refusal.", "resultTitle": "SHADOW NETWORK BROKEN", "resultText": "Yıldız intelligence uncovered hostile cells linked to external pressures." }
+      ]
+    },
+    "ch2_11_reval_gorusmesi": {
+      "title": "The Reval Meeting and Uprising in the Hills (June 1908)",
+      "speaker": "Undersecretary of Foreign Affairs",
+      "historicalDate": "9–10 June 1908",
+      "historicalNote": "The June 1908 meeting between Britain's Edward VII and Russia's Nicholas II convinced Young Turk officers that Macedonia faced imminent partition.",
+      "text": "Your Majesty, Britain and Russia have conferred at Reval over Macedonian reforms, and officers in Resne and Manastır have taken to the hills. What is your course?",
+      "choices": [
+        { "text": "Prepare to restore the Constitution before brotherly blood is spilled.", "resultTitle": "RESTRAINT AND CONSTITUTION", "resultText": "Crowds flooded the streets proclaiming liberty, sparing the capital from civil war." },
+        { "text": "Build upon the strong 1876 Parliament legacy to enact constitutional consensus at once.", "resultTitle": "TRIUMPH OF THE PARLIAMENTARY LEGACY", "resultText": "Veteran deputies steadied the transition through recognized constitutional tradition." },
+        { "text": "Leverage the Hejaz Railway and broader Islamic solidarity to check the Great Powers.", "resultTitle": "BALANCE OF THE CALIPHATE", "resultText": "International pressure eased briefly as imperial reach demonstrated enduring prestige." },
+        { "text": "Summon loyal Anatolian troops to Istanbul and launch a suppression campaign.", "resultTitle": "DANGEROUS ESCALATION", "resultText": "Clash loomed along the railways as brotherhood between armies wavered." },
+        { "text": "Contain the crisis regionally via telegraph and diplomacy, keeping foreign intervention out.", "resultTitle": "INTERVENTION AVERTED", "resultText": "Foreign envoys stayed outside the domestic showdown as Yıldız kept direct channels open." }
+      ]
+    },
+    "ch2_12_yildiz_gecesi": {
+      "title": "23 July 1908 — The Long Night at Yıldız Palace",
+      "speaker": "Narrator",
+      "historicalDate": "23–24 July 1908",
+      "historicalNote": "On 24 July 1908 the Second Constitutional Era began, closing three decades of Abdülhamid II's intricate balancing act.",
+      "text": "Telegraph keys clatter without rest through the warm July night. Thirty-two years of tightrope diplomacy, debt, railroads, schools, and silent fear arrive at their final hour.",
+      "choices": [
+        { "text": "Sign the decree and seal this chapter of empire.", "resultTitle": "DAWN OF A NEW ERA", "resultText": "History weighs every fragile triumph and painful sacrifice made inside Yıldız Palace." },
+        { "text": "Look out once more over the Bosphorus before dawn.", "resultTitle": "FINAL VIGIL", "resultText": "Dark waters shimmer beneath a changing sky as a new century claims the throne." }
+      ]
+    }
+  },
+  "endings": {
+    "mesruti_sultan": {
+      "title": "CONSTITUTIONAL SULTAN — BLOODLESS TRANSITION",
+      "rank": "Architect of Restraint (Alternate History)",
+      "text": "By restoring constitutional rule without bloodshed, you preserved unity and ushered in a peaceful transition praised by historians."
+    },
+    "ulu_hakan_denge": {
+      "title": "MASTER OF BALANCE — DEVELOPMENT AND STABILITY",
+      "rank": "Grand Strategist",
+      "text": "Through meticulous diplomacy, debt-free railways, and nationwide schools, you held the empire steady against storms that sought to break it."
+    },
+    "tarihsel_hal": {
+      "title": "FAREWELL TO YILDIZ — HISTORICAL ENDING",
+      "rank": "Sultan of the Tightrope (Historical Path)",
+      "text": "After thirty-two exhausting years balancing Great Powers and domestic unrest, the Second Constitutional Era dawned and closed your chapter in Yıldız Palace."
+    },
+    "erken_cokus": {
+      "title": "SHAKEN THRONE — EARLY COLLAPSE",
+      "rank": "Broken Equilibrium",
+      "text": "Fiscal exhaustion and internal division fractured the empire's fragile equilibrium before reforms could take root."
+    }
+  }
+}

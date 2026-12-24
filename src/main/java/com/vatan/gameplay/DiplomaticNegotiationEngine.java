@@ -188,7 +188,7 @@ public final class DiplomaticNegotiationEngine {
                 lastFeedback = def.counterpartName() + " aynı üslubu bekliyordu ve karşı hamle geliştirdi! (Etki yarıya indi, gerilim +" + penalty + ")";
             } else {
                 repeatCount = 0;
-                if (round != null && round.preferredHint().equalsIgnoreCase(stance.name())) {
+                if (round != null && round.preferredHint().toUpperCase(Locale.ROOT).equals(stance.name())) {
                     baseLev += 12;
                     baseTen -= 6;
                     lastFeedback = "İsabetli hamle! " + def.counterpartName() + " bu argümana karşı hazırlıksız yakalandı.";

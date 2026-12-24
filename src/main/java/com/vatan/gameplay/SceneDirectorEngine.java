@@ -91,8 +91,8 @@ public final class SceneDirectorEngine {
                         ),
                         "Açılış Sahnesi • Manisa'daki 8 yıllık sancakbeyliği sona eriyor.");
                 case "ch1_02_yeniceri_mektup" -> {
-                    String opener = flags.contains("ocak_sadakat_emri")
-                            ? "Önceki emriniz hâlâ kulaklarda çınlasa da kışlada sular durulmamıştır."
+                    String opener = (recentMemories != null && !recentMemories.isEmpty())
+                            ? "Amasya yolundaki ilk tavrınız hâlâ konuşulurken kışlada sular durulmamıştır."
                             : "Amasya yolunda yeniçerilerin coşkusu Payitaht'ta çoktan konuşulmaya başlamıştır.";
                     yield new DirectedScene(eventId, ch, DramaticArcEngine.ActPhase.RISING_TENSION, backdrop,
                             List.of(

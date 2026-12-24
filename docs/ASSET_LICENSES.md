@@ -1,4 +1,4 @@
-# VATAN `v5.1.0` — Varlık Envanteri ve Lisans Kayıt Defteri
+# VATAN `v5.2.0` — Varlık Envanteri ve Lisans Kayıt Defteri
 
 Ticari dağıtım (Steam / itch.io / GitHub Releases) şeffaflığı için projedeki tüm veri, görsel, ses ve kod bağımlılıklarının kaynak ve lisans durumu aşağıdadır.
 
@@ -13,4 +13,6 @@ Ticari dağıtım (Steam / itch.io / GitHub Releases) şeffaflığı için proje
 | **Java Bağımlılıkları** | JavaFX `21.0.5` (GPLv2+Classpath), Jackson `2.18.2` (Apache-2.0), Jansi `2.4.1` (Apache-2.0), MP3SPI/JLayer/Tritonus (LGPL-2.1) | Maven Central | Açık kaynak | ✅ LGPL/Apache/GPL+CP şartları (lisans metinleri dağıtıma eklenmelidir). |
 | **Steam Mağaza Kapsülleri** | `docs/store/capsules/` (`header_capsule_460x215.png`, `main_capsule_616x353.png`, `small_capsule_231x87.png`, `library_hero_1920x620.png`) | `src/main/resources/art/vatan_keyart.jpg` türevleri | Proje içi özgün varlık | ✅ Tam boyut doğrulandı; Steam sayfasında yapay zekâ destekli görsel beyanı gerekir. |
 
-> **Önemli İlke:** Lisansı belirsiz hiçbir ses/müzik varlığı ticari olarak temizlenmiş gibi gösterilmez.
+| **Üçüncü Taraf Bildirimi** | `src/main/resources/META-INF/THIRD_PARTY_NOTICES.txt` | JavaFX GPLv2+CP, Jackson/Jansi Apache-2.0, MP3SPI/JLayer/Tritonus LGPL-2.1, SRTM/Natural Earth Public Domain | Standart + `-Pcommercial-clean` JAR içi | ✅ Ticari dağıtım şeffaflık dosyası eklendi. |
+
+> **Önemli İlke ve Hukuki Sınır:** Lisansı belirsiz hiçbir ses/müzik varlığı ticari olarak temizlenmiş gibi gösterilmez. **`-Pcommercial-clean` ile `0` MP3 bulunması tek başına tüm ticari lisans sorunlarını çözmez:** Steam yapay zekâ destekli görsel beyanı, yazı tipi/marka incelemesi, GPL/LGPL uyum metinleri ve EV/OV kod imzalama sertifikası ayrıca tamamlanmalıdır.

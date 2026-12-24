@@ -57,8 +57,8 @@ public final class DramaticArcEngine {
                 default -> Optional.empty();
             };
             case "ch2" -> switch (turn) {
-                case 6 -> Optional.of(new BondingInterlude(6, "Başkâtip Tahsin Paşa", "Yıldız Bahçesinde Sessiz Saat",
-                        "Gece yarısı telgraf makinesi sustuğunda Tahsin Paşa bir fincan kahve bırakır: \"Hünkârım, bütün Avrupa'nın gözü bu pencerededir; yine de sabrınız bu sarayın en sağlam kalesidir.\""));
+                case 6 -> Optional.of(new BondingInterlude(6, "Mâbeyn Başkâtibi Süreyya Paşa", "Yıldız Bahçesinde Sessiz Saat",
+                        "Gece yarısı telgraf makinesi sustuğunda Süreyya Paşa bir fincan kahve bırakır: \"Hünkârım, bütün Avrupa'nın gözü bu pencerededir; yine de sabrınız bu sarayın en sağlam kalesidir.\""));
                 default -> Optional.empty();
             };
             case "ch3" -> switch (turn) {

@@ -84,12 +84,12 @@ public enum DifficultyMode {
 
     public static DifficultyMode fromString(String raw) {
         if (raw == null || raw.isBlank()) return BALANCED;
-        String u = raw.trim().toUpperCase(Locale.ROOT);
+        String u = com.vatan.ui.model.WarMapLayout.normalize(raw);
         for (DifficultyMode m : values()) {
-            if (m.name().equals(u)) return m;
+            if (m.name().equalsIgnoreCase(raw.trim())) return m;
         }
-        if (u.contains("STORY") || u.contains("HIKAYE")) return STORY;
-        if (u.contains("HARD") || u.contains("ZOR")) return HARDCORE_STRATEGY;
+        if (u.contains("story") || u.contains("hikaye")) return STORY;
+        if (u.contains("hard") || u.contains("zor")) return HARDCORE_STRATEGY;
         return BALANCED;
     }
 }

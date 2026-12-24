@@ -156,7 +156,7 @@ public class PlayerProfile {
 
     public String getDifficultyMode() { return difficultyMode; }
     public void setDifficultyMode(String difficultyMode) {
-        this.difficultyMode = (difficultyMode == null || difficultyMode.isBlank()) ? "BALANCED" : difficultyMode.trim();
+        this.difficultyMode = com.vatan.gameplay.DifficultyMode.fromString(difficultyMode).name();
     }
 
     public boolean isLocalMetricsOptIn() { return localMetricsOptIn; }

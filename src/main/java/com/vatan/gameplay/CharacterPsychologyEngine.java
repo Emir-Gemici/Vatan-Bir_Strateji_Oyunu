@@ -28,7 +28,7 @@ public final class CharacterPsychologyEngine {
 
     private static final Map<String, CharacterProfile> PROFILES = buildProfiles();
     private static final Set<String> SECRET_FLAGS = Set.of(
-            "gizli_ocak_agi", "gizli_antlasma", "hafiye_agi", "sir_belge", "gizli_ittifak", "sahte_muhur_bilgisi"
+            "gizli_ocak_agi", "gizli_antlasma", "hafiye_agi", "sir_belge", "gizli_ittifak", "sahte_mektup_bozuldu"
     );
 
     private CharacterPsychologyEngine() {
@@ -49,7 +49,7 @@ public final class CharacterPsychologyEngine {
                         "Ocak Çorbacısı", "Temkinli mesafe; yeniçeri coşkusunun sarayda şüphe doğurduğunu bilir.",
                         "Sultan Süleyman", "Mutlak hürmet ve çekingen bir sadakat."),
                 Set.of("ch1_01_amasya_nakil", "ch1_02_yeniceri_mektup", "ch1_04_amasya_kitlik", "ch1_06_sahte_muhur", "ch1_11_eregli_istisare"),
-                Set.of("ocak_sadakat_emri", "gizli_ocak_agi", "sahte_muhur_bilgisi")
+                Set.of("ocak_sadakat_emri", "gizli_ocak_agi", "sahte_mektup_bozuldu")
         ));
         put(m, new CharacterProfile(
                 "ch1_yahya_bey", "Taşlıcalı Yahya Bey", "Şair & Divan Tanığı", "ch1",
@@ -155,7 +155,7 @@ public final class CharacterPsychologyEngine {
                 "Suriye–Filistin hattını ikmalsiz bırakmadan korumak.",
                 "Payitahtın tüm kaynakları tek bir cepheye yöneltmesi.",
                 "Disiplin sertliğiyle yerel halkın gönlünü kazanma hedefi sık sık çatışır.",
-                Map.of("Talat Paşa", "Sivil-askerî koordinasyon ortağım."),
+                Map.of("Talat Paşa", "Sivil-askerî koordinasyon ortağı."),
                 Set.of("ch3_22", "ch3_26"),
                 Set.of()
         ));
@@ -278,14 +278,12 @@ public final class CharacterPsychologyEngine {
     public static boolean canCharacterKnow(String characterId, String eventOrFlagId, Set<String> activeFlags, int intrigueLevel) {
         CharacterProfile p = PROFILES.get(characterId);
         if (p == null || eventOrFlagId == null || eventOrFlagId.isBlank()) return false;
-        if (p.witnessedEventIds().contains(eventOrFlagId)) return true;
-        if (p.secretFlagKnowledge().contains(eventOrFlagId)) return true;
         if (SECRET_FLAGS.contains(eventOrFlagId)) {
-            // Gizli bayrak: yalnızca yetkili karakter veya yüksek istihbarat sızıntısı (intrigue >= 75) durumunda bilinir
-            return intrigueLevel >= 75 && activeFlags != null && activeFlags.contains(eventOrFlagId);
+            boolean flagActive = activeFlags != null && activeFlags.contains(eventOrFlagId);
+            if (!flagActive) return false;
+            return p.secretFlagKnowledge().contains(eventOrFlagId) || intrigueLevel >= 75;
         }
-        // Kamusal olaylar herkesçe bilinebilir
-        return true;
+        return p.witnessedEventIds().contains(eventOrFlagId);
     }
 
     /**
@@ -322,20 +320,21 @@ public final class CharacterPsychologyEngine {
         }
 
         CharacterProfile p = opt.get();
+        String normPosture = WarMapLayout.normalize(chosenPosture);
         String line;
         if (trustDelta >= 10) {
-            line = p.name() + " size içten bir hürmetle eğildi: \"" + p.ideals() + " İşte bu yolda yürüyorsunuz.\"";
+            line = p.name() + " size içten bir hürmetle eğildi: \"Bu adımınız tam da umduğumuz gibi; gönlümüzdeki ilkeyle örtüşüyor.\"";
         } else if (trustDelta <= -10) {
-            line = p.name() + " kaşlarını çattı; gözlerinde eski kaygısı belirdi: \"" + p.coreFear() + "\"";
-        } else if (chosenPosture != null && chosenPosture.toUpperCase(Locale.ROOT).contains("ISTIHBARAT")) {
+            line = p.name() + " kaşlarını çattı; gözlerinde eski kaygısı belirdi: \"Yüreğimdeki en büyük endişe yeniden uyanıyor.\"";
+        } else if (normPosture.contains("istihbarat")) {
             line = p.name() + " sesini alçalttı: \"Gölgede atılan her adımın yankısı saray koridorlarında beklenmedik yere ulaşır.\"";
         } else if (crisisLevel >= 0.65) {
-            line = p.name() + " derin bir nefes aldı: \"Zaman daralıyor. " + p.personalGoal() + "\"";
+            line = p.name() + " derin bir nefes aldı: \"Zaman daralıyor; şimdi metanetimizi ve birliğimizi korumalıyız.\"";
         } else {
-            line = p.name() + " düşünceli biçimde başını salladı: \"" + p.innerContradiction() + "\"";
+            line = p.name() + " düşünceli biçimde başını salladı: \"Her kararın görünenden uzun bir gölgesi vardır.\"";
         }
 
-        String knowNote = canCharacterKnow(p.id(), eventId, activeFlags, (int) Math.round(crisisLevel * 100))
+        String knowNote = canCharacterKnow(p.id(), eventId, activeFlags, 0)
                 ? "Bu olaya doğrudan tanık / bilgisi var"
                 : "Sınırlı bilgi: yalnız kendisine ulaşan raporlarla konuşuyor";
         String shift = trustDelta > 0 ? (p.name() + " güveni arttı (+" + trustDelta + ")")

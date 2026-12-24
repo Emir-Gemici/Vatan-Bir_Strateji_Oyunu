@@ -49,6 +49,7 @@ public final class LwjglAmasyaBenchmark {
     private static final float MAP_D = 88.0f;
     private static final float MAX_H = 7.6f;
     private static final int WARMUP_FRAMES = 25;
+    private static final List<Integer> ALL_BUFFERS = new ArrayList<>();
     private static final int BENCH_FRAMES = 180;
 
     private record DemData(int cols, int rows, float[][] heights, boolean[][] land,
@@ -323,7 +324,9 @@ public final class LwjglAmasyaBenchmark {
         System.out.println("  \"screenshot\": \"" + outPng.toString().replace('\\', '/') + "\"");
         System.out.println("}");
 
-        // Cleanup GPU resources cleanly
+        // Cleanup GPU resources cleanly (buffers + VAOs + FBOs + shaders + GLFW)
+        for (int b : ALL_BUFFERS) glDeleteBuffers(b);
+        ALL_BUFFERS.clear();
         glDeleteFramebuffers(shadowFbo);
         glDeleteTextures(shadowTex);
         glDeleteTextures(terrainTex);
@@ -340,6 +343,8 @@ public final class LwjglAmasyaBenchmark {
         glDeleteProgram(waterProg);
         glfwDestroyWindow(window);
         glfwTerminate();
+        GLFWErrorCallback cb = glfwSetErrorCallback(null);
+        if (cb != null) cb.free();
     }
 
     private static Path resolveRepoRoot() {
@@ -503,6 +508,7 @@ public final class LwjglAmasyaBenchmark {
         uploadAttrib(2, 2, toF(u));
         uploadAttrib(3, 3, toF(c));
         int ibo = glGenBuffers();
+        ALL_BUFFERS.add(ibo);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
         int[] indices = toI(idx);
         IntBuffer ib = BufferUtils.createIntBuffer(indices.length);
@@ -510,6 +516,7 @@ public final class LwjglAmasyaBenchmark {
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
 
         int instVbo = glGenBuffers();
+        ALL_BUFFERS.add(instVbo);
         glBindBuffer(GL_ARRAY_BUFFER, instVbo);
         float[] instArr = toF(inst);
         FloatBuffer instBuf = BufferUtils.createFloatBuffer(instArr.length);
@@ -596,6 +603,7 @@ public final class LwjglAmasyaBenchmark {
         uploadAttrib(2, 2, uv);
         uploadAttrib(3, 3, col);
         int ibo = glGenBuffers();
+        ALL_BUFFERS.add(ibo);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
         IntBuffer ib = BufferUtils.createIntBuffer(idx.length);
         ib.put(idx).flip();
@@ -606,6 +614,7 @@ public final class LwjglAmasyaBenchmark {
 
     private static void uploadAttrib(int loc, int size, float[] data) {
         int vbo = glGenBuffers();
+        ALL_BUFFERS.add(vbo);
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
         FloatBuffer fb = BufferUtils.createFloatBuffer(data.length);
         fb.put(data).flip();

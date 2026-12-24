@@ -3,6 +3,7 @@ package com.vatan.gameplay;
 import com.vatan.engine.ScenarioDefinition;
 import com.vatan.engine.ScenarioState;
 import com.vatan.engine.StatDefinition;
+import com.vatan.ui.model.WarMapLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,14 +55,14 @@ public final class WorldDynamicsEngine {
             if (id.contains("hazine") || id.contains("ikmal") || id.contains("ekonom")) { econSum += norm; econCnt++; }
             if (id.contains("halk") || id.contains("yetim") || id.contains("moral")) { pubSum += norm; pubCnt++; }
             if (id.contains("ordu") || id.contains("kolordu") || id.contains("yeniceri") || id.contains("istihbarat")) { instSum += norm; instCnt++; }
-            if (id.contains("kanuni") || id.contains("ankara") || id.contains("saray") || id.contains("fitne") || id.contains("huzur")) { legSum += norm; legCnt++; }
+            if (id.contains("kanuni") || id.contains("ankara") || id.contains("fitne") || id.contains("huzur") || id.contains("isgal")) { legSum += norm; legCnt++; }
             if (id.contains("diplom") || id.contains("saray")) { dipSum += norm; dipCnt++; }
         }
 
         double regAvg = 0.5;
         if (state.getRegions() != null && !state.getRegions().isEmpty()) {
             double rs = 0;
-            for (int v : state.getRegions().values()) rs += Math.max(0, Math.min(25, v)) / 25.0;
+            for (int v : state.getRegions().values()) rs += Math.max(ScenarioState.MIN_REGION, Math.min(ScenarioState.MAX_REGION, v)) / (double) ScenarioState.MAX_REGION;
             regAvg = rs / state.getRegions().size();
         }
         double trustAvg = 0.5;
@@ -99,13 +100,13 @@ public final class WorldDynamicsEngine {
         DifficultyMode dm = mode == null ? DifficultyMode.BALANCED : mode;
         for (StatDefinition s : def.getStats()) {
             String id = (s.getId() == null ? "" : s.getId()).toLowerCase(Locale.ROOT);
-            if (id.contains("hazine")) {
+            if (id.contains("hazine") || id.contains("ikmal")) {
                 int minReq = s.getMin() + dm.getTreasuryReserveBuffer();
                 int cur = state.getStat(s.getId());
                 if (cur < minReq) {
                     return new AffordabilityCheck(false,
                             s.getLabel() + " kritik eşiğin altında (" + cur + "/" + minReq + " gerekli). "
-                                    + "Hazine boşken " + action.getLabel() + " emri verilemez.");
+                                    + "Kaynak yetersizken " + action.getLabel() + " emri verilemez.");
                 }
             }
         }
@@ -171,11 +172,11 @@ public final class WorldDynamicsEngine {
 
     public static String seasonFromDate(String historicalDate) {
         if (historicalDate == null || historicalDate.isBlank()) return "Mevsim Belirsiz";
-        String d = historicalDate.toLowerCase(Locale.ROOT);
-        if (d.contains("aralık") || d.contains("ocak") || d.contains("şubat") || d.contains("kış") || d.contains("winter")) return "Kış";
-        if (d.contains("mart") || d.contains("nisan") || d.contains("mayıs") || d.contains("bahar") || d.contains("spring")) return "İlkbahar";
-        if (d.contains("haziran") || d.contains("temmuz") || d.contains("ağustos") || d.contains("yaz") || d.contains("summer")) return "Yaz";
-        if (d.contains("eylül") || d.contains("ekim") || d.contains("kasım") || d.contains("autumn")) return "Sonbahar";
+        String d = WarMapLayout.normalize(historicalDate);
+        if (d.matches(".*\\b(aralik|ocak|subat|kis|december|january|february|winter)\\b.*")) return "Kış";
+        if (d.matches(".*\\b(mart|nisan|mayis|bahar|ilkbahar|march|april|may|spring)\\b.*")) return "İlkbahar";
+        if (d.matches(".*\\b(haziran|temmuz|agustos|yaz|june|july|august|summer)\\b.*")) return "Yaz";
+        if (d.matches(".*\\b(eylul|ekim|kasim|guz|sonbahar|september|october|november|autumn|fall)\\b.*")) return "Sonbahar";
         return "Dönem İklimi";
     }
 }

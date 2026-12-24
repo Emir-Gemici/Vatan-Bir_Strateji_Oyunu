@@ -1,0 +1,30 @@
+{
+  "classicAgendas": {
+    "ch3_talat": "Keep the cabinet and civil order intact amid the storm of total war.",
+    "ch3_cemal": "Safeguard the Syrian–Palestinian front and stretched railway logistics.",
+    "ch3_mustafa_kemal": "Preserve realistic defensive discipline and save the army from ruinous waste.",
+    "ch5_kurmay": "Hold high mountain passes through winter blizzards with minimal casualties.",
+    "ch5_ankara": "Align frontier security and public morale with long-term national strategy.",
+    "ch5_halk": "Protect civilian safety, winter supplies, and peaceful village life."
+  },
+  "classicEpilogues": {
+    "ch3_high": "Character Epilogue: Veterans and front memoirs praise your resolve; yet the immense human cost of the Great War remains forever etched in memory.",
+    "ch3_low": "Character Epilogue: Deep divisions persisted between palace and front; historians recall this decade as a fateful crossroads of hope and tragedy.",
+    "ch5_high": "Character Epilogue: Brigade officers and border villages remember those harsh winter nights with enduring respect for every sacrifice.",
+    "ch5_low": "Character Epilogue: High-altitude struggle reshaped not only maps, but the fate of every soldier and civilian caught in its shadow."
+  },
+  "historicalSummaries": {
+    "ch1": "In actual history, Prince Mustafa obeyed his father's summons and was executed at Aköyük on 6 October 1553; he was buried in Bursa's Muradiye complex, and poet Taşlıcalı Yahya Bey immortalized him in verse.",
+    "ch2": "In actual history, Sultan Abdülhamid II reigned from 1876 to 1909 (~33 years), navigating debt, Great Power rivalry, railroads, and reform past the July 1908 restoration.",
+    "ch3": "In actual history, Enver Pasha's decade encompassed the Balkan Wars, WWI campaigns, exile, and his death in Turkestan in 1922.",
+    "ch4": "In actual history, Kazım Karabekir kept the 15th Corps armed, liberated Sarıkamış and Kars (1920), founded schools for war orphans, and signed the Treaties of Gümrü and Kars.",
+    "ch5": "In actual history, Osman Pamukoğlu commanded the Hakkari Mountain and Commando Brigade (1993–1995) across Cilo, İkiyaka, and Balkaya heights."
+  },
+  "negotiation": {
+    "ch1_title": "Divan Petition Negotiation",
+    "ch2_title": "Great Powers Balance Table",
+    "ch3_title": "War Ministry Alliance & Logistics Council",
+    "ch4_title": "Eastern Frontier Armistice Table",
+    "ch5_title": "Brigade Night Operation Coordination"
+  }
+}

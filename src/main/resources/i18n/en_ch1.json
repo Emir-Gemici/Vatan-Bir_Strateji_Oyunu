@@ -1,0 +1,207 @@
+{
+  "chapterId": "ch1",
+  "title": "Chapter 1: Prince Mustafa",
+  "subtitle": "The Ottoman Golden Age — In the Shadow of the Throne (1541–1553)",
+  "eraLabel": "1541–1553 • Sanjak of Amasya",
+  "events": {
+    "ch1_01_amasya_nakil": {
+      "title": "Imperial Decree of Transfer from Manisa to Amasya (1541)",
+      "speaker": "Lala Cafer Pasha",
+      "historicalDate": "16 June 1541",
+      "historicalNote": "Prince Mustafa was transferred from Manisa, the sanjak closest to the throne (1533–1541), to Amasya in the east — a decisive turning point in Ottoman court politics.",
+      "text": "My Prince, a heavily sealed decree has arrived from the Capital. You are reassigned from Manisa, closest to the throne, to the eastern Sanjak of Amasya. Outside, the townsfolk weep, and elder beys whisper of disfavor. How shall we answer this decree?",
+      "choices": [
+        { "text": "The decree stands above my head; we shall guard the eastern march with honor.", "resultTitle": "DIGNITY AND OBEDIENCE", "resultText": "You departed Manisa in calm dignity without a single complaint. Sultan Süleyman took note of your restraint, though longing for Manisa lingered." },
+        { "text": "Send a courteous yet candid petition asking the Sultan my father his intent.", "resultTitle": "OPEN PETITION TO THE COURT", "resultText": "Your letter was read in hushed silence before the Divan; some pashas were moved, while rivals marked it as a veiled challenge." },
+        { "text": "Gather the sanjak beys and Janissary elders for a grand departure procession.", "resultTitle": "FAREWELL BENEATH SWORDS", "resultText": "Crowds and Janissaries cheered your name along the road. Yet couriers exaggerated the spectacle in Istanbul, planting seeds of suspicion." }
+      ]
+    },
+    "ch1_02_yeniceri_mektup": {
+      "title": "Secret Letter from the Janissary Corps",
+      "speaker": "Janissary Çorbacı",
+      "historicalDate": "1542–1543",
+      "historicalNote": "Prince Mustafa's justice and discipline won deep affection among Janissaries and sipahis, unsettling rivals at the imperial court.",
+      "text": "My Prince, a courier disguised as a dervish brought an unsealed missive at midnight: 'The Corps speaks only your name; at one sign Istanbul turns to you!' Shall we extinguish this ember now, or guard its glow?",
+      "choices": [
+        { "text": "Cast the letter into the brazier; tell him the Corps swears loyalty to the Sultan alone.", "resultTitle": "SEDITION IN ASHES", "resultText": "The missive turned to ash before rebellion could take breath. A few soldiers murmured, yet eyes at court recorded your pure loyalty." },
+        { "text": "Lock the letter in a chest; offer neither promise nor harsh rejection.", "resultTitle": "CAUTIOUS SILENCE", "resultText": "You neither courted revolt nor severed your bond. The Corps kept waiting while suspicion quietly matured in the capital." },
+        { "text": "Establish a coded courier network with trusted Janissary officers.", "resultTitle": "SECRET CORPS NETWORK", "resultText": "Whispers from Istanbul's barracks now flow straight to Amasya — yet Rüstem Pasha's informants have noticed the midnight traffic." }
+      ]
+    },
+    "ch1_02b_estergon_seferi": {
+      "title": "The 1543 Esztergom Campaign and News from the West",
+      "speaker": "Rumelian Sergeant",
+      "historicalDate": "August 1543",
+      "historicalNote": "While Sultan Süleyman captured Esztergom on the Danube, Mustafa remained stationed in Amasya overseeing eastern defense.",
+      "text": "My Prince, news arrives from the Danube: Sultan Süleyman has raised the imperial banner over Esztergom! Soldiers praise his triumph yet ask why their elder prince stayed behind in Anatolia. What message shall we send?",
+      "choices": [
+        { "text": "Send a joyous dispatch and double grain reserves from Amasya for the army.", "resultTitle": "LOYALTY FROM THE EAST", "resultText": "Your congratulations and grain convoys warmed the Sultan's tent and showed every bey your devotion to the campaign." },
+        { "text": "Request permission to join the next western march in person.", "resultTitle": "PLEA FOR THE FRONT", "resultText": "The request won admiration among veterans, though cautious ministers warned against placing the heir beside the entire army." }
+      ]
+    },
+    "ch1_03_rustem_pasa": {
+      "title": "Rüstem Pasha's Appointment as Grand Vizier (1544)",
+      "speaker": "Steward Bey",
+      "historicalDate": "28 November 1544",
+      "historicalNote": "Damat Rüstem Pasha became Grand Vizier on 28 November 1544, shaping imperial administration and court rivalries for nearly a decade.",
+      "text": "My Prince, the imperial seal has passed to Rüstem Pasha, son-in-law of the palace. Amasya's budgets and couriers now cross his desk. How shall we treat the new Grand Vizier?",
+      "choices": [
+        { "text": "Send congratulations together with Amasya's spotless tax and order ledgers.", "resultTitle": "COURT ETIQUETTE AND CLEAN LEDGERS", "resultText": "Your spotless ledgers left Rüstem Pasha no pretext to strike, buying precious years of calm." },
+        { "text": "Form a secret alliance with veteran viziers in the Divan to balance the Grand Vizier.", "resultTitle": "DIVAN ALLIANCE", "resultText": "Veteran statesmen quietly sympathized with your cause, though the Grand Vizier noted your widening circle." },
+        { "text": "Turn away from palace intrigue and devote all your labor to the people of Anatolia.", "resultTitle": "PRINCE OF THE PEOPLE", "resultText": "Merchants and villagers praised your fairness, while Istanbul feared your rising moral authority." }
+      ]
+    },
+    "ch1_04_amasya_kitlik": {
+      "title": "Famine in Amasya and the Court of Justice",
+      "speaker": "Kadi of Amasya",
+      "historicalDate": "1546",
+      "historicalNote": "Mustafa earned enduring popularity in Amasya through fair taxation, public works, and protection of commoners during harsh winters.",
+      "text": "My Prince, severe frost has ruined the harvest along the Yeşilırmak valley. Flour prices soar and villagers gather outside the court gate. How shall we dispense relief?",
+      "choices": [
+        { "text": "Open the princely granaries at once and regulate bread prices by decree.", "resultTitle": "JUSTICE OF AMASYA", "resultText": "Prayers rose from every neighborhood; the city survived the winter intact and scholars praised your mercy." },
+        { "text": "Petition the Imperial Treasury for relief and defer regional levies.", "resultTitle": "ORDERED RELIEF", "resultText": "Assistance arrived slowly yet preserved your local reserves; hardship lingered in outlying villages." }
+      ]
+    },
+    "ch1_04b_sivas_karsilama": {
+      "title": "The Sivas Reception during the Second Persian Campaign (1548)",
+      "speaker": "Camp Treasurer",
+      "historicalDate": "1548",
+      "historicalNote": "During the 1548 campaign against Safavid Persia, Mustafa met his father near Sivas with disciplined troops from Amasya.",
+      "text": "My Prince, the Sultan's pavilion stands near Sivas. Thousands of eyes watch how you approach your father's stirrup with your Amasya contingent.",
+      "choices": [
+        { "text": "Lay before my father the proof of loyalty from burning the Janissary letter and full supply ledgers.", "resultTitle": "OPEN PROOF OF LOYALTY", "resultText": "Your documented loyalty silenced doubting tongues inside the royal pavilion." },
+        { "text": "Enter the pavilion in flawless discipline, kiss your father's hand, and present complete supply ledgers.", "resultTitle": "EXEMPLARY PRINCE", "resultText": "Sultan Süleyman welcomed your restraint warmly before the commanders, easing rumor for a season." },
+        { "text": "Remain stationed in Amasya to continue guarding the eastern mountain passes.", "resultTitle": "HOLDING THE POST", "resultText": "The eastern passes stayed safe, though distance from the pavilion weakened court presence." }
+      ]
+    },
+    "ch1_05_venedik_balyosu": {
+      "title": "An Unexpected Visit from the Venetian Bailo",
+      "speaker": "Chief Dragoman",
+      "historicalDate": "1548–1549",
+      "historicalNote": "Foreign envoys closely observed Ottoman succession prospects, recording Prince Mustafa's fairness and poise in diplomatic dispatches.",
+      "text": "My Prince, an envoy linked to the Venetian bailo wishes to discuss Anatolian silk trade and learn your views on maritime peace. How shall we receive him?",
+      "choices": [
+        { "text": "Firmly refuse the meeting; the sole counterpart of a foreign envoy is the Imperial Divan.", "resultTitle": "UNDISPUTED STATE DISCIPLINE", "resultText": "You denied rivals any hint of independent diplomacy, keeping imperial law intact." },
+        { "text": "Convene an open council witnessed by veteran Divan pashas and send a sealed transcript to Istanbul.", "resultTitle": "SHIELD OF DIVAN MINUTES", "resultText": "Senior pashas attested every word, shielding your reputation against distortion." },
+        { "text": "Receive him openly with scribes present and submit a copy of the record to the Capital.", "resultTitle": "TRANSPARENT DIPLOMACY", "resultText": "Every word entered the official record; Venice admired your poise and no rumor could twist your intent." },
+        { "text": "Meet the envoy privately to learn about European and Mediterranean power balances.", "resultTitle": "PERILOUS CONVERSATION", "resultText": "You gained insight into European fleets, though Palace spies noted the lantern-lit meeting." }
+      ]
+    },
+    "ch1_06_sahte_muhur": {
+      "title": "The Forged Seal and the Safavid Slander",
+      "speaker": "Confidential Scribe",
+      "historicalDate": "1552",
+      "historicalNote": "Chroniclers describe forged letters bearing a counterfeit princely seal sent to Safavid Persia as a pivotal catalyst turning the Sultan against Mustafa.",
+      "text": "My Prince, a terrible plot has surfaced! A letter bearing a forged replica of your seal—ostensibly offering alliance to the Safavid Shah—has reached the Capital. How do we answer this libel?",
+      "choices": [
+        { "text": "Capture the plotter red-handed with loyal agents and send the forged seal and witnesses directly to my father.", "resultTitle": "FORGED SEAL SHATTERED", "resultText": "Hard proof and live witnesses exposed the fabrication before the throne." },
+        { "text": "Quietly remove the courier and contain the affair without widening the scandal.", "resultTitle": "QUIET INTERVENTION", "resultText": "The immediate messenger disappeared, yet lingering questions refused to die." },
+        { "text": "I will not stoop to slander; my conscience and loyalty are already known to my father.", "resultTitle": "DELAYED CAUTION, DEEPENING DOUBT", "resultText": "Elder poets admired your dignity, but court gossips filled the silence with poison." }
+      ]
+    },
+    "ch1_07_akdeniz_donanma": {
+      "title": "Greeting from the Mediterranean Fleet",
+      "speaker": "Naval Captain",
+      "historicalDate": "1552",
+      "historicalNote": "Ottoman naval captains held broad influence across the Mediterranean and respected strong, decisive heirs.",
+      "text": "My Prince, veteran captains fresh from North African waters send greetings and gift maps of the Mediterranean lanes. How shall we respond?",
+      "choices": [
+        { "text": "Congratulate the fleet in the Sultan's name and forward the captains' prayers to my father.", "resultTitle": "CONGRATULATION AND DEVOTION", "resultText": "Your deference honored the fleet while reassuring the Divan that all strength serves the Empire." },
+        { "text": "Strengthen discreet supply ties with western coastal sanjaks and naval captains.", "resultTitle": "BLUE SUPPORT", "resultText": "Sailors carried your name across the Aegean harbors, deepening both maritime backing and court anxiety." }
+      ]
+    },
+    "ch1_07b_vakiflar_denge": {
+      "title": "Endowments of the Capital and Anatolian Public Works",
+      "speaker": "Chief Architect",
+      "historicalDate": "1552",
+      "historicalNote": "Princely endowments supported bridges, madrasas, and soup kitchens that cemented enduring civic loyalty.",
+      "text": "My Prince, the treasury allows either building madrasas, libraries, and hospitals or reinforcing frontier caravanserais and sipahi supply depots.",
+      "choices": [
+        { "text": "Build madrasas, libraries, and a hospital; shelter scholars and the poor.", "resultTitle": "DRIVE OF LEARNING AND MERCY", "resultText": "Scholars and commoners blessed your name across Anatolia." },
+        { "text": "Reinforce frontier caravanserais and fill sipahi supply depots.", "resultTitle": "LOGISTICAL READINESS", "resultText": "Eastern garrisons praised your foresight as supply reserves rose." }
+      ]
+    },
+    "ch1_08_taslicali_yahya": {
+      "title": "Taşlıcalı Yahya Bey and the Poets' Assembly",
+      "speaker": "Taşlıcalı Yahya Bey",
+      "historicalDate": "1552–1553",
+      "historicalNote": "The celebrated poet Taşlıcalı Yahya served Mustafa closely and later composed one of Ottoman literature's most poignant elegies after his death.",
+      "text": "My Prince, tonight the poets gather by candlelight. Men ask whether mercy or iron keeps an empire whole when slander marches louder than truth. What counsel do you give your poet?",
+      "choices": [
+        { "text": "\"Justice is the foundation of sovereignty; if pen and sword rise together, the state endures forever.\"", "resultTitle": "VOICE OF LEARNING AND JUSTICE", "resultText": "Yahya Bey bowed deeply and preserved your counsel in lasting verse." },
+        { "text": "Exalt the spirit of ghaza and deliver a fiery speech praising Janissary might.", "resultTitle": "MILITARY FERVOR", "resultText": "Soldiers cheered passionately, while palace ears sharpened at news of the fiery assembly." }
+      ]
+    },
+    "ch1_09_cihangir_uyari": {
+      "title": "Warning Letter from Prince Cihangir",
+      "speaker": "Prince Cihangir's Messenger",
+      "historicalDate": "August 1553",
+      "historicalNote": "Prince Cihangir shared deep affection with his elder half-brother Mustafa and grieved fiercely over the succession tragedy of 1553.",
+      "text": "My Prince, your younger brother Cihangir sends a tear-stained warning: 'Brother, the air in Istanbul grows bitter. Do not step into the Sultan's camp without sure proof of his heart.'",
+      "choices": [
+        { "text": "Console Cihangir and send a second letter reaffirming absolute loyalty to our father.", "resultTitle": "BROTHERHOOD AND FORTITUDE", "resultText": "Your gentle words comforted the frail prince, binding two hearts against the gathering storm." },
+        { "text": "Heed the warning; put Amasya's elite guard regiment on day-and-night alert.", "resultTitle": "VIGILANT WAIT", "resultText": "Guard patrols doubled through the night as tension gripped the province." }
+      ]
+    },
+    "ch1_10_nahcivan_yol_ayrimi": {
+      "title": "The 1553 Nahçıvan Campaign — Cries of 'Mustafa!'",
+      "speaker": "Kapıkulu Sipahi Commander",
+      "historicalDate": "September 1553",
+      "historicalNote": "During the 1553 Persian campaign, soldiers openly voiced support for Prince Mustafa, deepening the aging Sultan's fear of deposition.",
+      "text": "My Prince, torches blaze across the imperial camp. Thousands of soldiers chant your name, urging you to step forward before the royal pavilion. One move sparks history; stillness invites fate. What is your order?",
+      "choices": [
+        { "text": "Command the troops to halt and return to their tents; uphold the Sultan's majesty.", "resultTitle": "OATH TO THE LAW", "resultText": "With iron resolve you stopped a civil war before the first arrow flew. The army wept in stunned silence." },
+        { "text": "Send trusted envoys ahead to negotiate an honorable audience with your father.", "resultTitle": "DIPLOMACY AT DUSK", "resultText": "Heralds raced between the pavilions while tens of thousands waited under cold Anatolian stars." },
+        { "text": "Accept the army's acclaim and advance to demand justice at the tent door.", "resultTitle": "CROSSING THE RUBICON", "resultText": "Drums thundered across the plain as history fractured from its recorded path." }
+      ]
+    },
+    "ch1_11_eregli_istisare": {
+      "title": "Final Counsel on the Road to Konya Ereğli",
+      "speaker": "Chief Companion",
+      "historicalDate": "5 October 1553",
+      "historicalNote": "At Aköyük near Konya Ereğli, Prince Mustafa weighed warnings from loyal advisers against his duty to appear when summoned by the Sultan.",
+      "text": "My Prince, dawn breaks cold over the plain of Konya Ereğli. Before the road turns toward the royal camp, every adviser stands silent, awaiting your final posture.",
+      "choices": [
+        { "text": "Bring the forged-seal evidence and living witnesses personally to the Pavilion and kiss my father's hand.", "resultTitle": "TRUTH BEFORE THE SULTAN", "resultText": "Sealed affidavits and live witnesses confronted slander directly before the throne." },
+        { "text": "Have Cihangir's tearful testimony read aloud before the Sheikh ul-Islam and viziers.", "resultTitle": "A BROTHER'S TESTIMONY", "resultText": "Your younger brother's words stirred deep conscience inside the imperial council." },
+        { "text": "Convene a peaceful mediation council of regional scholars and elder kadis before the Pavilion.", "resultTitle": "MEDIATION OF THE ULAMA", "resultText": "Respected scholars stepped forward to urge calm and justice before fate struck." },
+        { "text": "Quietly position the Janissary elders you have corresponded with around the camp perimeter.", "resultTitle": "THE CORPS IN SHADOW", "resultText": "Silent lanterns shifted across the ridge in case the pavilion turned fatal." },
+        { "text": "Array sipahi and Janissary regiments before the Pavilion and compel negotiation.", "resultTitle": "COUNCIL BENEATH SWORDS", "resultText": "Drums rolled across the plain as steel forced history off its recorded track." },
+        { "text": "Pray alone and walk forward unarmed.", "resultTitle": "WALKING TOWARD FATE", "resultText": "You laid down your sword and walked onward in quiet honor." }
+      ]
+    },
+    "ch1_12_akoyuk_final": {
+      "title": "Plain of Aköyük — The Imperial Pavilion",
+      "speaker": "Narrator",
+      "historicalDate": "6 October 1553",
+      "historicalNote": "On 6 October 1553, Prince Mustafa was executed inside Sultan Süleyman's tent at Aköyük, sending shockwaves across the Ottoman Empire and inspiring Yahya Bey's famous elegy.",
+      "text": "The white silk walls of the Otağ-ı Hümayun stand motionless beneath the autumn sun. Every promise, letter, rumor, and act of mercy from 1541 to 1553 converges in this final hour.",
+      "choices": [
+        { "text": "Step through the curtain and meet destiny.", "resultTitle": "THE CURTAIN PARTS", "resultText": "History closes one chapter and weighs the mercy, courage, and sorrow left behind." },
+        { "text": "Pause one last moment to hear the wind over the Anatolian plain.", "resultTitle": "ECHO OF ANATOLIA", "resultText": "The plain remembers every name spoken across those twelve unforgettable years." }
+      ]
+    }
+  },
+  "endings": {
+    "altin_cag": {
+      "title": "SULTAN MUSTAFA KHAN — A GOLDEN AGE OF JUSTICE",
+      "rank": "Just Sovereign (Alternate History)",
+      "text": "Through patience, proof, and devotion, slander was shattered without civil war. Sultan Süleyman reconciled with his eldest son, entrusting him with an era remembered for justice, learning, and enduring peace."
+    },
+    "yeniceri_ihtilali": {
+      "title": "A THRONE WON BY SWORD — THE JANISSARY COUP",
+      "rank": "Child of the Sword (Alternate History)",
+      "text": "You took power backed by the cheering Corps, averting your own doom yet setting a perilous precedent that would echo through Ottoman succession crises for generations."
+    },
+    "akoyuk_sehzadesi": {
+      "title": "THE MOURNED PRINCE OF AKÖYÜK — HISTORICAL ENDING",
+      "rank": "Prince of Conscience (Historical Path)",
+      "text": "Refusing to draw sword against your father, you entered the pavilion in quiet honor. On 6 October 1553 your life ended, yet Taşlıcalı Yahya Bey's elegy carried your name down every century."
+    },
+    "sonmus_ocak": {
+      "title": "THE EXTINGUISHED HEARTH — TRIUMPH OF INTRIGUE",
+      "rank": "Shadowed Destiny",
+      "text": "Court slander and broken trust consumed Amasya before truth could reach the throne. The empire weathered the loss amid bitter grief and fractured loyalty."
+    }
+  }
+}

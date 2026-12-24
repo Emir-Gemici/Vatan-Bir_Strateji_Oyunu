@@ -15,6 +15,7 @@ import com.vatan.quiz.HistoricalQuizBank;
 import com.vatan.quiz.QuizQuestion;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
+import com.vatan.ui.StoryLocalization;
 import com.vatan.ui.UiI18n;
 import com.vatan.ui.model.DisplayPreset;
 import com.vatan.ui.model.EraTheme;
@@ -88,6 +89,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private volatile SceneDirectorEngine.DirectedScene activeDirectorScene = null;
     private volatile int activeDirectorBeatIndex = 0;
     private volatile boolean directorReactionShowing = false;
+    private volatile Runnable pendingDirectorProceed = null;
+    private javafx.animation.Transition activeDirectorFade = null;
+    private javafx.animation.Transition activeDirectorScale = null;
+    private javafx.animation.Transition activeDirectorPan = null;
     private Integer lastMatchedTrust = null;
     private CharacterPortraitCanvas.Mood lastPortraitMood = CharacterPortraitCanvas.Mood.CALM;
     private volatile Map<String, Integer> activeRelationships = Map.of();
@@ -152,6 +157,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private final Map<Integer, Long> turnDurationsSec = Collections.synchronizedMap(new LinkedHashMap<>());
     private volatile long activeTurnStartMs = 0L;
     private volatile int activeTurnTracked = -1;
+    private final AtomicInteger cinematicOpensThisRun = new AtomicInteger(0);
     private volatile FxGameUI activeFxUI;
     private volatile Thread gameThread;
     private volatile CompletableFuture<Integer> activeChoiceFuture;
@@ -198,7 +204,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         this.primaryStage = stage;
         stage.setTitle(GameVersion.bannerTitle() + " — 3D Harekat Odası");
 
-        UiI18n.setLanguage(profileManager.getLanguage());
+        String langArg = getParameters().getNamed().get("lang");
+        UiI18n.setLanguage((langArg != null && !langArg.isBlank()) ? langArg : profileManager.getLanguage());
         platformBridge.initialize();
         List<String> rawArgs = getParameters().getRaw();
         demoMode = rawArgs.contains("--demo") || "true".equalsIgnoreCase(getParameters().getNamed().get("demo"));
@@ -369,17 +376,29 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 return;
             }
             if (cinematicOverlay != null && cinematicOverlay.isVisible()) {
+                if (directorReactionShowing) {
+                    if (ev.getCode() == KeyCode.SPACE || ev.getCode() == KeyCode.ENTER) {
+                        Runnable r = pendingDirectorProceed;
+                        closeCinematicDialogue();
+                        if (r != null) r.run();
+                        ev.consume();
+                        return;
+                    }
+                    if (ev.getCode() == KeyCode.ESCAPE || ev.getCode() == KeyCode.M) {
+                        // ESC/M tepki kartını kararı onaylamadan kapatır (yanlışlıkla seçim göndermez)
+                        closeCinematicDialogue();
+                        ev.consume();
+                        return;
+                    }
+                    ev.consume();
+                    return;
+                }
                 if (ev.getCode() == KeyCode.ESCAPE || ev.getCode() == KeyCode.M || ev.getCode() == KeyCode.C) {
                     closeCinematicDialogue();
                     ev.consume();
                     return;
                 }
                 if (ev.getCode() == KeyCode.SPACE || ev.getCode() == KeyCode.ENTER || ev.getCode() == KeyCode.RIGHT) {
-                    if (directorReactionShowing) {
-                        closeCinematicDialogue();
-                        ev.consume();
-                        return;
-                    }
                     if (activeDirectorScene != null && activeDirectorBeatIndex < activeDirectorScene.beats().size() - 1) {
                         activeDirectorBeatIndex++;
                         renderDirectorBeat();
@@ -584,6 +603,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (tensionTimeline != null) tensionTimeline.stop();
         if (eventTextLabel != null) eventTextLabel.stopAnimations();
         saveExecutor.shutdown();
+        try {
+            saveExecutor.awaitTermination(2, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+        }
         MuzikKutusu.shutdown();
         OriginalAmbientAudio.shutdown();
         PortraitLibrary.clearCache();
@@ -1646,6 +1670,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         turnDurationsSec.clear();
         activeTurnStartMs = 0L;
         activeTurnTracked = -1;
+        cinematicOpensThisRun.set(0);
         causalityLedger.clear();
         previousStats.clear();
         DifficultyMode activeDiff = DifficultyMode.fromString(profileManager.getDifficultyMode());
@@ -1784,6 +1809,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 turnRef.set(i + 1);
                 unlockCodexEntriesForTurn(chapterId, i + 1);
                 synchronized (stateLock) {
+                    if (def.getStats() != null) {
+                        for (StatDefinition sd : def.getStats()) {
+                            // keep state read thread-safe
+                        }
+                    }
                     activeRelationships = new LinkedHashMap<>(state.getRelationships());
                     activeMemories = new ArrayList<>(state.getMemoryLog());
                     activeFlags = new HashSet<>(state.getFlags());
@@ -1833,8 +1863,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     });
                 }
                 String focus = RegionFocusDetector.detect(ev.getTitle(), ev.getText(), ev.getFocusRegion(), profile);
-                activeHistoricalDate = ev.getHistoricalDate() == null ? "" : ev.getHistoricalDate();
-                activeHistoricalNote = ev.getHistoricalNote() == null ? "" : ev.getHistoricalNote();
+                StoryLocalization.EventTranslation evTr = StoryLocalization.translateEvent(chapterId, ev.getId());
+                String displayTitle = (evTr != null && !evTr.title().isBlank()) ? evTr.title() : ev.getTitle();
+                String displaySpeaker = (evTr != null && !evTr.speaker().isBlank()) ? evTr.speaker() : ev.getSpeaker();
+                String displayDate = (evTr != null && !evTr.historicalDate().isBlank()) ? evTr.historicalDate()
+                        : (ev.getHistoricalDate() == null ? "" : ev.getHistoricalDate());
+                String displayNote = (evTr != null && !evTr.historicalNote().isBlank()) ? evTr.historicalNote()
+                        : (ev.getHistoricalNote() == null ? "" : ev.getHistoricalNote());
+                activeHistoricalDate = displayDate;
+                activeHistoricalNote = displayNote;
                 activeFocusRegionName = focus == null ? "" : focus;
                 final String seasonHint = activeHistoricalDate;
                 Platform.runLater(() -> mapView.applySeasonHint(seasonHint));
@@ -1871,19 +1908,32 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     showEchoToast(spReport.notes().get(0));
                 }
                 List<ChoiceSlot> slots = new ArrayList<>();
-                for (ScenarioChoice c : ev.getChoices()) {
+                for (int si = 0; si < ev.getChoices().size(); si++) {
+                    ScenarioChoice c = ev.getChoices().get(si);
                     String hint = curDiff.isShowPostureHints() ? FlowchartModel.conditionHint(c.getCondition()) : "";
                     boolean ok = (c.getCondition() == null) || c.getCondition().matches(state);
                     String postLabel = curDiff.isShowPostureHints() ? (c.getPosture() == null ? "" : c.getPosture()) : "";
-                    slots.add(new ChoiceSlot(c.getText(), postLabel, !ok, ok && !hint.isBlank(),
+                    String slotText = (evTr != null && si < evTr.choices().length && !evTr.choices()[si].isBlank())
+                            ? evTr.choices()[si] : c.getText();
+                    slots.add(new ChoiceSlot(slotText, postLabel, !ok, ok && !hint.isBlank(),
                             curDiff.isShowPostureHints() && c.isCriticalDecision(), hint));
                 }
                 activeChoiceSlots = slots;
-                String[] choiceTexts = available.stream().map(ScenarioChoice::getText).toArray(String[]::new);
+                String[] choiceTexts = new String[available.size()];
+                for (int ci = 0; ci < available.size(); ci++) {
+                    ScenarioChoice sc = available.get(ci);
+                    int origPos = ev.getChoices().indexOf(sc);
+                    if (evTr != null && origPos >= 0 && origPos < evTr.choices().length && !evTr.choices()[origPos].isBlank()) {
+                        choiceTexts[ci] = evTr.choices()[origPos];
+                    } else {
+                        choiceTexts[ci] = sc.getText();
+                    }
+                }
+                String displayBody = (evTr != null && !evTr.text().isBlank()) ? evTr.text() : engine.resolveEventText(ev, state);
                 activeChoicePostures = curDiff.isShowPostureHints()
                         ? available.stream().map(c -> c.getPosture() == null ? "" : c.getPosture()).toList()
                         : List.of();
-                fxUI.showEvent(ev.getTitle(), ev.getSpeaker(), engine.resolveEventText(ev, state), choiceTexts);
+                fxUI.showEvent(displayTitle, displaySpeaker, displayBody, choiceTexts);
                 int picked = fxUI.awaitChoice(1, available.size());
                 evMusic.durdur();
 
@@ -1927,26 +1977,45 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 activeHistory.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute()));
 
                 String summary = buildChoiceDeltaSummary(def, choice);
-                String outcomeBody = (choice.getResultText() == null ? "" : choice.getResultText())
-                        + (summary.isBlank() ? "" : "\n" + summary);
-                fxUI.showOutcome(choice.getResultTitle(), outcomeBody);
+                String outTitle = (evTr != null && originalIdx >= 1 && originalIdx - 1 < evTr.resultTitles().length && !evTr.resultTitles()[originalIdx - 1].isBlank())
+                        ? evTr.resultTitles()[originalIdx - 1] : choice.getResultTitle();
+                String outBase = (evTr != null && originalIdx >= 1 && originalIdx - 1 < evTr.resultTexts().length && !evTr.resultTexts()[originalIdx - 1].isBlank())
+                        ? evTr.resultTexts()[originalIdx - 1] : (choice.getResultText() == null ? "" : choice.getResultText());
+                String outcomeBody = outBase + (summary.isBlank() ? "" : "\n" + summary);
+                fxUI.showOutcome(outTitle, outcomeBody);
                 fxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, i + 1, def.getEvents().size(), theme, profile, focus));
                 currentTrack = updateScenarioMusic(def, state, bgMusic, currentTrack);
             }
             if (fxUI.isAborted()) return;
 
             ScenarioEnding ending = engine.resolveEnding(def, state);
+            StoryLocalization.EndingTranslation endTr = StoryLocalization.translateEnding(chapterId, ending.getId());
+            String endTitleDisp = (endTr != null && !endTr.title().isBlank()) ? endTr.title() : ending.getTitle();
+            String endRankDisp = (endTr != null && !endTr.rank().isBlank()) ? endTr.rank() : ending.getRank();
+            String endTextDisp = (endTr != null && !endTr.text().isBlank()) ? endTr.text() : ending.getText();
             runNodes.add("END:" + ending.getId());
             profileManager.recordEndingReached(chapterId, ending.getId());
+            if (profileManager.isLocalMetricsOptIn()) {
+                try {
+                    Map<Integer, Long> mCopy;
+                    synchronized (turnDurationsSec) { mCopy = new LinkedHashMap<>(turnDurationsSec); }
+                    LocalPlaytestMetrics.writeSession(new LocalPlaytestMetrics.SessionMetrics(
+                            GameVersion.VERSION, java.time.Instant.now().toString(), chapterId,
+                            profileManager.getDifficultyMode(), demoMode, true,
+                            activeHistory.size(), cinematicOpensThisRun.get(), 0, ending.getId(), mCopy), true);
+                } catch (Exception ignored) { }
+            }
             int histPct = historicalDecisionTotal > 0 ? (int) Math.round(100.0 * historicalChoiceCount / historicalDecisionTotal) : -1;
             List<Achievement> unlocked = profileManager.recordChapterCompletion(chapterId, ending.getTone(), histPct);
-            String realHist = HistoricalComparison.realHistoryFor(chapterId, def.getRealHistorySummary());
+            String realHist = UiI18n.isEnglish()
+                    ? StoryLocalization.translateOverlayText("historicalSummaries", chapterId, HistoricalComparison.realHistoryFor(chapterId, def.getRealHistorySummary()))
+                    : HistoricalComparison.realHistoryFor(chapterId, def.getRealHistorySummary());
             String align = HistoricalComparison.alignmentLabel(historicalChoiceCount, historicalDecisionTotal);
             if (demoMode && "ch1".equalsIgnoreCase(chapterId)) {
-                Platform.runLater(() -> showDemoShowcaseEpilogue(ending.getTitle(), ending.getRank(), ending.getTone()));
+                Platform.runLater(() -> showDemoShowcaseEpilogue(endTitleDisp, endRankDisp, ending.getTone()));
             } else {
-                Platform.runLater(() -> showEndingModal(def.getTitle(), ending.getTitle(), ending.getRank(),
-                        ending.getText(), realHist, align, def.getClosingTribute(), ending.getTone(), unlocked));
+                Platform.runLater(() -> showEndingModal(def.getTitle(), endTitleDisp, endRankDisp,
+                        endTextDisp, realHist, align, def.getClosingTribute(), ending.getTone(), unlocked));
             }
         } finally {
             activeScenarioStateRef.set(null);
@@ -2026,7 +2095,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 activeChoicePostures = List.of();
                 String focus = RegionFocusDetector.detect(olay.getKisaBaslik(), olay.getMetin(), null, WarMapLayout.MapProfile.OTTOMAN_GRAND);
                 activeHistoricalDate = (i >= storyTotal) ? "Bölüm Sonu Değerlendirmesi" : ("1912–1922 • Tur " + displayTurn + "/" + storyTotal);
-                activeHistoricalNote = "Chapter 3: Enver Paşa — Harbiye Nezareti orijinal tarihî olay dizisinden (v3.0-orijinal) aktarıldı.";
+                activeHistoricalNote = UiI18n.isEnglish()
+                        ? StoryLocalization.classicEnglishBannerNote()
+                        : "Chapter 3: Enver Paşa — Harbiye Nezareti orijinal tarihî olay dizisinden (v3.0-orijinal) aktarıldı.";
                 activeFocusRegionName = focus == null ? "" : focus;
                 fxUI.pushHudSnapshot(buildCh3Snapshot(ind, displayTurn, storyTotal, focus));
 
@@ -2167,7 +2238,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 activeChoicePostures = List.of();
                 String focus = RegionFocusDetector.detect(olay.getKisaBaslik(), olay.getMetin(), null, WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
                 activeHistoricalDate = (i >= storyTotal) ? "Bölüm Sonu Değerlendirmesi" : ("1993–1995 • Tur " + displayTurn + "/" + storyTotal);
-                activeHistoricalNote = "Chapter 5: Hakkari Dağ ve Komando Tugayı — gerçek SRTM uydu yükseklik haritası üzerinde orijinal olay akışı.";
+                activeHistoricalNote = UiI18n.isEnglish()
+                        ? StoryLocalization.classicEnglishBannerNote()
+                        : "Chapter 5: Hakkari Dağ ve Komando Tugayı — gerçek SRTM uydu yükseklik haritası üzerinde orijinal olay akışı.";
                 activeFocusRegionName = focus == null ? "" : focus;
                 fxUI.pushHudSnapshot(buildCh5Snapshot(ind, displayTurn, storyTotal, focus));
 
@@ -3074,6 +3147,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         });
         supportRow.getChildren().addAll(replayTut, feedbackBtn);
 
+        CheckBox metricsCb = new CheckBox(UiI18n.t(
+                "Kapalı Beta Yerel Ölçümü (Ağsız, Kişisel Veri İçermez)",
+                "Closed Beta Local Metrics (Offline, Zero PII)"));
+        metricsCb.setSelected(profileManager.isLocalMetricsOptIn());
+        metricsCb.setStyle("-fx-text-fill: #c7b493;");
+        metricsCb.setOnAction(e -> profileManager.setLocalMetricsOptIn(metricsCb.isSelected()));
+
         Button close = new Button(UiI18n.t("Tamam", "Done"));
         close.getStyleClass().add("continue-btn");
         close.setOnAction(e -> closeModal());
@@ -3102,6 +3182,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 labeledRow(UiI18n.t("Yazı Boyutu Farkı:", "Font Offset:"), fontBox),
                 subCb, timerCb, extendedCb,
                 labeledRow(UiI18n.t("Zorluk Modu:", "Difficulty:"), diffBox),
+                metricsCb,
                 new Separator(), supportRow, close);
         ScrollPane sp = new ScrollPane(card);
         sp.setFitToWidth(true);
@@ -3844,6 +3925,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 b.getStyleClass().add("choice-card");
                 b.setMaxWidth(Double.MAX_VALUE);
                 b.setOnAction(e -> saveManager.yukle(s.slotAdi()).ifPresent(data -> {
+                    if (demoMode && !"ch1".equalsIgnoreCase(data.getChapterId())) {
+                        showToast(UiI18n.t("Demo sürümünde yalnızca Chapter 1 kayıtları yüklenebilir.",
+                                "Only Chapter 1 saves can be loaded in the demo."));
+                        return;
+                    }
                     closeModal();
                     startChapter(data.getChapterId(), data);
                 }));
@@ -4276,6 +4362,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void showDemoShowcaseEpilogue(String endingTitle, String rank, String tone) {
+        pendingModalReturn = null;
         VBox card = new VBox(14);
         card.setAlignment(Pos.CENTER);
         javafx.scene.image.Image banner = PortraitLibrary.loadChapterBanner("ch1");
@@ -4444,6 +4531,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (cinematicOverlay == null || lastSnapshot == null || lastEventTitle.isBlank()) return;
         cinematicModeOpen = true;
         directorReactionShowing = false;
+        cinematicOpensThisRun.incrementAndGet();
         String chId = lastSnapshot.chapterId();
         activeDirectorScene = SceneDirectorEngine.directEvent(
                 chId, activeEventId, lastEventTitle, lastEventSpeaker, lastEventText,
@@ -4647,14 +4735,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cinematicOverlay.setOpacity(0.0);
         cinematicOverlay.setVisible(true);
         hudPane.setOpacity(0.16);
+        if (tensionTimeline != null) tensionTimeline.pause();
+        if (activeDirectorFade != null) activeDirectorFade.stop();
         FadeTransition ft = new FadeTransition(Duration.millis(210), cinematicOverlay);
         ft.setToValue(1.0);
+        activeDirectorFade = ft;
         ft.play();
     }
 
     private void renderDirectorReactionCard(SceneDirectorEngine.SceneBeat rx, Runnable onProceed) {
         if (cinematicOverlay == null || lastSnapshot == null) return;
         directorReactionShowing = true;
+        pendingDirectorProceed = onProceed;
+        if (tensionTimeline != null) tensionTimeline.pause();
         cinematicOverlay.getChildren().clear();
         String chId = lastSnapshot.chapterId();
         EraTheme theme = lastSnapshot.theme();
@@ -4710,21 +4803,26 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         javafx.scene.image.Image banner = PortraitLibrary.loadChapterBanner(chId);
         if (banner != null) {
             javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(banner);
-            iv.setPreserveRatio(true);
             double sceneW = primaryStage.getScene() == null ? 1920 : primaryStage.getScene().getWidth();
             double sceneH = primaryStage.getScene() == null ? 1080 : primaryStage.getScene().getHeight();
             double[] cv = DisplayPreset.computeCoverViewport(banner.getWidth(), banner.getHeight(), sceneW, sceneH);
-            iv.setFitWidth(cv[0]);
-            iv.setFitHeight(cv[1]);
-            iv.setOpacity(0.32);
+            iv.setViewport(new javafx.geometry.Rectangle2D(cv[0], cv[1], cv[2], cv[3]));
+            iv.setPreserveRatio(false);
+            iv.setFitWidth(sceneW);
+            iv.setFitHeight(sceneH);
+            iv.setOpacity(0.42);
             bg.getChildren().add(iv);
             if (!profileManager.isReducedMotion()) {
+                if (activeDirectorScale != null) activeDirectorScale.stop();
+                if (activeDirectorPan != null) activeDirectorPan.stop();
                 javafx.animation.ScaleTransition st = new javafx.animation.ScaleTransition(Duration.millis(3200), iv);
                 st.setToX(preset.getZoom());
                 st.setToY(preset.getZoom());
+                activeDirectorScale = st;
                 st.play();
                 javafx.animation.TranslateTransition tt = new javafx.animation.TranslateTransition(Duration.millis(3200), iv);
                 tt.setToX(preset.getPanX());
+                activeDirectorPan = tt;
                 tt.play();
             }
         }
@@ -4789,6 +4887,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private void closeCinematicDialogue() {
         cinematicModeOpen = false;
         directorReactionShowing = false;
+        pendingDirectorProceed = null;
+        if (activeDirectorFade != null) { activeDirectorFade.stop(); activeDirectorFade = null; }
+        if (activeDirectorScale != null) { activeDirectorScale.stop(); activeDirectorScale = null; }
+        if (activeDirectorPan != null) { activeDirectorPan.stop(); activeDirectorPan = null; }
+        if (tensionTimeline != null && tensionTimerEnabled) tensionTimeline.play();
         if (cinematicOverlay != null) {
             cinematicOverlay.setVisible(false);
             cinematicOverlay.getChildren().clear();

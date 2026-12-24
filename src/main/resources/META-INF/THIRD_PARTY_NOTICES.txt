@@ -1,0 +1,39 @@
+VATAN: Tarihsel Strateji Simülasyonu (v5.2.0 — Director's Cut)
+Third-Party Software, Data, and Asset Notices
+================================================================
+
+1. JavaFX (OpenJFX) 21.0.5 — GPLv2 with Classpath Exception
+   https://openjfx.io/
+
+2. Jackson Databind / Core / Annotations 2.18.2 — Apache License 2.0
+   https://github.com/FasterXML/jackson
+
+3. Jansi 2.4.1 — Apache License 2.0
+   https://github.com/fusesource/jansi
+
+4. MP3SPI 1.9.5.4 / JLayer 1.0.1.4 / Tritonus-Share 0.3.7.4 — LGPL-2.1
+   Note: Under -Pcommercial-clean builds, zero MP3 assets are bundled.
+   Runtime audio relies solely on OriginalAmbientAudio.java and
+   UiSoundEffects.java (100% original procedural Java PCM synthesis).
+
+5. Geographic Elevation & Coastline Data — Public Domain
+   - NASA SRTM / GEBCO elevation tiles (via Mapzen Terrarium)
+   - Natural Earth 1:50m & 1:10m physical vectors
+
+6. Original Visual Illustrations & AI-Assisted Art Disclosure
+   - Standalone oil-style art assets under src/main/resources/art/** and
+     docs/store/capsules/** were generated specifically for VATAN v5.x.
+   - Commercial Steam store listings MUST include the required Valve
+     AI-generated content disclosure.
+
+7. Legacy v3.0 Audio & Synthesized Voiceover Notice
+   - Default (non-commercial-clean) development builds retain:
+     (a) Original Beta V3.0 (orijinal-v3) MP3 audio files whose commercial
+         license documentation is NOT verified in-repo.
+     (b) 45 chapter voiceover clips under voice/ch1, ch2, ch4 (*.mp3)
+         generated with edge-tts + ffmpeg mastering; commercial usage rights
+         require legal review or human re-recording before sale.
+   - DO NOT ship the default build commercially. Always build commercial
+     releases with: mvn -B -Pcommercial-clean clean package
+   - Zero MP3 entries alone does NOT replace legal review of fonts,
+     AI-disclosure compliance, code signing (EV/OV), or trademark checks.
