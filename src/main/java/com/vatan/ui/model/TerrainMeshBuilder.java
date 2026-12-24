@@ -157,10 +157,18 @@ public final class TerrainMeshBuilder {
         for (int r = 0; r < rows; r++) {
             float tz = r / (float) (rows - 1);
             float wz = (float) ((0.5 - tz) * depth); // Kuzey (+Z = üstte), Güney (-Z = altta)
+            int edgeR = Math.min(r, rows - 1 - r);
+            double fadeR = edgeR < 3 ? (0.18 + 0.82 * (edgeR / 3.0)) : 1.0;
             for (int c = 0; c < cols; c++) {
                 float tx = c / (float) (cols - 1);
                 float wx = (float) ((tx - 0.5) * width);
-                float wy = (float) (-grid.getHeight(r, c) * maxHeight);
+                int edgeC = Math.min(c, cols - 1 - c);
+                double fadeC = edgeC < 3 ? (0.18 + 0.82 * (edgeC / 3.0)) : 1.0;
+                double edgeFade = Math.min(fadeR, fadeC);
+                double hNorm = grid.getHeight(r, c);
+                // Yumuşak eğim dengelemesi: vadileri korur, aşırı sivri zirve iğnelerini yumuşatır
+                double balancedH = Math.pow(Math.max(0.0, hNorm), 0.90) * edgeFade;
+                float wy = (float) (-balancedH * maxHeight);
 
                 points[pIdx++] = wx;
                 points[pIdx++] = wy;
@@ -243,6 +251,10 @@ public final class TerrainMeshBuilder {
         Color peak = Color.web(theme.getPeakHex());
         Color gridLine = Color.web(theme.getAccentHex(), 0.20);
 
+        Color shallowSea = sea.interpolate(Color.web("#2f6e78"), 0.42);
+        Color forestTint = Color.web("#263d28");
+        Color shoreSand = low.interpolate(Color.web("#c7b28a"), 0.38);
+
         for (int y = 0; y < texH; y++) {
             double nz = (y / (double) (texH - 1)) * 2.0 - 1.0;
             for (int x = 0; x < texW; x++) {
@@ -252,44 +264,49 @@ public final class TerrainMeshBuilder {
                 // Hafif kabartma gölgeleme (NW ışık yönü)
                 double hx = grid.sampleHeightNormalized(nx + 0.015, nz) - h;
                 double hz = grid.sampleHeightNormalized(nx, nz + 0.015) - h;
-                double shade = Math.max(0.68, Math.min(1.22, 1.0 - (hx + hz) * 2.6));
+                double shade = Math.max(0.66, Math.min(1.22, 1.0 - (hx + hz) * 2.8));
 
                 Color c;
-                if (h <= 0.04) {
-                    c = deepSea.interpolate(sea, Math.max(0.0, h / 0.04));
-                } else if (h <= 0.065) {
-                    // Altın/parşömen kıyı şeridi
-                    c = sea.interpolate(low.brighter(), (h - 0.04) / 0.025);
-                } else if (h <= 0.30) {
-                    c = low.interpolate(high, (h - 0.065) / 0.235);
-                } else if (h <= 0.58) {
-                    c = high.interpolate(mtn, (h - 0.30) / 0.28);
+                if (h <= 0.025) {
+                    c = deepSea.interpolate(sea, Math.max(0.0, h / 0.025));
+                } else if (h <= 0.048) {
+                    c = sea.interpolate(shallowSea, (h - 0.025) / 0.023);
+                } else if (h <= 0.068) {
+                    c = shallowSea.interpolate(shoreSand, (h - 0.048) / 0.020);
+                } else if (h <= 0.32) {
+                    double t = (h - 0.068) / 0.252;
+                    c = shoreSand.interpolate(high, t);
+                    double canopy = fbm(nx * 14.0 + 3.1, nz * 14.0 - 1.7);
+                    if (canopy > 0.12) {
+                        c = c.interpolate(forestTint, Math.min(0.42, (canopy - 0.12) * 0.55));
+                    }
+                } else if (h <= 0.60) {
+                    c = high.interpolate(mtn, (h - 0.32) / 0.28);
                 } else {
-                    c = mtn.interpolate(peak, Math.min(1.0, (h - 0.58) / 0.32));
+                    c = mtn.interpolate(peak, Math.min(1.0, (h - 0.60) / 0.30));
                 }
 
-                // İnce topografik eşyükselti çizgisi
-                if (h > 0.07) {
-                    double contour = Math.abs((h * 12.0) - Math.round(h * 12.0));
-                    if (contour < 0.035) {
-                        c = c.darker();
+                // İnce topografik eşyükselti çizgisi & vadi vurgusu
+                if (h > 0.072) {
+                    double contour = Math.abs((h * 14.0) - Math.round(h * 14.0));
+                    if (contour < 0.028) {
+                        c = c.interpolate(Color.rgb(24, 19, 14), 0.22);
                     }
                 }
 
-                // Antique cartography enlem-boylam ızgarası
-                boolean onGrid = (x % 48 == 0) || (y % 48 == 0);
-                if (onGrid) {
-                    c = c.interpolate(gridLine, 0.28);
+                // Hafif kartografik enlem-boylam ızgarası (yalnızca deniz ve düz bölgelerde çok zarif)
+                if ((x % 64 == 0) || (y % 64 == 0)) {
+                    c = c.interpolate(gridLine, h <= 0.05 ? 0.20 : 0.10);
                 }
 
-                // Eski parşömen/harita kenar karartması (vignette)
+                // Kenarları obsidyen çerçeveye yumuşakça söndüren vinyet
                 double edge = Math.max(Math.abs(nx), Math.abs(nz));
-                double vig = edge > 0.80 ? 1.0 - ((edge - 0.80) / 0.20) * 0.45 : 1.0;
+                double vig = edge > 0.82 ? 1.0 - ((edge - 0.82) / 0.18) * 0.58 : 1.0;
 
-                double rCol = Math.max(0.0, Math.min(1.0, c.getRed() * shade * vig));
-                double gCol = Math.max(0.0, Math.min(1.0, c.getGreen() * shade * vig));
-                double bCol = Math.max(0.0, Math.min(1.0, c.getBlue() * shade * vig));
-                pw.setColor(x, y, new Color(rCol, gCol, bCol, 1.0));
+                int ri = Math.max(0, Math.min(255, (int) Math.round(c.getRed() * shade * vig * 255.0)));
+                int gi = Math.max(0, Math.min(255, (int) Math.round(c.getGreen() * shade * vig * 255.0)));
+                int bi = Math.max(0, Math.min(255, (int) Math.round(c.getBlue() * shade * vig * 255.0)));
+                pw.setArgb(x, y, 0xFF000000 | (ri << 16) | (gi << 8) | bi);
             }
         }
         return image;

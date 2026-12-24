@@ -131,22 +131,37 @@ public final class OriginalAmbientAudio {
     }
 
     private static void runLoop(int myGen, String chapterId) {
-        AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
+        final float loopRate = 22050.0f;
+        final int loopSamples = (int) (loopRate * 8.0f); // 8 sn önceden pişirilmiş kusursuz döngü (~%90 düşük CPU)
+        final int xfadeSamples = (int) (loopRate * 0.45f);
+        short[] prebaked = new short[loopSamples];
+        for (int i = 0; i < loopSamples; i++) {
+            double s = synthesizeSample(chapterId, i / (double) loopRate);
+            prebaked[i] = (short) (Math.max(-1.0, Math.min(1.0, s)) * Short.MAX_VALUE);
+        }
+        // Dikişsiz geçiş (crossfade)
+        for (int i = 0; i < xfadeSamples; i++) {
+            double a = i / (double) xfadeSamples;
+            int tailIdx = loopSamples - xfadeSamples + i;
+            double blended = prebaked[tailIdx] * (1.0 - a) + prebaked[i] * a;
+            prebaked[tailIdx] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(blended)));
+        }
+
+        AudioFormat fmt = new AudioFormat(loopRate, 16, 1, true, false);
         SourceDataLine line = null;
         try {
             line = AudioSystem.getSourceDataLine(fmt);
             line.open(fmt, CHUNK_SAMPLES * 4);
             line.start();
             byte[] buf = new byte[CHUNK_SAMPLES * 2];
-            long sampleIndex = 0;
+            int cursor = 0;
             double fadeIn = 0.0;
             while (running && SESSION_GEN.get() == myGen && !Thread.currentThread().isInterrupted()) {
                 double vol = (MuzikKutusu.isSesEtkin() ? MuzikKutusu.getMusicVolume() : 0.0) * 0.28;
                 for (int i = 0; i < CHUNK_SAMPLES; i++) {
-                    if (fadeIn < 1.0) fadeIn = Math.min(1.0, fadeIn + 0.00004);
-                    double tSec = sampleIndex++ / (double) SAMPLE_RATE;
-                    double s = vol <= 0.0001 ? 0.0 : synthesizeSample(chapterId, tSec) * vol * fadeIn;
-                    short pcm = (short) (Math.max(-1.0, Math.min(1.0, s)) * Short.MAX_VALUE);
+                    if (fadeIn < 1.0) fadeIn = Math.min(1.0, fadeIn + 0.00009);
+                    short pcm = vol <= 0.0001 ? 0 : (short) (prebaked[cursor] * vol * fadeIn);
+                    if (++cursor >= loopSamples) cursor = 0;
                     buf[i * 2] = (byte) (pcm & 0xFF);
                     buf[i * 2 + 1] = (byte) ((pcm >> 8) & 0xFF);
                 }
