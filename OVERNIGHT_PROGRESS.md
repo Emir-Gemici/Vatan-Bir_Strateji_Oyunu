@@ -1,43 +1,40 @@
 # VATAN `v6.0.0` — Overnight Final Polish & Release Candidate İlerleme Kaydı
 
-- **Başlangıç Tarihi:** 2026-12-25 01:21 (+03:00)
-- **Çalışma Dalı:** `v6-definitive`
-- **Başlangıç HEAD:** `f65f197270e47c0dbb527ca6b95d55e3b24da4f4`
-- **Yerel Geri Dönüş Dalı (etiket değil):** `backup/v6-pre-overnight` → `f65f197`
-- **Başlangıç Test Durumu:** `176 / 176` (`en_US` + `tr-TR`)
-- **Başlangıç Referans Performansı (`2560×1600`, RTX 5080, Sürücü `621.47`):**
-  - `ch1 ULTRA` (kilitsiz): `109,46 FPS` • 1% Low: `92,14 FPS` • Ort: `9,15 ms`
-  - `ch5 ULTRA` (kilitsiz): `106,21 FPS` • 1% Low: `90,06 FPS` • Ort: `9,10 ms`
-  - `ch1 CINEMATIC` (VSync 60, 4K gölge): `57,77 FPS` • 1% Low: `52,85 FPS` • Ort: `17,42 ms`
-  - `60 sn soak`: `109,20 FPS`, heap `476,49 → 270,85 MB`, GPU kaynağı `137` sabit
+- **Başlangıç:** 2026-12-25 01:21 (+03:00) • **Tamamlanma:** 2026-12-25 ~02:45 (+03:00)
+- **Çalışma Dalı:** `v6-definitive` (push, `main` merge veya yeni Git etiketi **yapılmadı**)
+- **Başlangıç HEAD:** `f65f197270e47c0dbb527ca6b95d55e3b24da4f4` (`backup/v6-pre-overnight` yerel yedek dalı)
+- **Final Kod Commit:** `63128f5`
+- **Test Durumu:** `176 / 176` → **`183 / 183`** (`en_US` + `tr-TR` çift yerel ayar yeşil)
 
 ---
 
-## Faz Durumu
+## Faz Durumu (FAZ 0 – FAZ 15)
 
-| Faz | Görev | Durum | Commit / Not |
+| Faz | Görev | Durum | Commit / Kanıt |
 |---|---|---|---|
-| **FAZ 0** | Proje güvenliği, yedek dal (`backup/v6-pre-overnight`), başlangıç kontrolü | `TAMAMLANDI` | `f65f197` doğrulandı |
-| **FAZ 1** | 3 paralel uzman ajanla 8 alan denetimi | `TAMAMLANDI` | 11 KRİTİK, 21 YÜKSEK, 22 ORTA, 11 DÜŞÜK bulgu kaydedildi |
-| **FAZ 2** | LWJGL OpenGL grafik cilası (billboard parçacık, zeminli yapılar, 3 katmanlı ağaç, Poisson PCF, kenar sisi, su premultiply/ACES, normal map `mn.b`) | `DEVAM EDİYOR` | — |
-| **FAZ 3** | 11 senaryolu gerçek paketli EXE RTX 5080 / PowerSave GPU doğrulaması | `BEKLEMEDE` | — |
-| **FAZ 4** | Uniform önbellek, GPU Y-flip PBO `memCopy`, hassas frame pacer, NVML sıcaklık, pause when hidden, 3 tekrarlı benchmark | `DEVAM EDİYOR` | — |
-| **FAZ 5** | 30 dakikalık termal korumalı (`>=88°C`) uzun süreli kararlılık testi | `BEKLEMEDE` | — |
-| **FAZ 6** | 5 bölüm uçtan uca otomatik oynanış + denge/spam testleri | `BEKLEMEDE` | — |
-| **FAZ 7** | 127 olay anlatı kalitesi, 4 kritik EN/TR seçenek eşliği, karakter sesi ayrımı, SceneDirector & epiloglar | `BEKLEMEDE` | — |
-| **FAZ 8** | 9 eksenli tarihsel ve mantıksal son denetim | `BEKLEMEDE` | — |
-| **FAZ 9** | `"Suriye 25/25"` sağ panel düzeltmesi, EN HUD temizliği, ComboBox CSS, Ch3 arma, 8 çözünürlük + DPI görsel QA | `BEKLEMEDE` | — |
-| **FAZ 10** | Ses ducking, shutdown guard, async oynatma, `OriginalAmbientAudio` mute/gen düzeltmesi | `BEKLEMEDE` | — |
-| **FAZ 11** | Ticari temiz LGPL-2.1/MP3 ayrımı, demo kilidi (`startChapter`/Flowchart), tam lisans metinleri, kapalı beta kiti | `BEKLEMEDE` | — |
-| **FAZ 12** | Düşük riskli teknik borç temizliği (`VatanCliProbeRunner`, ölü kod, `GameVersion`, `ProfileManager` yedeği) | `BEKLEMEDE` | — |
-| **FAZ 13** | `O:\Vatan\Releases\v6.0.0-RC\` altında 3 ayrı RC EXE/JAR + SHA-256 + kılavuzlar | `BEKLEMEDE` | — |
-| **FAZ 14** | Sürekli yerel commit ve kurtarılabilir ilerleme kaydı | `AKTİF` | — |
-| **FAZ 15** | 9 zorunlu teslim belgesi + kırmızı çizgi kapısı + sabah raporu | `BEKLEMEDE` | — |
+| **FAZ 0** | Proje güvenliği, yedek dal (`backup/v6-pre-overnight`), başlangıç doğrulaması | `TAMAMLANDI` | `f65f197` + 15 arşiv EXE korundu |
+| **FAZ 1** | 3 paralel uzman ajanla 8 alan bağımsız denetimi | `TAMAMLANDI` | 11 KRİTİK, 21 YÜKSEK, 22 ORTA, 11 DÜŞÜK bulgu |
+| **FAZ 2** | LWJGL OpenGL grafik cilası (billboard parçacık, zeminli yapılar, 3 katmanlı ağaç, Poisson PCF, kenar sisi, ACES su, `mn.b`) + **Z-ekseni/deniz-ağacı düzeltmesi** | `TAMAMLANDI` | `1a8001b`, `63128f5` |
+| **FAZ 3** | 3 Java-free RC EXE + `ch3`/`ch5`/`director`/`cinematic` (`RTX 5080`) & `POWER_SAVING` (`Intel(R) Graphics`) doğrulaması | `TAMAMLANDI` | [GPU_VERIFICATION_FINAL.md](GPU_VERIFICATION_FINAL.md) |
+| **FAZ 4** | Uniform önbellek, GPU Y-flip PBO `memCopy`, hassas frame pacer, NVML sıcaklık, pause when hidden, 3 tekrarlı RTX 5080 benchmark (`ch1 ULTRA` `109,46 → 140,03 FPS`, `ch5 ULTRA` `106,21 → 135,74 FPS`, `CINEMATIC` `57,77 → 60,36 FPS`) | `TAMAMLANDI` | `1a8001b`, [PERFORMANCE_FINAL.md](PERFORMANCE_FINAL.md) |
+| **FAZ 5** | 30 dakikalık termal korumalı soak (`exit=0`, `gpuHandles=137` sabit, `threads=10` sabit, `afterGC` `+1,23 MB` son 15 dk, `50,6°C`) + 3× soğuk yeniden başlatma (`6,37–6,67 sn`) | `TAMAMLANDI` | [PERFORMANCE_FINAL.md](PERFORMANCE_FINAL.md) |
+| **FAZ 6** | 84 tam JSON oynanış + Save/Load + dispatch/denge regresyon testleri (`183/183`) | `TAMAMLANDI` | `9ccb679`, `63128f5`, `FullPlaythroughAndBalanceTest` |
+| **FAZ 7** | 127 olay anlatı denetimi, 4 `[KRİTİK]` EN/TR seçenek eşliği, karakter ses ayrımı, Rüstem epistemik düzeltmesi, SceneDirector, Ch2/Ch4 epilogları | `TAMAMLANDI` | `1a8001b`, `9ccb679`, [STORY_AUDIT_FINAL.md](STORY_AUDIT_FINAL.md) |
+| **FAZ 8** | 9 eksenli tarihsel ve mantıksal son denetim + Z-ekseni SRTM hizalama testi | `TAMAMLANDI` | `63128f5`, [STORY_AUDIT_FINAL.md](STORY_AUDIT_FINAL.md) |
+| **FAZ 9** | `"Suriye • 25/25"`, EN HUD, ComboBox CSS, Ch3 kılıç arması, 6 çekirdek görsel + 8 çözünürlük + 3 simüle DPI (`read_file` denetimli) | `TAMAMLANDI` | `1a8001b`, `63128f5`, [VISUAL_QA_FINAL.md](VISUAL_QA_FINAL.md) |
+| **FAZ 10** | `MuzikKutusu` shutdown koruması, `OriginalAmbientAudio` voice ducking (`0.38×`), sessiz uyku, async çağrılar | `TAMAMLANDI` | `1a8001b` |
+| **FAZ 11** | `-Pcommercial-clean` içinde `MP3=0` ve **`LGPL=0`**, `Demo-RC` kilitleri, `THIRD_PARTY_NOTICES.txt`, kapalı beta kiti | `TAMAMLANDI` | `9ccb679`, `05a2853`, [COMMERCIAL_READINESS.md](COMMERCIAL_READINESS.md) |
+| **FAZ 12** | `VatanCliProbeRunner.java` ayrıştırılması, ölü kod temizliği, `GameVersion`, `ProfileManager` bozuk JSON yedeği, `GamepadBridge` GLFW thread safety | `TAMAMLANDI` | `1a8001b` |
+| **FAZ 13** | `O:\Vatan\Releases\v6.0.0-RC\` altında 3 ayrı RC EXE + 2 JAR + kılavuzlar + `SHA256SUMS.txt` | `TAMAMLANDI` | `63128f5` üzerinden yeniden derlendi & doğrulandı |
+| **FAZ 14** | Yerel commit'ler & kurtarılabilir ilerleme kaydı | `TAMAMLANDI` | `1a8001b` → `9ccb679` → `05a2853` → `63128f5` → final docs commit |
+| **FAZ 15** | 9 zorunlu teslim belgesi + kırmızı çizgi kapısı + 12 maddelik sabah raporu | `TAMAMLANDI` | [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) |
 
 ---
 
-## FAZ 1 Denetim Özeti (3 Paralel Uzman Ajan)
-
-- **`vatan-yazilim-denetcisi-rc` (Alan 1, 2, 8):** 2 KRİTİK (`GamepadBridge` GLFW thread safety, `WATER_FS` alpha `0.82` vs `IntArgbPre`), 8 YÜKSEK (pause when hidden, uniform cache + GC, PBO triple copy, frame pacer jitter, `MuzikKutusu` shutdown guard & voice ducking, senkron ses, `OriginalAmbientAudio` mute/gen, `stateLock`), 8 ORTA, 3 DÜŞÜK.
-- **`vatan-denetci-ajan-rc` (Alan 3, 4, 6):** 4 KRİTİK (EN/TR seçenek kopukluğu: `en_ch4` `ch4_06`/`ch4_11`/`ch4_07`, `en_ch2` `ch2_04b`, `en_ch1` `ch1_04`), 6 YÜKSEK (`DiplomaticNegotiationEngine` garantili `TRIUMPH`, `EraDispatchChallengeEngine` tek baskın şık, `SceneDirectorEngine` `ch4_08/09`/`ch2_01`/`ch3_01`, `ch1` Konya 1549–1553 nüansı, `CommandActionEngine`/`WorldDynamicsEngine` Ch1 fırsat maliyeti, `CharacterPsychologyEngine` tek tip karakter sesi), 8 ORTA, 4 DÜŞÜK.
-- **`vatan-ux-commercial-auditor-rc` (Alan 5, 7):** 5 KRİTİK (`package-windows.ps1` varsayılan clean, `pom.xml` `-Pcommercial-clean` LGPL-2.1 `mp3spi`/`jlayer`/`tritonus-share` gömülmesi, eksik tam lisans metinleri/Windows kopyası, imzasız EXE/metadata, demo build `startChapter`/`--auto-start`/Flowchart kilidi), 7 YÜKSEK (EN HUD Türkçe kalıntılar, `°K/°D`, `Suriye 25/25`, kare parçacık, gömülü harita yazıları, geliştirici notu sızıntısı, Steamworks Stats/Cloud bağlı değil), 7 ORTA, 4 DÜŞÜK.
+## Yerel Commit Zinciri (`v6-definitive`)
+1. `f65f197` — Başlangıç (`backup/v6-pre-overnight` yedek dalı)
+2. `1a8001b` — `feat(v6-rc-gfx-ui): GL billboard/water/shadow/PBO/pacer engine, GLFW thread safety, Suriye label, EN HUD, audio ducking & VatanCliProbeRunner`
+3. `9ccb679` — `feat(v6-rc-story-commercial): full 5-ch playthrough suite, EN/TR choice parity, distinct voices/epilogues & LGPL-free commercial-clean profile`
+4. `05a2853` — `fix(v6-rc-pkg): skip legacy MP3-presence tests during -CommercialClean packaging (verified separately)`
+5. `63128f5` — `fix(v6-rc-geo): align LWJGL worldZFromNz & camera Z with North-up SRTM terrain grid`
+6. *(Final docs commit)* — 9 rapor + `docs/screenshots/rc/*.png`
