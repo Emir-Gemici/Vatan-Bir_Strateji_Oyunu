@@ -1,26 +1,34 @@
-VATAN: Tarihsel Strateji Simülasyonu (v6.0.0 — Definitive Edition)
+VATAN: Tarihsel Strateji Simülasyonu (v6.0.0 — Definitive Edition RC)
 Third-Party Software, Data, and Asset Notices
 ================================================================
 
 1. LWJGL 3.3.4 (Core, OpenGL, GLFW, Vulkan bindings) — BSD 3-Clause License
-   https://www.lwjgl.org/
+   Copyright (c) Lightweight Java Game Library All rights reserved.
+   https://www.lwjgl.org/  |  https://github.com/LWJGL/lwjgl3/blob/master/LICENSE.md
    - Bundled native binaries: Windows x64, Linux x64 (lwjgl, lwjgl-glfw, lwjgl-opengl)
-   - GLFW — zlib/libpng License (https://www.glfw.org/)
-   - Vulkan Headers — Apache License 2.0 (https://www.khronos.org/vulkan/)
+   - GLFW — zlib/libpng License (Copyright (c) Camilla Löwy / GLFW contributors)
+     https://www.glfw.org/license.html
+   - Vulkan Headers — Apache License 2.0 (Khronos Group)
+     https://www.khronos.org/vulkan/
 
 2. JavaFX (OpenJFX) 21.0.5 — GPLv2 with Classpath Exception
-   https://openjfx.io/
+   Copyright (c) Oracle and/or its affiliates / OpenJFX contributors.
+   https://openjfx.io/  |  https://github.com/openjdk/jfx/blob/master/LICENSE
 
 3. Jackson Databind / Core / Annotations 2.18.2 — Apache License 2.0
-   https://github.com/FasterXML/jackson
+   Copyright (c) FasterXML, LLC.
+   https://github.com/FasterXML/jackson/blob/2.18/LICENSE
 
 4. Jansi 2.4.1 — Apache License 2.0
-   https://github.com/fusesource/jansi
+   Copyright (c) FuseSource Corp. / Jansi contributors.
+   https://github.com/fusesource/jansi/blob/master/license.txt
 
 5. MP3SPI 1.9.5.4 / JLayer 1.0.1.4 / Tritonus-Share 0.3.7.4 — LGPL-2.1
-   Note: Under -Pcommercial-clean builds, zero MP3 assets are bundled.
-   Runtime audio relies solely on OriginalAmbientAudio.java and
-   UiSoundEffects.java (100% original procedural Java PCM synthesis).
+   - INCLUDED ONLY in development/heritage builds.
+   - EXCLUDED from -Pcommercial-clean and -DemoBuild JAR/EXE artifacts via
+     maven-shade-plugin <artifactSet><excludes>com.googlecode.soundlibs:*</excludes>.
+   - Commercial-clean runtime audio relies SOLELY on OriginalAmbientAudio.java
+     and UiSoundEffects.java (100% original procedural Java PCM synthesis).
 
 6. Geographic Elevation & Coastline Data — Public Domain
    - NASA SRTM / GEBCO elevation tiles (via Mapzen Terrarium)
@@ -40,7 +48,9 @@ Third-Party Software, Data, and Asset Notices
      (b) 45 chapter voiceover clips under voice/ch1, ch2, ch4 (*.mp3)
          generated with edge-tts + ffmpeg mastering; commercial usage rights
          require legal review or human re-recording before sale.
-   - DO NOT ship the default build commercially. Always build commercial
-     releases with: mvn -B -Pcommercial-clean clean package
-   - Zero MP3 entries alone does NOT replace legal review of fonts,
-     AI-disclosure compliance, code signing (EV/OV), or trademark checks.
+   - Always ship commercial and demo builds with:
+       mvn -B -Pcommercial-clean clean package
+     or scripts/package-windows.ps1 -CommercialClean (forced automatically for -DemoBuild).
+   - Zero MP3 & zero LGPL entries alone do NOT replace full legal review of
+     bundled fonts, AI-disclosure compliance, EV/OV code signing, full license
+     text appendices, or trademark checks.

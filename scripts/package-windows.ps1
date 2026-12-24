@@ -6,6 +6,7 @@
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
+if ($DemoBuild) { $CommercialClean = $true }
 if (!$env:JAVA_HOME) { $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11" }
 $bin = "$env:JAVA_HOME\bin"
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
@@ -25,6 +26,17 @@ if ($LASTEXITCODE) { throw "Maven failed" }
 New-Item -ItemType Directory -Force -Path $inputDir | Out-Null
 [xml]$pom = Get-Content pom.xml -Raw -Encoding UTF8
 $jar = "$($pom.project.artifactId)-$($pom.project.version).jar"
+if ($CommercialClean) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $z = [IO.Compression.ZipFile]::OpenRead("$PWD\target\$jar")
+    $mp3Cnt = ($z.Entries | Where-Object { $_.FullName -match '\.mp3$|^voice/' }).Count
+    $lgplCnt = ($z.Entries | Where-Object { $_.FullName -match '^(javazoom|org/tritonus)/' }).Count
+    $z.Dispose()
+    Write-Output "COMMERCIAL_CLEAN_CHECK MP3_COUNT=$mp3Cnt LGPL_COUNT=$lgplCnt"
+    if ($mp3Cnt -ne 0 -or $lgplCnt -ne 0) {
+        throw "CommercialClean violation: MP3_COUNT=$mp3Cnt LGPL_COUNT=$lgplCnt"
+    }
+}
 Copy-Item -LiteralPath "target\$jar" -Destination "$inputDir\vatan.jar"
 
 & "$bin\jlink.exe" --add-modules java.se,jdk.unsupported,jdk.charsets,jdk.localedata,jdk.crypto.ec,jdk.zipfs,jdk.unsupported.desktop,jdk.accessibility,jdk.management --include-locales en,tr --strip-debug --no-header-files --no-man-pages --output $runtime
@@ -99,6 +111,12 @@ public static class ExportCheck {
 "@
 Add-Type -TypeDefinition $verifyCode
 [ExportCheck]::Verify($nativeExe, $powerSaveExe)
+
+$noticesSrc = "src\main\resources\META-INF\THIRD_PARTY_NOTICES.txt"
+if (Test-Path -LiteralPath $noticesSrc) {
+    Copy-Item -LiteralPath $noticesSrc -Destination "$dest\VATAN\THIRD_PARTY_NOTICES.txt" -Force
+    Copy-Item -LiteralPath $noticesSrc -Destination "$dest\THIRD_PARTY_NOTICES.txt" -Force
+}
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory("$dest\VATAN", "$dest\game.zip", [IO.Compression.CompressionLevel]::Fastest, $false)

@@ -511,20 +511,45 @@ public final class CharacterPsychologyEngine {
         AutonomyResponse auto = evaluateAutonomyPushback(p, chosenPosture, curT, state.loyalty(), crisisLevel);
 
         String normPosture = WarMapLayout.normalize(chosenPosture);
+        String roleNorm = WarMapLayout.normalize(p.role() + " " + p.politicalStanding());
+        boolean isForeign = p.id().contains("rawlinson") || roleNorm.contains("ingiliz") || roleNorm.contains("alman") || roleNorm.contains("elci");
+        boolean isPoet = roleNorm.contains("sair") || roleNorm.contains("edeb") || p.id().contains("yahya");
+        boolean isMilitary = roleNorm.contains("pasa") || roleNorm.contains("komutan") || roleNorm.contains("albay")
+                || roleNorm.contains("serasker") || roleNorm.contains("ocak") || roleNorm.contains("tugay") || roleNorm.contains("kolordu");
+        boolean isCivilian = roleNorm.contains("halk") || roleNorm.contains("sivil") || roleNorm.contains("ogretmen") || roleNorm.contains("yetim");
+
         String line;
         if (auto.pushedBack()) {
             mood = CharacterPortraitCanvas.Mood.TENSE;
             line = p.name() + " açıkça itiraz etti: " + auto.dialogueLine();
         } else if (trustDelta >= 10) {
-            line = p.name() + " size içten bir hürmetle eğildi: \"Bu adımınız tam da umduğumuz gibi; gönlümüzdeki ilkeyle örtüşüyor.\"";
+            line = isForeign
+                    ? p.name() + " resmî bir not düştü: \"Bu ölçülü tutumunuz raporlarımızda olumlu karşılık buldu.\""
+                    : (isPoet ? p.name() + " tebessümle divitini kaldırdı: \"Bu adalet mısralara layık; gönlümüzdeki nizam budur.\""
+                    : (isMilitary ? p.name() + " topuk vurup selam verdi: \"Kararınız cephede sarsılmaz bir düzen ve moral kazandırdı!\""
+                    : (isCivilian ? p.name() + " içten bir rahatlamayla konuştu: \"Bu şefkatli karar ocaklarımızı yeniden ısıttı.\""
+                    : p.name() + " hürmetle eğildi: \"Evrak ve divan aklı adına tam da gereken ölçüyü korudunuz.\"")));
         } else if (trustDelta <= -10) {
-            line = p.name() + " kaşlarını çattı; gözlerinde eski kaygısı belirdi: \"Yüreğimdeki en büyük endişe yeniden uyanıyor.\"";
+            line = isForeign
+                    ? p.name() + " soğuk biçimde başını salladı: \"Bu adım, masadaki güveni ve antlaşma zeminini zedeliyor.\""
+                    : (isPoet ? p.name() + " mahzun biçimde sustu: \"Korkarım halkın vicdanında ince bir yara açıldı.\""
+                    : (isMilitary ? p.name() + " sert bir bakış attı: \"Disiplin ve güven sarsılırsa en sağlam mevzi bile çözülür!\""
+                    : (isCivilian ? p.name() + " kaygıyla geri çekildi: \"Ağır yük yine sivilin omzuna bindi.\""
+                    : p.name() + " kaşlarını çattı: \"Devlet hafızasındaki en eski endişem yeniden uyanıyor.\"")));
         } else if (normPosture.contains("istihbarat")) {
-            line = p.name() + " sesini alçalttı: \"Gölgede atılan her adımın yankısı saray koridorlarında beklenmedik yere ulaşır.\"";
+            line = isForeign
+                    ? p.name() + " dosyasını kapattı: \"Sessiz kanallardan yürütülen hamleleri yakından izleyeceğiz.\""
+                    : (isMilitary ? p.name() + " haritaya eğildi: \"Gözümüz sahada kalsın; gölgedeki bilgi doğru anda altın değerindedir.\""
+                    : p.name() + " sesini alçalttı: \"Gölgede atılan her adımın yankısı koridorlarda beklenmedik yere ulaşır.\"");
         } else if (crisisLevel >= 0.65) {
-            line = p.name() + " derin bir nefes aldı: \"Zaman daralıyor; şimdi metanetimizi ve birliğimizi korumalıyız.\"";
+            line = isMilitary
+                    ? p.name() + " kısaca rapor verdi: \"Fırtına şiddetleniyor; şimdi birlik ve net emir vakti!\""
+                    : p.name() + " derin bir nefes aldı: \"Zaman daralıyor; metanetimizi ve soğukkanlılığımızı korumalıyız.\"";
         } else {
-            line = p.name() + " düşünceli biçimde başını salladı: \"Her kararın görünenden uzun bir gölgesi vardır.\"";
+            line = isPoet
+                    ? p.name() + " düşünceli mırıldandı: \"Her hükmün defterde görünmeyen bir yankısı vardır.\""
+                    : (isMilitary ? p.name() + " harita kenarını düzeltti: \"Emriniz anlaşıldı; sahadaki karşılığını dikkatle izleyeceğiz.\""
+                    : p.name() + " düşünceli biçimde başını salladı: \"Her kararın görünenden uzun bir gölgesi vardır.\"");
         }
 
         String knowNote = canCharacterKnow(p.id(), eventId, activeFlags, 0)

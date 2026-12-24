@@ -58,10 +58,19 @@ public final class EndingEpilogueCatalog {
         }
 
         if ("ch2".equals(ch)) {
-            if (key.contains("MESRUTI") || key.contains("MEŞRUT") || key.contains("DENGE") || key.contains("ALTIN")) {
+            if (key.contains("MESRUTI") || key.contains("MEŞRUT")) {
                 return new EpilogueEntry(
-                        en ? "Sultan Abdülhamid II steers the empire beyond 1908 with telegraph precision, rail revenue, and cautious constitutional balance."
-                           : "Sultan II. Abdülhamid; telgraf ağı, demiryolu geliri ve temkinli meşruti dengeyle 1908 eşiğinin ötesine geçer.",
+                        en ? "Sultan Abdülhamid II opens a carefully balanced constitutional transition, anchoring reform inside imperial law."
+                           : "Sultan II. Abdülhamid, ihtiyatlı bir meşruti geçişi imparatorluk hukukunun güvencesiyle başlatır.",
+                        en ? "Parliament, railways, and telegraph offices begin sharing the weight of a vast, changing empire."
+                           : "Meclis, demiryolları ve telgraf hatları değişen imparatorluğun yükünü kurumsal bir zeminde paylaşır.",
+                        en ? "Alternate history — smoother constitutional transition beyond 1908."
+                           : "Alternatif tarih — 1908 sonrası daha yumuşak meşruti geçiş senaryosu.");
+            }
+            if (key.contains("DENGE") || key.contains("ULU_HAKAN") || key.contains("ALTIN")) {
+                return new EpilogueEntry(
+                        en ? "Sultan Abdülhamid II extends decades of delicate diplomacy between rival empires, keeping the treasury afloat without war."
+                           : "Sultan II. Abdülhamid, rakip büyük güçler arasındaki ince dengeyi koruyarak imparatorluğu büyük bir savaştan uzak tutar.",
                         en ? "New schools, hospitals, and provincial rails leave lasting civic infrastructure."
                            : "Açılan mektepler, hastaneler ve demiryolu istasyonları vilayetlerde kalıcı bir kamu altyapısı bırakır.",
                         en ? "Alternate balance — extends the cautious diplomatic equilibrium of 1876–1908."
@@ -140,6 +149,24 @@ public final class EndingEpilogueCatalog {
                            : "Doğu kasabaları ve yetimhaneler Ankara'dan gelecek desteği beklerken uzun bir kıtlık sınavı verir.",
                         en ? "Alternate setback branch diverging from historical eastern victories."
                            : "Tarihî doğu zaferlerinden sapan alternatif zorlanma sonu.");
+            }
+            if (key.contains("BATI") || key.contains("ZAFER_KOPRUSU") || key.contains("SAKARYA")) {
+                return new EpilogueEntry(
+                        en ? "Having secured Kars, Karabekir dispatches veteran regiments and captured munitions west, turning the tide along the Sakarya."
+                           : "Kars'ı kurtardıktan sonra tecrübeli tümenleri ve cephaneyi Batı'ya sevk eden Karabekir, Sakarya hattının kaderini değiştirir.",
+                        en ? "Eastern workshops supply Anatolia's survival while orphans march proudly beneath the crescent banner."
+                           : "Doğu'nun atölyeleri Batı Cephesi'nin nefes borusu olur; yetimhanelerdeki çocuklar yarının aydınlık yüzüne yürür.",
+                        en ? "Historically grounded bridge between the Eastern and Western Fronts (1920–1921)."
+                           : "Doğu ile Batı Cephesi'ni birleştiren tarihî zafer köprüsü (1920–1921).");
+            }
+            if (key.contains("KAFKAS")) {
+                return new EpilogueEntry(
+                        en ? "Karabekir holds firm deterrence along the Aras and Batum lines, securing cautious stability across the Caucasus."
+                           : "Karabekir, Aras ve Batum hattında kararlı bir caydırıcılık kurarak Kafkasya'da temkinli bir denge sağlar.",
+                        en ? "Border garrisons stay vigilant through freezing winters while trade quietly resumes."
+                           : "Serhat garnizonları sert kış boyunca tetikte kalırken sınır ticareti yeniden canlanır.",
+                        en ? "Alternate Caucasian deterrence posture."
+                           : "Alternatif Kafkas caydırıcılık ve sınır dengesi sonu.");
             }
             return new EpilogueEntry(
                     en ? "Kazım Karabekir balances firm defense of the Eastern Front with patient care for thousands of war orphans."
