@@ -8,9 +8,9 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Tam ekran sinematik sahne yönetmeni (Director's Cut):
- * Çok-aşamalı kamera açıları, konuşmacılar arası geçişler, dönem arka planı,
- * önceki karar geri çağırmaları ve karar sonrası duygusal tepki koreografisi üretir.
+ * VATAN v6.0.0 tam kapsamlı sinematik sahne yönetmeni:
+ * Beş bölümün tamamı için çok-vuruşlu kamera koreografileri, döneme özgü sahne aydınlatması,
+ * çok karakterli karşılıklı konuşmalar, önceki karar geri çağırmaları ve otonom tepki vuruşu.
  */
 public final class SceneDirectorEngine {
 
@@ -54,7 +54,17 @@ public final class SceneDirectorEngine {
             String backdropResource,
             List<SceneBeat> beats,
             String callbackSummary
-    ) {}
+    ) {
+        public String lightingTintHex() {
+            return switch (chapterId == null ? "ch1" : chapterId) {
+                case "ch2" -> "#3a2b1d";
+                case "ch3" -> "#3d1b16";
+                case "ch4" -> "#1d3142";
+                case "ch5" -> "#112422";
+                default -> "#382716";
+            };
+        }
+    }
 
     private SceneDirectorEngine() {
     }
@@ -71,7 +81,7 @@ public final class SceneDirectorEngine {
                 ? ""
                 : "Önceki Anı: " + recentMemories.get(recentMemories.size() - 1);
 
-        // Chapter 1 Director's Cut: Açılış + 3 Kritik Karar için el işçiliği 3-beat koreografiler
+        // Chapter 1 el işçiliği 3-beat koreografiler
         if ("ch1".equals(ch) && eventId != null) {
             DirectedScene handcrafted = switch (eventId) {
                 case "ch1_01_amasya_nakil" -> new DirectedScene(eventId, ch, DramaticArcEngine.ActPhase.OPENING, backdrop,
@@ -154,7 +164,44 @@ public final class SceneDirectorEngine {
             if (handcrafted != null) return handcrafted;
         }
 
-        // Diğer 123 olay için dinamik 2-beat sahne koreografisi
+        // Chapter 2, 3, 4, 5 kritik açılış & kırılma sahneleri (3-beat sinematik koreografi!)
+        if (turn == 1 || ("ch3".equals(ch) && (turn == 11 || turn == 22)) || ("ch5".equals(ch) && turn == 3)
+                || ("ch4".equals(ch) && eventId != null && (eventId.contains("sarikamis") || eventId.contains("kars_kalesi")))
+                || ("ch2".equals(ch) && eventId != null && (eventId.contains("berlin") || eventId.contains("yildiz_suikasti")))) {
+            String second = switch (ch) {
+                case "ch2" -> "Gazi Osman Paşa";
+                case "ch3" -> "Mustafa Kemal Bey";
+                case "ch4" -> "Yetimhane Başöğretmeni";
+                case "ch5" -> "Komando Bölük Komutanı";
+                default -> "Lala Cafer Paşa";
+            };
+            String lead = (speaker == null || speaker.isBlank()) ? "Baş Müşavir" : speaker;
+            String sceneIntro = switch (ch) {
+                case "ch2" -> "Yıldız Köşkü'nün camlarında yağmur izleri; telgraf odasında şerit durmadan tıklıyor.";
+                case "ch3" -> "Harbiye Nezareti harita masasında gaz lambası titriyor; cephelerden gelen raporlar ağır.";
+                case "ch4" -> "Erzurum'da kar lapa lapa yağarken 15. Kolordu karargâhında sobanın başında sessiz bir istişare var.";
+                case "ch5" -> "Hakkari'nin karanlık zirvelerinde telsiz cızırtısı; fırtına arasında harekât saati yaklaşıyor.";
+                default -> eventTitle == null ? "" : eventTitle;
+            };
+            return new DirectedScene(eventId == null ? (ch + "_t" + turn) : eventId, ch, phase, backdrop,
+                    List.of(
+                            new SceneBeat(lead, second, CameraPreset.WIDE_ESTABLISHING,
+                                    turn == 1 ? CharacterPortraitCanvas.Mood.SOLEMN : CharacterPortraitCanvas.Mood.CRISIS,
+                                    sceneIntro,
+                                    phase.getLabel() + " • " + (eventTitle == null ? "" : eventTitle), 3400),
+                            new SceneBeat(second, lead, CameraPreset.COUNTER_SHOT,
+                                    CharacterPortraitCanvas.Mood.TENSE,
+                                    "\"" + (callback.isBlank() ? "Bu kararın ağırlığı yıllarca hatırlanacak; her ayrıntıyı tartalım." : callback) + "\"",
+                                    second + " sahadaki ve vicdani riski hatırlatıyor.", 3300),
+                            new SceneBeat(lead, second, CameraPreset.DRAMATIC_PUSH_IN,
+                                    crisisLevel >= 0.60 ? CharacterPortraitCanvas.Mood.CRISIS : CharacterPortraitCanvas.Mood.TENSE,
+                                    resolvedText,
+                                    "Kararınız bekleniyor.", 4200)
+                    ),
+                    callback.isBlank() ? (ch.toUpperCase(Locale.ROOT) + " • Kritik Dönüm Noktası") : callback);
+        }
+
+        // Diğer olaylar için dinamik 2-beat sahne koreografisi
         CharacterPortraitCanvas.Mood mood = CharacterPsychologyEngine.computeMood(
                 crisisLevel, trust, crisisLevel >= 0.62, crisisLevel < 0.25 && trust != null && trust >= 25);
         String establishing = (eventTitle == null ? "" : eventTitle)

@@ -4902,15 +4902,28 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 HBox.setHgrow(col, Priority.ALWAYS);
                 Label nm = new Label(p.name() + "  (" + p.role() + ")");
                 nm.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 13.5px; -fx-font-weight: bold;");
+                int liveTrust = activeRelationships.getOrDefault(p.name(),
+                        activeRelationships.entrySet().stream()
+                                .filter(e -> com.vatan.ui.model.WarMapLayout.normalize(p.name()).contains(com.vatan.ui.model.WarMapLayout.normalize(e.getKey()))
+                                        || com.vatan.ui.model.WarMapLayout.normalize(e.getKey()).contains(com.vatan.ui.model.WarMapLayout.normalize(p.name())))
+                                .map(Map.Entry::getValue).findFirst().orElse(0));
+                CharacterPsychologyEngine.CharacterState cs = CharacterPsychologyEngine.buildLiveState(
+                        p, liveTrust, lastSnapshot == null ? 0.25 : lastSnapshot.crisisLevel(), activeMemories);
+                Label axes = new Label(String.format(Locale.ROOT,
+                        "Güven: %+d   •   Sadakat: %d%%   •   İtibar: %d%%   •   Ruh Hâli: %s",
+                        cs.trust(), cs.loyalty(), cs.reputation(), cs.mood().getLabel()));
+                axes.setStyle("-fx-text-fill: #94d2bd; -fx-font-size: 11px; -fx-font-weight: bold;");
                 Label body = new Label(
                         "Kişilik: " + p.personality() + "\n"
                         + "İdealler: " + p.ideals() + "\n"
                         + "Hedef: " + p.personalGoal() + "\n"
                         + "Korku: " + p.coreFear() + "\n"
-                        + "İç Çelişki: " + p.innerContradiction());
+                        + "İç Çelişki: " + p.innerContradiction() + "\n"
+                        + "Ahlaki Sınır: " + p.moralBoundary() + "\n"
+                        + "Konum: " + p.politicalStanding() + "  |  Yetki: " + p.authorityScope());
                 body.setStyle("-fx-text-fill: #e5d8bf; -fx-font-size: 11px;");
                 body.setWrapText(true);
-                col.getChildren().addAll(nm, body);
+                col.getChildren().addAll(nm, axes, body);
                 if (!p.interCharacterBonds().isEmpty()) {
                     Label bonds = new Label("Bağlar: " + String.join("  •  ",
                             p.interCharacterBonds().entrySet().stream().map(e -> e.getKey() + " (" + e.getValue() + ")").toList()));
