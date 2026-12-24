@@ -1,0 +1,34 @@
+# Build outputs
+target/
+out/
+build/
+dependency-reduced-pom.xml
+
+# Binaries & archives
+*.jar
+*.exe
+*.class
+*.war
+*.ear
+dist/
+
+# Maven wrapper jar (only-script mode)
+!.mvn/wrapper/maven-wrapper.properties
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# Saves & local runtime data
+saves/
+*.save.json
+
+# OS files
+.DS_Store
+Thumbs.db
