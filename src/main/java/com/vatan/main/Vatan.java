@@ -111,6 +111,26 @@ public class Vatan {
     }
 
     public static void main(String[] args) {
+        boolean forceCli = false;
+        for (String arg : args) {
+            if ("--cli".equalsIgnoreCase(arg) || "-cli".equalsIgnoreCase(arg)) {
+                forceCli = true;
+                break;
+            }
+        }
+        if (!forceCli && !java.awt.GraphicsEnvironment.isHeadless()) {
+            try {
+                com.vatan.ui.fx.VatanFxApplication.launchApp(args);
+                return;
+            } catch (Throwable t) {
+                System.err.println("3D masaüstü arayüzü başlatılamadı, klasik terminal moduna geçiliyor: " + t.getMessage());
+                t.printStackTrace(System.err);
+            }
+        }
+        runCli();
+    }
+
+    public static void runCli() {
         AnsiConsole.systemInstall();
         InputHandler input = InputHandler.getInstance();
         SaveManager saveManager = new SaveManager();
