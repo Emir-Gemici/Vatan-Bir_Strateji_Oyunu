@@ -4,6 +4,7 @@ import com.vatan.chapters.ch3.IndikatorlerCh3;
 import com.vatan.chapters.ch5.IndikatorlerCh5;
 import com.vatan.core.GameVersion;
 import com.vatan.core.KararKaydi;
+import com.vatan.engine.ScenarioState;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -24,7 +25,7 @@ public class SaveData {
     private List<KararKaydi> kararGecmisi = new ArrayList<>();
     private Ch3State ch3State;
     private Ch5State ch5State;
-    private Map<String, Object> scenarioState;
+    private ScenarioState scenarioState;
 
     public SaveData() {
     }
@@ -101,11 +102,11 @@ public class SaveData {
         this.ch5State = ch5State;
     }
 
-    public Map<String, Object> getScenarioState() {
+    public ScenarioState getScenarioState() {
         return scenarioState;
     }
 
-    public void setScenarioState(Map<String, Object> scenarioState) {
+    public void setScenarioState(ScenarioState scenarioState) {
         this.scenarioState = scenarioState;
     }
 

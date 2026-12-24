@@ -3,6 +3,7 @@ package com.vatan.main;
 import com.vatan.chapters.ch3.*;
 import com.vatan.chapters.ch5.*;
 import com.vatan.core.*;
+import com.vatan.engine.*;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
 import com.vatan.ui.BitisEkrani;
@@ -150,24 +151,32 @@ public class Vatan {
         System.out.println("\n" + RenkliYazici.MAVI + "=================================================" + RenkliYazici.RESET);
         System.out.println(RenkliYazici.SARI + "              BÖLÜM SEÇİMİ (CHAPTERS)            " + RenkliYazici.RESET);
         System.out.println(RenkliYazici.MAVI + "=================================================" + RenkliYazici.RESET);
-        System.out.println("[1] Chapter 1: Şehzade Mustafa (Yakında - v4.2)");
-        System.out.println("[2] Chapter 2: II. Abdülhamid (Yakında - v4.2)");
+        System.out.println("[1] Chapter 1: Şehzade Mustafa (Aktif - 12 Olay)");
+        System.out.println("[2] Chapter 2: II. Abdülhamid (Aktif - 12 Olay)");
         System.out.println("[3] Chapter 3: Enver Paşa (Aktif - 65 Olay)");
-        System.out.println("[4] Chapter 4: Kazım Karabekir (Yakında - v4.2)");
+        System.out.println("[4] Chapter 4: Kazım Karabekir (Aktif - 12 Olay)");
         System.out.println("[5] Chapter 5: Osman Pamukoğlu (Aktif - 17 Olay)");
         System.out.println("[0] Ana Menüye Dön");
 
         int chapterSecimi = input.secimAl(0, 5);
-        if (chapterSecimi == 0) {
-            return;
-        } else if (chapterSecimi == 3) {
-            chapter3Oynat(input, saveManager, null);
-        } else if (chapterSecimi == 5) {
-            chapter5Oynat(input, saveManager, null);
-        } else {
-            MuzikKutusu.herseyiSustur();
-            System.out.println(RenkliYazici.KIRMIZI + "\nHenüz o Chapter gelmedi anlayışınız için teşekkür eder yeni sürümler için beklemenizi arzu ve temenni ederiz...\n" + RenkliYazici.RESET);
-            input.enterBekle("Ana menüye dönmek için Enter'a basın...");
+        switch (chapterSecimi) {
+            case 0:
+                return;
+            case 1:
+                senaryoOynat("ch1", input, saveManager, null);
+                break;
+            case 2:
+                senaryoOynat("ch2", input, saveManager, null);
+                break;
+            case 3:
+                chapter3Oynat(input, saveManager, null);
+                break;
+            case 4:
+                senaryoOynat("ch4", input, saveManager, null);
+                break;
+            case 5:
+                chapter5Oynat(input, saveManager, null);
+                break;
         }
     }
 
@@ -197,6 +206,11 @@ public class Vatan {
         }
         SaveData veri = veriOpt.get();
         switch (veri.getChapterId()) {
+            case "ch1":
+            case "ch2":
+            case "ch4":
+                senaryoOynat(veri.getChapterId(), input, saveManager, veri);
+                break;
             case "ch3":
                 chapter3Oynat(input, saveManager, veri);
                 break;
@@ -205,6 +219,59 @@ public class Vatan {
                 break;
             default:
                 System.out.println(RenkliYazici.KIRMIZI + "\nBilinmeyen bölüm kaydı: " + veri.getChapterId() + RenkliYazici.RESET);
+        }
+    }
+
+    public static ScenarioEnding senaryoOynat(String chapterId, InputHandler input, SaveManager saveManager, SaveData yuklenenKayit) {
+        try {
+            MuzikKutusu.herseyiSustur();
+            ScenarioDefinition def = ScenarioRegistry.load(chapterId);
+            ScenarioState state;
+            List<KararKaydi> kararGecmisi = new ArrayList<>();
+            int startIndex = 0;
+
+            if (yuklenenKayit != null && yuklenenKayit.getScenarioState() != null) {
+                state = yuklenenKayit.getScenarioState().copy();
+                startIndex = Math.max(0, Math.min(yuklenenKayit.getCurrentQuestionIndex(), def.getEvents().size() - 1));
+                kararGecmisi.addAll(yuklenenKayit.getKararGecmisi());
+                System.out.println(RenkliYazici.YESIL + "\nKayıt yüklendi! " + def.getTitle() + " - Olay " + (startIndex + 1) + " konumundan devam ediliyor...\n" + RenkliYazici.RESET);
+            } else {
+                state = ScenarioState.baslat(def);
+            }
+
+            ScenarioEngine engine = new ScenarioEngine(true);
+            ScenarioEnding ending = engine.run(def, state, startIndex, kararGecmisi, saveManager);
+            if (ending != null) {
+                kararGecmisiOzetiSor(input, kararGecmisi);
+                input.enterBekle("---------------------------------------------\nBitiş ekranını görebilmek için Enter'a basın");
+                BitisEkrani bitis = new BitisEkrani();
+                switch (chapterId) {
+                    case "ch1":
+                        bitis.Chapter1Bitis();
+                        break;
+                    case "ch2":
+                        bitis.Chapter2Bitis();
+                        break;
+                    case "ch4":
+                        bitis.Chapter4Bitis();
+                        break;
+                    default:
+                        bitis.senaryoBitis(def.getTitle(), def.getClosingTribute());
+                        break;
+                }
+                input.enterBekle(null);
+            }
+            return ending;
+        } catch (InputHandler.InputClosedException e) {
+            MuzikKutusu.herseyiSustur();
+            throw e;
+        } catch (Exception e) {
+            MuzikKutusu.herseyiSustur();
+            System.out.println(RenkliYazici.KIRMIZI + "\nSenaryo çalıştırılırken hata oluştu: " + e.getMessage() + RenkliYazici.RESET);
+            input.enterBekle("Devam etmek için Enter'a basın...");
+            return null;
+        } finally {
+            MuzikKutusu.herseyiSustur();
         }
     }
 

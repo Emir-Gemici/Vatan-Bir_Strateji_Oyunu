@@ -1,0 +1,35 @@
+package com.vatan.engine;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ScenarioEvent {
+    private String id;
+    private String title;
+    private String speaker;
+    private String focusRegion;
+    private String text;
+    private String audio;
+    private ScenarioCondition condition;
+    private List<ScenarioChoice> choices = new ArrayList<>();
+
+    public ScenarioEvent() {
+    }
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getSpeaker() { return speaker; }
+    public void setSpeaker(String speaker) { this.speaker = speaker; }
+    public String getFocusRegion() { return focusRegion; }
+    public void setFocusRegion(String focusRegion) { this.focusRegion = focusRegion; }
+    public String getText() { return text; }
+    public void setText(String text) { this.text = text; }
+    public String getAudio() { return audio; }
+    public void setAudio(String audio) { this.audio = audio; }
+    public ScenarioCondition getCondition() { return condition; }
+    public void setCondition(ScenarioCondition condition) { this.condition = condition; }
+    public List<ScenarioChoice> getChoices() { return choices; }
+    public void setChoices(List<ScenarioChoice> choices) { this.choices = choices == null ? new ArrayList<>() : choices; }
+}

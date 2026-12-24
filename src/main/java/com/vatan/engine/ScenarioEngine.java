@@ -1,0 +1,316 @@
+package com.vatan.engine;
+
+import com.vatan.core.*;
+import com.vatan.save.SaveData;
+import com.vatan.save.SaveManager;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+public class ScenarioEngine implements RenkliYazici {
+    private boolean interactivePrompts = true;
+
+    public ScenarioEngine() {
+    }
+
+    public ScenarioEngine(boolean interactivePrompts) {
+        this.interactivePrompts = interactivePrompts;
+    }
+
+    public ScenarioEnding run(
+            ScenarioDefinition def,
+            ScenarioState state,
+            int startIndex,
+            List<KararKaydi> kararGecmisi,
+            SaveManager saveManager
+    ) {
+        MuzikKutusu bgMusic = new MuzikKutusu();
+        MuzikKutusu eventMusic = new MuzikKutusu();
+        HileKonsolu hileKonsolu = new HileKonsolu();
+        InputHandler input = InputHandler.getInstance();
+        String activeRouteMusic = null;
+
+        try {
+            if (startIndex == 0 && def.getIntroText() != null && !def.getIntroText().isBlank()) {
+                fenerYaz("\n=== " + def.getTitle().toUpperCase() + " ===");
+                if (def.getSubtitle() != null && !def.getSubtitle().isBlank()) {
+                    sariYaz(def.getSubtitle());
+                }
+                System.out.println("\n" + def.getIntroText() + "\n");
+                if (interactivePrompts) {
+                    GameUI.getActive().awaitContinue("Başlamak için Enter'a basın...");
+                }
+            }
+
+            activeRouteMusic = updateBackgroundMusic(def, state, bgMusic, activeRouteMusic);
+
+            List<ScenarioEvent> events = def.getEvents();
+            for (int i = Math.max(0, startIndex); i < events.size(); i++) {
+                if (state.isEnded()) {
+                    break;
+                }
+                ScenarioEvent ev = events.get(i);
+                if (ev.getCondition() != null && !ev.getCondition().matches(state)) {
+                    continue;
+                }
+
+                List<ScenarioChoice> availableChoices = filterChoices(ev, state);
+                if (availableChoices.isEmpty()) {
+                    continue;
+                }
+
+                durumYazdir(def, state, i + 1, events.size());
+
+                if (interactivePrompts && GameUI.getActive() == CliGameUI.INSTANCE) {
+                    System.out.println("Sıradaki karar için Enter'a basın  |  [k] Kaydet  [g] Geçmiş  [m] Menü");
+                    String cmd = input.satirOku().trim();
+                    if (cmd.equals("Osman")) {
+                        int jump = hileKonsolu.senaryoHileEkrani(def, state, i);
+                        if (jump != i) {
+                            i = Math.max(0, Math.min(jump, events.size() - 1)) - 1;
+                            continue;
+                        }
+                        i--;
+                        continue;
+                    } else if (cmd.equalsIgnoreCase("k") || cmd.equalsIgnoreCase("kaydet")) {
+                        saveScenario(def, state, i, kararGecmisi, saveManager, input);
+                        i--;
+                        continue;
+                    } else if (cmd.equalsIgnoreCase("g") || cmd.equalsIgnoreCase("gecmis")) {
+                        printHistory(kararGecmisi);
+                        i--;
+                        continue;
+                    } else if (cmd.equalsIgnoreCase("m") || cmd.equalsIgnoreCase("menu")) {
+                        int action = showScenarioMenu(input);
+                        if (action == 2) {
+                            saveScenario(def, state, i, kararGecmisi, saveManager, input);
+                        } else if (action == 3) {
+                            printHistory(kararGecmisi);
+                        } else if (action == 5) {
+                            saveScenario(def, state, i, kararGecmisi, saveManager, input);
+                            return null;
+                        } else if (action == 6) {
+                            return null;
+                        }
+                        i--;
+                        continue;
+                    }
+                }
+
+                if (ev.getAudio() != null && !ev.getAudio().isBlank()) {
+                    eventMusic.oynatOpsiyonel(ev.getAudio());
+                }
+
+                String[] choiceTexts = new String[availableChoices.size()];
+                for (int c = 0; c < availableChoices.size(); c++) {
+                    choiceTexts[c] = availableChoices.get(c).getText();
+                }
+
+                GameUI.getActive().showEvent(ev.getTitle(), ev.getSpeaker(), ev.getText(), choiceTexts);
+                int picked = GameUI.getActive().awaitChoice(1, availableChoices.size());
+                eventMusic.durdur();
+
+                ScenarioChoice choice = availableChoices.get(picked - 1);
+                applyChoice(def, state, choice, false);
+
+                if (kararGecmisi != null) {
+                    kararGecmisi.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute()));
+                }
+
+                activeRouteMusic = updateBackgroundMusic(def, state, bgMusic, activeRouteMusic);
+            }
+
+            ScenarioEnding ending = resolveEnding(def, state);
+            printEnding(def, state, ending);
+            return ending;
+        } finally {
+            eventMusic.durdur();
+            bgMusic.durdur();
+        }
+    }
+
+    public List<ScenarioChoice> filterChoices(ScenarioEvent ev, ScenarioState state) {
+        List<ScenarioChoice> result = new ArrayList<>();
+        for (ScenarioChoice ch : ev.getChoices()) {
+            if (ch.getCondition() == null || ch.getCondition().matches(state)) {
+                result.add(ch);
+            }
+        }
+        return result;
+    }
+
+    public void applyChoice(ScenarioDefinition def, ScenarioState state, ScenarioChoice choice, boolean sessiz) {
+        if (!sessiz) {
+            GameUI.getActive().showOutcome(choice.getResultTitle(), choice.getResultText());
+        }
+        if (choice.getStatChanges() != null) {
+            for (Map.Entry<String, Integer> e : choice.getStatChanges().entrySet()) {
+                StatDefinition statDef = def.findStat(e.getKey());
+                if (statDef != null) {
+                    state.statDegistir(statDef, e.getValue(), sessiz);
+                }
+            }
+        }
+        if (choice.getRegionChanges() != null) {
+            for (Map.Entry<String, Integer> e : choice.getRegionChanges().entrySet()) {
+                state.bolgeDegistir(e.getKey(), e.getValue(), sessiz);
+            }
+        }
+        if (choice.getSetFlags() != null) {
+            for (String f : choice.getSetFlags()) {
+                state.addFlag(f);
+            }
+        }
+        if (choice.getClearFlags() != null) {
+            for (String f : choice.getClearFlags()) {
+                state.removeFlag(f);
+            }
+        }
+        if (choice.getSetRoute() != null && !choice.getSetRoute().isBlank()) {
+            state.setRoute(choice.getSetRoute());
+            if (!sessiz) {
+                sariYaz("  [Rota] Yeni gidişat: " + choice.getSetRoute());
+            }
+        }
+        if (choice.getEndingId() != null && !choice.getEndingId().isBlank()) {
+            state.setForcedEndingId(choice.getEndingId());
+        }
+        if (choice.isEndGame()) {
+            state.setEnded(true);
+        }
+    }
+
+    public ScenarioEnding resolveEnding(ScenarioDefinition def, ScenarioState state) {
+        if (state.getForcedEndingId() != null && !state.getForcedEndingId().isBlank()) {
+            ScenarioEnding forced = def.findEnding(state.getForcedEndingId());
+            if (forced != null) {
+                return forced;
+            }
+        }
+        for (ScenarioEnding ending : def.getEndings()) {
+            if (ending.getCondition() == null || ending.getCondition().matches(state)) {
+                return ending;
+            }
+        }
+        return def.getEndings().get(def.getEndings().size() - 1);
+    }
+
+    public void durumYazdir(ScenarioDefinition def, ScenarioState state, int currentTurn, int totalTurns) {
+        maviYaz("==========================================================================");
+        sariYaz(String.format("  %s  |  Tur: %d/%d  |  Rota: %s", def.getTitle(), currentTurn, totalTurns, state.getRoute()));
+        maviYaz("--------------------------------------------------------------------------");
+        StringBuilder sb = new StringBuilder("  ");
+        int count = 0;
+        for (StatDefinition s : def.getStats()) {
+            int val = state.getStat(s.getId());
+            String color = statColor(val, s);
+            sb.append(s.getLabel()).append(": ").append(color).append(val).append("/").append(s.getMax()).append(RESET);
+            count++;
+            if (count % 3 == 0 && count < def.getStats().size()) {
+                sb.append("\n  ");
+            } else if (count < def.getStats().size()) {
+                sb.append("   |   ");
+            }
+        }
+        System.out.println(sb);
+        if (!state.getRegions().isEmpty()) {
+            maviYaz("--------------------------------------------------------------------------");
+            StringBuilder reg = new StringBuilder("  ");
+            int ri = 0;
+            for (Map.Entry<String, Integer> e : state.getRegions().entrySet()) {
+                int v = e.getValue();
+                String rc = v <= 8 ? KIRMIZI : (v <= 16 ? SARI : YESIL);
+                reg.append(e.getKey()).append(": ").append(rc).append(v).append(RESET);
+                ri++;
+                if (ri < state.getRegions().size()) {
+                    reg.append(ri % 4 == 0 ? "\n  " : "  |  ");
+                }
+            }
+            System.out.println(reg);
+        }
+        maviYaz("==========================================================================");
+    }
+
+    private void printEnding(ScenarioDefinition def, ScenarioState state, ScenarioEnding ending) {
+        System.out.println();
+        maviYaz("==========================================================================");
+        String toneColor = "GOOD".equalsIgnoreCase(ending.getTone()) ? YESIL
+                : ("BAD".equalsIgnoreCase(ending.getTone()) ? KIRMIZI : SARI);
+        System.out.println(toneColor + BOLD + "  >>> " + ending.getTitle() + " <<<" + RESET);
+        if (ending.getRank() != null && !ending.getRank().isBlank()) {
+            System.out.println("  TARİHİN SİZE LAYIK GÖRDÜĞÜ SIFAT: " + SARI + ending.getRank() + RESET);
+        }
+        System.out.println("  Rota: " + state.getRoute());
+        maviYaz("--------------------------------------------------------------------------");
+        System.out.println(ending.getText());
+        maviYaz("==========================================================================\n");
+    }
+
+    private String updateBackgroundMusic(ScenarioDefinition def, ScenarioState state, MuzikKutusu bgMusic, String currentTrack) {
+        String desired = def.getBackgroundMusic();
+        if (def.getRouteMusic() != null && def.getRouteMusic().containsKey(state.getRoute())) {
+            desired = def.getRouteMusic().get(state.getRoute());
+        }
+        if (desired == null || desired.isBlank() || Objects.equals(desired, currentTrack)) {
+            return currentTrack;
+        }
+        bgMusic.oynatOpsiyonel(desired, -22.0f);
+        return desired;
+    }
+
+    private String statColor(int val, StatDefinition s) {
+        double ratio = (s.getMax() == s.getMin()) ? 1.0 : (double) (val - s.getMin()) / (s.getMax() - s.getMin());
+        if (s.isInverted()) {
+            ratio = 1.0 - ratio;
+        }
+        if (ratio <= 0.33) return KIRMIZI;
+        if (ratio <= 0.66) return SARI;
+        return YESIL;
+    }
+
+    private void saveScenario(ScenarioDefinition def, ScenarioState state, int index, List<KararKaydi> gecmis, SaveManager saveManager, InputHandler input) {
+        if (saveManager == null) {
+            return;
+        }
+        System.out.println("\nKayıt slotu seçiniz:");
+        for (int s = 0; s < SaveManager.DEFAULT_SLOTS.size(); s++) {
+            System.out.println("[" + (s + 1) + "] " + SaveManager.DEFAULT_SLOTS.get(s));
+        }
+        int chosen = input.secimAl(1, SaveManager.DEFAULT_SLOTS.size());
+        String slot = SaveManager.DEFAULT_SLOTS.get(chosen - 1);
+
+        SaveData data = new SaveData();
+        data.setChapterId(def.getId());
+        data.setChapterTitle(def.getTitle());
+        data.setCurrentQuestionIndex(index);
+        data.setKararGecmisi(gecmis == null ? new ArrayList<>() : new ArrayList<>(gecmis));
+        data.setScenarioState(state.copy());
+        saveManager.kaydet(slot, data);
+        yesilYaz("Oyun '" + slot + "' slotuna kaydedildi.\n");
+    }
+
+    private int showScenarioMenu(InputHandler input) {
+        System.out.println("\n" + ARKA_MAVI + SARI + "=== OYUN İÇİ MENÜ ===" + RESET);
+        System.out.println("[1] Oyuna Devam Et");
+        System.out.println("[2] Oyunu Kaydet");
+        System.out.println("[3] Karar Geçmişini Göster");
+        System.out.println("[4] Durum Raporunu Yeniden Göster");
+        System.out.println("[5] Kaydet ve Ana Menüye Dön");
+        System.out.println("[6] Kaydetmeden Ana Menüye Dön");
+        return input.secimAl(1, 6);
+    }
+
+    private void printHistory(List<KararKaydi> gecmis) {
+        maviYaz("\n=== KARAR GEÇMİŞİ (VEKAYİNAME) ===");
+        if (gecmis == null || gecmis.isEmpty()) {
+            sariYaz("Henüz kaydedilmiş bir karar yok.\n");
+            return;
+        }
+        for (KararKaydi k : gecmis) {
+            System.out.println("  • " + k.ozetSatiri());
+        }
+        maviYaz("==================================\n");
+    }
+}

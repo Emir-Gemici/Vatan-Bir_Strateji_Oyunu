@@ -10,6 +10,39 @@ public class BitisEkrani implements RenkliYazici {
             e.printStackTrace();
         }
     }
+    public void Chapter1Bitis() {
+        senaryoBitis(
+                "CHAPTER 1: ŞEHZADE MUSTAFA - TARİHİN ŞAHADETİ",
+                "Manisa'nın aydınlık bahçelerinden Amasya'nın ilim ve irfan ocağına, Aköyük Ovası'nın ağır imtihanından\n" +
+                        "Osmanlı'nın altın çağındaki devlet aklına uzanan bu bölümde verdiğiniz her karar;\n" +
+                        "adalet, sadakat ve devletin bekası terazisinde tartıldı.\n" +
+                        "Taşlıcalı Yahya Bey'in mersiyelerinde yankılanan Şehzade Mustafa'nın aziz hatırasına saygıyla..."
+        );
+    }
+
+    public void Chapter2Bitis() {
+        senaryoBitis(
+                "CHAPTER 2: SULTAN II. ABDÜLHAMİD - YILDIZ'IN NÖBETİ",
+                "93 Harbi'nin ateşinden Hicaz Demiryolu'na, telgraf hatlarından Berlin ve Reval koridorlarına kadar\n" +
+                        "yıkılmak istenen bir imparatorluğu akıl, sabır ve denge siyasetiyle ayakta tutma mücadelesini yönettiniz.\n" +
+                        "Devlet-i Ebed Müddet için verilen tüm emeklerin hatırasına saygıyla..."
+        );
+    }
+
+    public void Chapter4Bitis() {
+        senaryoBitis(
+                "CHAPTER 4: KAZIM KARABEKİR - ŞARK CEPHESİ'NİN ZAFERİ",
+                "15. Kolordu'nun sarsılmaz disiplini, Gürbüz Çocuklar Ordusu'nun umut dolu gözleri ve\n" +
+                        "Erzurum'dan Kars Kalesi'ne, Gümrü'den Batı Cephesi'ne uzanan çelik irade...\n" +
+                        "İstiklal Harbi'nin Şark Fatihi Kazım Karabekir Paşa'yı ve tüm şehitlerimizi rahmet ve minnetle anıyoruz."
+        );
+    }
+
+    public void senaryoBitis(String baslik, String metin) {
+        fenerYaz("\n=== " + baslik + " ===");
+        sariYaz(metin + "\n\nSaygılarımızla.");
+    }
+
     public void Chapter3Bitis() {
         fenerYaz("\n=== CHAPTER 3: ENVER PAŞA - TARİHİN ŞAHADETİ ===");
         sariYaz("Trablusgarp'ın kızgın çöllerinden Balkanlar'ın sisli geçitlerine, Çanakkale siperlerinden Kafkas dağlarına ve\n" +

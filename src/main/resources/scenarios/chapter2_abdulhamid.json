@@ -1,0 +1,381 @@
+{
+  "id": "ch2",
+  "chapterNumber": 2,
+  "title": "Chapter 2: II. Abdülhamid",
+  "subtitle": "Yıldız'ın Nöbeti ve Denge Siyaseti (1876–1908)",
+  "eraLabel": "1876 – 1908 • Yıldız Sarayı",
+  "themeId": "YILDIZ_PALACE",
+  "introText": "1876. Hazine iflasın eşiğinde, Balkanlar kaynıyor, Düvel-i Muazzama imparatorluğu paylaşmak için masaya oturmuş. Sizden önceki iki padişah aylarla devrildi. Şimdi Yıldız Sarayı'nın loş çalışma odasında, telgraf tellerinin ucunda 33 yıl sürecek bir denge ve hayatta kalma satrancı başlıyor.",
+  "backgroundMusic": "music3Seriat.mp3",
+  "routeMusic": {
+    "DENGE_SIYASETI": "music3Seriat.mp3",
+    "MESRUTIYET_REFORMU": "music3Cumhuriyet.mp3",
+    "DEMIR_YUMRUK": "music3Parcalanma.mp3"
+  },
+  "initialRoute": "DENGE_SIYASETI",
+  "stats": [
+    { "id": "diplomasiDengesi", "label": "Diplomasi Dengesi", "initial": 15, "min": 0, "max": 30, "inverted": false },
+    { "id": "hazineDurumu", "label": "Hazine & Altyapı", "initial": 10, "min": 0, "max": 30, "inverted": false },
+    { "id": "istihbaratGucu", "label": "İstihbarat & Hafiye", "initial": 14, "min": 0, "max": 30, "inverted": false },
+    { "id": "orduVeDonanma", "label": "Ordu & Savunma", "initial": 12, "min": 0, "max": 30, "inverted": false },
+    { "id": "icHuzursuzluk", "label": "İç Huzursuzluk", "initial": 8, "min": 0, "max": 20, "inverted": true }
+  ],
+  "initialRegions": {
+    "Istanbul": 18,
+    "Balkanlar": 11,
+    "Selanik": 14,
+    "Hicaz": 16,
+    "Bagdat": 15,
+    "Kibris": 12,
+    "Kafkas": 10
+  },
+  "events": [
+    {
+      "id": "ch2_01_culüs_kanun",
+      "title": "1876 Cülus ve Kanun-ı Esasi",
+      "speaker": "Sadrazam Midhat Paşa",
+      "focusRegion": "Istanbul",
+      "text": "Hünkarım, Tersane Konferansı'nda büyük devletler Osmanlı'yı bölme planları sunuyor. Midhat Paşa, Meşrutiyet ve Kanun-ı Esasi'nin ilanıyla Avrupalıların elinden müdahale bahanesini alabileceğimizi söylüyor.",
+      "choices": [
+        {
+          "text": "Kanun-ı Esasi'yi ilan et ama devletin selameti için tatil yetkisini saklı tut.",
+          "resultTitle": "Kontrollü Meşrutiyet",
+          "resultText": "İlk Osmanlı Anayasası top atışlarıyla ilan edildi. Avrupa şaşırdı, devlet merkeziyetini korudu.",
+          "statChanges": { "diplomasiDengesi": 3, "icHuzursuzluk": -2, "istihbaratGucu": 1 },
+          "regionChanges": { "Istanbul": 2, "Balkanlar": 1 }
+        },
+        {
+          "text": "Geniş yetkili meclis kurarak iç uzlaşıyı ve reformları hızlandır.",
+          "resultTitle": "Meclis-i Mebusan'a Güven",
+          "resultText": "Aydınlar ve genç subaylar büyük ümit besledi; lakin imparatorluğun farklı unsurları arasındaki tartışmalar alevlendi.",
+          "statChanges": { "diplomasiDengesi": 2, "icHuzursuzluk": -1, "hazineDurumu": 1 },
+          "regionChanges": { "Selanik": 2, "Balkanlar": 2 },
+          "setFlags": ["guclu_meclis"]
+        },
+        {
+          "text": "Anayasayı ertele; önce Yıldız'da güçlü bir merkezî otorite kur.",
+          "resultTitle": "Sıkı Merkezîleşme",
+          "resultText": "Kararlar hızlı alınıyor ancak iç muhalefet ve Avrupa baskısı ilk günden sertleşti.",
+          "statChanges": { "istihbaratGucu": 3, "diplomasiDengesi": -2, "icHuzursuzluk": 3 },
+          "regionChanges": { "Istanbul": 2, "Selanik": -2 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_02_93_harbi",
+      "title": "93 Harbi ve Plevne Müdafaası (1877–1878)",
+      "speaker": "Serasker Paşa",
+      "focusRegion": "Balkanlar",
+      "text": "Çarlık Rusyası Tuna'dan ve Kafkas'tan saldırdı. Gazi Osman Paşa Plevne'de mucizevî bir direniş gösteriyor, Erzurum'da halk Nene Hatun ile tabyalara koşuyor. Orduyu nasıl yönetelim?",
+      "choices": [
+        {
+          "text": "Plevne'ye takviye ve mühimmat gönder, telgrafla cepheyi bizzat sevk et.",
+          "resultTitle": "Plevne Destanı",
+          "resultText": "Gazi Osman Paşa aylarca Rus ordusunu kilitledi; ağır kayıplara rağmen imparatorluğun şerefi ve zamanı korundu.",
+          "statChanges": { "orduVeDonanma": 3, "hazineDurumu": -2, "diplomasiDengesi": 1 },
+          "regionChanges": { "Balkanlar": 2, "Kafkas": 1 }
+        },
+        {
+          "text": "İstanbul savunma hattını güçlendir ve İngiliz-Avusturya dengesini devreye sok.",
+          "resultTitle": "Payitahtı Koruma Stratejisi",
+          "resultText": "Rus ilerleyişi Yeşilköy'de durduruldu; diplomasi masası için zemin hazırlandı.",
+          "statChanges": { "diplomasiDengesi": 3, "orduVeDonanma": 1, "hazineDurumu": -1 },
+          "regionChanges": { "Istanbul": 3, "Balkanlar": -2 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_03_berlin_kibris",
+      "title": "Berlin Kongresi ve Kıbrıs Pazarlığı (1878)",
+      "speaker": "Hariciye Nazırı",
+      "focusRegion": "Kibris",
+      "text": "İngiltere, Ayastefanos Antlaşması'nı yırtıp Rusları durdurmak karşılığında Kıbrıs'ın idaresini geçici olarak istiyor. Reddedersek Rus ordusu İstanbul kapılarında bekliyor.",
+      "choices": [
+        {
+          "text": "Kıbrıs'ın mülkiyeti Osmanlı'da kalmak şartıyla geçici ittifak yap ve Berlin'e git.",
+          "resultTitle": "Acı Taviz, Kazanılan Ömür",
+          "resultText": "Ayastefanos'un ağır maddeleri hafifletildi, ancak Kıbrıs'ta İngiliz bayrağı dalgalanmaya başladı.",
+          "statChanges": { "diplomasiDengesi": 4, "icHuzursuzluk": 1 },
+          "regionChanges": { "Kibris": -6, "Balkanlar": 2, "Istanbul": 2 }
+        },
+        {
+          "text": "Kıbrıs'ı vermeyiz; Berlin'de tüm büyük devletleri birbirine karşı oynayalım.",
+          "resultTitle": "Riskli Rest",
+          "resultText": "Egemenlik onuru korundu fakat İngiltere desteğini çekince Kafkas ve Balkan sınırları ağır baskı yedi.",
+          "statChanges": { "diplomasiDengesi": -2, "orduVeDonanma": 1, "icHuzursuzluk": -1 },
+          "regionChanges": { "Kibris": 2, "Kafkas": -4, "Balkanlar": -2 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_04_duyun_umumiye",
+      "title": "Muharrem Kararnamesi ve Düyun-ı Umumiye (1881)",
+      "speaker": "Maliye Nazırı",
+      "focusRegion": "Istanbul",
+      "text": "Devlet borçlarını ödeyemiyor; Avrupalı alacaklılar vergi gelirlerimize el koyma tehdidinde. Düyun-ı Umumiye idaresiyle dış borçların yapılandırılması masada.",
+      "choices": [
+        {
+          "text": "Borçları yapılandır, disiplinli maliye kur ve şahsi tasarrufla örnek ol.",
+          "resultTitle": "Mali İtibar Yeniden Doğdu",
+          "resultText": "Faiz yükü yarıya indi; devletin uluslararası kredi itibarı toparlandı, ancak yabancı denetimi egemenliğe gölge düşürdü.",
+          "statChanges": { "hazineDurumu": 5, "diplomasiDengesi": 2, "icHuzursuzluk": 1 },
+          "regionChanges": { "Istanbul": 1 }
+        },
+        {
+          "text": "Yabancı denetimini reddet, iç borçlanma ve yeni vergilerle diren.",
+          "resultTitle": "Ağır İç Yük",
+          "resultText": "Bağımsızlık korundu fakat halk ve memur maaşları aksadı, hoşnutsuzluk arttı.",
+          "statChanges": { "hazineDurumu": -1, "icHuzursuzluk": 3, "diplomasiDengesi": -2 },
+          "regionChanges": { "Istanbul": -2 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_05_maarif_telgraf",
+      "title": "Maarif, Telgraf ve Modernleşme Hamlesi",
+      "speaker": "Maarif Nazırı",
+      "focusRegion": "Istanbul",
+      "text": "Hünkarım, devleti silahla değil, akıl ve okulla ayakta tutabiliriz. Darüşşafaka, rüştiyeler, idadiler, Mülkiye, Hamidiye Etfal Hastanesi ve tüm imparatorluğu saran telgraf ağı için büyük bütçe gerekiyor.",
+      "choices": [
+        {
+          "text": "Eğitim, sağlık ve telgraf hatlarına tam destek ver!",
+          "resultTitle": "Sessiz Modernleşme",
+          "resultText": "İmparatorluğun en uzak köşesi bile saatler içinde Yıldız'a bağlandı. Yeni bir nesil doktor, mühendis ve subay yetişiyor.",
+          "statChanges": { "hazineDurumu": 2, "istihbaratGucu": 3, "icHuzursuzluk": -2 },
+          "regionChanges": { "Istanbul": 2, "Bagdat": 2, "Hicaz": 2 },
+          "setFlags": ["modern_telgraf"]
+        },
+        {
+          "text": "Bütçenin çoğunu yalnızca ordu modernizasyonu ve tersaneye aktar.",
+          "resultTitle": "Çelik Önceliği",
+          "resultText": "Tüfek ve top alımları hızlandı ancak sivil kalkınma ve okul yatırımları geri kaldı.",
+          "statChanges": { "orduVeDonanma": 4, "hazineDurumu": -2, "icHuzursuzluk": 1 },
+          "regionChanges": { "Balkanlar": 2 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_06_bagdat_demiryolu",
+      "title": "II. Wilhelm ve Bağdat Demiryolu",
+      "speaker": "Yıldız Başkâtibi",
+      "focusRegion": "Bagdat",
+      "text": "Alman İmparatoru II. Wilhelm İstanbul'u ziyaret ediyor ve Berlin–Bağdat demiryolu imtiyazını teklif ediyor. İngilizler ve Ruslar bu hamleden son derece rahatsız.",
+      "choices": [
+        {
+          "text": "İmtiyazı Almanlara ver; Anadolu'dan Mezopotamya'ya çelik omurga kur.",
+          "resultTitle": "Berlin-Bağdat Hattı",
+          "resultText": "Alman sermayesiyle dev demiryolu projesi başladı; İngilizlere karşı stratejik bir denge kartı kazandınız.",
+          "statChanges": { "hazineDurumu": 4, "orduVeDonanma": 2, "diplomasiDengesi": 1 },
+          "regionChanges": { "Bagdat": 4, "Hicaz": 2 },
+          "setFlags": ["alman_yakinlasma"]
+        },
+        {
+          "text": "İhaleyi paylaştırarak hem Almanya'yı hem Fransa-İngiltere'yi masada tut.",
+          "resultTitle": "Usta Denge Hamlesi",
+          "resultText": "Hiçbir büyük güç tek başına düşmanlaşmadı, proje daha yavaş ama güvenli ilerledi.",
+          "statChanges": { "diplomasiDengesi": 4, "hazineDurumu": 2 },
+          "regionChanges": { "Bagdat": 2 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_07_filistin_herzl",
+      "title": "Theodor Herzl'in Filistin Talebine Cevap",
+      "speaker": "Başkâtip Tahsin Paşa",
+      "focusRegion": "Hicaz",
+      "text": "Theodor Herzl, imparatorluğun tüm dış borçlarını kapatma vaadiyle Filistin'de özerk yerleşim ve toprak izni talep ediyor. Hazine çok sıkışık; kararınız tarihe geçecek.",
+      "choices": [
+        {
+          "text": "Kesin olarak reddet: 'Ben bir karış dahi olsa vatan toprağını satmam!'",
+          "resultTitle": "Tarihî Red",
+          "resultText": "Cevabınız tüm İslam âleminde büyük saygı uyandırdı; lakin mali baskı sürdü ve uluslararası lobi karşı cepheye geçti.",
+          "statChanges": { "icHuzursuzluk": -3, "diplomasiDengesi": -1, "istihbaratGucu": 2 },
+          "regionChanges": { "Hicaz": 4, "Bagdat": 2 },
+          "setFlags": ["filistin_ret"]
+        },
+        {
+          "text": "Teklifi doğrudan reddetmeden diplomatik olarak oyala ve Avrupa bankalarından vakit kazan.",
+          "resultTitle": "Diplomatik Zaman Kazanma",
+          "resultText": "Toprak verilmedi ama sert kırılma da geciktirildi.",
+          "statChanges": { "diplomasiDengesi": 2, "hazineDurumu": 1, "icHuzursuzluk": 1 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_08_domeke_zaferi",
+      "title": "1897 Dömeke Meydan Muharebesi",
+      "speaker": "Müşir Edhem Paşa",
+      "focusRegion": "Balkanlar",
+      "text": "Yunanistan, Girit meselesi üzerinden sınırı geçip saldırıya geçti. Osmanlı ordusu Dömeke'de zafer kazandı ve Atina yolu açıldı! Büyük devletler hemen ateşkes bastırıyor.",
+      "choices": [
+        {
+          "text": "Zaferi diplomatik kazanca çevir, savaş tazminatı ve stratejik sınırlarla barış imzala.",
+          "resultTitle": "Akıllı Zafer",
+          "resultText": "Ordu moral buldu, hazineye tazminat girdi ve Batı'yla gereksiz bir genel savaş önlendi.",
+          "statChanges": { "orduVeDonanma": 3, "hazineDurumu": 3, "diplomasiDengesi": 2, "icHuzursuzluk": -2 },
+          "regionChanges": { "Balkanlar": 4, "Selanik": 2 }
+        },
+        {
+          "text": "Atina üzerine yürü; büyük devletlere meydan oku.",
+          "resultTitle": "Riskli İlerleyiş",
+          "resultText": "Orduda büyük gurur doğdu ama Rusya ve İngiltere donanmaları Akdeniz'de harekete geçti.",
+          "statChanges": { "orduVeDonanma": 2, "diplomasiDengesi": -4, "icHuzursuzluk": -1 },
+          "regionChanges": { "Balkanlar": 5, "Kibris": -2 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_09_hicaz_demiryolu",
+      "title": "Hicaz Demiryolu (1900)",
+      "speaker": "Nafia Nazırı",
+      "focusRegion": "Hicaz",
+      "text": "Şam'dan Medine'ye uzanacak kutsal hat için Müslüman dünyasından bağışlar yağıyor. Bu hat hem hac güvenliğini hem de imparatorluğun güney cephesine hızlı asker sevkini sağlayacak.",
+      "choices": [
+        {
+          "text": "Hattı tamamen yerli imkân ve İslam âlemi bağışlarıyla inşa ettir!",
+          "resultTitle": "Borçsuz Dev Eser",
+          "resultText": "Yabancı sermayeye boyun eğmeden Hicaz Demiryolu yükseldi. İslam dünyasında halifelik prestiji zirveye çıktı.",
+          "statChanges": { "hazineDurumu": 3, "orduVeDonanma": 2, "diplomasiDengesi": 2, "icHuzursuzluk": -2 },
+          "regionChanges": { "Hicaz": 5, "Bagdat": 3 },
+          "setFlags": ["hicaz_tamam"]
+        },
+        {
+          "text": "İnşaatı hızlandırmak için sınırlı dış kredi kullan.",
+          "resultTitle": "Hızlı Tamamlanış",
+          "resultText": "Hat erken açıldı, lakin dış borç kalemleri bir nebze kabardı.",
+          "statChanges": { "orduVeDonanma": 3, "hazineDurumu": -1 },
+          "regionChanges": { "Hicaz": 3 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_10_yildiz_suikasti_selanik",
+      "title": "Yıldız Suikastı ve Selanik'teki Kıpırdanma (1905–1907)",
+      "speaker": "Hafiye Başı",
+      "focusRegion": "Selanik",
+      "text": "Yıldız Camii çıkışında bombalı suikasttan saniyelerle kurtuldunuz. Aynı günlerde Selanik ve Manastır'daki genç subaylar İttihat ve Terakki etrafında toplanıyor. Artık stratejinizi seçmelisiniz.",
+      "choices": [
+        {
+          "text": "Jurnal ağını sıkılaştır, muhalifleri sertçe dağıt (Demir Yumruk).",
+          "resultTitle": "Demir Yumruk Yolu",
+          "resultText": "Payitaht kısa süreliğine sustu; ancak yeraltındaki öfke ve genç subayların tepkisi çığ gibi büyüdü.",
+          "statChanges": { "istihbaratGucu": 4, "icHuzursuzluk": 4, "diplomasiDengesi": -2 },
+          "regionChanges": { "Istanbul": 2, "Selanik": -4 },
+          "setRoute": "DEMIR_YUMRUK"
+        },
+        {
+          "text": "Genç subay ve aydınlarla uzlaş, aşamalı Meşrutiyet reformuna kapı arala.",
+          "resultTitle": "Meşrutiyet ve Reform Yolu",
+          "resultText": "Selanik'te tansiyon düştü; ordu içinde isyan ateşi yerini anayasal beklentiye bıraktı.",
+          "statChanges": { "icHuzursuzluk": -4, "diplomasiDengesi": 2, "istihbaratGucu": -1 },
+          "regionChanges": { "Selanik": 4, "Balkanlar": 2 },
+          "setRoute": "MESRUTIYET_REFORMU"
+        },
+        {
+          "text": "Aynı anda hem diplomaside hem istihbaratta sabırlı denge siyasetini sürdür.",
+          "resultTitle": "Sabırlı Denge Yolu",
+          "resultText": "Ne tamamen sertleştiniz ne de dizginleri bıraktınız. Her hamleniz saat gibi işliyor.",
+          "statChanges": { "diplomasiDengesi": 3, "istihbaratGucu": 2, "icHuzursuzluk": -1 },
+          "regionChanges": { "Istanbul": 2, "Selanik": 1 },
+          "setRoute": "DENGE_SIYASETI"
+        }
+      ]
+    },
+    {
+      "id": "ch2_11_reval_gorusmesi",
+      "title": "Reval Görüşmeleri ve Dağa Çıkış (Haziran 1908)",
+      "speaker": "Hariciye Müsteşarı",
+      "focusRegion": "Balkanlar",
+      "text": "İngiltere Kralı ile Rus Çarı Reval'de buluştu! Makedonya'nın paylaşılacağı söylentisi Rumeli'deki genç subayları dağa çıkardı. Resneli Niyazi ve Enver Bey'in birlikleri telgraf hatlarını tutuyor.",
+      "choices": [
+        {
+          "text": "Kardeş kanı dökülmeden Meşrutiyet'i yeniden ilan etmeye hazırlan.",
+          "resultTitle": "İtidal ve Anayasa Hazırlığı",
+          "resultText": "Ordunun ikiye bölünmesi engellendi; Rumeli'de silahlar sustu.",
+          "condition": { "anyRoutes": ["MESRUTIYET_REFORMU", "DENGE_SIYASETI"] },
+          "statChanges": { "icHuzursuzluk": -3, "diplomasiDengesi": 2, "orduVeDonanma": 1 },
+          "regionChanges": { "Selanik": 3, "Balkanlar": 2 }
+        },
+        {
+          "text": "Anadolu'dan sadık birlikleri İstanbul'a çağır ve bastırma harekâtı başlat.",
+          "resultTitle": "Tehlikeli Tırmanış",
+          "resultText": "Anadolu ve Rumeli birlikleri karşı karşıya geldi. Gerilim kırılma noktasında.",
+          "condition": { "route": "DEMIR_YUMRUK" },
+          "statChanges": { "orduVeDonanma": -3, "icHuzursuzluk": 5, "istihbaratGucu": 1 },
+          "regionChanges": { "Balkanlar": -4, "Selanik": -4 }
+        },
+        {
+          "text": "Telgraf ağı ve diplomasiyle isyanı bölgesel tut, büyük güçleri dışarıda bırak.",
+          "resultTitle": "Dış Müdahale Engellendi",
+          "resultText": "Reval kararlarının Makedonya'ya hemen uygulanması engellendi.",
+          "statChanges": { "diplomasiDengesi": 3, "icHuzursuzluk": -1 },
+          "regionChanges": { "Balkanlar": 2 }
+        }
+      ]
+    },
+    {
+      "id": "ch2_12_yildiz_gecesi",
+      "title": "23 Temmuz 1908 — Yıldız Sarayı'nda Uzun Gece",
+      "speaker": "Anlatıcı",
+      "focusRegion": "Istanbul",
+      "text": "Yıldız Sarayı'nın telgraf odasında şeritler aralıksız akıyor. Dışarıda İstanbul sessiz, Rumeli ise alev alev. 33 yıllık saltanatın en belirleyici imzasını atacaksınız.",
+      "choices": [
+        {
+          "text": "Kanun-ı Esasi'yi ve devletin bütünlüğünü mühürle; kararı tarihe bırak.",
+          "resultTitle": "Yıldız'dan Çıkan Son İrade",
+          "resultText": "Mühendislik, telgraf, demiryolu ve diplomasiyle geçen yılların hesabı şimdi açılıyor.",
+          "endGame": true
+        },
+        {
+          "text": "'Tek bir damla kardeş kanı dökülmeyecek' diyerek mührü masaya bırak.",
+          "resultTitle": "Tarihin Sessiz Tanıklığı",
+          "resultText": "Gece bitti, şafak İmparatorluğun yeni dönemine doğdu.",
+          "endGame": true
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "mesruti_sultan",
+      "title": "MEŞRUTÎ SULTAN — KANSIZ GEÇİŞ",
+      "rank": "Anayasal Denge Mimarı",
+      "tone": "GOOD",
+      "text": "Genç subaylarla kanlı bir çatışmayı önleyip Kanun-ı Esasi'yi kurumsal bir zemine taşıdınız. Ne Yıldız'ın tecrübesi heba oldu ne de Meclis'in sesi kısıldı. İmparatorluk yeni yüzyıla birlik içinde adım attı.",
+      "condition": {
+        "route": "MESRUTIYET_REFORMU",
+        "maxStats": { "icHuzursuzluk": 10 }
+      }
+    },
+    {
+      "id": "ulu_hakan_denge",
+      "title": "ULU HAKAN — BÜYÜK DENGE VE KALKINMA",
+      "rank": "Denge Siyasetinin Ustası",
+      "tone": "GOOD",
+      "text": "İmparatorluğu 33 yıl boyunca büyük bir savaştan uzak tuttunuz, Hicaz ve Bağdat demiryollarını kurdunuz, eğitim ve sağlıkta devrim yarattınız ve iç barışı korudunuz. Düvel-i Muazzama'nın masasında Osmanlı'nın ömrünü uzatan büyük bir devlet adamı olarak anıldınız.",
+      "condition": {
+        "route": "DENGE_SIYASETI",
+        "minStats": { "diplomasiDengesi": 22, "hazineDurumu": 16 },
+        "maxStats": { "icHuzursuzluk": 8 }
+      }
+    },
+    {
+      "id": "tarihsel_hal",
+      "title": "YILDIZ'IN VEDASI — TARİHSEL SON",
+      "rank": "Yorgun İmparatorluğun Son Kalesi",
+      "tone": "NEUTRAL",
+      "text": "Büyük eserler, telgraf hatları ve zeki diplomasi hamleleriyle imparatorluğu ayakta tuttunuz; ancak Rumeli'deki fırtına ve iç ayrışmalar büyüdü. Yıldız'ın ışıkları sönerken tarih sizin için bitmeyen tartışmalarını başlattı.",
+      "condition": {
+        "minStats": { "diplomasiDengesi": 14 }
+      }
+    },
+    {
+      "id": "erken_cokus",
+      "title": "SARSILAN TAHT — ERKEN ÇÖKÜŞ",
+      "rank": "Kuşatılmış Hükümdar",
+      "tone": "BAD",
+      "text": "Hazine tükendi, iç huzursuzluk taştı ve dış güçler boşluğu hızla doldurdu. Yıldız Sarayı fırtınaya daha fazla dayanamadı."
+    }
+  ],
+  "closingTribute": "Sultan II. Abdülhamid Han ve devletin bekası için verilen tüm emeklere saygıyla."
+}
