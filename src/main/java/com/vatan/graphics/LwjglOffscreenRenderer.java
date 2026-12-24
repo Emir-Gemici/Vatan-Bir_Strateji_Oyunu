@@ -125,9 +125,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private int[] pboIds = new int[2];
     private int pboIndex = 0;
     private boolean pboPrimed = false;
-    private PixelBuffer<IntBuffer> fxPixelBuffer;
-    private IntBuffer fxBackingBuffer;
-    private IntBuffer glStagingBuffer;
+    private record FrameTarget(PixelBuffer<IntBuffer> pb, IntBuffer fxBuf, IntBuffer glBuf, int w, int h) {}
+    private final AtomicReference<FrameTarget> frameTargetRef = new AtomicReference<>();
     private final Object pixelCopyLock = new Object();
 
     private int terrainTex = 0, terrainNormalTex = 0, terrainRoughTex = 0;
@@ -403,6 +402,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             updateGpuContextReport();
 
             initialized.set(true);
+            com.vatan.ui.fx.GamepadBridge.setGlfwActive(true);
             initLatch.countDown();
 
             double[] frameTimes = new double[MAX_SAMPLES];
@@ -726,6 +726,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             t.printStackTrace(System.err);
             initLatch.countDown();
         } finally {
+            com.vatan.ui.fx.GamepadBridge.setGlfwActive(false);
             try {
                 disposeRegistry(forestRegistry);
                 disposeRegistry(eraRegistry);
@@ -859,7 +860,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, msaaColorRbo);
             glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, msaaDepthRbo);
             if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-                msaaFbo = 0;
+                glDeleteFramebuffers(msaaFbo);
+                glDeleteRenderbuffers(msaaColorRbo);
+                glDeleteRenderbuffers(msaaDepthRbo);
+                msaaFbo = 0; msaaColorRbo = 0; msaaDepthRbo = 0;
             }
         }
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -881,13 +885,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         final IntBuffer fxBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
         final IntBuffer glBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
         final int rw = pboWidth, rh = pboHeight;
-        synchronized (pixelCopyLock) {
-            fxBackingBuffer = fxBuf;
-            glStagingBuffer = glBuf;
-        }
+        frameTargetRef.set(null);
         Platform.runLater(() -> {
-            fxPixelBuffer = new PixelBuffer<>(rw, rh, fxBuf, PixelFormat.getIntArgbPreInstance());
-            outputView.setImage(new WritableImage(fxPixelBuffer));
+            if (disposed.get()) return;
+            PixelBuffer<IntBuffer> pb = new PixelBuffer<>(rw, rh, fxBuf, PixelFormat.getIntArgbPreInstance());
+            outputView.setImage(new WritableImage(pb));
+            frameTargetRef.set(new FrameTarget(pb, fxBuf, glBuf, rw, rh));
         });
     }
 
@@ -929,44 +932,41 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[writeIdx]);
         glReadPixels(0, 0, pboWidth, pboHeight, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, 0L);
 
-        if (pboPrimed && fxPixelBuffer != null && glStagingBuffer != null && !uploadPending.get()) {
+        final FrameTarget ft = frameTargetRef.get();
+        if (pboPrimed && ft != null && ft.w() == pboWidth && ft.h() == pboHeight && !uploadPending.get()) {
             glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[readIdx]);
             ByteBuffer mapped = glMapBuffer(GL_PIXEL_PACK_BUFFER, GL_READ_ONLY);
             if (mapped != null) {
-                IntBuffer src = mapped.asIntBuffer();
-                int w = pboWidth, h = pboHeight;
-                int[] row = pboRowBuf;
-                final IntBuffer dstStage;
-                synchronized (pixelCopyLock) {
-                    dstStage = glStagingBuffer;
-                    if (dstStage != null && dstStage.capacity() == w * h) {
+                int w = ft.w(), h = ft.h();
+                int expected = w * h;
+                boolean copied = false;
+                try {
+                    IntBuffer src = mapped.asIntBuffer();
+                    int[] row = pboRowBuf;
+                    synchronized (pixelCopyLock) {
                         for (int y = 0; y < h; y++) {
-                            int srcOff = (h - 1 - y) * w;
-                            src.position(srcOff);
+                            src.position((h - 1 - y) * w);
                             src.get(row, 0, w);
-                            dstStage.position(y * w);
-                            dstStage.put(row, 0, w);
+                            ft.glBuf().position(y * w);
+                            ft.glBuf().put(row, 0, w);
                         }
-                        dstStage.position(0).limit(w * h);
+                        ft.glBuf().position(0).limit(expected);
                     }
+                    copied = true;
+                } finally {
+                    glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
                 }
-                glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
-                if (dstStage != null && dstStage.capacity() == w * h && uploadPending.compareAndSet(false, true)) {
-                    final PixelBuffer<IntBuffer> pb = fxPixelBuffer;
-                    final IntBuffer fxTarget = fxBackingBuffer;
-                    final int expected = w * h;
+                if (copied && uploadPending.compareAndSet(false, true)) {
                     Platform.runLater(() -> {
                         try {
-                            if (pb != null && fxTarget != null && !disposed.get() && fxTarget.capacity() == expected) {
-                                pb.updateBuffer(b -> {
+                            if (!disposed.get() && frameTargetRef.get() == ft) {
+                                ft.pb().updateBuffer(b -> {
                                     synchronized (pixelCopyLock) {
-                                        if (glStagingBuffer != null && glStagingBuffer.capacity() == expected && b.getBuffer() == fxTarget) {
-                                            glStagingBuffer.position(0).limit(expected);
-                                            fxTarget.position(0).limit(expected);
-                                            fxTarget.put(glStagingBuffer);
-                                            fxTarget.position(0).limit(expected);
-                                            glStagingBuffer.position(0).limit(expected);
-                                        }
+                                        ft.glBuf().position(0).limit(expected);
+                                        ft.fxBuf().position(0).limit(expected);
+                                        ft.fxBuf().put(ft.glBuf());
+                                        ft.fxBuf().position(0).limit(expected);
+                                        ft.glBuf().position(0).limit(expected);
                                     }
                                     return null;
                                 });
@@ -1158,7 +1158,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         buf.flip();
         int tex = eraRegistry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, tex);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, cols, rows, 0, GL_RGB, GL_UNSIGNED_BYTE, buf);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -1178,7 +1180,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         buf.flip();
         int tex = eraRegistry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, tex);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, cols, rows, 0, GL_RED, GL_UNSIGNED_BYTE, buf);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -1190,6 +1194,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         try (InputStream is = getClass().getResourceAsStream(resourcePath)) {
             if (is == null) return 0;
             BufferedImage img = ImageIO.read(is);
+            if (img == null) return 0;
             int w = img.getWidth(), h = img.getHeight();
             ByteBuffer buf = BufferUtils.createByteBuffer(w * h * 4);
             for (int y = 0; y < h; y++) {
@@ -1257,9 +1262,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         GpuDiscoveryService.GpuSelectionPlan plan = selectionPlan;
         String reqName = plan == null ? "Auto" : plan.targetAdapter().name();
         String reqPref = plan == null ? "AUTO_DGPU" : plan.preference().name();
+        String arUp = actualRenderer.toUpperCase(Locale.ROOT);
         boolean match = plan == null
-                || actualRenderer.toUpperCase(Locale.ROOT).contains(plan.targetAdapter().vendor().toUpperCase(Locale.ROOT))
-                || (plan.targetAdapter().isDiscrete() && (actualRenderer.contains("RTX") || actualRenderer.contains("GTX") || actualRenderer.contains("RX ")));
+                || arUp.contains(plan.targetAdapter().vendor().toUpperCase(Locale.ROOT))
+                || (plan.targetAdapter().isDiscrete() && (arUp.contains("RTX") || arUp.contains("GTX") || arUp.contains("RX ")));
         String fallback = match ? (plan == null ? "" : plan.fallbackReason())
                 : ("İstenen adaptör (" + reqName + ") yerine '" + actualRenderer + "' bağlandı. Optimus/sürücü tercihi kontrol edilebilir.");
         if (plan != null && !plan.manualPinLimitationNote().isBlank()) {

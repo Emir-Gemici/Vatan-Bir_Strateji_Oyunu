@@ -53,7 +53,7 @@ public final class CharacterPsychologyEngine {
 
     private static final Map<String, CharacterProfile> PROFILES = buildProfiles();
     private static final Set<String> SECRET_FLAGS = Set.of(
-            "gizli_ocak_agi", "gizli_antlasma", "hafiye_agi", "sir_belge", "gizli_ittifak", "sahte_mektup_bozuldu"
+            "gizli_ocak_agi", "ocak_sadakat_emri", "gizli_antlasma", "hafiye_agi", "sir_belge", "gizli_ittifak", "sahte_mektup_bozuldu"
     );
 
     private CharacterPsychologyEngine() {
@@ -150,7 +150,7 @@ public final class CharacterPsychologyEngine {
                 "Merkezî hazine, mühürlü yazışma ve azil önerisi", 28, 78,
                 Map.of("Sultan Süleyman", "Mutlak bürokratik bağlılık; Sultan'ın kuşkularını dikkatle tartar.",
                         "Lala Cafer Paşa", "Amasya'nın ölçülü tutumunu yakından izleyen soğuk rakip."),
-                Set.of("ch1_06_sahte_muhur", "ch1_11_eregli_istisare"),
+                Set.of("ch1_03_rustem_pasa", "ch1_06_sahte_muhur", "ch1_11_eregli_istisare"),
                 Set.of("hafiye_agi", "sahte_mektup_bozuldu")
         ));
 
@@ -171,17 +171,17 @@ public final class CharacterPsychologyEngine {
                 Set.of("hafiye_agi", "sir_belge")
         ));
         put(m, new CharacterProfile(
-                "ch2_sureyya", "Mâbeyn Başkâtibi Süreyya Paşa", "Mâbeyn Başkâtibi (1884–1894)", "ch2",
+                "ch2_sureyya", "Mâbeyn Başkâtibi Süreyya Paşa", "Mâbeyn Başkâtibi (1886–1893; İkinci Kâtip 1884–1886)", "ch2",
                 "Vakur, ihtiyatlı, erken ve orta saltanat yıllarında saray yazışmalarını incelikle yürüten devlet adamı.",
                 "Ölçülü diplomasi, devlet sırrı ve sabırlı devlet yönetimi.",
                 "Sultan'ın kararlarını kargaşa çıkarmadan vilayetlere ve sefaretlere ulaştırmak.",
                 "Mali kriz ve dış müdahalenin aynı dönemde patlak vermesi.",
                 "Sarayın içine kapanmasıyla toplumun nabzının zayıfladığını zaman zaman hisseder.",
                 "Devlet ciddiyetini zedeleyen fevri çıkışlar.",
-                "Yıldız Sarayı Erken/Orta Dönem Başkâtibi",
-                "1884–1894 arası saray evrak ve telgraf trafiği", 78, 70,
+                "Yıldız Sarayı Orta Dönem Başkâtibi (1886–1893)",
+                "1884–1893 arası saray evrak ve telgraf trafiği", 78, 70,
                 Map.of("Mehmed Said Paşa", "Bâb-ı Âli ile Yıldız arasında köprü kurmaya çalışan dostane ilişki."),
-                Set.of("ch2_03_berlin_kibris", "ch2_04_duyun_umumiye"),
+                Set.of("ch2_05_maarif_telgraf", "ch2_05b_ertugrul_darulaceze", "ch2_06b_hamidiye_alaylari"),
                 Set.of("sir_belge")
         ));
         put(m, new CharacterProfile(
@@ -240,7 +240,7 @@ public final class CharacterPsychologyEngine {
                 "Bahriye Nazırı & 4. Ordu Komutanı",
                 "Donanma ve Suriye–Filistin harekât alanı", 64, 70,
                 Map.of("Talat Paşa", "Sivil-askerî koordinasyon ortağı."),
-                Set.of("ch3_22", "ch3_26"),
+                Set.of("ch3_24", "ch3_33", "ch3_36", "ch3_40", "ch3_41", "ch3_45"),
                 Set.of()
         ));
         put(m, new CharacterProfile(
@@ -254,7 +254,7 @@ public final class CharacterPsychologyEngine {
                 "Saha Komutanı / Kurmay Muhalefet Sesi",
                 "Taktik cephe komutası ve kurmay itiraz hakkı", 48, 86,
                 Map.of("Talat Paşa", "Sivil yönetimle gerçekçi bir mesafe."),
-                Set.of("ch3_14", "ch3_22"),
+                Set.of("ch3_35", "ch3_37", "ch3_38"),
                 Set.of()
         ));
 
@@ -302,17 +302,17 @@ public final class CharacterPsychologyEngine {
                 Set.of()
         ));
         put(m, new CharacterProfile(
-                "ch4_bekir_sami", "TBMM Doğu Heyeti Temsilcisi", "Diplomatik Müzakere & Sınır Heyeti", "ch4",
+                "ch4_heyet_baskani", "TBMM Doğu Heyeti Temsilcisi", "Ateşkes & Antlaşma Heyeti", "ch4",
                 "Soğukkanlı, hukuki metinlere hâkim ve Ankara ile Doğu Cephesi arasında denge kuran diplomat.",
                 "Misak-ı Millî sınırlarının uluslararası antlaşmalarla kalıcı tescili.",
                 "Savaş kazanımını masa başında sağlam ve adil bir barışa dönüştürmek.",
                 "Kafkasya'da diplomatik boşluk doğması ve yeni cephe açılması.",
                 "Sert askerî talepler ile esnek diplomatik formüller arasında ince çizgide yürür.",
                 "Sınır güvenliğini belirsiz bırakan aceleci antlaşmalar.",
-                "TBMM Hükûmeti Diplomasi Temsilcisi",
+                "TBMM Hükûmeti Doğu Antlaşma Temsilcisi",
                 "Gümrü ve Kars antlaşma metni hazırlığı", 66, 72,
                 Map.of("Kurmay Albay", "Askerî gücü diplomatik koz olarak kullanır."),
-                Set.of("ch4_10_gumru_antlasmasi", "ch4_12_kars_final"),
+                Set.of("ch4_10_gumru_yol_ayrimi", "ch4_12_kars_antlasmasi_final"),
                 Set.of("gizli_antlasma")
         ));
 
@@ -342,7 +342,7 @@ public final class CharacterPsychologyEngine {
                 "Saha Taktik Bölük Komutanı",
                 "Saha timleri, üs güvenliği ve tahliye", 74, 72,
                 Map.of("Kurmay Başkanı", "Telsizdeki sesini tüm ekibin güvencesi sayar."),
-                Set.of("ch5_03", "ch5_08", "ch5_15"),
+                Set.of("ch5_03", "ch5_11", "ch5_14"),
                 Set.of()
         ));
         put(m, new CharacterProfile(

@@ -21,23 +21,32 @@ public final class EndingEpilogueCatalog {
         boolean en = UiI18n.isEnglish();
 
         if ("ch1".equals(ch)) {
-            if (key.contains("REFORM") || key.contains("ADIL") || key.contains("SALTANAT")) {
+            if (key.contains("ALTIN_CAG") || key.contains("ALTIN ÇAĞ") || key.contains("REFORM") || key.contains("ADIL") || key.contains("SALTANAT")) {
                 return new EpilogueEntry(
-                        en ? "Prince Mustafa preserves the Amasya council intact, balancing paternal duty with restrained princely statecraft."
-                           : "Şehzade Mustafa, Amasya divanını dağıtmayıp babaya hürmet ile ölçülü devlet aklını bir arada yaşatır.",
-                        en ? "Artisans, poets, and janissary veterans remember a court spared from fratricidal panic."
-                           : "Esnaf, ulema ve ocak mensupları kardeş kavgasından uzak tutulan bir şehzadelik dönemini vakarla anar.",
+                        en ? "Prince Mustafa preserves the Amasya council intact, ushering in an alternate golden era of restrained statecraft."
+                           : "Şehzade Mustafa, Amasya divanını koruyarak adalet ve ölçülü devlet aklıyla anılan alternatif bir altın çağ başlatır.",
+                        en ? "Artisans, scholars, and veterans remember an empire spared from fratricidal upheaval."
+                           : "Esnaf, ulema ve ocak mensupları kardeş kavgasından uzak tutulan dengeli bir dönemi vakarla anar.",
                         en ? "Alternate history — diverges from the historical execution at Aköyük (6 October 1553)."
                            : "Alternatif tarih — 6 Ekim 1553 Aköyük tarihî akışından sapar.");
             }
-            if (key.contains("ISYAN") || key.contains("TAHT")) {
+            if (key.contains("YENICERI_IHTILALI") || key.contains("İHTİLAL") || key.contains("ISYAN") || key.contains("TAHT")) {
                 return new EpilogueEntry(
-                        en ? "Taking up arms transforms Mustafa into a reluctant claimant haunted by the shadow of civil war."
-                           : "Kılıca uzanan el, Mustafa'yı iç savaşın gölgesinde yürüyen ağır bir taht sınavının merkezine taşır.",
+                        en ? "Carried to power by the Janissary Corps, Mustafa inherits a throne shadowed by military intervention."
+                           : "Yeniçeri ocağının desteğiyle tahta yürüyen Mustafa, askerî vesayetin gölgesinde ağır bir saltanat sınavı devralır.",
                         en ? "Frontiers tremble as trade routes and Anatolian tax ledgers endure years of uncertainty."
                            : "Anadolu'daki ticaret kervanları ve sancak defterleri uzun süren bir siyasi belirsizliğin yükünü taşır.",
-                        en ? "Alternate history — explores what might have followed open rebellion during the 1553 campaign."
-                           : "Alternatif tarih — 1553 seferinde açık direniş ihtimalinin sonuçlarını kurgular.");
+                        en ? "Alternate history — explores what might have followed a Janissary-backed uprising in 1553."
+                           : "Alternatif tarih — 1553 seferinde yeniçeri ihtilali senaryosunun sonuçlarını kurgular.");
+            }
+            if (key.contains("SONMUS_OCAK") || key.contains("SÖNMÜŞ OCAK")) {
+                return new EpilogueEntry(
+                        en ? "Caught between palace intrigue and fractured loyalty, Mustafa's hearth dims before his reforms can take root."
+                           : "Saray fitneleri ve kırılan güven arasında Amasya'daki ocak, hedefler gerçekleşmeden sessizce söner.",
+                        en ? "Courts grow wary and poets record a sobering tale of mistrust."
+                           : "Divanda tedirginlik hâkim olur; şairler güvensizliğin acı hikâyesini mısralara döker.",
+                        en ? "Alternate tragic branch inspired by 1541–1553 court tensions."
+                           : "1541–1553 saray geriliminden esinlenen alternatif trajik son.");
             }
             return new EpilogueEntry(
                     en ? "Mustafa walks into the imperial tent with quiet dignity, choosing state unity over bloodshed."
@@ -49,14 +58,23 @@ public final class EndingEpilogueCatalog {
         }
 
         if ("ch2".equals(ch)) {
-            if (key.contains("MESRUTIYET") || key.contains("DENGE") || key.contains("ALTIN")) {
+            if (key.contains("MESRUTI") || key.contains("MEŞRUT") || key.contains("DENGE") || key.contains("ALTIN")) {
                 return new EpilogueEntry(
-                        en ? "Sultan Abdülhamid II steers the empire beyond 1908 with telegraph precision, rail revenue, and cautious reform."
-                           : "Sultan II. Abdülhamid; telgraf ağı, demiryolu geliri ve temkinli ıslahatla 1908 eşiğinin ötesine geçer.",
+                        en ? "Sultan Abdülhamid II steers the empire beyond 1908 with telegraph precision, rail revenue, and cautious constitutional balance."
+                           : "Sultan II. Abdülhamid; telgraf ağı, demiryolu geliri ve temkinli meşruti dengeyle 1908 eşiğinin ötesine geçer.",
                         en ? "New schools, hospitals, and provincial rails leave lasting civic infrastructure."
                            : "Açılan mektepler, hastaneler ve demiryolu istasyonları vilayetlerde kalıcı bir kamu altyapısı bırakır.",
                         en ? "Alternate balance — extends the cautious diplomatic equilibrium of 1876–1908."
                            : "Alternatif denge — 1876–1908 ihtiyatlı diplomasi çizgisini daha uzun ömürlü kılar.");
+            }
+            if (key.contains("ERKEN_COKUS") || key.contains("ÇÖKÜŞ")) {
+                return new EpilogueEntry(
+                        en ? "Overwhelming debt and foreign pressure bring the palace balance to an abrupt early collapse."
+                           : "Ağır borç yükü ve dış baskılar Yıldız'daki ince dengeyi erken ve sert bir çöküşe sürükler.",
+                        en ? "Provinces brace for severe fiscal strain and institutional disruption."
+                           : "Vilayetler ağır mali daralma ve kurumsal sarsıntının bedelini öder.",
+                        en ? "Alternate early-collapse branch reflecting late-19th-century fiscal fragility."
+                           : "19. yy sonu mali kırılganlığını yansıtan alternatif erken çöküş sonu.");
             }
             return new EpilogueEntry(
                     en ? "Isolated inside Yıldız Palace, the monarch carries the heavy burden of debts and shrinking frontiers alone."
@@ -114,6 +132,15 @@ public final class EndingEpilogueCatalog {
         }
 
         if ("ch4".equals(ch)) {
+            if (key.contains("SARSILAN") || key.contains("CEKILME") || key.contains("ÇEKİLME") || key.contains("BAD")) {
+                return new EpilogueEntry(
+                        en ? "Overstretched supply lines weaken the 15th Corps before winter, forcing painful eastern compromises."
+                           : "Zorlanan ikmal hatları kış bastırmadan 15. Kolordu'yu yıpratır ve Doğu'da ağır tavizlere yol açar.",
+                        en ? "Eastern towns and orphanages endure prolonged scarcity awaiting relief from Ankara."
+                           : "Doğu kasabaları ve yetimhaneler Ankara'dan gelecek desteği beklerken uzun bir kıtlık sınavı verir.",
+                        en ? "Alternate setback branch diverging from historical eastern victories."
+                           : "Tarihî doğu zaferlerinden sapan alternatif zorlanma sonu.");
+            }
             return new EpilogueEntry(
                     en ? "Kazım Karabekir balances firm defense of the Eastern Front with patient care for thousands of war orphans."
                        : "Kazım Karabekir, Doğu Cephesi'nin sarsılmaz savunmasını binlerce savaş yetiminin şefkatli eğitimiyle birlikte yürütür.",
@@ -123,6 +150,15 @@ public final class EndingEpilogueCatalog {
                        : "1919–1921 Gümrü ve Kars antlaşmalarıyla uyumlu tarihsel temel.");
         }
 
+        if (key.contains("END_6") || key.contains("END_7") || key.contains("ERKEN") || key.contains("RECALL") || key.contains("ÇEKİL")) {
+            return new EpilogueEntry(
+                    en ? "Severe losses and winter disruption shorten the brigade's command tenure before key passes stabilize."
+                       : "Ağır kayıplar ve kış aksaklıkları, kritik geçitler güvene alınmadan tugay görevini erken sonlandırır.",
+                    en ? "Frontier communities face lingering uncertainty awaiting renewed coordination."
+                       : "Sınır köyleri yeni bir güvenlik düzenini beklerken belirsizlikle yüzleşir.",
+                    en ? "Unfavorable branch preserved from Beta V3.0."
+                       : "Beta V3.0'dan korunan olumsuz harekât sonu.");
+        }
         return new EpilogueEntry(
                 en ? "Across Hakkari's freezing ridges, command decisions weigh operational speed against the lives of every young soldier."
                    : "Hakkari'nin dondurucu sırtlarında her komuta kararı, harekât hızı ile genç Mehmetçiklerin can güvenliği arasında tartılır.",

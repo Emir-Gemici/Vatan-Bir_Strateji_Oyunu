@@ -25,7 +25,7 @@ for arg in "$@"; do
   esac
 done
 
-GPU_MODE_UPPER="$(echo "$GPU_MODE" | tr '[:lower:]' '[:upper:]')"
+GPU_MODE_UPPER="$(printf '%s' "$GPU_MODE" | LC_ALL=C tr '[:lower:]' '[:upper:]')"
 
 # Detect hybrid GPUs via sysfs without modifying OS settings
 HAS_NVIDIA=0
@@ -37,7 +37,7 @@ for vfile in /sys/class/drm/card[0-9]*/device/vendor; do
   VENDOR="$(cat "$vfile" 2>/dev/null || true)"
   case "$VENDOR" in
     0x10de|0x10DE) HAS_NVIDIA=1 ;;
-    0x1002|0x1022) HAS_AMD_OR_INTEL_DGPU=1 ;;
+    0x1002) HAS_AMD_OR_INTEL_DGPU=1 ;;
   esac
 done
 

@@ -563,7 +563,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String screenshotPath = getParameters().getNamed().get("screenshot");
         String autoClose = getParameters().getNamed().get("auto-close-ms");
         String perfProbePath = getParameters().getNamed().get("perf-probe");
+        String perfProbeV6Path = getParameters().getNamed().get("perf-probe-v6");
         String gpuProbeOut = getParameters().getNamed().get("gpu-probe-out");
+        if (perfProbeV6Path != null && !perfProbeV6Path.isBlank()) {
+            boolean runSoak = rawArgs.contains("--soak-60s") || "true".equalsIgnoreCase(getParameters().getNamed().get("soak-60s"));
+            startPerfProbeV6(perfProbeV6Path, stage, runSoak);
+            return;
+        }
         if (getParameters().getRaw().contains("--show-intro")) {
             skipIntroFlag = false;
         }
@@ -716,6 +722,122 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         } catch (Exception e) {
             e.printStackTrace(System.err);
         }
+    }
+
+    private void startPerfProbeV6(String outputPath, Stage stage, boolean runSoak60s) {
+        Thread probe = new Thread(() -> {
+            try {
+                com.sun.management.OperatingSystemMXBean osBean =
+                        (java.lang.management.ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean b) ? b : null;
+
+                // Warmup
+                Thread.sleep(1600);
+                List<String> entries = new ArrayList<>();
+
+                // Same resolution, same scene, same GPU comparison: LWJGL_OPENGL vs JAVAFX_COMPAT!
+                String[][] matrix = {
+                        {"LWJGL_OPENGL", "ch1", "HIGH", "2560", "1600"},
+                        {"LWJGL_OPENGL", "ch1", "ULTRA", "2560", "1600"},
+                        {"LWJGL_OPENGL", "ch1", "CINEMATIC", "2560", "1600"},
+                        {"LWJGL_OPENGL", "ch5", "HIGH", "2560", "1600"},
+                        {"LWJGL_OPENGL", "ch5", "ULTRA", "2560", "1600"},
+                        {"LWJGL_OPENGL", "ch1", "ULTRA", "1920", "1080"},
+                        {"JAVAFX_COMPAT", "ch1", "HIGH", "2560", "1600"},
+                        {"JAVAFX_COMPAT", "ch1", "ULTRA", "2560", "1600"},
+                        {"JAVAFX_COMPAT", "ch5", "HIGH", "2560", "1600"},
+                        {"JAVAFX_COMPAT", "ch5", "ULTRA", "2560", "1600"},
+                        {"JAVAFX_COMPAT", "ch1", "HIGH", "1920", "1080"}
+                };
+                for (String[] row : matrix) {
+                    RendererBackendType bt = RendererBackendType.fromString(row[0]);
+                    String ch = row[1];
+                    GraphicsQuality q = GraphicsQuality.fromString(row[2]);
+                    int rw = Integer.parseInt(row[3]);
+                    int rh = Integer.parseInt(row[4]);
+
+                    long cpuBefore = osBean == null ? 0 : osBean.getProcessCpuTime();
+                    Platform.runLater(() -> {
+                        stage.setWidth(rw);
+                        stage.setHeight(rh);
+                        mapView.configureGraphics(GraphicsSettings.fromProfile(q, bt, GpuPreference.AUTO_DGPU, ""));
+                        mapView.loadAtlasEra(ch);
+                        mapView.setIdleOrbit(true);
+                        menuOverlay.setVisible(false);
+                        hudPane.setVisible(false);
+                        atlasPane.setVisible(false);
+                        mapView.resetPerfStats();
+                    });
+                    Thread.sleep(2600);
+                    CompletableFuture<String> fut = new CompletableFuture<>();
+                    Platform.runLater(() -> {
+                        RenderStats rs = mapView.getActiveRenderStats();
+                        ActiveGpuContextReport gpu = mapView.getActiveGpuContextReport();
+                        Runtime rt = Runtime.getRuntime();
+                        double heapMb = (rt.totalMemory() - rt.freeMemory()) / (1024.0 * 1024.0);
+                        long cpuMs = osBean == null ? -1 : (osBean.getProcessCpuTime() - cpuBefore) / 1_000_000L;
+                        String safeRenderer = (gpu.actualRenderer() == null ? "" : gpu.actualRenderer())
+                                .replace("\\", "\\\\").replace("\"", "\\\"");
+                        String safeApi = (gpu.graphicsApi() == null ? "" : gpu.graphicsApi())
+                                .replace("\\", "\\\\").replace("\"", "\\\"");
+                        fut.complete(String.format(Locale.US,
+                                "    {\"backend\":\"%s\",\"actualRenderer\":\"%s\",\"api\":\"%s\",\"chapter\":\"%s\",\"quality\":\"%s\",\"res\":\"%dx%d\",\"stageW\":%.0f,\"stageH\":%.0f,\"frames\":%d,\"fps\":%.2f,\"low1Fps\":%.2f,\"avgMs\":%.2f,\"p95Ms\":%.2f,\"p99Ms\":%.2f,\"loadMs\":%.1f,\"tris\":%d,\"culledChunks\":%d,\"trees\":%d,\"heapMb\":%.2f,\"cpuMs\":%d,\"gpuUtilPct\":%d,\"vramUsedMb\":%d,\"vramTotalMb\":%d,\"powerW\":%.2f}",
+                                rs.backendName(), safeRenderer, safeApi, ch, q.name(), rw, rh,
+                                stage.getWidth(), stage.getHeight(),
+                                rs.frames(), rs.fps(), rs.onePercentLowFps(), rs.avgFrameMs(), rs.p95FrameMs(), rs.p99FrameMs(),
+                                rs.loadTimeMs(), rs.triangles(), rs.culledChunks(), rs.activeTrees(), heapMb, cpuMs,
+                                gpu.gpuUtilPct(), gpu.vramUsedMb(), gpu.vramTotalMb(), gpu.powerWatts()));
+                    });
+                    entries.add(fut.get());
+                }
+
+                String soakJson = "null";
+                if (runSoak60s) {
+                    Platform.runLater(() -> {
+                        stage.setWidth(2560);
+                        stage.setHeight(1600);
+                        mapView.configureGraphics(GraphicsSettings.fromProfile(GraphicsQuality.ULTRA, RendererBackendType.LWJGL_OPENGL, GpuPreference.AUTO_DGPU, ""));
+                        mapView.loadAtlasEra("ch1");
+                        mapView.resetPerfStats();
+                    });
+                    double heapStart = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024.0 * 1024.0);
+                    Thread.sleep(60000);
+                    double heapEnd = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024.0 * 1024.0);
+                    CompletableFuture<String> sf = new CompletableFuture<>();
+                    Platform.runLater(() -> {
+                        RenderStats rs = mapView.getActiveRenderStats();
+                        ActiveGpuContextReport gpu = mapView.getActiveGpuContextReport();
+                        sf.complete(String.format(Locale.US,
+                                "{\"durationSec\":60,\"fps\":%.2f,\"low1Fps\":%.2f,\"avgMs\":%.2f,\"p99Ms\":%.2f,\"heapStartMb\":%.2f,\"heapEndMb\":%.2f,\"activeGpuResources\":%d,\"gpuUtilPct\":%d,\"vramUsedMb\":%d,\"powerW\":%.2f}",
+                                rs.fps(), rs.onePercentLowFps(), rs.avgFrameMs(), rs.p99FrameMs(),
+                                heapStart, heapEnd, rs.activeGpuResources(),
+                                gpu.gpuUtilPct(), gpu.vramUsedMb(), gpu.powerWatts()));
+                    });
+                    soakJson = sf.get();
+                }
+
+                String json = "{\n  \"version\": \"" + GameVersion.VERSION + "\",\n"
+                        + "  \"javaVersion\": \"" + System.getProperty("java.version") + "\",\n"
+                        + "  \"os\": \"" + System.getProperty("os.name") + "\",\n"
+                        + "  \"results\": [\n" + String.join(",\n", entries) + "\n  ],\n"
+                        + "  \"soak60s\": " + soakJson + "\n}\n";
+                File out = new File(outputPath);
+                if (out.getParentFile() != null) out.getParentFile().mkdirs();
+                java.nio.file.Files.writeString(out.toPath(), json, StandardCharsets.UTF_8);
+                System.err.println("PERF_PROBE_V6_SAVED:" + out.getAbsolutePath());
+            } catch (Exception e) {
+                e.printStackTrace(System.err);
+            } finally {
+                Platform.runLater(() -> {
+                    stopActiveGame();
+                    MuzikKutusu.herseyiSustur();
+                    mapView.dispose();
+                    stage.close();
+                    Platform.exit();
+                });
+            }
+        }, "vatan-perf-probe-v6");
+        probe.setDaemon(true);
+        probe.start();
     }
 
     private void startPerfProbe(String outputPath, Stage stage) {

@@ -4,6 +4,7 @@ import javafx.application.Platform;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWGamepadState;
 
+import java.util.Arrays;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -11,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Güvenli GLFW oyun kolu (Gamepad / Xbox / DualSense / Steam Input) köprüsü.
- * Bağlı bir kol veya aktif GLFW alt sistemi olmadığında sessiz no-op modda kalır.
+ * Yalnızca GLFW yaşam döngüsü aktifken yoklama yapar; kapanışta güvenli biçimde durur.
  */
 public final class GamepadBridge {
 
@@ -26,15 +27,20 @@ public final class GamepadBridge {
         void onGamepadEvent(GamepadEvent event);
     }
 
+    private static final AtomicBoolean GLFW_READY = new AtomicBoolean(false);
     private final Listener listener;
     private final AtomicBoolean active = new AtomicBoolean(false);
     private volatile boolean connected = false;
     private volatile String controllerName = "";
-    private ScheduledExecutorService poller;
+    private volatile ScheduledExecutorService poller;
     private final byte[] prevButtons = new byte[15];
 
     public GamepadBridge(Listener listener) {
         this.listener = listener;
+    }
+
+    public static void setGlfwActive(boolean ready) {
+        GLFW_READY.set(ready);
     }
 
     public boolean isConnected() {
@@ -45,18 +51,22 @@ public final class GamepadBridge {
         return connected ? controllerName : "";
     }
 
-    public void start() {
+    public synchronized void start() {
         if (!active.compareAndSet(false, true)) return;
-        poller = Executors.newSingleThreadScheduledExecutor(r -> {
+        ScheduledExecutorService exec = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "vatan-gamepad-poller");
             t.setDaemon(true);
             return t;
         });
-        poller.scheduleAtFixedRate(this::pollOnce, 400, 33, TimeUnit.MILLISECONDS);
+        poller = exec;
+        exec.scheduleAtFixedRate(this::pollOnce, 600, 40, TimeUnit.MILLISECONDS);
     }
 
     private void pollOnce() {
-        if (!active.get()) return;
+        if (!active.get() || !GLFW_READY.get()) {
+            connected = false;
+            return;
+        }
         try {
             int jid = GLFW.GLFW_JOYSTICK_1;
             if (!GLFW.glfwJoystickPresent(jid) || !GLFW.glfwJoystickIsGamepad(jid)) {
@@ -84,7 +94,6 @@ public final class GamepadBridge {
                 checkBtn(state, GLFW.GLFW_GAMEPAD_BUTTON_DPAD_RIGHT, GamepadEvent.DPAD_RIGHT);
             }
         } catch (Throwable ignored) {
-            // GLFW not initialized on JavaFX-only path or headless CI
             connected = false;
         }
     }
@@ -100,12 +109,19 @@ public final class GamepadBridge {
         prevButtons[btn] = now;
     }
 
-    public void stop() {
+    public synchronized void stop() {
         active.set(false);
         connected = false;
-        if (poller != null) {
-            poller.shutdownNow();
-            poller = null;
+        Arrays.fill(prevButtons, (byte) 0);
+        ScheduledExecutorService exec = poller;
+        poller = null;
+        if (exec != null) {
+            exec.shutdownNow();
+            try {
+                exec.awaitTermination(300, TimeUnit.MILLISECONDS);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
         }
     }
 }

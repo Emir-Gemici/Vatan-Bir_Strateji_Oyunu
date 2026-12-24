@@ -31,7 +31,14 @@ class WindowsLauncher {
             string gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
 
             if (verify || !File.Exists(gameDiscrete)) {
-                if (Directory.Exists(root)) throw new IOException("Hedef klasör zaten var: " + root);
+                if (Directory.Exists(root)) {
+                    if (verify) throw new IOException("Hedef klasör zaten var: " + root);
+                    try { Directory.Delete(root, true); } catch {
+                        root = root + ".r" + Guid.NewGuid().ToString("N").Substring(0, 6);
+                        gameDiscrete = Path.Combine(root, "VATAN.exe");
+                        gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
+                    }
+                }
                 staging = root + "." + Guid.NewGuid().ToString("N");
                 Directory.CreateDirectory(staging);
 
@@ -53,15 +60,24 @@ class WindowsLauncher {
                         if (archive.Entries.Count > maxEntries)
                             throw new InvalidDataException("Arşiv giriş sınırı aşıldı.");
                         long totalExtracted = 0;
+                        byte[] copyBuf = new byte[65536];
                         foreach (var entry in archive.Entries) {
-                            totalExtracted += entry.Length;
-                            if (totalExtracted > maxTotalBytes)
-                                throw new InvalidDataException("Arşiv boyut sınırı aşıldı.");
                             string file = Path.GetFullPath(Path.Combine(staging, entry.FullName));
                             if (!file.StartsWith(stagingPrefix, StringComparison.OrdinalIgnoreCase))
                                 throw new InvalidDataException("Geçersiz arşiv yolu: " + entry.FullName);
                             Directory.CreateDirectory(Path.GetDirectoryName(file));
-                            if (entry.Name.Length > 0) entry.ExtractToFile(file, true);
+                            if (entry.Name.Length > 0) {
+                                using (var src = entry.Open())
+                                using (var dst = new FileStream(file, FileMode.Create, FileAccess.Write, FileShare.None)) {
+                                    int nRead;
+                                    while ((nRead = src.Read(copyBuf, 0, copyBuf.Length)) > 0) {
+                                        totalExtracted += nRead;
+                                        if (totalExtracted > maxTotalBytes)
+                                            throw new InvalidDataException("Arşiv boyut sınırı aşıldı.");
+                                        dst.Write(copyBuf, 0, nRead);
+                                    }
+                                }
+                            }
                             if (bar.Value < bar.Maximum) bar.Value++;
                             Application.DoEvents();
                         }
@@ -129,7 +145,7 @@ class WindowsLauncher {
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 ".vatan", "profile.json");
             if (File.Exists(profilePath)) {
-                string json = File.ReadAllText(profilePath);
+                string json = File.ReadAllText(profilePath, System.Text.Encoding.UTF8);
                 var mPref = Regex.Match(json, "\"gpuPreference\"\\s*:\\s*\"([^\"]+)\"");
                 if (mPref.Success) {
                     string pref = mPref.Groups[1].Value.Trim().ToUpperInvariant();

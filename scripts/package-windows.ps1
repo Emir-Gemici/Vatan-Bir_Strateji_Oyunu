@@ -48,12 +48,13 @@ if ($DemoBuild) {
 & "$bin\jpackage.exe" @jpArgs
 if ($LASTEXITCODE) { throw "jpackage failed" }
 
-# Native GPU Routing: keep unpatched VATAN-PowerSave.exe and patch primary VATAN.exe with .vgpu exports
+# Native GPU Routing: keep unpatched VATAN-PowerSave.exe (+ matching .cfg!) and patch primary VATAN.exe with .vgpu exports
 $nativeExe = "$dest\VATAN\VATAN.exe"
 $powerSaveExe = "$dest\VATAN\VATAN-PowerSave.exe"
 (Get-Item -LiteralPath $nativeExe).IsReadOnly = $false
 Copy-Item -LiteralPath $nativeExe -Destination $powerSaveExe -Force
 (Get-Item -LiteralPath $powerSaveExe).IsReadOnly = $false
+Copy-Item -LiteralPath "$dest\VATAN\app\VATAN.cfg" -Destination "$dest\VATAN\app\VATAN-PowerSave.cfg" -Force
 
 & "$bin\java.exe" -cp "target\$jar" com.vatan.gpu.PeGpuExportPatcher "$nativeExe"
 if ($LASTEXITCODE) { throw "PeGpuExportPatcher failed" }
@@ -88,8 +89,9 @@ public static class ExportCheck {
         IntPtr h2 = LoadLibraryExW(powerSaveExe, IntPtr.Zero, 1);
         if (h2 == IntPtr.Zero) throw new Exception("LoadLibraryExW failed on " + powerSaveExe);
         try {
-            if (GetProcAddress(h2, "NvOptimusEnablement") != IntPtr.Zero)
-                throw new Exception("VATAN-PowerSave.exe must not export NvOptimusEnablement");
+            if (GetProcAddress(h2, "NvOptimusEnablement") != IntPtr.Zero ||
+                GetProcAddress(h2, "AmdPowerXpressRequestHighPerformance") != IntPtr.Zero)
+                throw new Exception("VATAN-PowerSave.exe must not export GPU high-perf hints");
             Console.WriteLine("POWERSAVE_OK VATAN-PowerSave.exe unpatched");
         } finally { FreeLibrary(h2); }
     }
@@ -105,7 +107,10 @@ if ($LASTEXITCODE) { throw "Windows launcher build failed" }
 
 $check = Start-Process -FilePath $exe -ArgumentList "--extract `"$dest\check`"" -WindowStyle Hidden -Wait -PassThru
 if ($check.ExitCode) { throw "Extraction failed" }
-Get-ChildItem "$dest\VATAN" -File -Recurse | ForEach-Object {
+$srcFiles = Get-ChildItem "$dest\VATAN" -File -Recurse
+$chkFiles = Get-ChildItem "$dest\check" -File -Recurse
+if ($srcFiles.Count -ne $chkFiles.Count) { throw "Extracted file count mismatch: $($srcFiles.Count) vs $($chkFiles.Count)" }
+$srcFiles | ForEach-Object {
     $copy = "$dest\check" + $_.FullName.Substring("$dest\VATAN".Length)
     if ((Get-FileHash -LiteralPath $_.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw "Mismatch: $copy" }
 }

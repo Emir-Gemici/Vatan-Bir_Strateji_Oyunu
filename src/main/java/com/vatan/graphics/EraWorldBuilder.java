@@ -179,7 +179,12 @@ public final class EraWorldBuilder {
 
         // 2) Tüm gazetteer noktalarına döneme özgü detaylı mimari + yakın plan köy/mahalle kümesi
         Random rnd = new Random(ch.hashCode() * 31L + 1553L);
+        java.util.Set<String> easternSnowHubs = java.util.Set.of("Erzurum", "Sarikamis", "Kars", "Van", "Batum", "Kafkas", "Trabzon", "Amasya");
         for (HistoricalGazetteer.GeoPlace place : HistoricalGazetteer.placesFor(profile).values()) {
+            // Deniz noktalarına (ör. Akdeniz, 0 m) asla kale/bina inşa etme!
+            if (!place.capital() && place.elevationMeters() == 0 && "Akdeniz".equalsIgnoreCase(place.key())) {
+                continue;
+            }
             WarMapLayout.RegionCoord rc = WarMapLayout.coordFor(profile, place.key());
             if (rc == null) continue;
             float wx = worldXFromNx(rc.nx());
@@ -192,7 +197,7 @@ public final class EraWorldBuilder {
                 buildHakkariOutpost(p, n, u, c, idx, wx, wy, wz, isHq, place.key(), rnd);
             } else if (isCapital) {
                 buildImperialCapital(p, n, u, c, idx, wx, wy, wz, ch);
-            } else if ("ch4".equals(ch)) {
+            } else if ("ch4".equals(ch) && easternSnowHubs.contains(place.key())) {
                 buildEasternBasaltFortress(p, n, u, c, idx, wx, wy, wz, isHq, rnd);
             } else if ("ch3".equals(ch)) {
                 buildWarfrontTabya(p, n, u, c, idx, wx, wy, wz, isHq, rnd);
@@ -203,27 +208,27 @@ public final class EraWorldBuilder {
             }
         }
 
-        // 3) Tarihî ana yollar ve demiryolu hatları (karadan geçen şeritler)
+        // 3) Tarihî ana yollar ve demiryolu hatları (yalnız gerçek gazetteer düğümleri)
         String[][] links = switch (ch) {
             case "ch1" -> new String[][]{
-                    {"Istanbul", "Bursa"}, {"Bursa", "Manisa"}, {"Bursa", "Konya"},
-                    {"Istanbul", "Amasya"}, {"Amasya", "Sivas"}, {"Sivas", "Erzurum"}, {"Istanbul", "Edirne"}
+                    {"Istanbul", "Manisa"}, {"Manisa", "Konya"}, {"Istanbul", "Amasya"},
+                    {"Amasya", "Erzurum"}, {"Istanbul", "Edirne"}, {"Ankara", "Konya"}
             };
             case "ch2" -> new String[][]{
-                    {"Istanbul", "Konya"}, {"Konya", "Adana"}, {"Istanbul", "Ankara"},
-                    {"Istanbul", "Edirne"}, {"Ankara", "Sivas"}, {"Adana", "Halep"}
+                    {"Istanbul", "Ankara"}, {"Ankara", "Konya"}, {"Istanbul", "Edirne"},
+                    {"Edirne", "Selanik"}, {"Konya", "Suriye"}, {"Ankara", "Amasya"}
             };
             case "ch3" -> new String[][]{
                     {"Istanbul", "Edirne"}, {"Istanbul", "Canakkale"}, {"Istanbul", "Ankara"},
-                    {"Ankara", "Sivas"}, {"Sivas", "Erzurum"}, {"Konya", "Suriye"}
+                    {"Ankara", "Amasya"}, {"Amasya", "Erzurum"}, {"Konya", "Suriye"}
             };
             case "ch4" -> new String[][]{
-                    {"Erzurum", "Sarikamis"}, {"Sarikamis", "Kars"}, {"Kars", "Gumru"},
-                    {"Erzurum", "Trabzon"}, {"Erzurum", "Van"}, {"Sivas", "Erzurum"}
+                    {"Erzurum", "Sarikamis"}, {"Sarikamis", "Kars"}, {"Erzurum", "Trabzon"},
+                    {"Erzurum", "Van"}, {"Amasya", "Erzurum"}
             };
             case "ch5" -> new String[][]{
-                    {"Hakkari", "Yuksekova"}, {"Hakkari", "Cukurca"}, {"Yuksekova", "Semdinli"},
-                    {"Hakkari", "Cilo"}, {"Cukurca", "Balkaya"}
+                    {"Hakkari", "Yuksekova"}, {"Hakkari", "Cukurca"}, {"Yuksekova", "Ikiyaka"},
+                    {"Hakkari", "Kato"}
             };
             default -> new String[0][];
         };
@@ -237,18 +242,27 @@ public final class EraWorldBuilder {
             addRoadRibbon(p, n, u, c, idx, grid, profile, a, b, roadCol);
         }
 
-        // 4) Ch1/Ch2/Ch3 denizlerde Osmanlı kadırga / buharlı gemi silüetleri
+        // 4) Ch1/Ch2/Ch3 denizlerde dönem gemisi silüetleri (DigitalTwinTerrainLoader sınırlarıyla birebir!)
         if (profile == WarMapLayout.MapProfile.OTTOMAN_GRAND) {
             double[][] ships = {{24.8, 36.2}, {31.4, 34.4}, {33.2, 43.2}, {18.2, 35.6}};
             for (double[] s : ships) {
-                double nx = ((s[0] - 12.0) / (49.5 - 12.0)) * 2.0 - 1.0;
-                double nz = ((s[1] - 28.0) / (46.5 - 28.0)) * 2.0 - 1.0;
+                double nx = ((s[0] - com.vatan.ui.model.DigitalTwinTerrainLoader.OTTOMAN_MIN_LON)
+                        / (com.vatan.ui.model.DigitalTwinTerrainLoader.OTTOMAN_MAX_LON - com.vatan.ui.model.DigitalTwinTerrainLoader.OTTOMAN_MIN_LON)) * 2.0 - 1.0;
+                double nz = ((com.vatan.ui.model.DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT - s[1])
+                        / (com.vatan.ui.model.DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT - com.vatan.ui.model.DigitalTwinTerrainLoader.OTTOMAN_MIN_LAT)) * 2.0 - 1.0;
+                if (grid != null && grid.sampleHeightNormalized(nx, nz) >= 0.02) continue;
                 float sx = worldXFromNx(nx);
                 float sz = worldZFromNz(nz);
-                addBox(p, n, u, c, idx, sx, 0.26f, sz, 1.55f, 0.34f, 0.55f, 0.28f, 0.19f, 0.12f);
-                addBox(p, n, u, c, idx, sx, 0.85f, sz, 0.09f, 1.05f, 0.09f, 0.82f, 0.68f, 0.32f);
-                addBox(p, n, u, c, idx, sx + 0.08f, 0.92f, sz, 0.12f, 0.72f, 0.78f,
-                        "ch3".equals(ch) ? 0.52f : 0.92f, "ch3".equals(ch) ? 0.50f : 0.87f, "ch3".equals(ch) ? 0.46f : 0.74f);
+                if ("ch2".equals(ch) || "ch3".equals(ch)) {
+                    // Buharlı / zırhlı gemi silüeti
+                    addBox(p, n, u, c, idx, sx, 0.28f, sz, 1.80f, 0.36f, 0.56f, 0.28f, 0.31f, 0.34f);
+                    addBox(p, n, u, c, idx, sx - 0.15f, 0.62f, sz, 0.52f, 0.36f, 0.34f, 0.38f, 0.40f, 0.42f);
+                    addBox(p, n, u, c, idx, sx + 0.10f, 0.88f, sz, 0.16f, 0.52f, 0.16f, 0.18f, 0.18f, 0.20f);
+                } else {
+                    addBox(p, n, u, c, idx, sx, 0.26f, sz, 1.55f, 0.34f, 0.55f, 0.28f, 0.19f, 0.12f);
+                    addBox(p, n, u, c, idx, sx, 0.85f, sz, 0.09f, 1.05f, 0.09f, 0.82f, 0.68f, 0.32f);
+                    addBox(p, n, u, c, idx, sx + 0.08f, 0.92f, sz, 0.12f, 0.72f, 0.78f, 0.92f, 0.87f, 0.74f);
+                }
             }
         }
 

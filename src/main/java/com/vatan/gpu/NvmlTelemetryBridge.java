@@ -98,7 +98,7 @@ public final class NvmlTelemetryBridge {
         return ensureInitialized();
     }
 
-    public static NvmlSample poll() {
+    public static synchronized NvmlSample poll() {
         if (!ensureInitialized() || deviceHandle == 0L) {
             return null;
         }

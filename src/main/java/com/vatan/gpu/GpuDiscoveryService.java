@@ -74,7 +74,6 @@ public final class GpuDiscoveryService {
         VkInstance instance = null;
         VkApplicationInfo appInfo = null;
         VkInstanceCreateInfo ci = null;
-        org.lwjgl.system.MemoryUtil.MemoryAllocator alloc = null;
         java.nio.ByteBuffer appNameBuf = null;
         java.nio.ByteBuffer engNameBuf = null;
         try {
@@ -187,17 +186,21 @@ public final class GpuDiscoveryService {
                     .sorted()
                     .toList();
             for (int i = 0; i < cards.size(); i++) {
-                Path card = cards.get(i);
-                Path vendorFile = card.resolve("device/vendor");
-                if (!Files.exists(vendorFile)) continue;
-                String vHex = Files.readString(vendorFile).trim().toLowerCase(Locale.ROOT);
-                int vid = vHex.startsWith("0x") ? Integer.parseInt(vHex.substring(2), 16) : 0;
-                String vendor = GpuAdapterInfo.vendorFromPciId(vid);
-                GpuAdapterInfo.AdapterKind kind = (vid == 0x10DE || vid == 0x1002)
-                        ? GpuAdapterInfo.AdapterKind.DISCRETE
-                        : GpuAdapterInfo.AdapterKind.INTEGRATED;
-                list.add(new GpuAdapterInfo("drm:" + card.getFileName(), vendor + " (" + card.getFileName() + ")",
-                        vendor, kind, 0, "DRM/Mesa", "", i == 0));
+                try {
+                    Path card = cards.get(i);
+                    Path vendorFile = card.resolve("device/vendor");
+                    if (!Files.exists(vendorFile)) continue;
+                    String vHex = Files.readString(vendorFile).trim().toLowerCase(Locale.ROOT);
+                    int vid = vHex.startsWith("0x") ? Integer.parseInt(vHex.substring(2), 16) : 0;
+                    String vendor = GpuAdapterInfo.vendorFromPciId(vid);
+                    GpuAdapterInfo.AdapterKind kind = (vid == 0x10DE || vid == 0x1002)
+                            ? GpuAdapterInfo.AdapterKind.DISCRETE
+                            : GpuAdapterInfo.AdapterKind.INTEGRATED;
+                    list.add(new GpuAdapterInfo("drm:" + card.getFileName(), vendor + " (" + card.getFileName() + ")",
+                            vendor, kind, 0, "DRM/Mesa", "", i == 0));
+                } catch (Throwable ignoredCard) {
+                    // Skip unreadable card safely so other GPUs remain visible
+                }
             }
         } catch (Throwable ignored) {
             return List.of();

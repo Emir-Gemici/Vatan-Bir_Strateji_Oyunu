@@ -66,9 +66,9 @@ public final class EraDispatchChallengeEngine {
                                        : "Güney hatlarının haberleşme bağı kesilmeden korundu.")
                     ));
             case "ch3" -> new Challenge("ch3",
-                    en ? "Single-Track Rail Allocation" : "Tek Hat Demiryolu Mühimmat Dağıtımı",
-                    en ? "Only one freight train can clear the Taurus tunnel before dawn. Choose its cargo priority."
-                       : "Şafaktan önce Toros tünelinden yalnızca tek bir katar geçebilecek. Önceliği neye verirsiniz?",
+                    en ? "Single-Track Rail & Tunnel Transfer" : "Tek Hat Demiryolu & Tünel Aktarması",
+                    en ? "Only one freight train can clear the Taurus mountain transfer before dawn (continuous tunnel line opened Oct 1918). Choose its cargo priority."
+                       : "Şafaktan önce Toros geçidi aktarma hattından yalnızca tek bir katar geçebilecek (kesintisiz tünel Ekim 1918'de açıldı). Önceliği seçin.",
                     List.of(
                             new Option(en ? "Artillery Shells" : "Topçu Mühimmatı & Cephane",
                                     en ? "+region control, slight morale strain" : "+bölge hâkimiyeti, sivil yük artar",
@@ -87,7 +87,7 @@ public final class EraDispatchChallengeEngine {
                                        : "Hem cephane hem iaşe kritik eşiğin üzerinde tutuldu.")
                     ));
             case "ch4" -> new Challenge("ch4",
-                    en ? "Kars Winter Coal & Orphanage Ledger" : "Kars Kışı: Kömür & Yetimhane Dengesi",
+                    en ? "Erzurum Winter Coal & Orphanage Ledger" : "Erzurum Kışı: Kömür & Yetimhane Dengesi",
                     en ? "Sub-zero wind sweeps Erzurum. Allocate the week's limited coal shipment between depot rails and orphanage stoves."
                        : "Erzurum'da sıfırın altında ayaz başladı. Haftalık sınırlı kömürü demiryolu deposu ile yetimhane sobaları arasında paylaştırın.",
                     List.of(

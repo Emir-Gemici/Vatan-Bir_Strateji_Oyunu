@@ -130,3 +130,35 @@
 - **Uyarlanabilir Müzakere Gerçekçiliği (`DiplomaticNegotiationEngine`):** 5 dönem için farklı müzakere kişilikleri (`CounterpartPersonality`) ve gündemler tanımlandı. Aynı tavrın üst üste tekrarı etkiyi yarıya indirip gerilimi `+10` artırır; önceki güven düzeyi, kaynak oranı, emir puanı ve 3D harita cephe hazırlığı başlangıç koz/gerilim dengesine etki eder; 4. seçenek (`CONCESSION_OFFER`) kaynak/itibar bedelli `STRATEGIC_CONCESSION` sonucunu açar.
 - **Ticari Temiz Ses Ayrımı (`-Pcommercial-clean`):** Doğrulanmamış eski `.mp3` ve `voice/**` dosyalarını derlemeden çıkaran ve `OriginalAmbientAudio` telifsiz prosedürel atmosferini zorlayan Maven profili eklendi (`META-INF/vatan-build.properties` → `commercial.clean=true`).
 - **Doğrulanmamış Kalemler:** Harici insan oyun testi, EV/OV kod imzalama sertifikası, canlı Linux GPU koşusu ve fiziksel 4K monitör doğrulaması henüz yapılmamıştır (`docs/PLAYTEST_PROTOCOL.md`).
+
+---
+
+## 8. `v6.0.0 — Definitive Edition` Master Gerçekçilik ve Uzman Ajan Denetimi
+
+`v6.0.0` geliştirme hattında iki bağımsız uzman denetçi (`vatan-yazilim-denetcisi-v6` ve `vatan-denetci-ajan-v6`) tarafından yürütülen **9 eksenli** master incelemenin ardından aşağıdaki tüm `[KRİTİK]` ve `[YÜKSEK]` bulgular giderilmiş ve **`en_US` + `tr-TR` çift yerelinde `176/176` test** yeşil olarak doğrulanmıştır:
+
+### 8.1. Tarihî, Psikolojik ve Epistemik Düzeltmeler
+- **20 Derin Karakter Profili (`CharacterPsychologyEngine`):** Beş bölümde toplam 20 tarihî figür için ahlaki sınır, siyasi konum, yetki alanı, sadakat, itibar ve özerklik itiraz mekaniği (`evaluateAutonomyPushback`) eklendi.
+- **Fail-Closed Epistemik Bilgi Sınırları:** Karakterlerin yalnızca kendi dönem ve olay pencereleri içindeki bilgilere tepki verebilmesi için sıkılaştırma yapıldı:
+  - `ch4_bekir_sami` → gerçek olay kimlikleriyle eşleştirilen `ch4_heyet_baskani` olarak düzeltildi.
+  - `ch2_sureyya` (`1886–1893`) yalnızca 1884 sonrası olayları görebilir.
+  - `ch3_mustafa_kemal` (`ch3_35/37/38`), `ch3_cemal` (Suriye–Filistin hattı), `ch1_rustem` (`ch1_03`), `ch5_boluk` (`ch5_03/11/14`) olay sınırları hizalandı; `ocak_sadakat_emri` gizli bayrak listesine (`SECRET_FLAGS`) eklendi.
+- **Yönetmen Sahnesi Kronoloji Düzeltmeleri (`SceneDirectorEngine`):**
+  - `1905` Yıldız Suikastı sahnesinde artık vefat etmiş olan Gazi Osman Paşa'nın yer alması engellendi.
+  - `1914` Ch3 Tur 11/22 sahnelerinden henüz Sofya'da bulunan Mustafa Kemal'in hatalı referansı çıkarıldı.
+  - `ch4` Eylül 1920 sahnesindeki kış ifadesi sonbahar ayazı olarak düzeltildi.
+- **Klasik Bölüm İngilizce Yerelleştirme & Tarihsel Nuanslar (`en_ch3.json`, `en_ch5.json`, `EraDispatchChallengeEngine`):**
+  - `Black Sea Raid`, `Colonel Mustafa Kemal` (Ocak 1916), Alman `R-1` torpido botu, Cemal Paşa'nın Kâbil güzergâhı, `Baljuvon`, `Brigadier General Pamukoğlu`, `Tuzla Train Station`, `General Pamukoğlu`, `Erzurum Winter` ve Toros tünelleri (Ekim 1918) nüansları tarihî literatürle uyumlu hale getirildi.
+- **Epilog Ayrıştırması (`EndingEpilogueCatalog`):** `ch1` (`ALTIN_CAG`, `YENICERI_IHTILALI`, `SONMUS_OCAK`), `ch2` (`MESRUTI`, `ERKEN_COKUS`), `ch4` ve `ch5` sonları birbirinden belirgin sonuç epiloglarıyla ayrıldı.
+
+### 8.2. Coğrafi ve 3D Mimari Düzeltmeleri (`EraWorldBuilder`)
+- Deniz koordinatlarına (`"Akdeniz"`) yanlışlıkla kale dikilmesi engellendi.
+- `ch4` karla kaplı siyah bazalt kale stili yalnızca Doğu Anadolu merkezleriyle sınırlandırıldı.
+- Gemi siluet projeksiyonları doğrudan `DigitalTwinTerrainLoader` koordinatlarına bağlandı; `ch2`/`ch3` dönemlerine buharlı/zırhlı siluetler verildi; geçersiz yol anahtarları temizlendi.
+- **SRTM vs Tarihî Coğrafya Notu:** Modern uydu yükseklik verileri (SRTM) ile 16.–20. yüzyıl kıyı çizgileri, baraj gölleri, bitki örtüsü ve yerleşim dokuları birebir aynı değildir; 3D harita bu nedenle "tarihî yorumlu dijital ikiz minyatür" olarak sunulur.
+
+### 8.3. Ekonomik & Toplumsal Dünya Modeli (`WorldDynamicsEngine`)
+- 9. eksen olarak `socialTensionRatio` eklendi ve soyut oyun içi birimlerin gerçek arşiv verisi olmadığı `abstractionDisclosure()` ile kullanıcıya açıkça belirtildi.
+
+### 8.4. İnsan ve Hukuk Denetimi Gerektiren Açık Sınırlar
+- Otomatik testler kronoloji, anakronizm, mesafe, epistemik erişim, dosya bütünlüğü ve karar erişilebilirliğini doğrular; ancak edebî anlatım kalitesi, gerçek oyuncu duygusal tepkisi (harici kapalı beta), fiziksel **4K** / **Linux** GPU testi, **Steamworks SDK** canlı bağlantısı, **kod imzalama sertifikası** ve eski `v3.0` `.mp3`/`edge-tts` seslerinin ticari dağıtım lisansı **insan/hukuk onayı gerektirir** ve otomatik olarak "tamamlandı" işaretlenmemiştir.

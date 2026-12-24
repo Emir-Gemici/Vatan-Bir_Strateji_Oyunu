@@ -169,8 +169,8 @@ public final class SceneDirectorEngine {
                 || ("ch4".equals(ch) && eventId != null && (eventId.contains("sarikamis") || eventId.contains("kars_kalesi")))
                 || ("ch2".equals(ch) && eventId != null && (eventId.contains("berlin") || eventId.contains("yildiz_suikasti")))) {
             String second = switch (ch) {
-                case "ch2" -> "Gazi Osman Paşa";
-                case "ch3" -> "Mustafa Kemal Bey";
+                case "ch2" -> turn == 1 ? "Gazi Osman Paşa" : "Mehmed Said Paşa";
+                case "ch3" -> "Talat Paşa";
                 case "ch4" -> "Yetimhane Başöğretmeni";
                 case "ch5" -> "Komando Bölük Komutanı";
                 default -> "Lala Cafer Paşa";
@@ -179,7 +179,7 @@ public final class SceneDirectorEngine {
             String sceneIntro = switch (ch) {
                 case "ch2" -> "Yıldız Köşkü'nün camlarında yağmur izleri; telgraf odasında şerit durmadan tıklıyor.";
                 case "ch3" -> "Harbiye Nezareti harita masasında gaz lambası titriyor; cephelerden gelen raporlar ağır.";
-                case "ch4" -> "Erzurum'da kar lapa lapa yağarken 15. Kolordu karargâhında sobanın başında sessiz bir istişare var.";
+                case "ch4" -> "Erzurum'da ilk güz ayazı çökerken 15. Kolordu karargâhında sobanın başında sessiz bir istişare var.";
                 case "ch5" -> "Hakkari'nin karanlık zirvelerinde telsiz cızırtısı; fırtına arasında harekât saati yaklaşıyor.";
                 default -> eventTitle == null ? "" : eventTitle;
             };
