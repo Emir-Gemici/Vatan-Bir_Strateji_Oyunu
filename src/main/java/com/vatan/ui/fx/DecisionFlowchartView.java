@@ -12,7 +12,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Line;
+import javafx.scene.shape.CubicCurve;
 
 import java.util.*;
 
@@ -21,11 +21,11 @@ import java.util.*;
  * Altın çizgi: bu oturumda izlenen yol • Turkuaz: önceki keşif • Kesik gri: keşfedilmemiş '?' dalı.
  */
 public class DecisionFlowchartView extends BorderPane {
-    private static final double COL_W = 228;
+    private static final double COL_W = 209;
     private static final double ROW_H = 74;
-    private static final double NODE_W = 194;
+    private static final double NODE_W = 163;
     private static final double NODE_H = 54;
-    private static final double PAD_X = 36;
+    private static final double PAD_X = 16;
     private static final double PAD_Y = 34;
 
     private final ProfileManager profileManager;
@@ -78,9 +78,11 @@ public class DecisionFlowchartView extends BorderPane {
 
         // Center scrollable flowchart
         scrollPane.setPannable(true);
-        scrollPane.setFitToWidth(false);
-        scrollPane.setFitToHeight(false);
-        scrollPane.setContent(canvasPane);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setFitToHeight(true);
+        canvasPane.setMinSize(USE_PREF_SIZE, USE_PREF_SIZE);
+        canvasPane.setMaxSize(USE_PREF_SIZE, USE_PREF_SIZE);
+        scrollPane.setContent(new StackPane(canvasPane));
         canvasPane.setStyle("-fx-background-color: radial-gradient(center 50% 50%, radius 75%, #161b24, #0a0c10);");
         setCenter(scrollPane);
 
@@ -96,7 +98,7 @@ public class DecisionFlowchartView extends BorderPane {
                 titleLbl, lsp,
                 legendChip("#f6dc93", "● Bu Oturum"),
                 legendChip("#56c5e8", "● Önceki Keşif"),
-                legendChip("#64748b", "◌ Keşfedilmemiş (?)")
+                legendChip("#b5c4d8", "◌ Keşfedilmemiş (?)")
         );
         setBottom(legend);
     }
@@ -106,6 +108,8 @@ public class DecisionFlowchartView extends BorderPane {
         l.setStyle("-fx-text-fill: " + color + "; -fx-font-size: 11px; -fx-font-weight: bold;");
         return l;
     }
+
+    public void closeChart() { onClose.run(); }
 
     public void loadChapter(String chapterId, Map<String, Set<String>> activeRunNodes) {
         this.activeChapterId = chapterId == null ? "ch1" : chapterId.toLowerCase();
@@ -138,7 +142,10 @@ public class DecisionFlowchartView extends BorderPane {
             double[] a = centers.get(e.fromId());
             double[] b = centers.get(e.toId());
             if (a == null || b == null) continue;
-            Line line = new Line(a[0], a[1], b[0], b[1]);
+            double mid = (a[0] + b[0]) / 2;
+            CubicCurve line = new CubicCurve(a[0] + NODE_W / 2, a[1], mid, a[1],
+                    mid, b[1], b[0] - NODE_W / 2, b[1]);
+            line.setFill(null);
             if (e.activeRun()) {
                 line.setStroke(Color.web("#f6dc93"));
                 line.setStrokeWidth(3.0);
@@ -146,7 +153,7 @@ public class DecisionFlowchartView extends BorderPane {
                 line.setStroke(Color.web("#56c5e8", 0.72));
                 line.setStrokeWidth(2.0);
             } else {
-                line.setStroke(Color.web("#475569", 0.55));
+                line.setStroke(Color.web("#879db4", 0.78));
                 line.setStrokeWidth(1.4);
                 line.getStrokeDashArray().addAll(6.0, 5.0);
             }
@@ -173,23 +180,29 @@ public class DecisionFlowchartView extends BorderPane {
 
             Label lbl = new Label(n.label());
             lbl.setWrapText(false);
-            lbl.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: "
-                    + (n.visitedThisRun() ? "#fff2c2" : (n.discovered() ? "#e2e8f0" : "#64748b")) + ";");
+            lbl.setMaxWidth(NODE_W - 22);
+
+            lbl.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: "
+                    + (n.visitedThisRun() ? "#fff2c2" : (n.discovered() ? "#e2e8f0" : "#b5c4d8")) + ";");
             Label sub = new Label(n.sublabel() == null ? "" : n.sublabel());
-            sub.setStyle("-fx-font-size: 9.2px; -fx-text-fill: "
-                    + (n.visitedThisRun() ? "#f6dc93" : (n.discovered() ? "#8ecae6" : "#475569")) + ";");
+            sub.setMaxWidth(NODE_W - 22);
+            sub.setStyle("-fx-font-size: 10.5px; -fx-text-fill: "
+                    + (n.visitedThisRun() ? "#f6dc93" : (n.discovered() ? "#8ecae6" : "#9aadbf")) + ";");
             card.getChildren().addAll(lbl, sub);
 
             if (n.lockedHint() != null && !n.lockedHint().isBlank()) {
                 Tooltip.install(card, new Tooltip(n.discovered() ? n.label() + "\nKoşul: " + n.lockedHint() : "Kilitli Yol\nKoşul: " + n.lockedHint()));
             }
+            else Tooltip.install(card, new Tooltip(n.label() + " • " + n.sublabel()));
             nodeLayer.getChildren().add(card);
         }
 
         canvasPane.setPrefWidth(PAD_X * 2 + (maxCol + 1) * COL_W);
         canvasPane.setPrefHeight(PAD_Y * 2 + (maxRow + 1) * ROW_H);
         canvasPane.getChildren().addAll(edgeLayer, nodeLayer);
-        scrollPane.setHvalue(0);
+        int latest = graph.nodes().stream().filter(FlowchartModel.FlowNode::visitedThisRun)
+                .mapToInt(FlowchartModel.FlowNode::column).max().orElse(0);
+        scrollPane.setHvalue(maxCol == 0 ? 0 : (double) latest / maxCol);
         scrollPane.setVvalue(0);
     }
 }

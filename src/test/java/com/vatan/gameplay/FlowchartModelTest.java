@@ -65,4 +65,40 @@ class FlowchartModelTest {
             }
         }
     }
+
+    @Test
+    void ittifakTarihselVeKomunistDaliniBaglar() {
+        var path = Set.of("ch3_trablus", "ch3_q11#2", "22:TARIHSEL", "55:KOMUNIST", "END:KAPAN");
+        var graph = FlowchartModel.build("ch3", Set.of(), Set.of(), path);
+        assertEquals(5, graph.discoveredCount());
+        assertEquals(4, graph.edges().stream().filter(FlowchartModel.FlowEdge::activeRun).count());
+        assertFalse(graph.edges().stream().anyMatch(e -> e.fromId().equals("22:TURAN")
+                && e.toId().equals("55:KOMUNIST")));
+        assertFalse(graph.edges().stream().anyMatch(e -> e.fromId().equals("ch3_q11#2")
+                && e.toId().equals("22:PARCALANMA")));
+    }
+
+    @Test
+    void erkenSonVeTaktiklerAyriKaydedilir() {
+        var early = FlowchartModel.build("ch3", Set.of("ch3_trablus"), Set.of("ERKEN"), Set.of());
+        assertEquals(2, early.discoveredCount());
+        assertTrue(early.nodes().stream().noneMatch(n -> n.id().equals("END:TARIHSEL") && n.discovered()));
+        var end = FlowchartModel.ch5Ending("*** SONUÇ: YALNIZ KURT - DESTEKSİZ MÜCADELE ***").orElseThrow();
+        var graph = FlowchartModel.build("ch5", Set.of(), Set.of(),
+                Set.of("ch5_start", "ch5_q3#2", "ch5_end", "END:" + end));
+        assertEquals(3, graph.edges().stream().filter(FlowchartModel.FlowEdge::activeRun).count());
+    }
+
+    @Test
+    void herKararBirSonrakiOlayaVeyaFinaleBaglanir() {
+        for (String id : List.of("ch1", "ch2", "ch3", "ch4", "ch5")) {
+            var graph = FlowchartModel.build(id, Set.of(), Set.of(), Set.of());
+            for (var node : graph.nodes()) {
+                if (node.kind() != FlowchartModel.NodeKind.ENDING)
+                    assertTrue(graph.edges().stream().anyMatch(e -> e.fromId().equals(node.id())), node.id());
+                if (node.column() > 0)
+                    assertTrue(graph.edges().stream().anyMatch(e -> e.toId().equals(node.id())), node.id());
+            }
+        }
+    }
 }

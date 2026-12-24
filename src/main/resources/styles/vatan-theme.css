@@ -112,8 +112,8 @@
 
 .event-text {
     -fx-text-fill: #efe5d1;
-    -fx-font-size: 13.5px;
-    -fx-line-spacing: 3px;
+    -fx-font-size: 15px;
+    -fx-line-spacing: 4px;
 }
 
 .choice-card {
@@ -449,4 +449,9 @@
     -fx-border-radius: 7;
     -fx-background-radius: 7;
     -fx-padding: 6 10 6 10;
+}
+
+.choice-card:focused, .choice-card-unlocked:focused, .toolbar-btn:focused {
+    -fx-border-color: #ffe39d;
+    -fx-background-color: #493720;
 }

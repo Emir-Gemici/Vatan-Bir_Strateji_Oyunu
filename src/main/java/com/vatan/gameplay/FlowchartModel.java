@@ -105,6 +105,7 @@ public final class FlowchartModel {
         int totalDisc = 0;
         int foundDisc = 0;
         String prevEventId = null;
+        String lastPlayed = null;
 
         List<ScenarioEvent> events = def.getEvents();
         for (int col = 0; col < events.size(); col++) {
@@ -118,10 +119,19 @@ public final class FlowchartModel {
             nodes.add(new FlowNode(
                     ev.getId(), NodeKind.EVENT, shortTitle,
                     ev.getHistoricalDate() == null ? ("Tur " + (col + 1)) : ev.getHistoricalDate(),
-                    col, 0, evDisc, evRun, "", "SPECIAL"
+                    col * 2, 1, evDisc, evRun, "", "SPECIAL"
             ));
             if (prevEventId != null) {
-                edges.add(new FlowEdge(prevEventId, ev.getId(), evRun && runN.contains(prevEventId), evDisc));
+                for (int k = 1; k <= events.get(col - 1).getChoices().size(); k++) {
+                    String prevChoice = prevEventId + "#" + k;
+                    edges.add(new FlowEdge(prevChoice, ev.getId(), evRun && runN.contains(prevChoice),
+                            evDisc && discN.contains(prevChoice)));
+                }
+            }
+            if (evRun) {
+                if (lastPlayed != null && !lastPlayed.startsWith(prevEventId + "#"))
+                    edges.add(new FlowEdge(lastPlayed, ev.getId(), true, true));
+                lastPlayed = null;
             }
             prevEventId = ev.getId();
 
@@ -130,6 +140,7 @@ public final class FlowchartModel {
                 ScenarioChoice ch = choices.get(r);
                 String cid = ev.getId() + "#" + (r + 1);
                 boolean chRun = runN.contains(cid);
+                if (chRun) lastPlayed = cid;
                 boolean chDisc = chRun || discN.contains(cid);
                 totalDisc++;
                 if (chDisc) foundDisc++;
@@ -140,14 +151,14 @@ public final class FlowchartModel {
                 if (!hint.isBlank()) sub = (chDisc ? "🔓 " : "🔒 ") + sub;
                 nodes.add(new FlowNode(
                         cid, NodeKind.CHOICE, label, sub,
-                        col, r + 1, chDisc, chRun, hint,
+                        col * 2 + 1, r, chDisc, chRun, hint,
                         ch.isHistoricalChoice() ? "GOOD" : "NEUTRAL"
                 ));
                 edges.add(new FlowEdge(ev.getId(), cid, chRun, chDisc));
             }
         }
 
-        int endCol = events.size();
+        int endCol = events.size() * 2;
         List<ScenarioEnding> endings = def.getEndings();
         for (int r = 0; r < endings.size(); r++) {
             ScenarioEnding end = endings.get(r);
@@ -162,8 +173,14 @@ public final class FlowchartModel {
                     endDisc ? end.getRank() : conditionHint(end.getCondition()),
                     endCol, r, endDisc, endRun, conditionHint(end.getCondition()), end.getTone()
             ));
+            if (endRun && lastPlayed != null && !lastPlayed.startsWith(prevEventId + "#"))
+                edges.add(new FlowEdge(lastPlayed, "END:" + end.getId(), true, true));
             if (prevEventId != null) {
-                edges.add(new FlowEdge(prevEventId, "END:" + end.getId(), endRun, endDisc));
+                for (int k = 1; k <= events.getLast().getChoices().size(); k++) {
+                    String choice = prevEventId + "#" + k;
+                    edges.add(new FlowEdge(choice, "END:" + end.getId(), endRun && runN.contains(choice),
+                            endDisc && discN.contains(choice)));
+                }
             }
         }
 
@@ -171,77 +188,88 @@ public final class FlowchartModel {
         return new FlowchartGraph(def.getId(), def.getTitle(), nodes, edges, totalDisc, foundDisc, pct);
     }
 
-    private static FlowchartGraph buildCh3Graph(Set<String> discN, Set<String> discE, Set<String> runN) {
-        List<FlowNode> nodes = new ArrayList<>();
-        List<FlowEdge> edges = new ArrayList<>();
-        String[][] stages = {
-                {"ch3_trablus", "Trablusgarp & Balkan", "1912–1913"},
-                {"ch3_q11", "İttifak Kararı (11. Tur)", "1914"},
-                {"ch3_q22", "Büyük Yol Ayrımı (22. Tur)", "1915–1917"},
-                {"ch3_q55", "Kader Kavşağı (55. Tur)", "1918–1921"},
-                {"ch3_final", "Çegan / Final", "1922"}
-        };
-        String[] routes = {"TARIHSEL", "TURAN", "CUMHURIYET", "SERIAT", "KOMUNIST", "PARCALANMA"};
-        int total = 0, found = 0;
-        String prev = null;
-        for (int i = 0; i < stages.length; i++) {
-            String id = stages[i][0];
-            boolean disc = discN.contains(id) || runN.contains(id);
-            total++;
-            if (disc) found++;
-            nodes.add(new FlowNode(id, NodeKind.EVENT, stages[i][1], stages[i][2], i, 0, disc, runN.contains(id), "", "SPECIAL"));
-            if (prev != null) edges.add(new FlowEdge(prev, id, runN.contains(prev) && runN.contains(id), disc));
-            prev = id;
-        }
-        for (int r = 0; r < routes.length; r++) {
-            String rid = "END:" + routes[r];
-            boolean disc = discE.contains(routes[r]) || runN.contains(rid);
-            total++;
-            if (disc) found++;
-            String tone = "PARCALANMA".equals(routes[r]) ? "BAD" : ("TARIHSEL".equals(routes[r]) ? "NEUTRAL" : "GOOD");
-            nodes.add(new FlowNode(rid, NodeKind.ENDING, disc ? routes[r] + " SONU" : "? Rota Finali",
-                    routes[r], 5, r, disc, runN.contains(rid), routes[r] + " rotası", tone));
-            edges.add(new FlowEdge("ch3_final", rid, runN.contains(rid), disc));
-        }
-        int pct = total == 0 ? 0 : (int) Math.round(100.0 * found / total);
-        return new FlowchartGraph("ch3", "Chapter 3: Enver Paşa", nodes, edges, total, found, pct);
+    private static final List<String> CH5_ENDINGS = List.of("EFSANEVİ ZAFER", "TARİHSEL GERÇEKLİK",
+            "POLİTİK YÜKSELİŞ", "YALNIZ KURT", "TERÖRÜN YÜKSELİŞİ", "HALK İSYANI", "ASKERİ HEZİMET");
+
+    public static Optional<String> ch5Ending(String output) {
+        return CH5_ENDINGS.stream().filter(key -> output.contains("SONUÇ: " + key + " - ")).findFirst();
     }
 
-    private static FlowchartGraph buildCh5Graph(Set<String> discN, Set<String> discE, Set<String> runN) {
-        List<FlowNode> nodes = new ArrayList<>();
-        List<FlowEdge> edges = new ArrayList<>();
-        String[][] stages = {
-                {"ch5_start", "Hakkari'ye Varış", "1993"},
-                {"ch5_q3", "İlk Strateji (3. Tur)", "1993"},
-                {"ch5_ops", "Cilo & İkiyaka", "1993–1994"},
-                {"ch5_balkaya", "Balkaya Harekâtı", "1994"},
-                {"ch5_end", "Tugay Değerlendirmesi", "1995"}
-        };
-        String[] endings = {"EFSANEVİ ZAFER", "TARİHSEL GERÇEKLİK", "POLİTİK YÜKSELİŞ", "YALNIZ KURT", "TERÖRÜN YÜKSELİŞİ", "HALK İSYANI", "ASKERİ HEZİMET"};
-        int total = 0, found = 0;
-        String prev = null;
-        for (int i = 0; i < stages.length; i++) {
-            String id = stages[i][0];
-            boolean disc = discN.contains(id) || runN.contains(id);
-            total++;
-            if (disc) found++;
-            nodes.add(new FlowNode(id, NodeKind.EVENT, stages[i][1], stages[i][2], i, 0, disc, runN.contains(id), "", "SPECIAL"));
-            if (prev != null) edges.add(new FlowEdge(prev, id, runN.contains(prev) && runN.contains(id), disc));
-            prev = id;
+    private static final class Branches {
+        final Set<String> seen, endings, run;
+        final Map<String, FlowNode> nodes = new LinkedHashMap<>();
+        final List<FlowEdge> edges = new ArrayList<>();
+
+        Branches(Set<String> seen, Set<String> endings, Set<String> run) {
+            this.seen = seen;
+            this.endings = endings;
+            this.run = run;
         }
-        for (int r = 0; r < endings.length; r++) {
-            String key = endings[r];
-            String eid = "END:" + key;
-            boolean disc = discE.contains(key) || runN.contains(eid);
-            total++;
-            if (disc) found++;
-            String tone = r == 0 ? "GOOD" : (r >= 4 ? "BAD" : "NEUTRAL");
-            nodes.add(new FlowNode(eid, NodeKind.ENDING, disc ? key : "? Operasyon Sonu",
-                    "Bölge Hakimiyeti / Destek", 5, r, disc, runN.contains(eid), "", tone));
-            edges.add(new FlowEdge("ch5_end", eid, runN.contains(eid), disc));
+
+        void add(String id, String title, String detail, int col, int row, String... parents) {
+            boolean end = id.startsWith("END:");
+            boolean active = run.contains(id);
+            boolean known = active || (end ? endings.contains(id.substring(4)) : seen.contains(id));
+            NodeKind kind = end ? NodeKind.ENDING : parents.length == 0 ? NodeKind.EVENT : NodeKind.CHOICE;
+            nodes.put(id, new FlowNode(id, kind, end && !known ? "? Gizli final" : title, detail,
+                    col, row, known, active, "", "NEUTRAL"));
+            for (String parent : parents) {
+                FlowNode from = nodes.get(parent);
+                edges.add(new FlowEdge(parent, id, active && from.visitedThisRun(),
+                        known && from.discovered()));
+            }
         }
-        int pct = total == 0 ? 0 : (int) Math.round(100.0 * found / total);
-        return new FlowchartGraph("ch5", "Chapter 5: Osman Pamukoğlu", nodes, edges, total, found, pct);
+
+        FlowchartGraph graph(String id, String title) {
+            int count = (int) nodes.values().stream().filter(FlowNode::discovered).count();
+            return new FlowchartGraph(id, title, List.copyOf(nodes.values()), edges, nodes.size(), count,
+                    (int) Math.round(100.0 * count / nodes.size()));
+        }
+    }
+
+    private static FlowchartGraph buildCh3Graph(Set<String> seen, Set<String> endings, Set<String> run) {
+        Branches b = new Branches(seen, endings, run);
+        b.add("ch3_trablus", "Trablusgarp ve Balkan", "Başlangıç", 0, 2);
+        b.add("END:ERKEN", "Erken son", "2. tur", 1, 0, "ch3_trablus");
+        String[] alliances = {"İtilaf", "İttifak", "Tarafsızlık"};
+        for (int i = 0; i < 3; i++)
+            b.add("ch3_q11#" + (i + 1), alliances[i], "11. tur · Dış politika", 1, i + 1, "ch3_trablus");
+
+        String[] routes = {"CUMHURIYET", "TURAN", "TARIHSEL", "KOMUNIST", "PARCALANMA", "SERIAT"};
+        String[] names = {"Cumhuriyet", "Turan", "Tarihsel", "Komünist", "Parçalanma", "Şeriat"};
+        for (int i = 0; i < routes.length; i++) {
+            String route = routes[i];
+            if (!route.equals("KOMUNIST")) {
+                String[] parents = switch (route) {
+                    case "CUMHURIYET" -> new String[]{"ch3_q11#1"};
+                    case "TARIHSEL" -> new String[]{"ch3_q11#2"};
+                    case "SERIAT" -> new String[]{"ch3_q11#3"};
+                    case "PARCALANMA" -> new String[]{"ch3_q11#1", "ch3_q11#3"};
+                    default -> new String[]{"ch3_q11#1", "ch3_q11#2", "ch3_q11#3"};
+                };
+                b.add("22:" + route, names[i], "22. tur · Yol ayrımı", 2, i, parents);
+            }
+            b.add("55:" + route, names[i], "55. tur · Kader kavşağı", 3, i,
+                    "22:" + (route.equals("KOMUNIST") ? "TARIHSEL" : route));
+            b.add("END:" + route, names[i], route.equals("PARCALANMA") ? "60. tur" : "65. tur",
+                    4, i, "55:" + route);
+        }
+        b.add("END:TESLIM", "Teslimiyet", "23. tur", 3, 6, "22:PARCALANMA");
+        b.add("END:KAPAN", "Kurt kapanı", "64. tur", 4, 6, "55:KOMUNIST");
+        return b.graph("ch3", "Chapter 3: Enver Paşa");
+    }
+
+    private static FlowchartGraph buildCh5Graph(Set<String> seen, Set<String> endings, Set<String> run) {
+        Branches b = new Branches(seen, endings, run);
+        b.add("ch5_start", "Hakkâri’ye varış", "1993", 0, 3);
+        String[] tactics = {"Nizami çatışma", "Küçük gruplar", "Topçu atışı"};
+        for (int i = 0; i < tactics.length; i++)
+            b.add("ch5_q3#" + (i + 1), tactics[i], "3. tur · Strateji", 1, 2 + i, "ch5_start");
+        b.add("ch5_end", "Tugay değerlendirmesi", "17. tur sonrası", 2, 3,
+                "ch5_q3#1", "ch5_q3#2", "ch5_q3#3");
+        for (int i = 0; i < CH5_ENDINGS.size(); i++)
+            b.add("END:" + CH5_ENDINGS.get(i), CH5_ENDINGS.get(i), "Harekât sonucu", 3, i, "ch5_end");
+        return b.graph("ch5", "Chapter 5: Osman Pamukoğlu");
     }
 
     private static String shorten(String text, int max) {

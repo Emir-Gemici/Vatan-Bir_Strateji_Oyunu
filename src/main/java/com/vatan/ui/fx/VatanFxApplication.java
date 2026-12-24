@@ -74,14 +74,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private javafx.animation.Timeline tensionTimeline;
     private volatile boolean tensionTimerEnabled = false;
     private Button timerToggleBtn;
-    private VBox outcomeBanner;
+    private Button outcomeBanner;
     private Label outcomeTitle;
     private Label outcomeText;
     private Label eventDateBadge;
     private Label eventGeoBadge;
     private Label eventTitleLabel;
     private Label eventSpeakerLabel;
-    private Label eventTextLabel;
+    private ReadingPane eventTextLabel;
     private Button replayVoiceBtn;
     private VBox regionIntelCard;
     private Label regionIntelTitle;
@@ -89,7 +89,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private Label regionIntelNote;
     private Button fortifyIntelBtn;
     private VBox choicesBox;
-    private ScrollPane eventScroll;
 
     // Atlas controls
     private VBox atlasIntelCard;
@@ -130,7 +129,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private volatile String[] lastChoices = new String[0];
     private volatile List<String> activeChoicePostures = List.of();
     private volatile List<ChoiceSlot> activeChoiceSlots = List.of();
-    private final Map<String, Set<String>> activeRunNodesByChapter = new HashMap<>();
+    private final Map<String, Set<String>> activeRunNodesByChapter = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<String, Label> chapterDiscoveryLabels = new HashMap<>();
     private final Map<String, Integer> previousStats = new HashMap<>();
 
@@ -161,6 +160,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         flowchartPane = new DecisionFlowchartView(profileManager, () -> {
             flowchartPane.setVisible(false);
+            if (tensionTimeline != null) tensionTimeline.play();
             Runnable ret = pendingModalReturn;
             if (ret != null) {
                 pendingModalReturn = null;
@@ -202,7 +202,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 if (ev.getCode() == KeyCode.ESCAPE) closeModal();
                 return;
             }
+            if (flowchartPane.isVisible()) {
+                if (ev.getCode() == KeyCode.ESCAPE) flowchartPane.closeChart();
+                return;
+            }
             if (!hudPane.isVisible()) return;
+            if (ev.getCode() == KeyCode.PAGE_DOWN || ev.getCode() == KeyCode.PAGE_UP) {
+                eventTextLabel.move(ev.getCode() == KeyCode.PAGE_DOWN ? 1 : -1);
+                ev.consume();
+                return;
+            }
             if (ev.getCode() == KeyCode.ENTER && activeContinueFuture != null && !activeContinueFuture.isDone()) {
                 CompletableFuture<Void> f = activeContinueFuture;
                 activeContinueFuture = null;
@@ -251,7 +260,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             Platform.runLater(() -> {
                 switch (m) {
                     case "atlas" -> openAtlasMode();
-                    case "flowchart" -> openFlowchartMode("ch1", null);
+                    case "flowchart" -> openFlowchartMode(autoStart == null ? "ch1" : autoStart, null);
                     case "quiz" -> showQuizModal();
                     case "medals" -> showMedalsModal();
                     default -> { }
@@ -705,10 +714,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         // Bottom Suzerain-style briefing panel (compact, adaptive height — zero clipping!)
         VBox briefing = new VBox(7);
         briefing.getStyleClass().add("briefing-panel");
-        briefing.setMaxHeight(340);
 
-        outcomeBanner = new VBox(2);
-        outcomeBanner.getStyleClass().add("outcome-banner");
+
+        outcomeBanner = new Button("Son raporu oku");
+
         outcomeBanner.setVisible(false);
         outcomeBanner.setManaged(false);
         outcomeTitle = new Label();
@@ -716,7 +725,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         outcomeText = new Label();
         outcomeText.getStyleClass().add("outcome-text");
         outcomeText.setWrapText(true);
-        outcomeBanner.getChildren().addAll(outcomeTitle, outcomeText);
+
+        outcomeBanner.getStyleClass().add("toolbar-btn");
+        outcomeBanner.setOnAction(e -> {
+            ReadingPane pages = new ReadingPane();
+            pages.setText(outcomeText.getText());
+            VBox.setVgrow(pages, Priority.ALWAYS);
+            Button done = new Button("Karara dön");
+            done.setOnAction(ev -> closeModal());
+            Label title = new Label(outcomeTitle.getText());
+            title.getStyleClass().add("event-title");
+            showModal(new VBox(16, title, pages, done), 800, 480);
+        });
+
 
         HBox headerRow = new HBox(12);
         headerRow.setAlignment(Pos.CENTER_LEFT);
@@ -756,7 +777,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 vp.oynatTekSefer(path, 0.0f);
             }
         });
-        headerRow.getChildren().addAll(portraitCanvas, heraldryCanvas, titleMetaBox, hdrSpacer, replayVoiceBtn);
+        headerRow.getChildren().addAll(portraitCanvas, heraldryCanvas, titleMetaBox, hdrSpacer, outcomeBanner, replayVoiceBtn);
 
         tensionTimerBar = new ProgressBar(1.0);
         tensionTimerBar.setMaxWidth(Double.MAX_VALUE);
@@ -765,17 +786,17 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         tensionTimerBar.setVisible(false);
         tensionTimerBar.setManaged(false);
 
-        eventTextLabel = new Label("");
-        eventTextLabel.getStyleClass().add("event-text");
-        eventTextLabel.setWrapText(true);
-        eventScroll = new ScrollPane(eventTextLabel);
-        eventScroll.setFitToWidth(true);
-        eventScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        eventScroll.setPrefViewportHeight(62);
-        eventScroll.setMaxHeight(104);
-
+        eventTextLabel = new ReadingPane();
+        eventTextLabel.setMinWidth(0);
+        eventTextLabel.prefWidthProperty().bind(hud.widthProperty().multiply(0.42));
+        eventTextLabel.prefHeightProperty().bind(javafx.beans.binding.Bindings
+                .min(300, javafx.beans.binding.Bindings.max(190, hud.heightProperty().multiply(0.27))));
         choicesBox = new VBox(6);
-        briefing.getChildren().addAll(outcomeBanner, headerRow, tensionTimerBar, eventScroll, choicesBox);
+        choicesBox.setMinWidth(0);
+        choicesBox.setPrefWidth(0);
+        HBox.setHgrow(choicesBox, Priority.ALWAYS);
+        HBox decision = new HBox(22, eventTextLabel, choicesBox);
+        briefing.getChildren().addAll(headerRow, tensionTimerBar, decision);
         hud.setBottom(briefing);
 
         return hud;
@@ -922,6 +943,17 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         try {
             Set<String> runNodes = activeRunNodesByChapter.computeIfAbsent(chapterId, k -> Collections.synchronizedSet(new LinkedHashSet<>()));
             runNodes.clear();
+            for (KararKaydi item : activeHistory) {
+                if (item.getTur() < 1 || item.getTur() > def.getEvents().size()) continue;
+                ScenarioEvent past = def.getEvents().get(item.getTur() - 1);
+                runNodes.add(past.getId());
+                for (int k = 0; k < past.getChoices().size(); k++) {
+                    if (Objects.equals(past.getChoices().get(k).getText(), item.getSecilenCevap())) {
+                        runNodes.add(past.getId() + "#" + (k + 1));
+                        break;
+                    }
+                }
+            }
             currentTrack = updateScenarioMusic(def, state, bgMusic, currentTrack);
             for (int i = startIndex; i < def.getEvents().size(); i++) {
                 if (fxUI.isAborted() || state.isEnded()) break;
@@ -1031,6 +1063,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             });
         }
 
+        startClassicRun("ch3");
         int storyTotal = events.size() - 1;
         AtomicInteger turnRef = new AtomicInteger(Math.min(startIndex + 1, storyTotal));
         activeCommandExecutor = (action, region) -> {
@@ -1070,10 +1103,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 if (!output.isBlank()) fxUI.showOutcome(i >= storyTotal ? "Bölüm Sonu Değerlendirmesi" : ("Olay Sonucu (Tur " + displayTurn + ")"), output);
                 if (olay.getSonSecim() > 0 && i < storyTotal) {
                     activeHistory.add(new KararKaydi(displayTurn, olay.getKisaBaslik(), olay.getSonSecim(), olay.getSonSecilenCevap(), ind.getOyunYolu()));
+                    trackBranch("ch3", activeHistory.getLast());
                 }
                 fxUI.pushHudSnapshot(buildCh3Snapshot(ind, displayTurn, storyTotal, focus));
 
-                if (!ind.isOyunDevamEdiyor()) {
+                if (fxUI.isAborted()) return;
+                if (!ind.isOyunDevamEdiyor() || i == storyTotal) {
+                    String endingKey = switch (displayTurn) {
+                        case 2 -> "ERKEN";
+                        case 23 -> "TESLIM";
+                        case 64 -> "KAPAN";
+                        default -> ind.getOyunYolu();
+                    };
+                    discover("ch3", "END:" + endingKey);
                     String endOutput = output;
                     if (i < 5) {
                         sarki.durdur();
@@ -1089,18 +1131,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", endTitle,
                             formatCh3Route(ind), finalBody, realHist, "Rota: " + formatCh3Route(ind),
                             "Balkan, Cihan Harbi ve Türkistan şehitlerimize rahmetle.", endType, unlocked));
-                    return;
-                }
-
-                if (i == storyTotal) {
-                    if (fxUI.isAborted()) return;
-                    String endType = parseCh3Tone(ind, idx, output);
-                    String endTitle = parseEndingTitle(output, "Kaderin Terazisi Tamamlandı");
-                    List<Achievement> unlocked = profileManager.recordChapterCompletion("ch3", endType, -1);
-                    String finalBody = output.isBlank() ? "Enver Paşa'nın 65 olaylık tarihî yolculuğunu tamamladınız." : output;
-                    Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", endTitle, formatCh3Route(ind),
-                            finalBody, HistoricalComparison.realHistoryFor("ch3", null), "Rota: " + formatCh3Route(ind),
-                            "Tüm şehitlerimizin ruhu şad olsun.", endType, unlocked));
                     return;
                 }
 
@@ -1141,6 +1171,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             captureSilently(() -> Chapter5_01.baslangic(ind));
         }
 
+        startClassicRun("ch5");
         int storyTotal = events.size() - 1;
         AtomicInteger turnRef = new AtomicInteger(Math.min(startIndex + 1, storyTotal));
         activeCommandExecutor = (action, region) -> {
@@ -1181,6 +1212,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 if (!output.isBlank()) fxUI.showOutcome(i >= storyTotal ? "Bölüm Sonu Değerlendirmesi" : ("Harekat Raporu (Tur " + displayTurn + ")"), output);
                 if (olay.getSonSecim() > 0 && i < storyTotal) {
                     activeHistory.add(new KararKaydi(displayTurn, olay.getKisaBaslik(), olay.getSonSecim(), olay.getSonSecilenCevap(), "HAKKARI"));
+                    trackBranch("ch5", activeHistory.getLast());
                 }
                 fxUI.pushHudSnapshot(buildCh5Snapshot(ind, displayTurn, storyTotal, focus));
 
@@ -1192,6 +1224,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 }
             }
             if (fxUI.isAborted()) return;
+            discover("ch5", "ch5_end");
+            FlowchartModel.ch5Ending(lastOutput).ifPresent(key -> discover("ch5", "END:" + key));
             String endType = parseCh5Tone(ind, lastOutput);
             String endTitle = parseEndingTitle(lastOutput, "Hakkari Operasyonu Tamamlandı");
             List<Achievement> unlocked = profileManager.recordChapterCompletion("ch5", endType, -1);
@@ -1203,6 +1237,29 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     "Vatan için canını feda eden tüm şehitlerimizin ruhu şad, mekanı cennet olsun.", endType, unlocked));
         } finally {
             sarki.durdur();
+        }
+    }
+
+    private void discover(String chapter, String node) {
+        if (!activeRunNodesByChapter.get(chapter).add(node)) return;
+        if (node.startsWith("END:")) profileManager.recordEndingReached(chapter, node.substring(4));
+        else profileManager.recordNodeVisited(chapter, node);
+    }
+
+    private void startClassicRun(String chapter) {
+        activeRunNodesByChapter.put(chapter, java.util.concurrent.ConcurrentHashMap.newKeySet());
+        discover(chapter, chapter.equals("ch3") ? "ch3_trablus" : "ch5_start");
+        for (KararKaydi item : activeHistory) trackBranch(chapter, item);
+    }
+
+    private void trackBranch(String chapter, KararKaydi item) {
+        if (chapter.equals("ch5")) {
+            if (item.getTur() == 3) discover(chapter, "ch5_q3#" + item.getSecilenSik());
+        } else {
+            switch (item.getTur()) {
+                case 11 -> discover(chapter, "ch3_q11#" + item.getSecilenSik());
+                case 22, 55 -> discover(chapter, item.getTur() + ":" + item.getOyunYolu());
+            }
         }
     }
 
@@ -1250,6 +1307,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private String formatCh3Route(IndikatorlerCh3 ind) {
+        Set<String> path = activeRunNodesByChapter.get("ch3");
+        if (path != null && path.stream().noneMatch(id -> id.startsWith("22:"))) {
+            return switch (ind.getonBirinciSorudaSecilenSik()) {
+                case 1 -> "İTİLAF";
+                case 2 -> "İTTİFAK";
+                case 3 -> "TARAFSIZ";
+                default -> "ORTAK YOL";
+            };
+        }
         String r = ind.getOyunYolu();
         String base = (r == null || r.isBlank() || "UNLEYEN".equalsIgnoreCase(r)) ? "TARİHSEL AKIŞ" : r;
         if (ind.isTuran() && !base.contains("TURAN")) base += " • TURAN";
@@ -1397,7 +1463,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         eventTitleLabel.setText(resolvedTitle);
         eventSpeakerLabel.setText(resolvedSpeaker);
         eventTextLabel.setText(resolvedText.strip());
-        eventScroll.setVvalue(0);
+
         if (portraitCanvas != null && lastSnapshot != null) {
             portraitCanvas.draw(resolvedSpeaker, lastSnapshot.chapterId(), lastSnapshot.theme(), lastSnapshot.crisisLevel());
         }
@@ -1521,6 +1587,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         lastOutcomeTitle = title == null ? "" : title;
         outcomeTitle.setText(title == null || title.isBlank() ? "Sonuç" : title);
         outcomeText.setText(text == null ? "" : text);
+        outcomeBanner.setText(outcomeTitle.getText() + " ›");
         outcomeBanner.setVisible(true);
         outcomeBanner.setManaged(true);
         if (lastSnapshot != null) {
@@ -1532,6 +1599,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     public void onError(String message) {
         outcomeTitle.setText("Uyarı");
         outcomeText.setText(message);
+        outcomeBanner.setText(outcomeTitle.getText() + " ›");
         outcomeBanner.setVisible(true);
         outcomeBanner.setManaged(true);
     }
@@ -1551,6 +1619,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (flowchartPane == null) return;
         menuOverlay.setVisible(false);
         atlasPane.setVisible(false);
+        closeModal();
+        if (tensionTimeline != null) tensionTimeline.pause();
         flowchartPane.loadChapter(chapterId, activeRunNodesByChapter);
         flowchartPane.setVisible(true);
     }
@@ -1574,10 +1644,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 new javafx.animation.KeyFrame(Duration.seconds(25), new javafx.animation.KeyValue(tensionTimerBar.progressProperty(), 0.0))
         );
         tensionTimeline.setOnFinished(e -> {
-            showPulse("pulse-bad", "⏱ SÜRE DOLDU • Temkinli karar alındı");
+            showPulse("pulse-bad", "⏱ SÜRE DOLDU • İlk seçenek uygulandı");
             submitChoice(min);
         });
-        tensionTimeline.play();
+        if (!flowchartPane.isVisible() && !modalLayer.isVisible()) tensionTimeline.play();
     }
 
     private void stopTensionTimer() {
@@ -1656,11 +1726,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         card.setMaxHeight(maxH);
         modalLayer.getChildren().setAll(card);
         modalLayer.setVisible(true);
+        if (tensionTimeline != null) tensionTimeline.pause();
     }
 
     private void closeModal() {
         modalLayer.setVisible(false);
         modalLayer.getChildren().clear();
+        if (tensionTimeline != null && !flowchartPane.isVisible()) tensionTimeline.play();
     }
 
     private void showRegionIntel(String regionName) {
