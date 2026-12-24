@@ -2,6 +2,7 @@ package com.vatan.ui.fx;
 
 import com.vatan.ui.model.DigitalTwinTerrainLoader;
 import com.vatan.ui.model.EraTheme;
+import com.vatan.ui.model.GraphicsQuality;
 import com.vatan.ui.model.HistoricalGazetteer;
 import com.vatan.ui.model.HudSnapshot;
 import com.vatan.ui.model.TerrainGrid;
@@ -41,8 +42,10 @@ import javafx.util.Duration;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.Consumer;
@@ -84,6 +87,8 @@ public class WarMap3DView extends StackPane {
     private String activeFocusRegion;
 
     private final Map<String, RegionPin3D> pins = new LinkedHashMap<>();
+    private final Map<String, Image> textureCache = new HashMap<>();
+    private final Map<String, TriangleMesh> meshCache = new HashMap<>();
     private final List<Particle3D> particles = new ArrayList<>();
     private final List<Ship3D> ships = new ArrayList<>();
     private Sphere expeditionCourier;
@@ -95,11 +100,33 @@ public class WarMap3DView extends StackPane {
     private String flashedRegion;
     private boolean idleOrbit = true;
     private boolean atlasMode = false;
+    private boolean renderingPaused = false;
+    private GraphicsQuality quality = GraphicsQuality.HIGH;
     private Consumer<String> onRegionClicked;
+
+    // Gerçek performans telemetrisi
+    private long renderedFrames = 0;
+    private long lastTerrainBuildNs = 0;
+    private int lastMeshVertices = 0;
+    private int lastMeshTriangles = 0;
+    private final List<Double> frameDeltasMs = new ArrayList<>();
+    private long perfWindowStartNs = 0;
 
     private double lastMouseX;
     private double lastMouseY;
     private Timeline cameraFlight;
+
+    public record PerformanceSnapshot(
+            String chapterId,
+            GraphicsQuality quality,
+            long frames,
+            double fps,
+            double avgFrameMs,
+            double p95FrameMs,
+            double lastTerrainBuildMs,
+            int meshVertices,
+            int meshTriangles
+    ) {}
 
     public WarMap3DView() {
         setStyle("-fx-background-color: #0f0c0a;");
@@ -139,21 +166,94 @@ public class WarMap3DView extends StackPane {
 
         animTimer = new AnimationTimer() {
             private long lastNs = 0;
+            private long lastTickNs = 0;
 
             @Override
             public void handle(long now) {
-                if (lastNs == 0) {
+                if (renderingPaused) {
                     lastNs = now;
+                    lastTickNs = now;
                     return;
                 }
+                long minIntervalNs = 1_000_000_000L / Math.max(15, quality.getTargetFps());
+                if (lastTickNs != 0 && (now - lastTickNs) < (long) (minIntervalNs * 0.85)) {
+                    return;
+                }
+                if (lastNs == 0) {
+                    lastNs = now;
+                    lastTickNs = now;
+                    perfWindowStartNs = now;
+                    return;
+                }
+                double rawDtMs = (now - lastTickNs) / 1_000_000.0;
                 double dt = Math.min(0.05, (now - lastNs) / 1_000_000_000.0);
                 lastNs = now;
+                lastTickNs = now;
                 elapsedSec += dt;
                 updateAnimations(dt);
-                updateFloatingLabels();
+                if (!pins.isEmpty() && labelOverlay.isVisible()) {
+                    updateFloatingLabels();
+                }
+                renderedFrames++;
+                if (frameDeltasMs.size() < 600) {
+                    frameDeltasMs.add(rawDtMs);
+                }
             }
         };
         animTimer.start();
+    }
+
+    public GraphicsQuality getGraphicsQuality() {
+        return quality;
+    }
+
+    public void setGraphicsQuality(GraphicsQuality newQuality) {
+        GraphicsQuality resolved = newQuality == null ? GraphicsQuality.HIGH : newQuality;
+        if (this.quality == resolved) {
+            return;
+        }
+        this.quality = resolved;
+        applyQualityToSceneObjects();
+        rebuildTerrain(currentChapterId, currentProfile, currentTheme);
+    }
+
+    public void setRenderingPaused(boolean paused) {
+        this.renderingPaused = paused;
+        labelOverlay.setVisible(!paused);
+    }
+
+    public void resetPerfStats() {
+        renderedFrames = 0;
+        frameDeltasMs.clear();
+        perfWindowStartNs = System.nanoTime();
+    }
+
+    public PerformanceSnapshot snapshotPerf() {
+        double elapsedMs = Math.max(1.0, (System.nanoTime() - perfWindowStartNs) / 1_000_000.0);
+        double fps = renderedFrames / (elapsedMs / 1000.0);
+        double avg = 0.0;
+        double p95 = 0.0;
+        if (!frameDeltasMs.isEmpty()) {
+            List<Double> sorted = new ArrayList<>(frameDeltasMs);
+            sorted.sort(Double::compareTo);
+            double sum = 0.0;
+            for (double v : sorted) sum += v;
+            avg = sum / sorted.size();
+            p95 = sorted.get(Math.min(sorted.size() - 1, (int) Math.floor(sorted.size() * 0.95)));
+        }
+        return new PerformanceSnapshot(
+                currentChapterId, quality, renderedFrames, fps, avg, p95,
+                lastTerrainBuildNs / 1_000_000.0, lastMeshVertices, lastMeshTriangles
+        );
+    }
+
+    private void applyQualityToSceneObjects() {
+        int activeParticles = quality.getParticleCount();
+        for (int i = 0; i < particles.size(); i++) {
+            particles.get(i).node.setVisible(i < activeParticles);
+        }
+        particleGroup.setVisible(activeParticles > 0);
+        fleetGroup.setVisible(quality.isShowFleet() && currentProfile == WarMapLayout.MapProfile.OTTOMAN_GRAND);
     }
 
     public void setOnRegionClicked(Consumer<String> handler) {
@@ -177,7 +277,7 @@ public class WarMap3DView extends StackPane {
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(chapterId);
         rebuildTerrain(chapterId, profile, theme);
         currentCapital = WarMapLayout.primaryHqFor(chapterId);
-        String atlasFocus = switch (chapterId.toLowerCase()) {
+        String atlasFocus = switch (chapterId.toLowerCase(Locale.ROOT)) {
             case "ch4" -> "Erzurum";
             case "ch5" -> "Hakkari";
             default -> "Istanbul";
@@ -287,14 +387,20 @@ public class WarMap3DView extends StackPane {
     }
 
     private void rebuildTerrain(String chapterId, WarMapLayout.MapProfile profile, EraTheme theme) {
+        long t0 = System.nanoTime();
         currentChapterId = chapterId;
         currentProfile = profile;
         currentTheme = theme;
         mapGroup.getChildren().removeIf(n -> n == terrainView || n == seaPlane);
 
         currentGrid = TerrainMeshBuilder.loadDigitalTwinOrFallback(profile);
-        double maxH = currentMaxHeight();
-        TriangleMesh mesh = TerrainMeshBuilder.toTriangleMesh(currentGrid, MAP_WIDTH, MAP_DEPTH, maxH);
+        String meshKey = profile.name() + ":" + quality.name();
+        TriangleMesh mesh = meshCache.computeIfAbsent(meshKey, k -> {
+            TerrainGrid renderGrid = TerrainMeshBuilder.downsample(currentGrid, quality.getTerrainStride());
+            return TerrainMeshBuilder.toTriangleMesh(renderGrid, MAP_WIDTH, MAP_DEPTH, currentMaxHeight());
+        });
+        lastMeshVertices = mesh.getPoints().size() / 3;
+        lastMeshTriangles = mesh.getFaces().size() / 6;
 
         PhongMaterial mat = new PhongMaterial();
         Image bakedTex = loadBakedTexture(chapterId);
@@ -319,18 +425,25 @@ public class WarMap3DView extends StackPane {
         seaPlane.setTranslateY(0.4);
         seaPlane.setVisible(profile != WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
 
-        fleetGroup.setVisible(profile == WarMapLayout.MapProfile.OTTOMAN_GRAND);
         mapGroup.getChildren().addAll(terrainView, seaPlane);
+        applyQualityToSceneObjects();
         if (subScene != null) {
             subScene.setFill(Color.web(theme.getBackgroundHex()));
         }
         updateLighting(theme, 0.2);
+        lastTerrainBuildNs = System.nanoTime() - t0;
     }
 
     private Image loadBakedTexture(String chapterId) {
-        String path = DigitalTwinTerrainLoader.textureResourceFor(chapterId);
+        String key = (chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT));
+        if (textureCache.containsKey(key)) {
+            return textureCache.get(key);
+        }
+        String path = DigitalTwinTerrainLoader.textureResourceFor(key);
         try (InputStream in = getClass().getResourceAsStream(path)) {
-            return in == null ? null : new Image(in);
+            Image img = in == null ? null : new Image(in);
+            textureCache.put(key, img);
+            return img;
         } catch (Exception e) {
             return null;
         }

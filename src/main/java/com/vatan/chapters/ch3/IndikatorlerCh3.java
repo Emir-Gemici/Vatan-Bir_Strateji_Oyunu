@@ -534,7 +534,7 @@ public class IndikatorlerCh3 implements RenkliYazici {
 
         if (odakBolge != null && bolgeler.containsKey(odakBolge)) {
             int puan = bolgeler.get(odakBolge);
-            System.out.println("                  >>> " + ARKA_BEYAZ + SIYAH + " " + odakBolge.toUpperCase() + " HAKİMİYETİ: " + puan + "/25 " + RESET + " <<<");
+            System.out.println("                  >>> " + ARKA_BEYAZ + SIYAH + " " + odakBolge.toUpperCase(java.util.Locale.forLanguageTag("tr-TR")) + " HAKİMİYETİ: " + puan + "/25 " + RESET + " <<<");
         } else {
             int i = 0;
             for (String key : bolgeler.keySet()) {

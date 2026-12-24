@@ -10,6 +10,7 @@ public class PlayerProfile {
     private Set<String> unlockedAchievements = new LinkedHashSet<>();
     private Map<String, Set<String>> discoveredNodes = new LinkedHashMap<>();
     private Map<String, Set<String>> discoveredEndings = new LinkedHashMap<>();
+    private String graphicsQuality = "HIGH";
     private int bestQuizScore;
     private int totalQuizQuestions;
     private int commandActionsUsed;
@@ -44,6 +45,11 @@ public class PlayerProfile {
     public Map<String, Set<String>> getDiscoveredEndings() { return discoveredEndings; }
     public void setDiscoveredEndings(Map<String, Set<String>> discoveredEndings) {
         this.discoveredEndings = discoveredEndings == null ? new LinkedHashMap<>() : new LinkedHashMap<>(discoveredEndings);
+    }
+
+    public String getGraphicsQuality() { return graphicsQuality; }
+    public void setGraphicsQuality(String graphicsQuality) {
+        this.graphicsQuality = (graphicsQuality == null || graphicsQuality.isBlank()) ? "HIGH" : graphicsQuality;
     }
 
     public int getBestQuizScore() { return bestQuizScore; }

@@ -1,5 +1,7 @@
 package com.vatan.ui.fx;
 
+import java.util.Locale;
+
 import com.vatan.ui.model.EraTheme;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -44,7 +46,7 @@ public class HeraldryCanvas extends Canvas {
         g.setStroke(Color.web(theme.getHighlightHex(), 0.45));
         g.strokeOval(cx - r * 0.84, cy - r * 0.84, r * 1.68, r * 1.68);
 
-        String ch = chapterId == null ? "ch1" : chapterId.toLowerCase();
+        String ch = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
         g.setFill(hi);
         g.setStroke(hi);
 

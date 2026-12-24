@@ -1,22 +1,44 @@
+🇹🇷 **Türkçe** | [🇬🇧 English](README.en.md)
+
 # VATAN: Tarihsel Strateji Simülasyonu (`v4.7`)
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
-**VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla Osmanlı İmparatorluğu'nun ve Türkiye Cumhuriyeti'nin kaderine yön verdiğiniz strateji tabanlı tarihsel simülasyon oyunudur. **v4.x** hattıyla birlikte proje:
+**VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine yön verdiğiniz tarihsel strateji simülasyonu oyunudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden `orijinal-v3` dalı ve `v3.0-orijinal` etiketinde anı olarak korunmaktadır. **`v4.x`** hattı bu özgün mirası bozmadan Java 21 LTS, JavaFX 21 donanım hızlandırmalı 3D arayüz, veri odaklı senaryo motoru, otomatik testler ve gerçek uydu dijital ikiz haritalarıyla modern bir mimariye taşır.
 
-- **5/5 oynanabilir bölüm** (Chapter 1–5 eksiksiz aktif, toplam **127 olay**),
-- ***Detroit: Become Human* Kalibresinde Anlatı Deneyimi (`v4.7`):** etkileşimli **Karar Akış Şeması (Flowchart)** ve kalıcı **`% Keşif`** takibi, kilitli/açılan özel yol göstergeleri (`🔒 KİLİTLİ` / `🔓 ÖZEL YOL`), sol üst anlık ilişki/bayrak/rota dalga bildirimleri, dönem/rol bazlı **konuşmacı portre madalyonu** ve opsiyonel **25 sn Kriz Zamanlayıcısı**,
-- **45 karakter bazlı duygusal Türkçe MP3 seslendirme** (Chapter 1, 2, 4 — `tools/generate_chapter_voices.py`, benzersiz kast & dönem akustiği, `Tekrar` dinleme butonu),
-- **Gerçek dünya dijital ikiz 3D haritalar** (NASA SRTM/GEBCO uydu DEM + Natural Earth 1:50m kıyı/göl + 1:10m nehir + doğrulanmış WGS84/rakım + Payitaht / Sancak Konağı / Askerî Karargâh / Cephe Kalesi 3D ayrımı),
-- **Orijinal v3.0 tam parametre paritesi** (Chapter 3 tüm 12 stat + 10 bölge, Chapter 5 tüm 7 stat + 9 Hakkari bölgesi, tam kapsamlı `Osman` Kader/OHAL konsolları),
-- **Kalıcı 3 Ajanlı AAA Stüdyo Altyapısı** (`AGENTS.md`, `.agents/skills/`, `.agents/hooks.json` — oturum kapansa veya kota sıfırlansa bile her CLI açılışında otomatik yüklenir),
-- **JavaFX 21 donanım hızlandırmalı 3D Harekat Odası** (Divan istişaresi, 3D harita harekât emirleri, 3D Tarihî Atlas, 25 soruluk Tarihî Bilgi Sınavı, 12 kalıcı Nişan/Madalya),
-- Klasik **Jansi renkli terminal modu (`--cli`)**,
-- **JSON tabanlı Kaydet / Yükle (Save/Load)** ve **Vekayiname (karar geçmişi)**,
-- **Veri odaklı JSON senaryo motoru (`ScenarioEngine`)**,
-- **JUnit 5 otomatik test & denetim paketi (`HistoricalGeoLogicAuditTest`)** ve **GitHub Actions CI/Release** dağıtım altyapısı
+---
 
-ile modern, sürdürülebilir bir Java 21 LTS mimarisine taşındı.
+## Ekran Görüntüleri
+
+| Ana Menü (3D Harekat Odası) | Chapter 1: Şehzade Mustafa (1080p) |
+|---|---|
+| ![Ana Menü](docs/screenshots/menu.png) | ![Chapter 1](docs/screenshots/ch1_warroom.png) |
+
+| Chapter 3: Enver Paşa (12 Stat + 10 Bölge) | Chapter 5: Hakkari SRTM Dağları |
+|---|---|
+| ![Chapter 3](docs/screenshots/ch3_warroom.png) | ![Chapter 5](docs/screenshots/ch5_hakkari.png) |
+
+| Karar Akış Şeması (Flowchart) | 3D Tarihî Atlas (WGS84 & Rakım) |
+|---|---|
+| ![Karar Akış Şeması](docs/screenshots/flowchart.png) | ![3D Tarihî Atlas](docs/screenshots/atlas3d.png) |
+
+---
+
+## Orijinal `v3.0` vs Güncel `v4.7`
+
+| Özellik | Orijinal `Beta V3.0` (`orijinal-v3`) | Güncel `v4.7` (`v4`) |
+|---|---|---|
+| Geliştirme Yöntemi | %100 el emeği (AI öncesi) | Orijinal çekirdek korundu + modernizasyon |
+| Oynanabilir Bölüm | 2 / 5 (Ch3, Ch5) | **5 / 5** (Ch1, Ch2, Ch3, Ch4, Ch5 — **127 olay**) |
+| Arayüz | ANSI renkli terminal | **JavaFX 21 3D Harekat Odası** + `--cli` modu |
+| Harita | Metin tabanlı bölge puanları | **NASA SRTM / GEBCO DEM + Natural Earth 1:50m/1:10m** |
+| Karar Ağacı & `% Keşif` | Yok | Etkileşimli **Karar Akış Şeması** + kalıcı keşif takibi |
+| Seslendirme | Ch3 ve Ch5 | Ch3/Ch5 + **45 yeni seslendirme** (Ch1/Ch2/Ch4) |
+| Kaydet / Yükle | Yok | **JSON Save/Load** (`slot1`–`slot3`, `autosave`) + Vekayiname |
+| Grafik Kalite Ayarı | Yok | **Düşük / Orta / Yüksek** (kalıcı profil ayarı) |
+| Yeni Bölüm Ekleme | Ayrı `.java` sınıfı kopyalama | Veri odaklı **JSON `ScenarioEngine`** |
+| Otomatik Test & CI | Yok | **71 JUnit 5 testi** + Linux/Windows GitHub Actions |
+| Dağıtım | Haricî bağlantı | **GitHub Releases** (Fat JAR + tek dosya Windows EXE + SHA-256) |
 
 ---
 
@@ -24,119 +46,105 @@ ile modern, sürdürülebilir bir Java 21 LTS mimarisine taşındı.
 
 | Bölüm | Tarihsel Figür | Dönem | Altyapı | İçerik |
 |---|---|---|---|---|
-| **Chapter 1** | **Şehzade Mustafa** | 1541–1553 | JSON `ScenarioEngine` | 15 olay • 4 dallanan son • Amasya/Manisa/Estergon/Aköyük |
-| **Chapter 2** | **Sultan II. Abdülhamid** | 1876–1908 | JSON `ScenarioEngine` | 15 olay • 4 dallanan son • Yıldız/Mısır/Hicaz/Bağdat |
-| **Chapter 3** | **Enver Paşa** | 1912–1922 | Klasik + 3D Köprü | 65 olay • 6 rota (`TARIHSEL`, `TURAN`, `CUMHURIYET`, `SERIAT`, `KOMUNIST`, `PARCALANMA`) |
-| **Chapter 4** | **Kazım Karabekir** | 1919–1921 | JSON `ScenarioEngine` | 15 olay • 4 dallanan son • Erzurum/Sivas/Kars/Batum |
-| **Chapter 5** | **Osman Pamukoğlu** | 1993–1995 | Klasik + 3D Köprü | 17 olay • 7 son • Gerçek SRTM Hakkari–Cilo–İkiyaka dağları |
+| **Chapter 1** | **Şehzade Mustafa** | 1541–1553 | JSON `ScenarioEngine` | 15 olay • 4 son • Amasya, Manisa, Estergon, Aköyük |
+| **Chapter 2** | **Sultan II. Abdülhamid** | 1876–1908 | JSON `ScenarioEngine` | 15 olay • 4 son • Yıldız, Mısır, Hicaz, Bağdat |
+| **Chapter 3** | **Enver Paşa** | 1912–1922 | Orijinal + 3D Köprü | 65 olay • 6 rota (`TARIHSEL`, `TURAN`, `CUMHURIYET`, `SERIAT`, `KOMUNIST`, `PARCALANMA`) |
+| **Chapter 4** | **Kazım Karabekir** | 1919–1921 | JSON `ScenarioEngine` | 15 olay • 4 son • Erzurum, Sivas, Kars, Batum |
+| **Chapter 5** | **Osman Pamukoğlu** | 1993–1995 | Orijinal + 3D Köprü | 17 olay • 7 son • Gerçek SRTM Hakkari–Cilo–İkiyaka |
 
 ---
 
-## 3D Harekat Odası ve Klasik Terminal Modu
+## Yazılım Mimarisi
 
-Oyun varsayılan olarak **JavaFX 21 3D Harekat Odası** arayüzüyle açılır (*Suzerain*, *Crusader Kings III*, *Victoria 3* ve *Frostpunk* esintili):
+```mermaid
+flowchart TD
+    UI["VatanFxApplication (JavaFX 21 3D)<br/>ReadingPane • DecisionFlowchartView • Atlas"]
+    CLI["CliGameUI (--cli / Jansi)"]
+    BRIDGE["GameUI Soyutlama Katmanı"]
+    ENGINE["ScenarioEngine (Ch1, Ch2, Ch4 JSON)"]
+    CLASSIC["Orijinal Bölümler (Ch3: 65 olay, Ch5: 17 olay)"]
+    MAP["WarMap3DView • GraphicsQuality<br/>DigitalTwinTerrainLoader (Önbellekli) • TerrainMeshBuilder"]
+    GEO["HistoricalGazetteer (WGS84 / PlaceRole)<br/>WarMapLayout (Locale-Bağımsız) • RegionFocusDetector"]
+    GAMEPLAY["FlowchartModel • AdvisorCouncil<br/>CommandActionEngine • HistoricalQuizBank"]
+    PERSIST["SaveManager (JSON) • ProfileManager<br/>MuzikKutusu (MP3SPI / Async + Leak-Free)"]
 
-- **3D Kabartma Harita:** Anadolu, Balkanlar, Kafkasya, Levant, Akdeniz ve Chapter 5 için sarp Hakkari dağ vadileri (`Cilo`, `İkiyaka`, `Balkaya`, `Kato`, `Gabar`).
-- **Etkileşimli Kamera:** Sol sürükle döndür, sağ sürükle kaydır, fare tekerleği yakınlaştır, çift tık / **Kamera Sıfırla** ile sıfırla; olay değişimlerinde odak bölgeye yumuşak uçuş.
-- **Canlı 3D İşaretçiler & Parçacıklar:** Hakimiyet puanına göre renk/yükseklik değiştiren 3D kale burçları ve sancaklar, sefer yayları, 5 döneme özel ışık ve parçacık efektleri (altın toz, kıvılcım, kar).
-- **Klavye Kısayolları:** `1`–`4` karar seçimi, `Enter` devam.
-- **Klasik Terminal Modu:** Orijinal renkli terminal deneyimini sevenler için `--cli` parametresi (veya `scripts/vatan-cli.bat`) her zaman aktiftir.
-
----
-
-## Özellikler
-
-- **Güvenli Girdi Sistemi (`InputHandler`):** Sayı dışı veya aralık dışı tuşlamalarda oyun çökmez, uyarı verip yeniden sorar.
-- **JSON Kaydet / Yükle (`SaveManager`):** `~/.vatan/saves/` altında `slot1`, `slot2`, `slot3`, `autosave` yuvaları; tüm statlar, bölgeler, rota ve karar geçmişiyle tam devam.
-- **Vekayiname (Karar Geçmişi):** Her turda alınan kararlar otomatik kaydedilir ve hem oyun içinde hem finalde özetlenir.
-- **Tekrarsız Rastgele Olaylar (`RastgeleOlaySecici`):** Ch3 ve Ch5 rastgele olayları üst üste aynı şekilde tekrarlanmaz.
-- **Kader Konsolu (`Osman`):** Hem 3D arayüzde **Osman** butonuyla hem `--cli` modunda `Osman` yazarak stat/bölge/soru atlama kontrolü.
-- **MP3 Müzik & Seslendirme:** `MuzikKutusu` + JLayer/MP3SPI/Tritonus; eski bölümlerin 315 ses dosyası + yeni bölümlerin **45 özgün duygusal Türkçe seslendirmesi** (toplam 360 ses dosyası) fat JAR içinde gömülüdür ve tek tıkla açılıp kapatılabilir.
-- **Kalıcı 3 Uzman Ajan (`AGENTS.md` + `.agents/`):** `vatan-denetci-ajan` (tarih/coğrafya/mantık/parametre denetimi), `vatan-senaryo-yazari-ajani` (Ch3/Ch5 stili & gerçek tarih senaryoları), `vatan-seslendirme-ajani` (karakter bazlı kast, duygusal prosodi ve mastering). Her CLI oturumunda otomatik aktiftir.
-
----
-
-## Yeni Bölüm Ekleme (JSON Senaryo Motoru)
-
-Yeni bir bölüm eklemek için Java sınıfı kopyalamaya gerek yoktur. `src/main/resources/scenarios/` altına aşağıdaki şemaya uyan bir JSON dosyası ekleyip `ScenarioRegistry`'ye kaydetmek yeterlidir:
-
-```json
-{
-  "id": "chX",
-  "chapterNumber": 6,
-  "title": "Chapter 6: Örnek Bölüm",
-  "themeId": "OTTOMAN_GOLDEN",
-  "initialRoute": "TARIHSEL",
-  "stats": [{ "id": "ordu", "label": "Ordu", "initial": 15, "min": 0, "max": 30, "inverted": false }],
-  "initialRegions": { "Istanbul": 20 },
-  "events": [{
-    "id": "ev_01",
-    "title": "Olay Başlığı",
-    "speaker": "Konuşmacı",
-    "focusRegion": "Istanbul",
-    "text": "Tarihî anlatım metni...",
-    "choices": [{
-      "text": "Seçenek metni",
-      "resultTitle": "Sonuç",
-      "resultText": "Sonuç açıklaması...",
-      "statChanges": { "ordu": 2 },
-      "regionChanges": { "Istanbul": 2 },
-      "setFlags": ["ornek_bayrak"]
-    }]
-  }],
-  "endings": [{ "id": "son_1", "title": "Bölüm Sonu", "rank": "Sıfat", "tone": "GOOD", "text": "..." }]
-}
+    UI --> BRIDGE
+    CLI --> BRIDGE
+    BRIDGE --> ENGINE
+    BRIDGE --> CLASSIC
+    UI --> MAP
+    MAP --> GEO
+    ENGINE --> GAMEPLAY
+    CLASSIC --> GAMEPLAY
+    ENGINE --> PERSIST
+    CLASSIC --> PERSIST
+    UI --> PERSIST
 ```
 
-`ScenarioLoader`, tüm zorunlu alanları, stat aralıklarını ve ending/stat/region referanslarını yükleme anında doğrular.
+---
+
+## Ölçülen Test ve Performans Sonuçları
+
+### JUnit 5 Doğrulama (`en_US` Locale Simülasyonu Dahil)
+- **Toplam:** `71 / 71` test **BAŞARILI** (`0` başarısız, `0` hata, `0` atlandı).
+- **Kapsam:** Tarih/coğrafya/mantık denetimi (`HistoricalGeoLogicAuditTest`), dijital ikiz DEM & WGS84 (`DigitalTwinGeoTest`), Türkçe `İ/ı` yerel ayar regresyonları (`WarMapLayoutTest` — `en_US`, `Locale.ROOT`, `tr-TR`), 5 bölümde tüm sonların/koşullu seçimlerin ulaşılabilirliği ve çıkmaz kontrolü (`StoryIntegrityTest`), karar akış şeması & `% Keşif` matematiği (`FlowchartModelTest`), Save/Load bütünlüğü (`SaveManagerTest`), arazi seyreltme (`TerrainMeshBuilderTest`), kaynak/MP3 bütünlüğü (`ResourceIntegrityTest`, 360 ses kaynağı).
+
+### 3D Harekat Odası Gerçek Ölçümleri (`--perf-probe`)
+**Ortam:** Windows 11 • JDK `21.0.11` • JavaFX `21.0.5` • **`com.sun.prism.d3d.D3DPipeline`** (donanım hızlandırmalı Direct3D).
+
+| Bölüm | Kalite | Köşe (Vertices) | Üçgen (Triangles) | FPS | Ort. Kare (ms) | p95 Kare (ms) | Arazi İnşa (ms) | JVM Heap (MB) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Ch1 | `LOW` *(soğuk JIT)* | 2.928 | 5.640 | 18,06 | 58,59 | 72,58 | 0,44 | 101,31 |
+| Ch1 | `MEDIUM` *(45 FPS sınırı)* | 6.461 | 12.600 | 34,34 | 29,27 | 32,86 | 0,08 *(önbellek)* | 111,90 |
+| Ch1 | `HIGH` | 25.200 | 49.762 | **62,77** | **16,11** | **16,81** | **0,07** *(önbellek)* | 114,91 |
+| Ch5 | `HIGH` | 17.600 | 34.662 | **62,44** | **16,33** | **16,90** | 40,95 *(ilk yükleme)* | 118,51 |
+
+- **Tepe İşletim Sistemi Bellek Kullanımı (Working Set RSS):** `703,23 MB` (JavaFX D3D sürücüsü, gömülü harita dokuları ve ses motoru dahil).
+- **Not:** `LOW` profili ilk 2,4 saniyelik soğuk JVM/JIT ısınma penceresinde ölçülmüştür; `MEDIUM` (45 FPS hedefi) 60 Hz VSync kuantizasyonu nedeniyle yaklaşık 34 FPS civarında seyretmiştir.
 
 ---
 
-## Kurulum, Derleme ve Çalıştırma
+## Kurulum, Derleme ve Windows Tek-EXE Paketleme
 
-**Gereksinim:** Java 21 LTS veya üzeri (projeye gömülü Maven Wrapper sayesinde ayrıca Maven kurmanız gerekmez).
+**Gereksinim:** Kaynaktan derlemek için JDK 21 LTS (gömülü Maven Wrapper sayesinde haricî Maven gerekmez). Tek-EXE paketi Java kurulumu **gerektirmez**.
 
-```bash
-# Tüm JUnit 5 testlerini çalıştır
-./mvnw clean test        # Windows: .\mvnw.cmd clean test
-
-# Tek komutla çalıştırılabilir çapraz platform fat JAR üret
-./mvnw clean package     # Windows: .\mvnw.cmd clean package
+```powershell
+# JUnit 5 testleri + çalıştırılabilir fat JAR
+.\mvnw.cmd -B clean test package
 
 # 3D Harekat Odası (varsayılan masaüstü modu)
-java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.7.0.jar
+java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-4.7.0.jar
 
 # Klasik renkli terminal modu
-java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.7.0.jar --cli
+java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-4.7.0.jar --cli
+
+# Kendi kendini doğrulayan Windows x64 tek dosya EXE + SHA-256 üretimi
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1
 ```
 
-Dağıtım paketleri (`vatan-<sürüm>.jar`, `vatan.bat`, `vatan-cli.bat`, `vatan.sh`, `Vatan-<sürüm>-windows-x64.zip` ve `SHA256SUMS.txt`) MediaFire yerine **GitHub Actions + GitHub Releases** üzerinden otomatik üretilir.
+### SHA-256 ve Kod İmzalama Bildirimi
+- `scripts/package-windows.ps1`, gömülü `jlink` Java 21 çalışma zamanı içeren **`VATAN-3D-Windows-x64.exe`** dosyasını üretir, tüm içeriği geçici bir klasöre çıkarıp her dosyanın SHA-256 özetini doğrular ve **`VATAN-3D-Windows-x64.exe.sha256`** dosyasını yazar.
+- **Kod imzası yoktur (unsigned):** Paket şu an EV/OV kod imzalama sertifikasıyla imzalanmadığı için Windows SmartScreen **"Bilinmeyen yayımcı"** uyarısı gösterebilir. Çalıştırmadan önce SHA-256 özetini doğrulayın.
+- **Kayıtlar:** Oyun kayıtları ve keşif profili kullanıcı dizininde `~/.vatan/` altında tutulur.
 
 ---
 
-## Orijinal AI Öncesi Sürüm (Anı Dalı)
+## Dokunulmaz Anı Dalları
 
-Hiç yapay zekâ kullanılmadan el emeğiyle yazılmış ve 5 yıldız almış orijinal **Beta V3.0** sürümü tek byte değiştirilmeden korunmuştur:
-
-- **Anı Dalı:** `orijinal-v3`
-- **Anı Etiketi:** `v3.0-orijinal`
-- **Korunan Eski Dal:** `master`
-
-Bu dallara ve etikete asla commit atılmaz veya değiştirilmez; tüm modern geliştirmeler `v4` hattında yürütülür.
+| Dal / Etiket | Commit | Durum |
+|---|---|---|
+| `orijinal-v3` | `b9b9fe5609671a2201d80b189338a0b78a78c91b` | Dokunulmaz AI öncesi orijinal **Beta V3.0** |
+| `v3.0-orijinal` | `b9b9fe5609671a2201d80b189338a0b78a78c91b` | Dokunulmaz anı etiketi |
+| `origin/master` | `e74def636773279a18eef31e0892c3fa15a5711f` | Dokunulmaz ilk sürüm geçmişi |
 
 ---
 
 ## Sürüm Geçmişi
-
-- **`v3.0-orijinal` (`orijinal-v3`)**: Orijinal el emeği **Beta V3.0** (Ch3 & Ch5 oynanabilir).
-- **`v4.0`**: Standart Maven yapısı + `./mvnw`, güvenli `InputHandler`, `GameUI` köprüsü, `music3Komunist.mp3` düzeltmesi, 82 olay sınıfı refactoring, genişletilmiş `BitisEkrani`, JUnit 5 test paketi.
-- **`v4.1`**: Jackson JSON Kaydet/Yükle (`SaveManager`), Ana/Oyun İçi Menü, Vekayiname karar geçmişi ve tekrarsız `RastgeleOlaySecici`.
-- **`v4.2`**: Veri odaklı JSON `ScenarioEngine` + **Chapter 1 (Şehzade Mustafa)**, **Chapter 2 (II. Abdülhamid)** ve **Chapter 4 (Kazım Karabekir)** — 5/5 bölüm aktif.
-- **`v4.3`**: JavaFX 21 donanım hızlandırmalı **3D Harekat Odası**, 3D kabartma harita, etkileşimli kamera, 5 dönem teması, canlı 3D işaretçiler ve `--cli` uyumluluğu.
-- **`v4.4`**: GitHub Actions CI/Release workflow'ları (JAR + Windows portable `jpackage`), başlatıcı betikler ve güncel dokümantasyon.
-- **`v4.5`**: **Gerçek Uydu DEM (NASA SRTM/GEBCO) + Natural Earth 1:50m** dijital ikiz 3D haritaları, WGS84 `HistoricalGazetteer`, döneme özel 5 kartografya dokusu, kubbeli başkent sarayları & donanma silüetleri, `HeraldryCanvas` hanedan armaları, **Tarihî Arşiv (Codex)** ve saf PCM `UiSoundEffects`.
-- **`v4.6`**: Natural Earth **1:10m gerçek nehirler** + kaligrafik kartografya etiketleri, mat 3D kabartma ışıklandırması, **15'er olaylık genişletilmiş Ch1/Ch2/Ch4** (toplam **127 olay**), **Divan / Kurmay İstişaresi**, **3D Harita Stratejik Harekât Emirleri** (`Emir Puanı` & kale tahkimatı), **Serbest 3D Tarihî Atlas**, **25 soruluk Tarihî Bilgi Sınavı**, **12 Nişan & Madalya**, canlı telgraf şeridi ve **Gerçek Tarihte Ne Oldu vs Senin Tarihin** final karşılaştırması.
+- **`v3.0-orijinal`**: Orijinal el emeği Beta V3.0 (Ch3 & Ch5).
+- **`v4.0`–`v4.5`**: Maven + JUnit 5, JSON Save/Load, 5/5 oynanabilir bölüm (`ScenarioEngine`), JavaFX 21 3D Harekat Odası, NASA SRTM/GEBCO & Natural Earth 1:50m/1:10m dijital ikiz haritaları.
+- **`v4.6`**: 3 kalıcı uzman ajan (`AGENTS.md` + `.agents/`), 45 duygusal Türkçe seslendirme, Payitaht/Sancak/Karargâh 3D ayrımı ve tam Ch3/Ch5 parametre paritesi.
+- **`v4.7`**: Karar Akış Şeması + `% Keşif`, `ReadingPane`, locale-bağımsız Türkçe normalizasyon (`en_US` Linux CI düzeltmesi), `StoryIntegrityTest` (71/71 test), `GraphicsQuality` (Düşük/Orta/Yüksek), önbellekleme, ses klip sızıntısı önlemi, Windows+Linux CI matrisi, SHA-256 doğrulamalı tek-EXE paketleyici ve çift dilli portföy dokümantasyonu.
 
 ---
 
-*İyi Oyunlar!*
+*Tarihe ve emeğe saygıyla.*

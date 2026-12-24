@@ -3,6 +3,9 @@ package com.vatan.ui.model;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -21,7 +24,13 @@ public final class DigitalTwinTerrainLoader {
     public static final double HAKKARI_MIN_LAT = 36.75;
     public static final double HAKKARI_MAX_LAT = 38.05;
 
+    private static final Map<WarMapLayout.MapProfile, TerrainGrid> CACHE = new ConcurrentHashMap<>();
+
     private DigitalTwinTerrainLoader() {
+    }
+
+    public static void clearCache() {
+        CACHE.clear();
     }
 
     public static String demResourceFor(WarMapLayout.MapProfile profile) {
@@ -34,7 +43,7 @@ public final class DigitalTwinTerrainLoader {
         if (chapterId == null) {
             return "/geo/ottoman_ch1_1553.png";
         }
-        return switch (chapterId.toLowerCase()) {
+        return switch (chapterId.toLowerCase(Locale.ROOT)) {
             case "ch1" -> "/geo/ottoman_ch1_1553.png";
             case "ch2" -> "/geo/ottoman_ch2_1878.png";
             case "ch3" -> "/geo/ottoman_ch3_1914.png";
@@ -45,6 +54,10 @@ public final class DigitalTwinTerrainLoader {
     }
 
     public static TerrainGrid load(WarMapLayout.MapProfile profile) {
+        TerrainGrid cached = CACHE.get(profile);
+        if (cached != null) {
+            return cached;
+        }
         String resource = demResourceFor(profile);
         try (InputStream raw = DigitalTwinTerrainLoader.class.getResourceAsStream(resource)) {
             if (raw == null) {
@@ -90,7 +103,9 @@ public final class DigitalTwinTerrainLoader {
                         }
                     }
                 }
-                return new TerrainGrid(profile, cols, rows, heights, land, elevMeters, minLon, maxLon, minLat, maxLat);
+                TerrainGrid grid = new TerrainGrid(profile, cols, rows, heights, land, elevMeters, minLon, maxLon, minLat, maxLat);
+                CACHE.put(profile, grid);
+                return grid;
             }
         } catch (IOException e) {
             System.err.println("DEM yüklenemedi (" + resource + "): " + e.getMessage());

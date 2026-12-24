@@ -112,7 +112,7 @@ public class DecisionFlowchartView extends BorderPane {
     public void closeChart() { onClose.run(); }
 
     public void loadChapter(String chapterId, Map<String, Set<String>> activeRunNodes) {
-        this.activeChapterId = chapterId == null ? "ch1" : chapterId.toLowerCase();
+        this.activeChapterId = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
         this.runNodesByChapter = activeRunNodes == null ? Map.of() : activeRunNodes;
         Set<String> runSet = this.runNodesByChapter.getOrDefault(this.activeChapterId, Set.of());
         Set<String> discNodes = profileManager.discoveredNodesFor(this.activeChapterId);

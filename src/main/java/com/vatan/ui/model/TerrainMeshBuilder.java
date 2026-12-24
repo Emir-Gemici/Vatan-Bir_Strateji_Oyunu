@@ -17,6 +17,61 @@ public final class TerrainMeshBuilder {
         return buildHeightmap(profile, 72, 48);
     }
 
+    /**
+     * Düşük/orta grafik kalitesi için DEM ızgarasını sınır noktalarını koruyarak seyreltir.
+     */
+    public static TerrainGrid downsample(TerrainGrid grid, int stride) {
+        if (grid == null || stride <= 1) {
+            return grid;
+        }
+        int srcRows = grid.getRows();
+        int srcCols = grid.getCols();
+        int[] rowIdx = buildSampleIndices(srcRows, stride);
+        int[] colIdx = buildSampleIndices(srcCols, stride);
+        int newRows = rowIdx.length;
+        int newCols = colIdx.length;
+
+        double[][] heights = new double[newRows][newCols];
+        boolean[][] land = new boolean[newRows][newCols];
+        double[][] elev = grid.isRealDem() ? new double[newRows][newCols] : null;
+        for (int r = 0; r < newRows; r++) {
+            int sr = rowIdx[r];
+            for (int c = 0; c < newCols; c++) {
+                int sc = colIdx[c];
+                heights[r][c] = grid.getHeight(sr, sc);
+                land[r][c] = grid.isLand(sr, sc);
+                if (elev != null) {
+                    elev[r][c] = grid.getElevationMeters(sr, sc);
+                }
+            }
+        }
+        if (elev != null) {
+            double minLon = grid.getProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
+                    ? DigitalTwinTerrainLoader.HAKKARI_MIN_LON : DigitalTwinTerrainLoader.OTTOMAN_MIN_LON;
+            double maxLon = grid.getProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
+                    ? DigitalTwinTerrainLoader.HAKKARI_MAX_LON : DigitalTwinTerrainLoader.OTTOMAN_MAX_LON;
+            double minLat = grid.getProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
+                    ? DigitalTwinTerrainLoader.HAKKARI_MIN_LAT : DigitalTwinTerrainLoader.OTTOMAN_MIN_LAT;
+            double maxLat = grid.getProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
+                    ? DigitalTwinTerrainLoader.HAKKARI_MAX_LAT : DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT;
+            return new TerrainGrid(grid.getProfile(), newCols, newRows, heights, land, elev, minLon, maxLon, minLat, maxLat);
+        }
+        return new TerrainGrid(grid.getProfile(), newCols, newRows, heights, land);
+    }
+
+    private static int[] buildSampleIndices(int length, int stride) {
+        int count = (length - 1) / stride + 1;
+        boolean needLast = ((count - 1) * stride) < (length - 1);
+        int[] out = new int[count + (needLast ? 1 : 0)];
+        for (int i = 0; i < count; i++) {
+            out[i] = i * stride;
+        }
+        if (needLast) {
+            out[out.length - 1] = length - 1;
+        }
+        return out;
+    }
+
     public static TerrainGrid buildHeightmap(WarMapLayout.MapProfile profile, int cols, int rows) {
         if (cols < 8 || rows < 8) {
             throw new IllegalArgumentException("Terrain ızgara boyutu en az 8x8 olmalıdır.");

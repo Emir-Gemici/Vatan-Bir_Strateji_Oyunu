@@ -83,7 +83,7 @@ public final class FlowchartModel {
                                        Set<String> discoveredNodes,
                                        Set<String> discoveredEndings,
                                        Set<String> activeRunNodes) {
-        String cid = chapterId == null ? "ch1" : chapterId.toLowerCase();
+        String cid = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
         Set<String> discN = discoveredNodes == null ? Set.of() : discoveredNodes;
         Set<String> discE = discoveredEndings == null ? Set.of() : discoveredEndings;
         Set<String> runN = activeRunNodes == null ? Set.of() : activeRunNodes;

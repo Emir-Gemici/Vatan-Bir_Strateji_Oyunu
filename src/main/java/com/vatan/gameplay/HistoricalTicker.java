@@ -1,5 +1,7 @@
 package com.vatan.gameplay;
 
+import java.util.Locale;
+
 import com.vatan.ui.model.HudSnapshot;
 
 /**
@@ -11,7 +13,7 @@ public final class HistoricalTicker {
 
     public static String sourceName(String chapterId) {
         if (chapterId == null) return "DİVAN BÜLTENİ";
-        return switch (chapterId.toLowerCase()) {
+        return switch (chapterId.toLowerCase(Locale.ROOT)) {
             case "ch1" -> "DİVAN ÇAVUŞU";
             case "ch2" -> "TAKVİM-İ VEKAYİ";
             case "ch3" -> "HARBİYE TELGRAFI";

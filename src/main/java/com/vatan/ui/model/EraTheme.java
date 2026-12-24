@@ -1,5 +1,7 @@
 package com.vatan.ui.model;
 
+import java.util.Locale;
+
 public enum EraTheme {
     OTTOMAN_GOLDEN(
             "OTTOMAN_GOLDEN",
@@ -133,7 +135,7 @@ public enum EraTheme {
         if (chapterId == null) {
             return OTTOMAN_GOLDEN;
         }
-        return switch (chapterId.toLowerCase()) {
+        return switch (chapterId.toLowerCase(Locale.ROOT)) {
             case "ch1" -> OTTOMAN_GOLDEN;
             case "ch2" -> YILDIZ_PALACE;
             case "ch3" -> ENVER_WAR;

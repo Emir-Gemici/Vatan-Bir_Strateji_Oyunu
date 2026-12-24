@@ -9,6 +9,7 @@ import com.vatan.ui.model.WarMapLayout;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -112,7 +113,7 @@ public class ScenarioLoader {
             for (ScenarioChoice ch : ev.getChoices()) {
                 requireNonBlank(ch.getText(), "choice.text in " + ev.getId());
                 if (ch.getPosture() != null && !ch.getPosture().isBlank()
-                        && !VALID_POSTURES.contains(ch.getPosture().toUpperCase())) {
+                        && !VALID_POSTURES.contains(ch.getPosture().toUpperCase(Locale.ROOT))) {
                     throw new IllegalArgumentException("Geçersiz posture '" + ch.getPosture() + "' (event: " + ev.getId() + ")");
                 }
                 validateCondition(ch.getCondition(), statIds, "choice:" + ev.getId());

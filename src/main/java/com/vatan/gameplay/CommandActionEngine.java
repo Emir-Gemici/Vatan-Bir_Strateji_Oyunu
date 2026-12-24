@@ -6,6 +6,7 @@ import com.vatan.engine.ScenarioDefinition;
 import com.vatan.engine.ScenarioState;
 import com.vatan.engine.StatDefinition;
 
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -62,7 +63,7 @@ public final class CommandActionEngine {
                 int totalDelta = 0;
                 int matched = 0;
                 for (StatDefinition s : def.getStats()) {
-                    String id = s.getId().toLowerCase();
+                    String id = s.getId().toLowerCase(Locale.ROOT);
                     if (id.contains("ordu") || id.contains("kolordu") || id.contains("yeniceri") || id.contains("ikmal")) {
                         totalDelta += Math.abs(state.statDegistir(s, 2, true));
                         matched++;
@@ -79,7 +80,7 @@ public final class CommandActionEngine {
             case COUNTER_INTELLIGENCE -> {
                 int totalDelta = 0;
                 for (StatDefinition s : def.getStats()) {
-                    String id = s.getId().toLowerCase();
+                    String id = s.getId().toLowerCase(Locale.ROOT);
                     if (s.isInverted()) {
                         totalDelta += Math.abs(state.statDegistir(s, -2, true));
                     } else if (id.contains("istihbarat") || id.contains("saray") || id.contains("diplomasi") || id.contains("hafiye")) {
@@ -95,7 +96,7 @@ public final class CommandActionEngine {
                 int totalDelta = 0;
                 int matched = 0;
                 for (StatDefinition s : def.getStats()) {
-                    String id = s.getId().toLowerCase();
+                    String id = s.getId().toLowerCase(Locale.ROOT);
                     if (id.contains("halk") || id.contains("moral") || id.contains("yetim")) {
                         totalDelta += Math.abs(state.statDegistir(s, 2, true));
                         matched++;

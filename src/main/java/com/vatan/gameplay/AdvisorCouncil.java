@@ -4,6 +4,7 @@ import com.vatan.ui.model.HudSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 5 dönem için 3'er gerçek tarihî danışmandan oluşan, dönem anakronizmi korumalı Divan / Kurmay İstişare motoru.
@@ -24,7 +25,7 @@ public final class AdvisorCouncil {
     }
 
     public static List<AdvisorOpinion> consult(HudSnapshot snapshot, String eventTitle, String[] choices, List<String> postures) {
-        String chapterId = (snapshot == null || snapshot.chapterId() == null) ? "ch1" : snapshot.chapterId().toLowerCase();
+        String chapterId = (snapshot == null || snapshot.chapterId() == null) ? "ch1" : snapshot.chapterId().toLowerCase(Locale.ROOT);
         int turn = snapshot == null ? 1 : snapshot.turn();
         List<AdvisorDef> defs = advisorsFor(chapterId, turn);
         double crisis = snapshot == null ? 0.25 : snapshot.crisisLevel();
@@ -51,7 +52,7 @@ public final class AdvisorCouncil {
     private static int pickContextualChoice(String lens, List<String> postures, int choiceCount, int fallbackIdx) {
         if (postures != null && !postures.isEmpty()) {
             for (int i = 0; i < Math.min(choiceCount, postures.size()); i++) {
-                String p = postures.get(i) == null ? "" : postures.get(i).toUpperCase();
+                String p = postures.get(i) == null ? "" : postures.get(i).toUpperCase(Locale.ROOT);
                 if ("MILITARY".equals(lens) && p.contains("ASKERI")) return i + 1;
                 if ("DIPLOMACY".equals(lens) && (p.contains("DIPLOMASI") || p.contains("EKONOMI"))) return i + 1;
                 if ("INTELLIGENCE".equals(lens) && p.contains("ISTIHBARAT")) return i + 1;

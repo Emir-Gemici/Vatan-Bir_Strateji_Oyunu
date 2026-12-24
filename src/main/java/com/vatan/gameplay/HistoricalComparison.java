@@ -1,5 +1,7 @@
 package com.vatan.gameplay;
 
+import java.util.Locale;
+
 /**
  * "Gerçek Tarihte Ne Oldu?" vs "Senin Yazdığın Tarih" karşılaştırma yardımcısı.
  */
@@ -14,7 +16,7 @@ public final class HistoricalComparison {
         if (chapterId == null) {
             return "Türk tarihinin kritik bir dönüm noktasında alınan kararlar bugünkü coğrafyamızı şekillendirdi.";
         }
-        return switch (chapterId.toLowerCase()) {
+        return switch (chapterId.toLowerCase(Locale.ROOT)) {
             case "ch1" -> "Gerçek Tarihte (1553): Şehzade Mustafa, 6 Ekim 1553'te Konya Ereğlisi yakınlarındaki Aköyük Ovası'nda Otağ-ı Hümayun'da hayatını kaybetti ve Bursa Muradiye Külliyesi'ne defnedildi. Taşlıcalı Yahya Bey'in mersiyesi tüm imparatorluğu sarstı.";
             case "ch2" -> "Gerçek Tarihte (1876–1909): Sultan II. Abdülhamid 1908'e dek 32 yıl (toplam ~33 yıllık saltanatında) denge siyaseti izleyerek imparatorluğu büyük bir dünya savaşından uzak tuttu; Hicaz Demiryolu, eğitim ve telgraf ağlarını kurdu. 23 Temmuz 1908'de Kanun-ı Esasi yeniden ilan edildi.";
             case "ch3" -> "Gerçek Tarihte (1912–1922): Balkan Harbi ve I. Dünya Savaşı sonrası yurttan ayrılan Enver Paşa, Orta Asya'da Basmacı hareketine katıldı ve 4 Ağustos 1922'de Tacikistan'daki Çegan Tepesi'nde şehit düştü.";

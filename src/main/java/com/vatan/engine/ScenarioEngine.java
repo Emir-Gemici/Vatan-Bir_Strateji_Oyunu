@@ -34,7 +34,7 @@ public class ScenarioEngine implements RenkliYazici {
 
         try {
             if (startIndex == 0 && def.getIntroText() != null && !def.getIntroText().isBlank()) {
-                fenerYaz("\n=== " + def.getTitle().toUpperCase() + " ===");
+                fenerYaz("\n=== " + def.getTitle().toUpperCase(java.util.Locale.forLanguageTag("tr-TR")) + " ===");
                 if (def.getSubtitle() != null && !def.getSubtitle().isBlank()) {
                     sariYaz(def.getSubtitle());
                 }

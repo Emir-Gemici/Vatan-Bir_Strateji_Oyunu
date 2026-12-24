@@ -3,6 +3,8 @@ package com.vatan.profile;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.vatan.gameplay.FlowchartModel;
+import com.vatan.ui.model.GraphicsQuality;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -10,6 +12,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 public class ProfileManager {
     private final Path profilePath;
@@ -67,7 +71,7 @@ public class ProfileManager {
         PlayerProfile p = load();
         List<Achievement> newly = new ArrayList<>();
         if (chapterId != null) {
-            String cid = chapterId.toLowerCase();
+            String cid = chapterId.toLowerCase(Locale.ROOT);
             Achievement chAch = switch (cid) {
                 case "ch1" -> Achievement.CH1_COMPLETE;
                 case "ch2" -> Achievement.CH2_COMPLETE;
@@ -129,7 +133,7 @@ public class ProfileManager {
         if (chapterId == null || nodeId == null || nodeId.isBlank()) return;
         PlayerProfile p = load();
         p.getDiscoveredNodes()
-                .computeIfAbsent(chapterId.toLowerCase(), k -> new java.util.LinkedHashSet<>())
+                .computeIfAbsent(chapterId.toLowerCase(Locale.ROOT), k -> new java.util.LinkedHashSet<>())
                 .add(nodeId);
         save(p);
     }
@@ -142,24 +146,40 @@ public class ProfileManager {
         if (chapterId == null || endingId == null || endingId.isBlank()) return;
         PlayerProfile p = load();
         p.getDiscoveredEndings()
-                .computeIfAbsent(chapterId.toLowerCase(), k -> new java.util.LinkedHashSet<>())
+                .computeIfAbsent(chapterId.toLowerCase(Locale.ROOT), k -> new java.util.LinkedHashSet<>())
                 .add(endingId);
         save(p);
     }
 
-    public java.util.Set<String> discoveredNodesFor(String chapterId) {
-        if (chapterId == null) return java.util.Set.of();
-        return load().getDiscoveredNodes().getOrDefault(chapterId.toLowerCase(), java.util.Set.of());
+    public Set<String> discoveredNodesFor(String chapterId) {
+        if (chapterId == null) return Set.of();
+        return load().getDiscoveredNodes().getOrDefault(chapterId.toLowerCase(Locale.ROOT), Set.of());
     }
 
-    public java.util.Set<String> discoveredEndingsFor(String chapterId) {
-        if (chapterId == null) return java.util.Set.of();
-        return load().getDiscoveredEndings().getOrDefault(chapterId.toLowerCase(), java.util.Set.of());
+    public Set<String> discoveredEndingsFor(String chapterId) {
+        if (chapterId == null) return Set.of();
+        return load().getDiscoveredEndings().getOrDefault(chapterId.toLowerCase(Locale.ROOT), Set.of());
     }
 
     public int discoveryPercent(String chapterId, int totalNodes) {
+        if (chapterId != null) {
+            String cid = chapterId.toLowerCase(Locale.ROOT);
+            if (cid.equals("ch1") || cid.equals("ch2") || cid.equals("ch3") || cid.equals("ch4") || cid.equals("ch5")) {
+                return FlowchartModel.build(cid, discoveredNodesFor(cid), discoveredEndingsFor(cid), Set.of()).completionPercent();
+            }
+        }
         if (totalNodes <= 0) return 0;
         int found = discoveredNodesFor(chapterId).size() + discoveredEndingsFor(chapterId).size();
         return Math.min(100, (int) Math.round((100.0 * found) / totalNodes));
+    }
+
+    public GraphicsQuality getGraphicsQuality() {
+        return GraphicsQuality.fromString(load().getGraphicsQuality());
+    }
+
+    public void setGraphicsQuality(GraphicsQuality quality) {
+        PlayerProfile p = load();
+        p.setGraphicsQuality((quality == null ? GraphicsQuality.HIGH : quality).name());
+        save(p);
     }
 }

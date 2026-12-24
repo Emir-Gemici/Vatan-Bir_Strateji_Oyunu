@@ -44,6 +44,7 @@ public class TerrainGrid {
     public int getCols() { return cols; }
     public int getRows() { return rows; }
     public double getHeight(int r, int c) { return heights[r][c]; }
+    public double getElevationMeters(int r, int c) { return elevationMeters[r][c]; }
     public boolean isLand(int r, int c) { return land[r][c]; }
     public double getMinLon() { return minLon; }
     public double getMaxLon() { return maxLon; }

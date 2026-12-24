@@ -28,4 +28,10 @@ Get-ChildItem "$dest\VATAN" -File -Recurse | ForEach-Object {
     $copy = "$dest\check" + $_.FullName.Substring("$dest\VATAN".Length)
     if ((Get-FileHash -LiteralPath $_.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw "Mismatch: $copy" }
 }
+$sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
+$shaFile = "$exe.sha256"
+"$sha  VATAN-3D-Windows-x64.exe" | Set-Content -Encoding UTF8 -LiteralPath $shaFile
+Write-Output "EXE_PATH=$exe"
+Write-Output "SHA256=$sha"
+Write-Output "SHA256_FILE=$shaFile"
 Get-FileHash $exe | Format-List

@@ -54,7 +54,7 @@ class ResourceIntegrityTest {
         assertTrue(Files.isDirectory(resRoot));
 
         try (Stream<Path> walk = Files.walk(resRoot)) {
-            long pyCount = walk.filter(p -> p.toString().toLowerCase().endsWith(".py")).count();
+            long pyCount = walk.filter(p -> p.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".py")).count();
             assertEquals(0, pyCount, "resources altında .py dosyası bulunmamalı");
         }
     }

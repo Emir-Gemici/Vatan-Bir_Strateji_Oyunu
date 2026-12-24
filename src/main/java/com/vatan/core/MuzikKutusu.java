@@ -53,6 +53,16 @@ public class MuzikKutusu {
         oynat(dosyaAdi, desibel);
     }
 
+    /** JavaFX ana iş parçacığını MP3 çözme ile bloke etmeden arka planda çalar. */
+    public void oynatOpsiyonelAsync(String dosyaAdi, float desibel) {
+        if (!sesEtkin || !kaynakVarMi(dosyaAdi)) {
+            return;
+        }
+        Thread t = new Thread(() -> oynatOpsiyonel(dosyaAdi, desibel), "vatan-audio-loader");
+        t.setDaemon(true);
+        t.start();
+    }
+
     public void oynatTekSefer(String dosyaAdi) {
         oynatTekSefer(dosyaAdi, 0.0f);
     }
@@ -149,6 +159,22 @@ public class MuzikKutusu {
                     gainControl.setValue(clamped);
                 }
 
+                if (!loop) {
+                    newClip.addLineListener(ev -> {
+                        if (ev.getType() == LineEvent.Type.STOP) {
+                            synchronized (acikKlipler) {
+                                acikKlipler.remove(newClip);
+                                if (clip == newClip) {
+                                    clip = null;
+                                }
+                            }
+                            try {
+                                newClip.close();
+                            } catch (Exception ignored) {
+                            }
+                        }
+                    });
+                }
                 newClip.start();
                 if (loop) {
                     newClip.loop(Clip.LOOP_CONTINUOUSLY);

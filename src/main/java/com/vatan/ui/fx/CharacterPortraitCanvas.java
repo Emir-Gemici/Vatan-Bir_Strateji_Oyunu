@@ -1,6 +1,7 @@
 package com.vatan.ui.fx;
 
 import com.vatan.ui.model.EraTheme;
+import com.vatan.ui.model.WarMapLayout;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -27,7 +28,7 @@ public class CharacterPortraitCanvas extends Canvas {
         GraphicsContext g = getGraphicsContext2D();
         g.clearRect(0, 0, w, h);
 
-        String sp = (speaker == null ? "" : speaker).toLowerCase();
+        String sp = WarMapLayout.normalize(speaker);
         Color ringColor = tension >= 0.65 ? Color.web("#f87171")
                 : (tension >= 0.40 ? Color.web("#f5d787") : Color.web(theme.getHighlightHex()));
 
@@ -51,30 +52,30 @@ public class CharacterPortraitCanvas extends Canvas {
         g.setFill(Color.web("#d8c2a1", 0.90));
         g.fillOval(cx - r * 0.24, cy - r * 0.26, r * 0.48, r * 0.52);
 
-        if (sp.contains("öğretmen") || sp.contains("ogretmen")) {
+        if (sp.contains("ogretmen")) {
             // Yetimhane Başöğretmeni: zarif başörtüsü & kitap
             g.setFill(Color.web("#90c8e8", 0.85));
             g.fillArc(cx - r * 0.34, cy - r * 0.38, r * 0.68, r * 0.64, 0, 180, javafx.scene.shape.ArcType.CHORD);
             g.setFill(Color.web("#f6dc93"));
             g.fillRect(cx - r * 0.24, cy + r * 0.36, r * 0.48, r * 0.20);
-        } else if (sp.contains("lala") || sp.contains("kadı") || sp.contains("kadi") || sp.contains("yahya") || sp.contains("nedim") || sp.contains("mimar")) {
+        } else if (sp.contains("lala") || sp.contains("kadi") || sp.contains("yahya") || sp.contains("nedim") || sp.contains("mimar")) {
             // Osmanlı kavuk / sarık
             g.setFill(Color.web("#f2ead7"));
             g.fillOval(cx - r * 0.33, cy - r * 0.48, r * 0.66, r * 0.36);
             g.setFill(Color.web("#c83e37"));
             g.fillOval(cx - r * 0.12, cy - r * 0.54, r * 0.24, r * 0.16);
-        } else if (sp.contains("yeniçeri") || sp.contains("çorbacı") || sp.contains("corbaci") || sp.contains("sipahi") || sp.contains("levent")) {
+        } else if (sp.contains("yeniceri") || sp.contains("corbaci") || sp.contains("sipahi") || sp.contains("levent")) {
             // Yeniçeri börkü / askerî başlık
             g.setFill(Color.web("#efe6d2"));
             g.fillRect(cx - r * 0.20, cy - r * 0.58, r * 0.40, r * 0.36);
             g.setFill(Color.web("#d4a843"));
             g.fillRect(cx - r * 0.24, cy - r * 0.26, r * 0.48, r * 0.08);
-        } else if (sp.contains("rawlinson") || sp.contains("ingiliz") || sp.contains("elçi") || sp.contains("tercüman")) {
+        } else if (sp.contains("rawlinson") || sp.contains("ingiliz") || sp.contains("elci") || sp.contains("tercuman")) {
             // Diplomat / İngiliz subay şapkası
             g.setFill(Color.web("#5b6254"));
             g.fillRect(cx - r * 0.34, cy - r * 0.30, r * 0.68, r * 0.09);
             g.fillRect(cx - r * 0.24, cy - r * 0.46, r * 0.48, r * 0.18);
-        } else if (sp.contains("hafiye") || sp.contains("kâtib") || sp.contains("katib") || sp.contains("ulak") || sp.contains("istihbarat")) {
+        } else if (sp.contains("hafiye") || sp.contains("katib") || sp.contains("ulak") || sp.contains("istihbarat")) {
             // Gizli haberleşme / gölgeli fes & pelerin
             g.setFill(Color.web("#7a1f1d"));
             g.fillPolygon(new double[]{cx - r * 0.22, cx + r * 0.22, cx + r * 0.17, cx - r * 0.17},
@@ -82,7 +83,7 @@ public class CharacterPortraitCanvas extends Canvas {
             g.setStroke(Color.web("#8ecae6", 0.78));
             g.setLineWidth(1.3);
             g.strokeLine(cx - r * 0.32, cy + r * 0.30, cx + r * 0.32, cy + r * 0.30);
-        } else if (sp.contains("paşa") || sp.contains("pasa") || sp.contains("albay") || sp.contains("yüzbaşı") || sp.contains("komutan") || sp.contains("nazır") || sp.contains("sadrazam")) {
+        } else if (sp.contains("pasa") || sp.contains("albay") || sp.contains("yuzbasi") || sp.contains("komutan") || sp.contains("nazir") || sp.contains("sadrazam")) {
             // Kalpak / Fes + altın omuz sırması
             if ("ch4".equalsIgnoreCase(chapterId) || "ch5".equalsIgnoreCase(chapterId)) {
                 g.setFill(Color.web("#3a342e"));

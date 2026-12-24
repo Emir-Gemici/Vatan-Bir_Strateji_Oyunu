@@ -64,34 +64,27 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Build fat JAR
-        run: .\mvnw.cmd -B clean package -DskipTests
-
-      - name: Package portable Windows app with jpackage
+      - name: Build & verify self-contained Windows x64 EXE
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force jpackage-in | Out-Null
-          Copy-Item target\vatan-*.jar jpackage-in\vatan.jar
-          $appVersion = "${{ needs.build-jar.outputs.version }}".TrimStart('v')
-          if ($appVersion -notmatch '^\d+\.\d+\.\d+$') { $appVersion = "$appVersion.0" }
-          jpackage `
-            --type app-image `
-            --name Vatan `
-            --input jpackage-in `
-            --main-jar vatan.jar `
-            --main-class com.vatan.main.Vatan `
-            --app-version $appVersion `
-            --java-options "-Dfile.encoding=UTF-8" `
-            --java-options "-Djansi.mode=force" `
-            --java-options "--enable-native-access=ALL-UNNAMED" `
-            --dest jpackage-out
-          Compress-Archive -Path jpackage-out\Vatan\* -DestinationPath "Vatan-${{ needs.build-jar.outputs.version }}-windows-x64.zip" -Force
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1
+          $exe = Get-ChildItem -Path target\windows-* -Filter "VATAN-3D-Windows-x64.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "VATAN-3D-Windows-x64.exe not produced" }
+          New-Item -ItemType Directory -Force release-win | Out-Null
+          Copy-Item -LiteralPath $exe.FullName -Destination "release-win\VATAN-3D-Windows-x64.exe"
+          $shaFile = "$($exe.FullName).sha256"
+          if (Test-Path -LiteralPath $shaFile) {
+            Copy-Item -LiteralPath $shaFile -Destination "release-win\VATAN-3D-Windows-x64.exe.sha256"
+          } else {
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "release-win\VATAN-3D-Windows-x64.exe").Hash.ToLowerInvariant()
+            "$hash  VATAN-3D-Windows-x64.exe" | Set-Content -Encoding UTF8 -Path "release-win\VATAN-3D-Windows-x64.exe.sha256"
+          }
 
       - name: Upload Windows package
         uses: actions/upload-artifact@v4
         with:
           name: release-windows
-          path: Vatan-*-windows-x64.zip
+          path: release-win/*
 
   publish-release:
     runs-on: ubuntu-latest
@@ -110,8 +103,16 @@ jobs:
           name: release-windows
           path: release-assets
 
+      - name: Combine SHA-256 checksums
+        run: |
+          (cd release-assets && rm -f SHA256SUMS.txt *.sha256 && sha256sum * > SHA256SUMS.txt)
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          body: |
+            ### Windows x64 Single EXE Notice
+            `VATAN-3D-Windows-x64.exe` is self-contained (bundles a Java 21 runtime via `jlink` + `jpackage`) and verified by extraction hash checks.
+            **Code Signing Notice:** This executable is **unsigned (kod imzasız)**; Windows SmartScreen may show an "Unknown publisher" prompt. Verify integrity with `SHA256SUMS.txt` before running.
           files: release-assets/*

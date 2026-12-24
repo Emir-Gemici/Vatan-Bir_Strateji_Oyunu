@@ -455,3 +455,9 @@
     -fx-border-color: #ffe39d;
     -fx-background-color: #493720;
 }
+
+.transparent-scroll, .transparent-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}

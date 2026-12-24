@@ -40,4 +40,20 @@ class TerrainMeshBuilderTest {
         assertEquals(20 * 16 * 2, mesh.getTexCoords().size());
         assertEquals((20 - 1) * (16 - 1) * 2 * 6, mesh.getFaces().size());
     }
+
+    @Test
+    void downsampleSinirlariKorurVeUcgenSayisiniAzaltir() {
+        TerrainGrid base = TerrainMeshBuilder.buildHeightmap(WarMapLayout.MapProfile.OTTOMAN_GRAND, 72, 48);
+        assertSame(base, TerrainMeshBuilder.downsample(base, 1));
+
+        TerrainGrid med = TerrainMeshBuilder.downsample(base, 2);
+        TerrainGrid low = TerrainMeshBuilder.downsample(base, 3);
+        assertTrue(med.getCols() < base.getCols() && med.getRows() < base.getRows());
+        assertTrue(low.getCols() < med.getCols() && low.getRows() < med.getRows());
+
+        // Sınır köşe yükseklikleri birebir korunmalı
+        assertEquals(base.getHeight(0, 0), med.getHeight(0, 0));
+        assertEquals(base.getHeight(47, 71), med.getHeight(med.getRows() - 1, med.getCols() - 1));
+        assertEquals(base.getHeight(47, 71), low.getHeight(low.getRows() - 1, low.getCols() - 1));
+    }
 }

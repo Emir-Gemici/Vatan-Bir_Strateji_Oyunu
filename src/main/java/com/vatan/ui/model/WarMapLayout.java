@@ -1,7 +1,9 @@
 package com.vatan.ui.model;
 
+import java.text.Normalizer;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -88,7 +90,7 @@ public final class WarMapLayout {
 
     public static String primaryHqFor(String chapterId) {
         if (chapterId == null) return "Istanbul";
-        return switch (chapterId.toLowerCase()) {
+        return switch (chapterId.toLowerCase(Locale.ROOT)) {
             case "ch1" -> "Amasya";
             case "ch2", "ch3" -> "Istanbul";
             case "ch4" -> "Erzurum";
@@ -101,7 +103,7 @@ public final class WarMapLayout {
         if (chapterId == null || regionKey == null) {
             return false;
         }
-        String ch = chapterId.toLowerCase();
+        String ch = chapterId.toLowerCase(Locale.ROOT);
         String reg = normalize(regionKey);
         return switch (ch) {
             case "ch1" -> "amasya".equals(reg);
@@ -113,14 +115,18 @@ public final class WarMapLayout {
 
     public static String normalize(String s) {
         if (s == null) return "";
-        return s.toLowerCase()
+        String pre = s.replace('İ', 'i')
+                .replace('I', 'i')
                 .replace('ı', 'i')
-                .replace('İ', 'i')
-                .replace('ş', 's')
-                .replace('ğ', 'g')
-                .replace('ü', 'u')
-                .replace('ö', 'o')
-                .replace('ç', 'c')
-                .trim();
+                .toLowerCase(Locale.ROOT);
+        String decomposed = Normalizer.normalize(pre, Normalizer.Form.NFD);
+        StringBuilder sb = new StringBuilder(decomposed.length());
+        for (int i = 0; i < decomposed.length(); i++) {
+            char ch = decomposed.charAt(i);
+            if (Character.getType(ch) != Character.NON_SPACING_MARK) {
+                sb.append(ch);
+            }
+        }
+        return sb.toString().trim();
     }
 }
