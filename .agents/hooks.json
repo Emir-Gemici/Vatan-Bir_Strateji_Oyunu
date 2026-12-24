@@ -1,0 +1,11 @@
+{
+  "vatan-studio-agents-boot": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python hooks/vatan_session_boot.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

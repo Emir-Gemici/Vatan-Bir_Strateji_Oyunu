@@ -257,3 +257,78 @@
     -fx-background-insets: 0;
     -fx-padding: 2;
 }
+
+.ticker-bar {
+    -fx-background-color: rgba(18, 13, 9, 0.90);
+    -fx-border-color: transparent transparent rgba(212, 168, 67, 0.30) transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 4 16 4 16;
+}
+
+.ticker-text {
+    -fx-text-fill: #e8cfa0;
+    -fx-font-size: 11px;
+    -fx-font-style: italic;
+}
+
+.posture-pill {
+    -fx-background-color: rgba(212, 168, 67, 0.22);
+    -fx-border-color: rgba(212, 168, 67, 0.55);
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-text-fill: #f6dc93;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 6 1 6;
+}
+
+.medal-card {
+    -fx-background-color: rgba(38, 29, 19, 0.94);
+    -fx-border-color: rgba(212, 168, 67, 0.72);
+    -fx-border-width: 1.3;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 10 12 10 12;
+}
+
+.medal-card-locked {
+    -fx-background-color: rgba(22, 18, 15, 0.78);
+    -fx-border-color: rgba(120, 110, 95, 0.32);
+    -fx-border-width: 1;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 10 12 10 12;
+    -fx-opacity: 0.72;
+}
+
+.atlas-bar {
+    -fx-background-color: rgba(16, 12, 9, 0.92);
+    -fx-border-color: transparent transparent rgba(212, 168, 67, 0.55) transparent;
+    -fx-border-width: 0 0 1.5 0;
+    -fx-padding: 10 16 10 16;
+}
+
+.action-btn {
+    -fx-background-color: linear-gradient(to right, #2e5d43, #3d7d59);
+    -fx-border-color: #7ee6a8;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-text-fill: #ecfff3;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 10 5 10;
+    -fx-cursor: hand;
+}
+
+.action-btn:hover {
+    -fx-background-color: linear-gradient(to right, #3a7554, #4c9a6e);
+}
+
+.toast-banner {
+    -fx-background-color: linear-gradient(to right, rgba(64, 46, 18, 0.96), rgba(38, 28, 12, 0.96));
+    -fx-border-color: #f6dc93;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
+}

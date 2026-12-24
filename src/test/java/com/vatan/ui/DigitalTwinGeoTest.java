@@ -59,6 +59,36 @@ class DigitalTwinGeoTest {
     }
 
     @Test
+    void yalnizIstanbulOsmanliPayitahtiOlarakIsaretlidir() {
+        var ottomanPlaces = HistoricalGazetteer.placesFor(WarMapLayout.MapProfile.OTTOMAN_GRAND);
+        var imperialCapitals = ottomanPlaces.values().stream()
+                .filter(p -> p.role() == HistoricalGazetteer.PlaceRole.IMPERIAL_CAPITAL)
+                .toList();
+        assertEquals(1, imperialCapitals.size(), "Osmanlı haritasında yalnızca 1 Payitaht olmalı");
+        assertEquals("Istanbul", imperialCapitals.get(0).key());
+
+        for (String hqKey : new String[]{"Amasya", "Erzurum", "Ankara"}) {
+            HistoricalGazetteer.GeoPlace hq = ottomanPlaces.get(hqKey);
+            assertNotNull(hq, "Eksik karargâh: " + hqKey);
+            assertEquals(HistoricalGazetteer.PlaceRole.COMMAND_HQ, hq.role());
+            assertFalse(hq.capital(), hqKey + " Payitaht olmamalı");
+        }
+
+        var hakkariPlaces = HistoricalGazetteer.placesFor(WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
+        assertEquals(0, hakkariPlaces.values().stream()
+                .filter(p -> p.role() == HistoricalGazetteer.PlaceRole.IMPERIAL_CAPITAL)
+                .count());
+        assertEquals(HistoricalGazetteer.PlaceRole.COMMAND_HQ, hakkariPlaces.get("Hakkari").role());
+        assertFalse(hakkariPlaces.get("Hakkari").capital());
+
+        assertTrue(WarMapLayout.isChapterHq("ch1", "Amasya"));
+        assertFalse(WarMapLayout.isChapterHq("ch2", "Amasya"));
+        assertTrue(WarMapLayout.isChapterHq("ch4", "Erzurum"));
+        assertTrue(WarMapLayout.isChapterHq("ch4", "Ankara"));
+        assertTrue(WarMapLayout.isChapterHq("ch5", "Hakkari"));
+    }
+
+    @Test
     void tumJsonSenaryoOlaylariTarihVeArsivNotuIcerir() {
         for (String id : new String[]{"ch1", "ch2", "ch4"}) {
             ScenarioDefinition def = ScenarioRegistry.load(id);

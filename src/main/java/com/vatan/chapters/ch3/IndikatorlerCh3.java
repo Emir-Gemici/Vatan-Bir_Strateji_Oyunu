@@ -134,7 +134,11 @@ public class IndikatorlerCh3 implements RenkliYazici {
     }
 
     public void setBolgePuan(String bolgeAdi, int puan) {
-        bolgeler.put(bolgeAdi, puan);
+        if (bolgeAdi == null || bolgeAdi.isBlank()) {
+            return;
+        }
+        int clamped = Math.max(0, Math.min(MAX_BOLGE, puan));
+        bolgeler.put(bolgeAdi, clamped);
     }
 
     public void setOrduGucu(int orduGucu) {
@@ -388,6 +392,9 @@ public class IndikatorlerCh3 implements RenkliYazici {
     }
 
     public void setOyunYolu(String oyunYolu) {
+        if (oyunYolu == null || oyunYolu.isBlank()) {
+            return;
+        }
         setEskiOyunYolu(getOyunYolu());
         this.oyunYolu = oyunYolu;
     }
@@ -512,7 +519,7 @@ public class IndikatorlerCh3 implements RenkliYazici {
         System.out.println(
                 "ORDU   : " + renkVer(orduGucu, 30) + orduGucu + "/30 " + RESET +
                         " |  İKMAL  : " + renkVer(ikmalDurumu, 30) + ikmalDurumu + "/30  " + RESET +
-                        " |  BALKAN : " + renkVer(balkanGucu, 25) + balkanGucu + "/25 " + RESET +
+                        " |  BALKAN : " + renkVer(25 - balkanGucu, 25) + balkanGucu + "/25 " + RESET +
                         " |  MORAL     :" + renkVer(askerMorali,30) + askerMorali + "/30  " + RESET
         );
         maviYaz("------------- İlİŞKİ ---------------|---------------- GÜÇ ----------------");

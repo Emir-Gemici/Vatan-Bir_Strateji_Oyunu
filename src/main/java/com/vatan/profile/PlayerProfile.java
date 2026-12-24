@@ -1,0 +1,46 @@
+package com.vatan.profile;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+public class PlayerProfile {
+    private Set<String> completedChapters = new LinkedHashSet<>();
+    private Set<String> unlockedAchievements = new LinkedHashSet<>();
+    private int bestQuizScore;
+    private int totalQuizQuestions;
+    private int commandActionsUsed;
+    private int councilConsultations;
+
+    public PlayerProfile() {
+    }
+
+    public boolean unlock(Achievement achievement) {
+        return achievement != null && unlockedAchievements.add(achievement.name());
+    }
+
+    public boolean isUnlocked(Achievement achievement) {
+        return achievement != null && unlockedAchievements.contains(achievement.name());
+    }
+
+    public Set<String> getCompletedChapters() { return completedChapters; }
+    public void setCompletedChapters(Set<String> completedChapters) {
+        this.completedChapters = completedChapters == null ? new LinkedHashSet<>() : new LinkedHashSet<>(completedChapters);
+    }
+
+    public Set<String> getUnlockedAchievements() { return unlockedAchievements; }
+    public void setUnlockedAchievements(Set<String> unlockedAchievements) {
+        this.unlockedAchievements = unlockedAchievements == null ? new LinkedHashSet<>() : new LinkedHashSet<>(unlockedAchievements);
+    }
+
+    public int getBestQuizScore() { return bestQuizScore; }
+    public void setBestQuizScore(int bestQuizScore) { this.bestQuizScore = bestQuizScore; }
+
+    public int getTotalQuizQuestions() { return totalQuizQuestions; }
+    public void setTotalQuizQuestions(int totalQuizQuestions) { this.totalQuizQuestions = totalQuizQuestions; }
+
+    public int getCommandActionsUsed() { return commandActionsUsed; }
+    public void setCommandActionsUsed(int commandActionsUsed) { this.commandActionsUsed = commandActionsUsed; }
+
+    public int getCouncilConsultations() { return councilConsultations; }
+    public void setCouncilConsultations(int councilConsultations) { this.councilConsultations = councilConsultations; }
+}

@@ -15,6 +15,8 @@ public class ScenarioChoice {
     private List<String> setFlags = new ArrayList<>();
     private List<String> clearFlags = new ArrayList<>();
     private String setRoute;
+    private String posture;
+    private boolean historicalChoice;
     private boolean endGame;
     private String endingId;
 
@@ -39,6 +41,10 @@ public class ScenarioChoice {
     public void setClearFlags(List<String> clearFlags) { this.clearFlags = clearFlags == null ? new ArrayList<>() : clearFlags; }
     public String getSetRoute() { return setRoute; }
     public void setSetRoute(String setRoute) { this.setRoute = setRoute; }
+    public String getPosture() { return posture; }
+    public void setPosture(String posture) { this.posture = posture; }
+    public boolean isHistoricalChoice() { return historicalChoice; }
+    public void setHistoricalChoice(boolean historicalChoice) { this.historicalChoice = historicalChoice; }
     public boolean isEndGame() { return endGame; }
     public void setEndGame(boolean endGame) { this.endGame = endGame; }
     public String getEndingId() { return endingId; }

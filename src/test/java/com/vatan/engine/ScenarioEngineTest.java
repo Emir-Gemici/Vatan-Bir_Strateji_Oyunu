@@ -51,31 +51,31 @@ class ScenarioEngineTest {
 
     @Test
     void chapter1FarkliSecimlerleUcFarkliSonaUlasir() {
-        // Altın çağ (sadakat + sahte mühür bozuldu)
-        ScenarioEnding golden = playChapter("ch1", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+        // Altın çağ (sadakat + sahte mühür bozuldu) — 15 olay
+        ScenarioEnding golden = playChapter("ch1", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
         assertEquals("altin_cag", golden.getId());
 
-        // Yeniçeri ihtilali (taht yürüyüşü)
-        ScenarioEnding revolt = playChapter("ch1", 3, 3, 2, 1, 3, 2, 2, 2, 2, 3, 1, 1);
+        // Yeniçeri ihtilali (taht yürüyüşü) — 15 olay
+        ScenarioEnding revolt = playChapter("ch1", 3, 3, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 3, 1, 1);
         assertEquals("yeniceri_ihtilali", revolt.getId());
 
-        // Aköyük tarihsel son (sadakat ama sahte mektup bozulmadı -> fitne yüksek)
-        ScenarioEnding historical = playChapter("ch1", 1, 2, 3, 2, 3, 3, 1, 1, 2, 1, 2, 1);
+        // Aköyük tarihsel son (sadakat ama sahte mektup bozulmadı -> fitne yüksek, kılıçsız yürüyüş) — 15 olay
+        ScenarioEnding historical = playChapter("ch1", 1, 2, 1, 3, 2, 2, 3, 3, 1, 1, 1, 1, 2, 2, 1);
         assertEquals("akoyuk_sehzadesi", historical.getId());
     }
 
     @Test
     void chapter2VeChapter4FarkliSonlaraUlasir() {
-        ScenarioEnding ch2Good = playChapter("ch2", 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1);
+        ScenarioEnding ch2Good = playChapter("ch2", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1);
         assertEquals("ulu_hakan_denge", ch2Good.getId());
 
-        ScenarioEnding ch2Reform = playChapter("ch2", 2, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1);
+        ScenarioEnding ch2Reform = playChapter("ch2", 2, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1);
         assertEquals("mesruti_sultan", ch2Reform.getId());
 
-        ScenarioEnding ch4West = playChapter("ch4", 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1);
+        ScenarioEnding ch4West = playChapter("ch4", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1);
         assertEquals("batida_zafer_koprusu", ch4West.getId());
 
-        ScenarioEnding ch4East = playChapter("ch4", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+        ScenarioEnding ch4East = playChapter("ch4", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
         assertEquals("sark_fatihi", ch4East.getId());
     }
 
@@ -86,9 +86,9 @@ class ScenarioEngineTest {
         ScenarioState state = ScenarioState.baslat(def);
         List<KararKaydi> gecmis = new ArrayList<>();
 
-        // İlk 5 olayı simüle et ve kaydet
+        // İlk 8 olayı simüle et ve kaydet (15 olaylık ch1'de sahte mühür index 7'de)
         ScenarioEngine engine = new ScenarioEngine(false);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 8; i++) {
             ScenarioEvent ev = def.getEvents().get(i);
             ScenarioChoice ch = ev.getChoices().get(0);
             engine.applyChoice(def, state, ch, true);
@@ -98,7 +98,7 @@ class ScenarioEngineTest {
         SaveData save = new SaveData();
         save.setChapterId("ch1");
         save.setChapterTitle(def.getTitle());
-        save.setCurrentQuestionIndex(6);
+        save.setCurrentQuestionIndex(8);
         save.setKararGecmisi(gecmis);
         save.setScenarioState(state.copy());
         saveManager.kaydet("slot1", save);
@@ -106,11 +106,11 @@ class ScenarioEngineTest {
         SaveData loaded = saveManager.yukle("slot1").orElseThrow();
         assertTrue(loaded.getScenarioState().hasFlag("sahte_mektup_bozuldu"));
 
-        InputHandler.setInstance(new InputHandler(new ByteArrayInputStream("1\n1\n1\n1\n1\n1\n".getBytes(StandardCharsets.UTF_8))));
+        InputHandler.setInstance(new InputHandler(new ByteArrayInputStream("1\n1\n1\n1\n1\n1\n1\n".getBytes(StandardCharsets.UTF_8))));
         ScenarioEnding ending = engine.run(def, loaded.getScenarioState(), loaded.getCurrentQuestionIndex(), loaded.getKararGecmisi(), saveManager);
         assertNotNull(ending);
         assertEquals("altin_cag", ending.getId());
-        assertEquals(12, loaded.getKararGecmisi().size());
+        assertEquals(15, loaded.getKararGecmisi().size());
     }
 
     @Test

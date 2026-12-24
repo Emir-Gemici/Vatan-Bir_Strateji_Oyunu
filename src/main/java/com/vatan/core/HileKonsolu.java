@@ -6,11 +6,31 @@ import com.vatan.engine.ScenarioDefinition;
 import com.vatan.engine.ScenarioState;
 import com.vatan.engine.StatDefinition;
 
+import java.util.Locale;
+import java.util.Set;
+
 public class HileKonsolu implements RenkliYazici {
     private static final int CH3_SORU_SAYISI = 65;
     private static final int CH5_SORU_SAYISI = 17;
+    public static final Set<String> VALID_CH3_ROUTES = Set.of(
+            "TARIHSEL", "TURAN", "SERIAT", "CUMHURIYET", "PARCALANMA", "KOMUNIST"
+    );
 
     public HileKonsolu() {
+    }
+
+    public static String normalizeRoute(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String norm = raw.trim().toUpperCase(Locale.ROOT)
+                .replace('İ', 'I')
+                .replace('Ş', 'S')
+                .replace('Ğ', 'G')
+                .replace('Ü', 'U')
+                .replace('Ö', 'O')
+                .replace('Ç', 'C');
+        return norm;
     }
 
     public int ch3HileEkrani(IndikatorlerCh3 ind, int mevcutSoruIndexi) {
@@ -23,6 +43,7 @@ public class HileKonsolu implements RenkliYazici {
             System.out.println("[4]  Savaş Tehlikesi");
             System.out.println("[5]  Bölgesel Hakimiyet (Edirne, vb.)");
             System.out.println("[6]  SORU ATLA (1-" + CH3_SORU_SAYISI + ")");
+            System.out.println("[7]  Akış Bayrakları (Rota/Turan/Muhbir/11. Soru/Devam)");
             System.out.println("[0]  KONSOLU KAPAT VE DEVAM ET");
             System.out.print(">>> Komut: ");
 
@@ -86,27 +107,56 @@ public class HileKonsolu implements RenkliYazici {
                         break;
                     }
                     if (hedef > 55) {
-                        System.out.print("55. Soruda hangi şık seçilmiş olsun (TURAN, TARIHSEL, KOMUNIST, PARCALANMA, SERIAT, CUMHURIYET): ");
-                        String yol = safeReadString(input);
-                        if (yol != null) ind.setOyunYolu(yol.toUpperCase());
+                        promptValidCh3Route(input, ind, "55. Soruda hangi şık seçilmiş olsun (TURAN, TARIHSEL, KOMUNIST, PARCALANMA, SERIAT, CUMHURIYET): ");
                     } else if (hedef > 22) {
-                        System.out.print("22. Soruda hangi şık seçilmiş olsun (TURAN, TARIHSEL, PARCALANMA, SERIAT, CUMHURIYET): ");
-                        String yol = safeReadString(input);
-                        if (yol != null) ind.setOyunYolu(yol.toUpperCase());
-                    } else if (hedef > 11) {
-                        System.out.print("11. Soruda hangi şık seçilmiş olsun (1, 2, 3): ");
-                        int sik = input.tamSayiOku(1);
+                        promptValidCh3Route(input, ind, "22. Soruda hangi şık seçilmiş olsun (TURAN, TARIHSEL, PARCALANMA, SERIAT, CUMHURIYET): ");
+                    }
+                    if (hedef > 11) {
+                        System.out.print("11. Soruda hangi şık seçilmiş olsun (1-3, mevcut " + ind.getonBirinciSorudaSecilenSik() + "): ");
+                        int sik = input.tamSayiOku(ind.getonBirinciSorudaSecilenSik());
                         if (sik >= 1 && sik <= 3) {
                             ind.setonBirinciSorudaSecilenSik(sik);
                         }
                     }
                     yesilYaz("Zaman bükülüyor... Soru " + hedef + "'e gidiliyor.\n");
                     return hedef - 1;
+                case 7:
+                    promptValidCh3Route(input, ind, "Yeni Oyun Yolu (boş=değişmesin, " + VALID_CH3_ROUTES + "): ");
+                    System.out.print("Turan bayrağı (1=Evet, 0=Hayır, -1=Değişmesin): ");
+                    int tb = input.tamSayiOku(-1);
+                    if (tb == 1 || tb == 0) ind.setTuran(tb == 1);
+                    System.out.print("Muhbir başarısı (1=Evet, 0=Hayır, -1=Değişmesin): ");
+                    int mb = input.tamSayiOku(-1);
+                    if (mb == 1 || mb == 0) ind.setMuhbirBasarisi(mb == 1);
+                    System.out.print("Oyun devam ediyor mu (1=Evet, 0=Hayır, -1=Değişmesin): ");
+                    int od = input.tamSayiOku(-1);
+                    if (od == 1 || od == 0) ind.setOyunDevamEdiyor(od == 1);
+                    System.out.print("11. Soru şıkkı (0-3, -1=Değişmesin): ");
+                    int s11 = input.tamSayiOku(-1);
+                    if (s11 >= 0 && s11 <= 3) ind.setonBirinciSorudaSecilenSik(s11);
+                    yesilYaz("Akış bayrakları güncellendi.\n");
+                    break;
                 default:
                     kirmiziYaz("Geçersiz komut.\n");
             }
         }
         return mevcutSoruIndexi;
+    }
+
+    private void promptValidCh3Route(InputHandler input, IndikatorlerCh3 ind, String prompt) {
+        System.out.print(prompt);
+        String raw = safeReadString(input);
+        if (raw == null) return;
+        String norm = normalizeRoute(raw);
+        if (VALID_CH3_ROUTES.contains(norm)) {
+            ind.setOyunYolu(norm);
+            if ("TURAN".equals(norm)) {
+                ind.setTuran(true);
+            }
+            yesilYaz("Rota güncellendi: " + norm + "\n");
+        } else {
+            kirmiziYaz("Geçersiz rota: " + raw + " (izin verilenler: " + VALID_CH3_ROUTES + ")\n");
+        }
     }
 
     public int ch5HileEkrani(IndikatorlerCh5 ind, int mevcutSoruIndexi) {
@@ -117,6 +167,7 @@ public class HileKonsolu implements RenkliYazici {
             System.out.println("[2]  PKK Gücü & Bölge Hakimiyeti");
             System.out.println("[3]  Destekler (Ankara/Halk/Kurmay)");
             System.out.println("[4]  SORU ATLA (1-" + CH5_SORU_SAYISI + ")");
+            System.out.println("[5]  3. Soru Seçimi (Mevcut: " + ind.getUcuncuSorudaSecilenSik() + ")");
             System.out.println("[0]  ÇIKIŞ");
             System.out.print(">>> Komut: ");
 
@@ -151,8 +202,23 @@ public class HileKonsolu implements RenkliYazici {
                         kirmiziYaz("Geçersiz soru numarası. 1 ile " + CH5_SORU_SAYISI + " arasında olmalı.\n");
                         break;
                     }
+                    if (hedef > 3 && (ind.getUcuncuSorudaSecilenSik() < 1 || ind.getUcuncuSorudaSecilenSik() > 3)) {
+                        System.out.print("3. Soruda hangi şık seçilmiş olsun (1-3, Chapter5_04 için zorunlu): ");
+                        int s3 = input.tamSayiOku(1);
+                        ind.setUcuncuSorudaSecilenSik(Math.max(1, Math.min(3, s3)));
+                    }
                     yesilYaz("Operasyon saati ileri alınıyor... Soru " + hedef + "\n");
                     return hedef - 1;
+                case 5:
+                    System.out.print("3. Soru şıkkı (1-3): ");
+                    int s3 = input.tamSayiOku(ind.getUcuncuSorudaSecilenSik());
+                    if (s3 >= 1 && s3 <= 3) {
+                        ind.setUcuncuSorudaSecilenSik(s3);
+                        yesilYaz("3. Soru seçimi güncellendi: " + s3 + "\n");
+                    } else {
+                        kirmiziYaz("1 ile 3 arasında olmalıdır.\n");
+                    }
+                    break;
                 default:
                     kirmiziYaz("Geçersiz komut.\n");
             }
@@ -164,11 +230,12 @@ public class HileKonsolu implements RenkliYazici {
         InputHandler input = InputHandler.getInstance();
         int maxSoru = def.getEvents().size();
         while (true) {
-            fenerYaz("=== " + def.getTitle().toUpperCase() + " KONSOLU (DEBUG) ===");
+            fenerYaz("=== " + def.getTitle().toUpperCase(Locale.ROOT) + " KONSOLU (DEBUG) ===");
             System.out.println("[1]  Stat Değerlerini Düzenle");
             System.out.println("[2]  Bölge Hakimiyetlerini Düzenle");
             System.out.println("[3]  Rota Değiştir (Mevcut: " + state.getRoute() + ")");
             System.out.println("[4]  OLAY ATLA (1-" + maxSoru + ")");
+            System.out.println("[5]  Bayrak Ekle / Sil (Mevcut: " + state.getFlags() + ")");
             System.out.println("[0]  ÇIKIŞ");
             System.out.print(">>> Komut: ");
 
@@ -207,7 +274,7 @@ public class HileKonsolu implements RenkliYazici {
                     System.out.print("Yeni Rota Adı: ");
                     String rota = safeReadString(input);
                     if (rota != null) {
-                        state.setRoute(rota.toUpperCase());
+                        state.setRoute(normalizeRoute(rota));
                         yesilYaz("Rota güncellendi: " + state.getRoute() + "\n");
                     }
                     break;
@@ -219,6 +286,20 @@ public class HileKonsolu implements RenkliYazici {
                         break;
                     }
                     return hedef - 1;
+                case 5:
+                    System.out.print("Bayrak adı (+ekle / -sil): ");
+                    String f = safeReadString(input);
+                    if (f != null && f.startsWith("-") && f.length() > 1) {
+                        state.removeFlag(f.substring(1).trim());
+                        yesilYaz("Bayrak silindi: " + f.substring(1).trim() + "\n");
+                    } else if (f != null) {
+                        String clean = f.startsWith("+") ? f.substring(1).trim() : f;
+                        if (!clean.isEmpty()) {
+                            state.addFlag(clean);
+                            yesilYaz("Bayrak eklendi: " + clean + "\n");
+                        }
+                    }
+                    break;
                 default:
                     kirmiziYaz("Geçersiz komut.\n");
             }

@@ -53,7 +53,22 @@ public class MuzikKutusu {
         oynat(dosyaAdi, desibel);
     }
 
+    public void oynatTekSefer(String dosyaAdi) {
+        oynatTekSefer(dosyaAdi, 0.0f);
+    }
+
+    public void oynatTekSefer(String dosyaAdi, float desibel) {
+        if (!sesEtkin || !kaynakVarMi(dosyaAdi)) {
+            return;
+        }
+        oynatInternal(dosyaAdi, desibel, false);
+    }
+
     public void oynat(String dosyaAdi, float desibel) {
+        oynatInternal(dosyaAdi, desibel, true);
+    }
+
+    private void oynatInternal(String dosyaAdi, float desibel, boolean loop) {
         if (!sesEtkin) {
             return;
         }
@@ -135,7 +150,9 @@ public class MuzikKutusu {
                 }
 
                 newClip.start();
-                newClip.loop(Clip.LOOP_CONTINUOUSLY);
+                if (loop) {
+                    newClip.loop(Clip.LOOP_CONTINUOUSLY);
+                }
                 synchronized (acikKlipler) {
                     clip = newClip;
                     acikKlipler.add(newClip);

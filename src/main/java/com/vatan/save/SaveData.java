@@ -22,6 +22,9 @@ public class SaveData {
     private String chapterTitle;
     private int currentQuestionIndex;
     private int lastRandomEventIndex = -1;
+    private int commandPoints = 1;
+    private int historicalChoiceCount = 0;
+    private int historicalDecisionTotal = 0;
     private List<KararKaydi> kararGecmisi = new ArrayList<>();
     private Ch3State ch3State;
     private Ch5State ch5State;
@@ -76,6 +79,30 @@ public class SaveData {
 
     public void setLastRandomEventIndex(int lastRandomEventIndex) {
         this.lastRandomEventIndex = lastRandomEventIndex;
+    }
+
+    public int getCommandPoints() {
+        return commandPoints;
+    }
+
+    public void setCommandPoints(int commandPoints) {
+        this.commandPoints = Math.max(0, Math.min(2, commandPoints));
+    }
+
+    public int getHistoricalChoiceCount() {
+        return historicalChoiceCount;
+    }
+
+    public void setHistoricalChoiceCount(int historicalChoiceCount) {
+        this.historicalChoiceCount = Math.max(0, historicalChoiceCount);
+    }
+
+    public int getHistoricalDecisionTotal() {
+        return historicalDecisionTotal;
+    }
+
+    public void setHistoricalDecisionTotal(int historicalDecisionTotal) {
+        this.historicalDecisionTotal = Math.max(0, historicalDecisionTotal);
     }
 
     public List<KararKaydi> getKararGecmisi() {
@@ -143,7 +170,7 @@ public class SaveData {
         private int ilkSubayDestegi;
         private int ilkAskerMorali;
         private int onBirinciSorudaSecilenSik;
-        private String oyunYolu = "TARIHSEL";
+        private String oyunYolu = "UNLEYEN";
         private String eskiOyunYolu = "UNLEYEN";
         private boolean turan;
         private boolean oyunDevamEdiyor = true;
@@ -352,10 +379,8 @@ public class SaveData {
 
         public IndikatorlerCh5 toIndikatorler() {
             IndikatorlerCh5 ind = new IndikatorlerCh5();
-            java.io.PrintStream oldOut = System.out;
+            ind.setSessizMod(true);
             try {
-                // Yükleme sırasında gereksiz "+/- arttı" mesajlarını bastır
-                System.setOut(new java.io.PrintStream(java.io.OutputStream.nullOutputStream()));
                 ind.setIlkPkkGucu(ilkPkkGucu);
                 ind.setIlkHalkDestegi(ilkHalkDestegi);
                 ind.setIlkAskerMorali(ilkAskerMorali);
@@ -373,7 +398,7 @@ public class SaveData {
                 ind.setUcuncuSorudaSecilenSik(ucuncuSorudaSecilenSik);
                 ind.setAtlanacakSoruIndex(atlanacakSoruIndex);
             } finally {
-                System.setOut(oldOut);
+                ind.setSessizMod(false);
             }
             return ind;
         }

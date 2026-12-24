@@ -4,15 +4,22 @@ import com.vatan.chapters.ch3.*;
 import com.vatan.chapters.ch5.*;
 import com.vatan.core.*;
 import com.vatan.engine.*;
+import com.vatan.gameplay.*;
 import com.vatan.main.Vatan;
+import com.vatan.profile.Achievement;
+import com.vatan.profile.PlayerProfile;
+import com.vatan.profile.ProfileManager;
+import com.vatan.quiz.HistoricalQuizBank;
+import com.vatan.quiz.QuizQuestion;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
-import com.vatan.ui.model.DigitalTwinTerrainLoader;
 import com.vatan.ui.model.EraTheme;
 import com.vatan.ui.model.HistoricalGazetteer;
 import com.vatan.ui.model.HudSnapshot;
 import com.vatan.ui.model.RegionFocusDetector;
 import com.vatan.ui.model.WarMapLayout;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -26,6 +33,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -35,23 +43,27 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class VatanFxApplication extends Application implements FxGameUI.Listener {
     private Stage primaryStage;
     private StackPane rootStack;
     private WarMap3DView mapView;
     private BorderPane hudPane;
+    private BorderPane atlasPane;
     private StackPane menuOverlay;
     private StackPane modalLayer;
+    private StackPane toastLayer;
 
-    // HUD top bar controls
+    // HUD controls
     private Label eraBadge;
     private Label hudTitle;
     private Label hudSubtitle;
+    private Label tickerLabel;
     private FlowPane statsFlow;
     private VBox frontStripBox;
-    private Label audioBtnLabel;
     private Button audioBtn;
+    private Button commandBtn;
 
     // Briefing controls
     private HeraldryCanvas heraldryCanvas;
@@ -63,20 +75,25 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private Label eventTitleLabel;
     private Label eventSpeakerLabel;
     private Label eventTextLabel;
-    private Button archiveBtn;
+    private Button replayVoiceBtn;
     private VBox regionIntelCard;
     private Label regionIntelTitle;
     private Label regionIntelCoords;
     private Label regionIntelNote;
+    private Button fortifyIntelBtn;
     private VBox choicesBox;
     private ScrollPane eventScroll;
 
-    private volatile String activeHistoricalDate = "";
-    private volatile String activeHistoricalNote = "";
-    private volatile String activeFocusRegionName = "";
+    // Atlas controls
+    private VBox atlasIntelCard;
+    private Label atlasIntelTitle;
+    private Label atlasIntelCoords;
+    private Label atlasIntelNote;
+    private String atlasEraId = "ch1";
 
     // Runtime state
     private final SaveManager saveManager = new SaveManager();
+    private final ProfileManager profileManager = new ProfileManager();
     private final List<KararKaydi> activeHistory = Collections.synchronizedList(new ArrayList<>());
     private volatile FxGameUI activeFxUI;
     private volatile Thread gameThread;
@@ -84,9 +101,27 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private volatile CompletableFuture<Void> activeContinueFuture;
     private volatile Runnable activeSaveAction;
     private volatile Runnable activeCheatAction;
+    private volatile java.util.function.BiFunction<CommandActionEngine.ActionType, String, CommandActionEngine.ActionResult> activeCommandExecutor;
     private volatile String activeChapterId;
+    private volatile String activeSaveSlot = "slot1";
     private volatile int activeChoiceMin = 1;
     private volatile int activeChoiceMax = 1;
+    private volatile int commandPoints = 1;
+    private volatile int historicalChoiceCount = 0;
+    private volatile int historicalDecisionTotal = 0;
+    private volatile String activeHistoricalDate = "";
+    private volatile String activeHistoricalNote = "";
+    private volatile String activeFocusRegionName = "";
+    private volatile String activeVoiceAudio = "";
+    private volatile MuzikKutusu activeVoicePlayer;
+    private volatile Runnable pendingModalReturn;
+    private volatile String selectedIntelRegion = "";
+    private final Map<String, Label> chapterBadgeLabels = new HashMap<>();
+    private final Map<String, String> chapterBadgeDefaults = new HashMap<>();
+    private volatile String lastOutcomeTitle = "";
+    private volatile HudSnapshot lastSnapshot;
+    private volatile String[] lastChoices = new String[0];
+    private volatile List<String> activeChoicePostures = List.of();
     private final Map<String, Integer> previousStats = new HashMap<>();
 
     public static void launchApp(String[] args) {
@@ -99,16 +134,31 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         stage.setTitle(GameVersion.bannerTitle() + " — 3D Harekat Odası");
 
         mapView = new WarMap3DView();
-        mapView.setOnRegionClicked(this::showRegionIntel);
+        mapView.setOnRegionClicked(region -> {
+            if (atlasPane != null && atlasPane.isVisible()) {
+                showAtlasIntel(region);
+            } else {
+                showRegionIntel(region);
+            }
+        });
         hudPane = buildHudPane();
         hudPane.setVisible(false);
+
+        atlasPane = buildAtlasPane();
+        atlasPane.setVisible(false);
 
         menuOverlay = buildMainMenuOverlay();
         modalLayer = new StackPane();
         modalLayer.setVisible(false);
-        modalLayer.setStyle("-fx-background-color: rgba(8, 6, 4, 0.72);");
+        modalLayer.setStyle("-fx-background-color: rgba(8, 6, 4, 0.74);");
 
-        rootStack = new StackPane(mapView, hudPane, menuOverlay, modalLayer);
+        toastLayer = new StackPane();
+        toastLayer.setPickOnBounds(false);
+        toastLayer.setMouseTransparent(true);
+        toastLayer.setAlignment(Pos.TOP_CENTER);
+        toastLayer.setPadding(new Insets(122, 0, 0, 0));
+
+        rootStack = new StackPane(mapView, hudPane, atlasPane, menuOverlay, modalLayer, toastLayer);
         Scene scene = new Scene(rootStack, 1400, 860);
         var cssUrl = getClass().getResource("/styles/vatan-theme.css");
         if (cssUrl != null) {
@@ -117,14 +167,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         scene.setOnKeyPressed(ev -> {
             if (modalLayer.isVisible()) {
-                if (ev.getCode() == KeyCode.ESCAPE) {
-                    closeModal();
-                }
+                if (ev.getCode() == KeyCode.ESCAPE) closeModal();
                 return;
             }
-            if (!hudPane.isVisible()) {
-                return;
-            }
+            if (!hudPane.isVisible()) return;
             if (ev.getCode() == KeyCode.ENTER && activeContinueFuture != null && !activeContinueFuture.isDone()) {
                 CompletableFuture<Void> f = activeContinueFuture;
                 activeContinueFuture = null;
@@ -137,6 +183,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     case DIGIT2, NUMPAD2 -> 2;
                     case DIGIT3, NUMPAD3 -> 3;
                     case DIGIT4, NUMPAD4 -> 4;
+                    case DIGIT5, NUMPAD5 -> 5;
+                    case DIGIT6, NUMPAD6 -> 6;
+                    case DIGIT7, NUMPAD7 -> 7;
+                    case DIGIT8, NUMPAD8 -> 8;
+                    case DIGIT9, NUMPAD9 -> 9;
                     default -> -1;
                 };
                 if (num >= activeChoiceMin && num <= activeChoiceMax) {
@@ -145,8 +196,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             }
         });
 
-        stage.setMinWidth(1080);
-        stage.setMinHeight(680);
+        stage.setMinWidth(1100);
+        stage.setMinHeight(700);
         stage.setScene(scene);
         stage.setOnCloseRequest(ev -> {
             stopActiveGame();
@@ -156,33 +207,37 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         });
         stage.show();
 
-        // Başlangıç müziği (kayıtsız ses kartı varsa sessizce geçer)
-        MuzikKutusu intro = new MuzikKutusu();
-        intro.oynatOpsiyonel("secim.mp3", -12.0f);
+        new MuzikKutusu().oynatOpsiyonel("secim.mp3", -12.0f);
 
-        // Otomatik başlatma & görsel doğrulama parametreleri (--auto-start, --screenshot, --auto-close-ms)
         String autoStart = getParameters().getNamed().get("auto-start");
+        String autoMode = getParameters().getNamed().get("auto-mode");
         String screenshotPath = getParameters().getNamed().get("screenshot");
         String autoClose = getParameters().getNamed().get("auto-close-ms");
 
-        if (autoStart != null && !autoStart.isBlank()) {
+        if (autoMode != null && !autoMode.isBlank()) {
+            String m = autoMode.trim().toLowerCase();
+            Platform.runLater(() -> {
+                switch (m) {
+                    case "atlas" -> openAtlasMode();
+                    case "quiz" -> showQuizModal();
+                    case "medals" -> showMedalsModal();
+                    default -> { }
+                }
+            });
+        } else if (autoStart != null && !autoStart.isBlank()) {
             Platform.runLater(() -> startChapter(autoStart.trim().toLowerCase(), null));
         }
 
         if (screenshotPath != null && !screenshotPath.isBlank()) {
-            long delayMs = 1500;
+            long delayMs = 1700;
             if (autoClose != null) {
                 try {
-                    delayMs = Math.max(800, Long.parseLong(autoClose) - 700);
-                } catch (NumberFormatException ignored) {
-                }
+                    delayMs = Math.max(900, Long.parseLong(autoClose) - 700);
+                } catch (NumberFormatException ignored) { }
             }
-            final long waitBeforeSnap = delayMs;
+            final long waitMs = delayMs;
             Thread snapThread = new Thread(() -> {
-                try {
-                    Thread.sleep(waitBeforeSnap);
-                } catch (InterruptedException ignored) {
-                }
+                try { Thread.sleep(waitMs); } catch (InterruptedException ignored) { }
                 Platform.runLater(() -> saveSnapshot(scene, screenshotPath));
             }, "vatan-screenshot");
             snapThread.setDaemon(true);
@@ -193,10 +248,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             try {
                 long ms = Long.parseLong(autoClose);
                 Thread t = new Thread(() -> {
-                    try {
-                        Thread.sleep(Math.max(400, ms));
-                    } catch (InterruptedException ignored) {
-                    }
+                    try { Thread.sleep(Math.max(500, ms)); } catch (InterruptedException ignored) { }
                     Platform.runLater(() -> {
                         stopActiveGame();
                         MuzikKutusu.herseyiSustur();
@@ -207,8 +259,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 }, "vatan-auto-close");
                 t.setDaemon(true);
                 t.start();
-            } catch (NumberFormatException ignored) {
-            }
+            } catch (NumberFormatException ignored) { }
         }
     }
 
@@ -225,14 +276,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 }
             }
             File out = new File(outputPath);
-            File parent = out.getParentFile();
-            if (parent != null && !parent.exists()) {
-                parent.mkdirs();
-            }
+            if (out.getParentFile() != null) out.getParentFile().mkdirs();
             ImageIO.write(buf, "png", out);
             System.err.println("SCREENSHOT_SAVED:" + out.getAbsolutePath());
         } catch (Exception e) {
-            System.err.println("Ekran görüntüsü alınamadı: " + e.getMessage());
             e.printStackTrace(System.err);
         }
     }
@@ -241,12 +288,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         StackPane overlay = new StackPane();
         overlay.getStyleClass().add("menu-overlay");
 
-        VBox content = new VBox(18);
+        VBox content = new VBox(16);
         content.setAlignment(Pos.CENTER);
-        content.setPadding(new Insets(36, 56, 36, 56));
-        content.setMaxWidth(1220);
+        content.setPadding(new Insets(30, 50, 30, 50));
+        content.setMaxWidth(1240);
 
-        Label versionTag = new Label("3D HAREKAT ODASI  •  GERÇEK DEM DİJİTAL İKİZ  •  v" + GameVersion.VERSION);
+        Label versionTag = new Label("3D HAREKAT ODASI  •  GERÇEK DEM & NATURAL EARTH 1:10m  •  127 OLAY  •  v" + GameVersion.VERSION);
         versionTag.getStyleClass().add("era-badge");
 
         Label brand = new Label("VATAN");
@@ -256,37 +303,50 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         subtitle.getStyleClass().add("menu-brand-subtitle");
 
         GridPane cards = new GridPane();
-        cards.setHgap(16);
-        cards.setVgap(14);
+        cards.setHgap(15);
+        cards.setVgap(13);
         cards.setAlignment(Pos.CENTER);
 
         cards.add(createChapterCard("ch1", "CHAPTER 1  •  1541–1553", "Şehzade Mustafa",
-                "Amasya Sancağı, Yeniçeri Ocağı ve Aköyük Ovası. Altın Çağı adaletle yönetin.", "12 Olay • 4 Son", EraTheme.OTTOMAN_GOLDEN), 0, 0);
+                "Amasya Sancağı, Yeniçeri Ocağı, Estergon ve Aköyük Ovası. Altın Çağı adaletle yönetin.", "15 Olay • 4 Son", EraTheme.OTTOMAN_GOLDEN), 0, 0);
         cards.add(createChapterCard("ch2", "CHAPTER 2  •  1876–1908", "Sultan II. Abdülhamid",
-                "Yıldız Sarayı, Berlin Kongresi, Hicaz Demiryolu ve 33 yıllık denge siyaseti.", "12 Olay • 4 Son", EraTheme.YILDIZ_PALACE), 1, 0);
+                "Yıldız Sarayı, Berlin Kongresi, Bağdat ve Hicaz Demiryolları, 32 yıllık denge siyaseti (1876–1908).", "15 Olay • 4 Son", EraTheme.YILDIZ_PALACE), 1, 0);
         cards.add(createChapterCard("ch3", "CHAPTER 3  •  1912–1922", "Enver Paşa",
                 "Balkan Harbi, Cihan Harbi, 6 farklı rota ve Pamir'den İstanbul'a kader kararları.", "65 Olay • 6 Rota", EraTheme.ENVER_WAR), 2, 0);
         cards.add(createChapterCard("ch4", "CHAPTER 4  •  1919–1921", "Kazım Karabekir",
-                "15. Kolordu, Yetim Babası, Sarıkamış, Kars Kalesi ve Gümrü Antlaşması.", "12 Olay • 4 Son", EraTheme.INDEPENDENCE_EAST), 0, 1);
+                "15. Kolordu, Yetim Babası, Sarıkamış, Kars Kalesi, Gümrü ve Kars Antlaşmaları.", "15 Olay • 4 Son", EraTheme.INDEPENDENCE_EAST), 0, 1);
         cards.add(createChapterCard("ch5", "CHAPTER 5  •  1993–1995", "Osman Pamukoğlu",
-                "Hakkari Dağ ve Komando Tugayı, Cilo, İkiyaka ve Balkaya operasyonları.", "17 Olay • 7 Son", EraTheme.HAKKARI_NIGHT), 1, 1);
+                "Hakkari Dağ ve Komando Tugayı; gerçek SRTM Cilo, İkiyaka ve Balkaya dağları.", "17 Olay • 7 Son", EraTheme.HAKKARI_NIGHT), 1, 1);
 
-        VBox infoCard = new VBox(8);
+        VBox infoCard = new VBox(7);
         infoCard.getStyleClass().add("chapter-card");
-        infoCard.setPrefWidth(340);
-        infoCard.setAlignment(Pos.CENTER_LEFT);
-        Label icTitle = new Label("3D Harita Kontrolleri");
+        infoCard.setPrefWidth(346);
+        infoCard.setPrefHeight(138);
+        Label icTitle = new Label("Harekat Odası & Kontroller");
         icTitle.getStyleClass().add("chapter-card-title");
-        Label icDesc = new Label("• Sol sürükle: Haritayı döndür\n• Sağ sürükle: Haritada kaydır\n• Tekerlek: Yakınlaştır / uzaklaştır\n• Çift tık / Buton: Kamerayı sıfırla\n• Klavye: 1–4 seçim, Enter devam");
+        Label icDesc = new Label("• Sol sürükle: 3D haritayı döndür\n• Sağ sürükle: Kaydır  |  Tekerlek: Yakınlaştır\n• Kaleye tıkla: Rakım, WGS84 & Tahkimat\n• Divan butonu: 3 tarihî danışman tavsiyesi\n• Klavye: 1–9 seçim, Enter devam");
         icDesc.getStyleClass().add("chapter-card-desc");
         infoCard.getChildren().addAll(icTitle, icDesc);
         cards.add(infoCard, 2, 1);
 
-        HBox actionRow = new HBox(14);
+        HBox actionRow = new HBox(10);
         actionRow.setAlignment(Pos.CENTER);
+
         Button loadBtn = new Button("Kayıtlı Oyunu Yükle");
         loadBtn.getStyleClass().add("continue-btn");
         loadBtn.setOnAction(e -> showLoadModal());
+
+        Button atlasBtn = new Button("3D Tarihî Atlas");
+        atlasBtn.getStyleClass().add("toolbar-btn");
+        atlasBtn.setOnAction(e -> openAtlasMode());
+
+        Button quizBtn = new Button("Tarihî Bilgi Sınavı (25)");
+        quizBtn.getStyleClass().add("toolbar-btn");
+        quizBtn.setOnAction(e -> showQuizModal());
+
+        Button medalsBtn = new Button("Nişan & Madalyalar");
+        medalsBtn.getStyleClass().add("toolbar-btn");
+        medalsBtn.setOnAction(e -> showMedalsModal());
 
         Button creditsBtn = new Button("Yapım Ekibi");
         creditsBtn.getStyleClass().add("toolbar-btn");
@@ -310,16 +370,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             Platform.exit();
         });
 
-        actionRow.getChildren().addAll(loadBtn, creditsBtn, toggleAudio, exitBtn);
+        actionRow.getChildren().addAll(loadBtn, atlasBtn, quizBtn, medalsBtn, creditsBtn, toggleAudio, exitBtn);
         content.getChildren().addAll(versionTag, brand, subtitle, cards, actionRow);
         overlay.getChildren().add(content);
         return overlay;
     }
 
     private VBox createChapterCard(String chapterId, String era, String title, String desc, String badge, EraTheme theme) {
-        VBox card = new VBox(6);
+        VBox card = new VBox(5);
         card.getStyleClass().add("chapter-card");
-        card.setPrefWidth(340);
+        card.setPrefWidth(346);
         card.setPrefHeight(138);
 
         Label eraLbl = new Label(era);
@@ -329,29 +389,135 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Label descLbl = new Label(desc);
         descLbl.getStyleClass().add("chapter-card-desc");
         descLbl.setWrapText(true);
-        Label badgeLbl = new Label(badge);
+
+        boolean done = profileManager.load().getCompletedChapters().contains(chapterId);
+        Label badgeLbl = new Label(done ? badge + "  ✓" : badge);
         badgeLbl.getStyleClass().add("era-badge");
+        chapterBadgeLabels.put(chapterId, badgeLbl);
+        chapterBadgeDefaults.put(chapterId, badge);
 
         card.getChildren().addAll(eraLbl, titleLbl, descLbl, badgeLbl);
         card.setOnMouseEntered(e -> {
             mapView.setIdleOrbit(false);
             mapView.previewChapter(chapterId, theme);
         });
-        card.setOnMouseClicked(e -> startChapter(chapterId, null));
+        card.setOnMouseClicked(e -> {
+            UiSoundEffects.playSealClick();
+            startChapter(chapterId, null);
+        });
         return card;
+    }
+
+    private BorderPane buildAtlasPane() {
+        BorderPane pane = new BorderPane();
+        pane.setPickOnBounds(false);
+
+        HBox bar = new HBox(10);
+        bar.getStyleClass().add("atlas-bar");
+        bar.setAlignment(Pos.CENTER_LEFT);
+        Label title = new Label("3D TARİHÎ ATLAS");
+        title.getStyleClass().add("era-badge");
+
+        String[][] eras = {
+                {"ch1", "1553 Kanuni"},
+                {"ch2", "1878 Yıldız"},
+                {"ch3", "1914 Harbiye"},
+                {"ch4", "1920 Doğu Cephesi"},
+                {"ch5", "1993 Hakkari (SRTM)"}
+        };
+        bar.getChildren().add(title);
+        for (String[] era : eras) {
+            Button b = new Button(era[1]);
+            b.getStyleClass().add("toolbar-btn");
+            b.setOnAction(e -> {
+                UiSoundEffects.playSealClick();
+                atlasEraId = era[0];
+                mapView.loadAtlasEra(atlasEraId);
+                String intelKey = switch (atlasEraId) {
+                    case "ch4" -> "Erzurum";
+                    case "ch5" -> "Hakkari";
+                    default -> "Istanbul";
+                };
+                showAtlasIntel(intelKey);
+            });
+            bar.getChildren().add(b);
+        }
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Button backBtn = new Button("Ana Menüye Dön");
+        backBtn.getStyleClass().add("continue-btn");
+        backBtn.setStyle("-fx-padding: 6 16 6 16; -fx-font-size: 12px;");
+        backBtn.setOnAction(e -> {
+            atlasPane.setVisible(false);
+            menuOverlay.setVisible(true);
+            mapView.setIdleOrbit(true);
+            mapView.resetCamera();
+        });
+        bar.getChildren().addAll(sp, backBtn);
+        pane.setTop(bar);
+
+        atlasIntelCard = new VBox(6);
+        atlasIntelCard.getStyleClass().add("modal-card");
+        atlasIntelCard.setMaxWidth(310);
+        atlasIntelCard.setMaxHeight(Region.USE_PREF_SIZE);
+        atlasIntelTitle = new Label("İstanbul");
+        atlasIntelTitle.getStyleClass().add("event-title");
+        atlasIntelCoords = new Label("");
+        atlasIntelCoords.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 11px;");
+        atlasIntelNote = new Label("Haritadaki herhangi bir 3D kaleye veya şehre tıklayarak gerçek WGS84 koordinatını, rakımını ve tarihsel notunu inceleyin.");
+        atlasIntelNote.getStyleClass().add("event-text");
+        atlasIntelNote.setWrapText(true);
+        atlasIntelCard.getChildren().addAll(atlasIntelTitle, atlasIntelCoords, atlasIntelNote);
+
+        StackPane right = new StackPane(atlasIntelCard);
+        right.setAlignment(Pos.BOTTOM_RIGHT);
+        StackPane.setAlignment(atlasIntelCard, Pos.BOTTOM_RIGHT);
+        right.setPadding(new Insets(16));
+        right.setPickOnBounds(false);
+        pane.setRight(right);
+        return pane;
+    }
+
+    private void openAtlasMode() {
+        stopActiveGame();
+        menuOverlay.setVisible(false);
+        hudPane.setVisible(false);
+        atlasPane.setVisible(true);
+        atlasEraId = "ch1";
+        mapView.loadAtlasEra("ch1");
+        showAtlasIntel("Istanbul");
+    }
+
+    private String describePlaceRole(String chapterId, HistoricalGazetteer.GeoPlace place) {
+        if (place == null) return "Cephe / Bölge";
+        if (place.capital()) return "Osmanlı Payitahtı (Başkent • 1453–1922)";
+        if (place.commandHq() && WarMapLayout.isChapterHq(chapterId, place.key())) {
+            if ("ch1".equalsIgnoreCase(chapterId)) return "Şehzade Sancağı (Sancak Konağı • 1541–1553)";
+            if ("ch5".equalsIgnoreCase(chapterId)) return "Hakkari Dağ ve Komando Tugayı Karargâhı";
+            return "Askerî / Millî Mücadele Karargâhı";
+        }
+        return "Cephe / Tarihî Sancak Kalesi";
+    }
+
+    private void showAtlasIntel(String regionName) {
+        WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(atlasEraId);
+        HistoricalGazetteer.GeoPlace place = HistoricalGazetteer.find(profile, regionName);
+        if (place == null) return;
+        atlasIntelTitle.setText(place.displayName());
+        atlasIntelCoords.setText("Rol: " + describePlaceRole(atlasEraId, place) + "\n" + place.formattedCoords());
+        atlasIntelNote.setText(place.historicalNote());
     }
 
     private BorderPane buildHudPane() {
         BorderPane hud = new BorderPane();
         hud.setPickOnBounds(false);
 
-        // Top Bar
-        VBox topWrap = new VBox(8);
+        VBox topWrap = new VBox(6);
         topWrap.getStyleClass().add("hud-top-bar");
 
-        HBox topRow = new HBox(12);
+        HBox topRow = new HBox(8);
         topRow.setAlignment(Pos.CENTER_LEFT);
-        VBox titleBox = new VBox(2);
+        VBox titleBox = new VBox(1);
         hudTitle = new Label("VATAN");
         hudTitle.getStyleClass().add("hud-title");
         hudSubtitle = new Label("");
@@ -364,6 +530,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
+        commandBtn = new Button("Emir (1/2)");
+        commandBtn.getStyleClass().add("action-btn");
+        commandBtn.setOnAction(e -> showCommandModal());
+
+        Button councilBtn = new Button("Divan");
+        councilBtn.getStyleClass().add("toolbar-btn");
+        councilBtn.setOnAction(e -> showAdvisorModal());
+
         Button saveBtn = new Button("Kaydet");
         saveBtn.getStyleClass().add("toolbar-btn");
         saveBtn.setOnAction(e -> {
@@ -374,23 +548,23 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         historyBtn.getStyleClass().add("toolbar-btn");
         historyBtn.setOnAction(e -> showHistoryModal());
 
-        Button focusBtn = new Button("Aktif Cephe");
+        Button archiveBtn = new Button("Arşiv");
+        archiveBtn.getStyleClass().add("toolbar-btn");
+        archiveBtn.setOnAction(e -> showArchiveModal());
+
+        Button focusBtn = new Button("Cephe");
         focusBtn.getStyleClass().add("toolbar-btn");
         focusBtn.setOnAction(e -> {
             UiSoundEffects.playSealClick();
             mapView.flyToActiveFocus();
         });
 
-        Button resetCamBtn = new Button("Genel Harita");
+        Button resetCamBtn = new Button("Harita");
         resetCamBtn.getStyleClass().add("toolbar-btn");
         resetCamBtn.setOnAction(e -> {
             UiSoundEffects.playSealClick();
             mapView.resetCamera();
         });
-
-        archiveBtn = new Button("Tarihî Arşiv");
-        archiveBtn.getStyleClass().add("toolbar-btn");
-        archiveBtn.setOnAction(e -> showArchiveModal());
 
         audioBtn = new Button(MuzikKutusu.isSesEtkin() ? "Ses: Açık" : "Ses: Kapalı");
         audioBtn.getStyleClass().add("toolbar-btn");
@@ -405,15 +579,22 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (activeCheatAction != null) activeCheatAction.run();
         });
 
-        Button menuBtn = new Button("Ana Menü");
+        Button menuBtn = new Button("Menü");
         menuBtn.getStyleClass().add("toolbar-btn");
         menuBtn.setOnAction(e -> returnToMainMenu());
 
-        topRow.getChildren().addAll(titleBox, eraBadge, spacer, saveBtn, historyBtn, archiveBtn, focusBtn, resetCamBtn, audioBtn, cheatBtn, menuBtn);
+        topRow.getChildren().addAll(titleBox, eraBadge, spacer, commandBtn, councilBtn, saveBtn, historyBtn, archiveBtn, focusBtn, resetCamBtn, audioBtn, cheatBtn, menuBtn);
 
-        statsFlow = new FlowPane(8, 6);
+        statsFlow = new FlowPane(8, 5);
         statsFlow.setAlignment(Pos.CENTER_LEFT);
-        topWrap.getChildren().addAll(topRow, statsFlow);
+
+        HBox tickerBox = new HBox();
+        tickerBox.getStyleClass().add("ticker-bar");
+        tickerLabel = new Label("TARİHİ BÜLTEN  •  Hazırlanıyor...");
+        tickerLabel.getStyleClass().add("ticker-text");
+        tickerBox.getChildren().add(tickerLabel);
+
+        topWrap.getChildren().addAll(topRow, statsFlow, tickerBox);
         hud.setTop(topWrap);
 
         // Right floating front strip + Region Intelligence Card
@@ -421,9 +602,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         frontStripBox.getStyleClass().add("front-strip");
         frontStripBox.setMaxWidth(195);
 
-        regionIntelCard = new VBox(4);
+        regionIntelCard = new VBox(5);
         regionIntelCard.getStyleClass().add("front-strip");
-        regionIntelCard.setMaxWidth(240);
+        regionIntelCard.setMaxWidth(246);
         regionIntelCard.setVisible(false);
         regionIntelCard.setManaged(false);
         regionIntelTitle = new Label();
@@ -433,26 +614,31 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         regionIntelNote = new Label();
         regionIntelNote.setStyle("-fx-text-fill: #e7dcc4; -fx-font-size: 10.5px;");
         regionIntelNote.setWrapText(true);
+
+        fortifyIntelBtn = new Button("Tahkim Et (+4 • 1 Emir)");
+        fortifyIntelBtn.getStyleClass().add("action-btn");
+        fortifyIntelBtn.setOnAction(e -> executeCommand(CommandActionEngine.ActionType.FORTIFY_REGION, selectedIntelRegion));
+
         Button closeIntel = new Button("Gizle");
         closeIntel.getStyleClass().add("toolbar-btn");
-        closeIntel.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 9.5px;");
+        closeIntel.setStyle("-fx-padding: 3 8 3 8; -fx-font-size: 9.5px;");
         closeIntel.setOnAction(e -> {
             regionIntelCard.setVisible(false);
             regionIntelCard.setManaged(false);
         });
-        regionIntelCard.getChildren().addAll(regionIntelTitle, regionIntelCoords, regionIntelNote, closeIntel);
+        HBox intelBtns = new HBox(6, fortifyIntelBtn, closeIntel);
+        regionIntelCard.getChildren().addAll(regionIntelTitle, regionIntelCoords, regionIntelNote, intelBtns);
 
         VBox rightCol = new VBox(10, frontStripBox, regionIntelCard);
         rightCol.setAlignment(Pos.TOP_RIGHT);
-        rightCol.setPadding(new Insets(12, 14, 12, 12));
+        rightCol.setPadding(new Insets(10, 14, 10, 12));
         rightCol.setPickOnBounds(false);
         hud.setRight(rightCol);
 
-        // Bottom Suzerain-style briefing panel
-        VBox briefing = new VBox(8);
+        // Bottom Suzerain-style briefing panel (compact, adaptive height — zero clipping!)
+        VBox briefing = new VBox(7);
         briefing.getStyleClass().add("briefing-panel");
-        briefing.setPrefHeight(272);
-        briefing.setMaxHeight(318);
+        briefing.setMaxHeight(340);
 
         outcomeBanner = new VBox(2);
         outcomeBanner.getStyleClass().add("outcome-banner");
@@ -489,15 +675,29 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         metaLine.getChildren().addAll(eventDateBadge, eventGeoBadge);
 
         titleMetaBox.getChildren().addAll(titleLine, metaLine);
-        headerRow.getChildren().addAll(heraldryCanvas, titleMetaBox);
+        Region hdrSpacer = new Region();
+        HBox.setHgrow(hdrSpacer, Priority.ALWAYS);
+        replayVoiceBtn = new Button("🔊 Tekrar");
+        replayVoiceBtn.getStyleClass().add("toolbar-btn");
+        replayVoiceBtn.setVisible(false);
+        replayVoiceBtn.setManaged(false);
+        replayVoiceBtn.setOnAction(e -> {
+            String path = activeVoiceAudio;
+            MuzikKutusu vp = activeVoicePlayer;
+            if (vp != null && path != null && !path.isBlank()) {
+                vp.oynatTekSefer(path, 0.0f);
+            }
+        });
+        headerRow.getChildren().addAll(heraldryCanvas, titleMetaBox, hdrSpacer, replayVoiceBtn);
 
         eventTextLabel = new Label("");
         eventTextLabel.getStyleClass().add("event-text");
         eventTextLabel.setWrapText(true);
         eventScroll = new ScrollPane(eventTextLabel);
         eventScroll.setFitToWidth(true);
-        eventScroll.setMaxHeight(92);
-        eventScroll.setPrefHeight(78);
+        eventScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        eventScroll.setPrefViewportHeight(62);
+        eventScroll.setMaxHeight(104);
 
         choicesBox = new VBox(6);
         briefing.getChildren().addAll(outcomeBanner, headerRow, eventScroll, choicesBox);
@@ -512,16 +712,82 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
     }
 
+    private void syncCommandButton() {
+        Platform.runLater(() -> {
+            if (commandBtn != null) {
+                commandBtn.setText("Emir (" + commandPoints + "/2)");
+                commandBtn.setDisable(commandPoints <= 0);
+            }
+            if (fortifyIntelBtn != null) {
+                fortifyIntelBtn.setDisable(commandPoints <= 0);
+            }
+        });
+    }
+
+    private void executeCommand(CommandActionEngine.ActionType type, String targetRegion) {
+        if (commandPoints < type.getCost() || activeCommandExecutor == null) {
+            return;
+        }
+        CommandActionEngine.ActionResult res = activeCommandExecutor.apply(type, targetRegion);
+        if (!res.applied()) {
+            onError(res.summary());
+            return;
+        }
+        commandPoints = Math.max(0, commandPoints - type.getCost());
+        syncCommandButton();
+        UiSoundEffects.playDecisionConfirm();
+        onOutcome(res.title(), res.summary());
+        if (type == CommandActionEngine.ActionType.FORTIFY_REGION && targetRegion != null) {
+            mapView.flashRegion(targetRegion);
+        }
+        if (profileManager.recordCommandAction()) {
+            showToast("Nişan Kazanıldı: " + Achievement.MAP_COMMANDER.getTitle());
+        }
+    }
+
+    private void showToast(String message) {
+        Platform.runLater(() -> {
+            HBox banner = new HBox(8);
+            banner.getStyleClass().add("toast-banner");
+            banner.setMaxWidth(480);
+            Label lbl = new Label("★  " + message);
+            lbl.setStyle("-fx-text-fill: #ffe699; -fx-font-size: 13px; -fx-font-weight: bold;");
+            banner.getChildren().add(lbl);
+            toastLayer.getChildren().setAll(banner);
+            banner.setOpacity(0);
+            FadeTransition fadeIn = new FadeTransition(Duration.millis(250), banner);
+            fadeIn.setToValue(1.0);
+            PauseTransition hold = new PauseTransition(Duration.millis(2600));
+            FadeTransition fadeOut = new FadeTransition(Duration.millis(500), banner);
+            fadeOut.setToValue(0.0);
+            fadeOut.setOnFinished(e -> toastLayer.getChildren().remove(banner));
+            fadeIn.setOnFinished(e -> hold.play());
+            hold.setOnFinished(e -> fadeOut.play());
+            fadeIn.play();
+        });
+    }
+
     private void startChapter(String chapterId, SaveData save) {
         stopActiveGame();
         MuzikKutusu.herseyiSustur();
         activeChapterId = chapterId;
         activeHistory.clear();
         previousStats.clear();
+        commandPoints = save != null ? save.getCommandPoints() : 1;
+        historicalChoiceCount = save != null ? save.getHistoricalChoiceCount() : 0;
+        historicalDecisionTotal = save != null ? save.getHistoricalDecisionTotal() : 0;
+        activeVoiceAudio = "";
+        updateReplayVoiceButton();
+        pendingModalReturn = null;
+        lastOutcomeTitle = "";
         outcomeBanner.setVisible(false);
         outcomeBanner.setManaged(false);
+        regionIntelCard.setVisible(false);
+        regionIntelCard.setManaged(false);
+        syncCommandButton();
 
         menuOverlay.setVisible(false);
+        atlasPane.setVisible(false);
         hudPane.setVisible(true);
         mapView.setIdleOrbit(false);
 
@@ -539,7 +805,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     runScenarioFx(chapterId, fxUI, save);
                 }
             } catch (FxGameUI.GameAbortedException ignored) {
-                // Kullanıcı ana menüye döndü veya kapattı
             } catch (Throwable t) {
                 t.printStackTrace();
                 fxUI.showError("Beklenmeyen hata: " + t.getMessage());
@@ -567,26 +832,36 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         ScenarioEngine engine = new ScenarioEngine(false);
         MuzikKutusu bgMusic = new MuzikKutusu();
         MuzikKutusu evMusic = new MuzikKutusu();
+        activeVoicePlayer = evMusic;
         String currentTrack = null;
+        AtomicInteger turnRef = new AtomicInteger(startIndex + 1);
+
+        activeCommandExecutor = (action, region) -> {
+            CommandActionEngine.ActionResult r = CommandActionEngine.applyToScenario(action, def, state, region);
+            if (r.applied()) {
+                fxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, turnRef.get(), def.getEvents().size(), theme, profile, activeFocusRegionName));
+            }
+            return r;
+        };
 
         try {
             currentTrack = updateScenarioMusic(def, state, bgMusic, currentTrack);
             for (int i = startIndex; i < def.getEvents().size(); i++) {
-                if (fxUI.isAborted() || state.isEnded()) {
-                    break;
-                }
+                if (fxUI.isAborted() || state.isEnded()) break;
                 ScenarioEvent ev = def.getEvents().get(i);
-                if (ev.getCondition() != null && !ev.getCondition().matches(state)) {
-                    continue;
-                }
+                if (ev.getCondition() != null && !ev.getCondition().matches(state)) continue;
                 List<ScenarioChoice> available = engine.filterChoices(ev, state);
-                if (available.isEmpty()) {
-                    continue;
+                if (available.isEmpty()) continue;
+
+                if (i > startIndex && i % 3 == 0 && commandPoints < 2) {
+                    commandPoints++;
+                    syncCommandButton();
                 }
+                turnRef.set(i + 1);
 
                 final int currentIdx = i;
                 activeSaveAction = () -> saveScenarioSlot(def, state, currentIdx);
-                activeCheatAction = () -> Platform.runLater(() -> showScenarioCheatModal(def, state));
+                activeCheatAction = () -> Platform.runLater(() -> showScenarioCheatModal(def, state, turnRef.get()));
 
                 String focus = RegionFocusDetector.detect(ev.getTitle(), ev.getText(), ev.getFocusRegion(), profile);
                 activeHistoricalDate = ev.getHistoricalDate() == null ? "" : ev.getHistoricalDate();
@@ -594,16 +869,21 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 activeFocusRegionName = focus == null ? "" : focus;
                 fxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, i + 1, def.getEvents().size(), theme, profile, focus));
 
-                if (ev.getAudio() != null && !ev.getAudio().isBlank()) {
-                    evMusic.oynatOpsiyonel(ev.getAudio());
-                }
+                activeVoiceAudio = (ev.getAudio() == null) ? "" : ev.getAudio();
+                updateReplayVoiceButton();
+                if (!activeVoiceAudio.isBlank()) evMusic.oynatTekSefer(activeVoiceAudio, 0.0f);
 
                 String[] choiceTexts = available.stream().map(ScenarioChoice::getText).toArray(String[]::new);
+                activeChoicePostures = available.stream().map(c -> c.getPosture() == null ? "" : c.getPosture()).toList();
                 fxUI.showEvent(ev.getTitle(), ev.getSpeaker(), ev.getText(), choiceTexts);
                 int picked = fxUI.awaitChoice(1, available.size());
                 evMusic.durdur();
 
                 ScenarioChoice choice = available.get(picked - 1);
+                if (available.stream().anyMatch(ScenarioChoice::isHistoricalChoice)) {
+                    historicalDecisionTotal++;
+                    if (choice.isHistoricalChoice()) historicalChoiceCount++;
+                }
                 engine.applyChoice(def, state, choice, true);
                 activeHistory.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute()));
 
@@ -614,10 +894,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 fxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, i + 1, def.getEvents().size(), theme, profile, focus));
                 currentTrack = updateScenarioMusic(def, state, bgMusic, currentTrack);
             }
+            if (fxUI.isAborted()) return;
 
             ScenarioEnding ending = engine.resolveEnding(def, state);
-            Platform.runLater(() -> showEndingModal(def.getTitle(), ending.getTitle(), ending.getRank(), ending.getText(), def.getClosingTribute(), ending.getTone()));
+            int histPct = historicalDecisionTotal > 0 ? (int) Math.round(100.0 * historicalChoiceCount / historicalDecisionTotal) : -1;
+            List<Achievement> unlocked = profileManager.recordChapterCompletion(chapterId, ending.getTone(), histPct);
+            String realHist = HistoricalComparison.realHistoryFor(chapterId, def.getRealHistorySummary());
+            String align = HistoricalComparison.alignmentLabel(historicalChoiceCount, historicalDecisionTotal);
+            Platform.runLater(() -> showEndingModal(def.getTitle(), ending.getTitle(), ending.getRank(),
+                    ending.getText(), realHist, align, def.getClosingTribute(), ending.getTone(), unlocked));
         } finally {
+            activeVoiceAudio = "";
+            activeVoicePlayer = null;
+            updateReplayVoiceButton();
             evMusic.durdur();
             bgMusic.durdur();
         }
@@ -644,52 +933,93 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             });
         }
 
+        int storyTotal = events.size() - 1;
+        AtomicInteger turnRef = new AtomicInteger(Math.min(startIndex + 1, storyTotal));
+        activeCommandExecutor = (action, region) -> {
+            CommandActionEngine.ActionResult r = CommandActionEngine.applyToCh3(action, ind, region);
+            if (r.applied()) fxUI.pushHudSnapshot(buildCh3Snapshot(ind, turnRef.get(), storyTotal, activeFocusRegionName));
+            return r;
+        };
+
+        String activeCh3Track = null;
         try {
             for (int i = startIndex; i < events.size(); i++) {
                 if (fxUI.isAborted()) break;
-
+                if (ind.getAtlanacakSoruIndex() == i) {
+                    ind.setAtlanacakSoruIndex(-1);
+                    continue;
+                }
+                if (i > startIndex && i < storyTotal && i % 3 == 0 && commandPoints < 2) {
+                    commandPoints++;
+                    syncCommandButton();
+                }
+                int displayTurn = Math.min(i + 1, storyTotal);
+                turnRef.set(displayTurn);
                 final int idx = i;
                 activeSaveAction = () -> saveCh3Slot(ind, idx, secici.getSonSecilenIndex());
-                activeCheatAction = () -> Platform.runLater(() -> showCh3CheatModal(ind));
-                updateCh3Music(sarki, ind, i);
+                activeCheatAction = () -> Platform.runLater(() -> showCh3CheatModal(ind, turnRef.get(), storyTotal));
+                activeCh3Track = updateCh3Music(sarki, ind, i, activeCh3Track);
 
                 Olay<IndikatorlerCh3> olay = events.get(i);
+                activeChoicePostures = List.of();
                 String focus = RegionFocusDetector.detect(olay.getKisaBaslik(), olay.getMetin(), null, WarMapLayout.MapProfile.OTTOMAN_GRAND);
-                activeHistoricalDate = "1912–1922 • Tur " + (i + 1) + "/65";
+                activeHistoricalDate = (i >= storyTotal) ? "Bölüm Sonu Değerlendirmesi" : ("1912–1922 • Tur " + displayTurn + "/" + storyTotal);
                 activeHistoricalNote = "Chapter 3: Enver Paşa — Harbiye Nezareti orijinal tarihî olay dizisinden (v3.0-orijinal) aktarıldı.";
                 activeFocusRegionName = focus == null ? "" : focus;
-                fxUI.pushHudSnapshot(buildCh3Snapshot(ind, i + 1, events.size(), focus));
+                fxUI.pushHudSnapshot(buildCh3Snapshot(ind, displayTurn, storyTotal, focus));
 
                 String output = captureConsole(() -> olay.oynat(ind));
-                if (!output.isBlank()) {
-                    fxUI.showOutcome("Olay Sonucu (Tur " + (i + 1) + ")", output);
+                if (!output.isBlank()) fxUI.showOutcome(i >= storyTotal ? "Bölüm Sonu Değerlendirmesi" : ("Olay Sonucu (Tur " + displayTurn + ")"), output);
+                if (olay.getSonSecim() > 0 && i < storyTotal) {
+                    activeHistory.add(new KararKaydi(displayTurn, olay.getKisaBaslik(), olay.getSonSecim(), olay.getSonSecilenCevap(), ind.getOyunYolu()));
                 }
-                if (olay.getSonSecim() > 0 && i < events.size() - 1) {
-                    activeHistory.add(new KararKaydi(i + 1, olay.getKisaBaslik(), olay.getSonSecim(), olay.getSonSecilenCevap(), ind.getOyunYolu()));
-                }
-                fxUI.pushHudSnapshot(buildCh3Snapshot(ind, i + 1, events.size(), focus));
+                fxUI.pushHudSnapshot(buildCh3Snapshot(ind, displayTurn, storyTotal, focus));
 
                 if (!ind.isOyunDevamEdiyor()) {
-                    if (i >= 5 && i < events.size() - 1) {
-                        String finalOut = captureConsole(() -> events.get(events.size() - 1).oynat(ind));
-                        Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", "Bölüm Finali", ind.getOyunYolu(), finalOut, "Balkan, Cihan Harbi ve Türkistan şehitlerimize rahmetle.", "NEUTRAL"));
-                    } else {
-                        Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", "Erken Son", ind.getOyunYolu(), output, "Tarih yeni bir denemeyi bekliyor.", "BAD"));
+                    String endOutput = output;
+                    if (i < 5) {
+                        sarki.durdur();
+                        sarki.oynatOpsiyonel("yenilgi.mp3", -8.0f);
+                    } else if (i < storyTotal) {
+                        endOutput = captureConsole(() -> events.get(storyTotal).oynat(ind));
                     }
+                    String endType = parseCh3Tone(ind, idx, endOutput);
+                    String endTitle = idx < 5 ? "Erken Son" : parseEndingTitle(endOutput, "Bölüm Finali");
+                    List<Achievement> unlocked = profileManager.recordChapterCompletion("ch3", endType, -1);
+                    String realHist = HistoricalComparison.realHistoryFor("ch3", null);
+                    String finalBody = endOutput.isBlank() ? output : endOutput;
+                    Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", endTitle,
+                            formatCh3Route(ind), finalBody, realHist, "Rota: " + formatCh3Route(ind),
+                            "Balkan, Cihan Harbi ve Türkistan şehitlerimize rahmetle.", endType, unlocked));
+                    return;
+                }
+
+                if (i == storyTotal) {
+                    if (fxUI.isAborted()) return;
+                    String endType = parseCh3Tone(ind, idx, output);
+                    String endTitle = parseEndingTitle(output, "Kaderin Terazisi Tamamlandı");
+                    List<Achievement> unlocked = profileManager.recordChapterCompletion("ch3", endType, -1);
+                    String finalBody = output.isBlank() ? "Enver Paşa'nın 65 olaylık tarihî yolculuğunu tamamladınız." : output;
+                    Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", endTitle, formatCh3Route(ind),
+                            finalBody, HistoricalComparison.realHistoryFor("ch3", null), "Rota: " + formatCh3Route(ind),
+                            "Tüm şehitlerimizin ruhu şad olsun.", endType, unlocked));
                     return;
                 }
 
                 if (i < events.size() - 2 && rnd.nextInt(3) == 1) {
                     int rIdx = secici.siradakiIndex();
-                    Chapter3Events ev = new Chapter3Events(rIdx);
-                    String evOut = captureConsole(() -> ev.oynat(ind, rIdx));
-                    if (!evOut.isBlank()) {
-                        fxUI.showOutcome("Ani Gelişme", evOut);
-                    }
+                    String evOut = captureConsole(() -> new Chapter3Events(rIdx).oynat(ind, rIdx));
+                    if (!evOut.isBlank()) fxUI.showOutcome("Ani Gelişme", evOut);
+                    fxUI.pushHudSnapshot(buildCh3Snapshot(ind, displayTurn, storyTotal, focus));
                 }
             }
-            Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", "Kaderin Terazisi Tamamlandı", ind.getOyunYolu(),
-                    "Enver Paşa'nın 65 olaylık tarihî yolculuğunu tamamladınız.", "Tüm şehitlerimizin ruhu şad olsun.", "GOOD"));
+            if (fxUI.isAborted()) return;
+            String endType = parseCh3Tone(ind, storyTotal, "");
+            List<Achievement> unlocked = profileManager.recordChapterCompletion("ch3", endType, -1);
+            Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", "Kaderin Terazisi Tamamlandı", formatCh3Route(ind),
+                    "Enver Paşa'nın 65 olaylık tarihî yolculuğunu tamamladınız.",
+                    HistoricalComparison.realHistoryFor("ch3", null), "Rota: " + formatCh3Route(ind),
+                    "Tüm şehitlerimizin ruhu şad olsun.", endType, unlocked));
         } finally {
             sarki.durdur();
         }
@@ -713,45 +1043,66 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             captureSilently(() -> Chapter5_01.baslangic(ind));
         }
 
+        int storyTotal = events.size() - 1;
+        AtomicInteger turnRef = new AtomicInteger(Math.min(startIndex + 1, storyTotal));
+        activeCommandExecutor = (action, region) -> {
+            CommandActionEngine.ActionResult r = CommandActionEngine.applyToCh5(action, ind, region);
+            if (r.applied()) fxUI.pushHudSnapshot(buildCh5Snapshot(ind, turnRef.get(), storyTotal, activeFocusRegionName));
+            return r;
+        };
+
         sarki.oynatOpsiyonel("music5.mp3", -14.0f);
         try {
             String lastOutput = "";
             for (int i = startIndex; i < events.size(); i++) {
                 if (fxUI.isAborted()) break;
+                if (ind.getAtlanacakSoruIndex() == i) {
+                    ind.setAtlanacakSoruIndex(-1);
+                    continue;
+                }
+                if (i > startIndex && i < storyTotal && i % 3 == 0 && commandPoints < 2) {
+                    commandPoints++;
+                    syncCommandButton();
+                }
+                int displayTurn = Math.min(i + 1, storyTotal);
+                turnRef.set(displayTurn);
                 final int idx = i;
                 activeSaveAction = () -> saveCh5Slot(ind, idx, secici.getSonSecilenIndex());
-                activeCheatAction = () -> Platform.runLater(() -> showCh5CheatModal(ind));
+                activeCheatAction = () -> Platform.runLater(() -> showCh5CheatModal(ind, turnRef.get(), storyTotal));
 
                 Olay<IndikatorlerCh5> olay = events.get(i);
+                activeChoicePostures = List.of();
                 String focus = RegionFocusDetector.detect(olay.getKisaBaslik(), olay.getMetin(), null, WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
-                activeHistoricalDate = "1993–1995 • Tur " + (i + 1) + "/17";
+                activeHistoricalDate = (i >= storyTotal) ? "Bölüm Sonu Değerlendirmesi" : ("1993–1995 • Tur " + displayTurn + "/" + storyTotal);
                 activeHistoricalNote = "Chapter 5: Hakkari Dağ ve Komando Tugayı — gerçek SRTM uydu yükseklik haritası üzerinde orijinal olay akışı.";
                 activeFocusRegionName = focus == null ? "" : focus;
-                fxUI.pushHudSnapshot(buildCh5Snapshot(ind, i + 1, events.size(), focus));
+                fxUI.pushHudSnapshot(buildCh5Snapshot(ind, displayTurn, storyTotal, focus));
 
                 String output = captureConsole(() -> olay.oynat(ind));
                 lastOutput = output;
-                if (!output.isBlank()) {
-                    fxUI.showOutcome("Harekat Raporu (Tur " + (i + 1) + ")", output);
+                if (!output.isBlank()) fxUI.showOutcome(i >= storyTotal ? "Bölüm Sonu Değerlendirmesi" : ("Harekat Raporu (Tur " + displayTurn + ")"), output);
+                if (olay.getSonSecim() > 0 && i < storyTotal) {
+                    activeHistory.add(new KararKaydi(displayTurn, olay.getKisaBaslik(), olay.getSonSecim(), olay.getSonSecilenCevap(), "HAKKARI"));
                 }
-                if (olay.getSonSecim() > 0 && i < events.size() - 1) {
-                    activeHistory.add(new KararKaydi(i + 1, olay.getKisaBaslik(), olay.getSonSecim(), olay.getSonSecilenCevap(), "HAKKARI"));
-                }
-                fxUI.pushHudSnapshot(buildCh5Snapshot(ind, i + 1, events.size(), focus));
+                fxUI.pushHudSnapshot(buildCh5Snapshot(ind, displayTurn, storyTotal, focus));
 
                 if (i < events.size() - 2 && rnd.nextInt(3) == 1 && ind.getPkkGucu() != 3) {
                     int rIdx = secici.siradakiIndex();
-                    Chapter5Events ev = new Chapter5Events(rIdx);
-                    String evOut = captureConsole(() -> ev.oynat(ind, rIdx));
-                    if (!evOut.isBlank()) {
-                        fxUI.showOutcome("Bölgeden Ani Haber", evOut);
-                    }
+                    String evOut = captureConsole(() -> new Chapter5Events(rIdx).oynat(ind, rIdx));
+                    if (!evOut.isBlank()) fxUI.showOutcome("Bölgeden Ani Haber", evOut);
+                    fxUI.pushHudSnapshot(buildCh5Snapshot(ind, displayTurn, storyTotal, focus));
                 }
             }
+            if (fxUI.isAborted()) return;
+            String endType = parseCh5Tone(ind, lastOutput);
+            String endTitle = parseEndingTitle(lastOutput, "Hakkari Operasyonu Tamamlandı");
+            List<Achievement> unlocked = profileManager.recordChapterCompletion("ch5", endType, -1);
             String finalText = lastOutput;
-            Platform.runLater(() -> showEndingModal("Chapter 5: Osman Pamukoğlu", "Hakkari Operasyonu Tamamlandı", "Hakkari Dağ ve Komando Tugayı",
+            Platform.runLater(() -> showEndingModal("Chapter 5: Osman Pamukoğlu", endTitle,
+                    "Hakkari Dağ ve Komando Tugayı",
                     finalText.isBlank() ? "Tüm harekât kararlarınız tamamlandı." : finalText,
-                    "Vatan için canını feda eden tüm şehitlerimizin ruhu şad, mekanı cennet olsun.", "GOOD"));
+                    HistoricalComparison.realHistoryFor("ch5", null), "Bölge Hakimiyeti: " + ind.getBolgeHakimiyeti() + "/50",
+                    "Vatan için canını feda eden tüm şehitlerimizin ruhu şad, mekanı cennet olsun.", endType, unlocked));
         } finally {
             sarki.durdur();
         }
@@ -784,15 +1135,28 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 new HudSnapshot.StatSnapshot("padisah", "Padişah", ind.getPadisahDestegi(), 0, 30, false),
                 new HudSnapshot.StatSnapshot("halk", "Halk", ind.getHalkDestegi(), 0, 30, false),
                 new HudSnapshot.StatSnapshot("subay", "Subay", ind.getSubayDestegi(), 0, 30, false),
-                new HudSnapshot.StatSnapshot("savas", "Savaş Riski", ind.getSavasTehlikesi(), 0, 5, true)
+                new HudSnapshot.StatSnapshot("savas", "Savaş Riski", ind.getSavasTehlikesi(), 0, 5, true),
+                new HudSnapshot.StatSnapshot("balkan", "Balkan Gücü", ind.getBalkanGucu(), 0, 25, true),
+                new HudSnapshot.StatSnapshot("itilafIliski", "İtilaf İlişki", ind.getItilafIliskisi(), 0, 25, false),
+                new HudSnapshot.StatSnapshot("ittifakIliski", "İttifak İlişki", ind.getIttifakIliskisi(), 0, 25, false),
+                new HudSnapshot.StatSnapshot("itilafGuc", "İtilaf Gücü", ind.getItilafGucu(), 0, 30, false),
+                new HudSnapshot.StatSnapshot("ittifakGuc", "İttifak Gücü", ind.getIttifakGucu(), 0, 30, false)
         );
         Map<String, HudSnapshot.RegionSnapshot> regions = new LinkedHashMap<>();
         for (Map.Entry<String, Integer> e : ind.getBolgeler().entrySet()) {
             regions.put(e.getKey(), new HudSnapshot.RegionSnapshot(e.getKey(), e.getValue(), 25));
         }
         return new HudSnapshot("ch3", "Chapter 3: Enver Paşa", "1912 – 1922 • Harbiye Nezareti",
-                ind.getOyunYolu(), turn, total, EraTheme.ENVER_WAR, WarMapLayout.MapProfile.OTTOMAN_GRAND,
-                focus, ind.getSavasTehlikesi() / 5.0, stats, regions);
+                formatCh3Route(ind), turn, total, EraTheme.ENVER_WAR, WarMapLayout.MapProfile.OTTOMAN_GRAND,
+                focus, Math.max(ind.getSavasTehlikesi() / 5.0, ind.getBalkanGucu() / 40.0), stats, regions);
+    }
+
+    private String formatCh3Route(IndikatorlerCh3 ind) {
+        String r = ind.getOyunYolu();
+        String base = (r == null || r.isBlank() || "UNLEYEN".equalsIgnoreCase(r)) ? "TARİHSEL AKIŞ" : r;
+        if (ind.isTuran() && !base.contains("TURAN")) base += " • TURAN";
+        if (ind.isMuhbirBasarisi()) base += " • MUHBİR";
+        return base;
     }
 
     private HudSnapshot buildCh5Snapshot(IndikatorlerCh5 ind, int turn, int total, String focus) {
@@ -808,29 +1172,36 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         int h = ind.getBolgeHakimiyeti();
         int p = ind.getPkkGucu();
         Map<String, HudSnapshot.RegionSnapshot> regions = new LinkedHashMap<>();
-        regions.put("Hakkari", new HudSnapshot.RegionSnapshot("Hakkari", Math.min(25, 8 + h / 3), 25));
-        regions.put("Cilo", new HudSnapshot.RegionSnapshot("Cilo", Math.max(0, Math.min(25, h / 2 - p / 4)), 25));
-        regions.put("Ikiyaka", new HudSnapshot.RegionSnapshot("Ikiyaka", Math.max(0, Math.min(25, h / 2 - p / 3)), 25));
-        regions.put("Balkaya", new HudSnapshot.RegionSnapshot("Balkaya", Math.max(0, Math.min(25, 22 - p)), 25));
-        regions.put("Kato", new HudSnapshot.RegionSnapshot("Kato", Math.max(0, Math.min(25, h / 2)), 25));
-        regions.put("Gabar", new HudSnapshot.RegionSnapshot("Gabar", Math.max(0, Math.min(25, 20 - p / 2)), 25));
-        regions.put("KuzeyIrak", new HudSnapshot.RegionSnapshot("KuzeyIrak", Math.max(0, Math.min(25, 18 - p)), 25));
+        regions.put("Hakkari", new HudSnapshot.RegionSnapshot("Hakkari", clamp25(8 + h / 3 - p / 5), 25));
+        regions.put("Cilo", new HudSnapshot.RegionSnapshot("Cilo", clamp25(h / 2 - p / 4), 25));
+        regions.put("Ikiyaka", new HudSnapshot.RegionSnapshot("Ikiyaka", clamp25(h / 2 - p / 3), 25));
+        regions.put("Balkaya", new HudSnapshot.RegionSnapshot("Balkaya", clamp25(6 + h / 3 - p / 2), 25));
+        regions.put("Kato", new HudSnapshot.RegionSnapshot("Kato", clamp25(4 + h / 2 - p / 4), 25));
+        regions.put("Gabar", new HudSnapshot.RegionSnapshot("Gabar", clamp25(8 + h / 3 - p / 2), 25));
+        regions.put("KuzeyIrak", new HudSnapshot.RegionSnapshot("KuzeyIrak", clamp25(6 + h / 4 - p / 2), 25));
+        regions.put("Yuksekova", new HudSnapshot.RegionSnapshot("Yuksekova", clamp25(10 + h / 3 - p / 4), 25));
+        regions.put("Cukurca", new HudSnapshot.RegionSnapshot("Cukurca", clamp25(7 + h / 3 - p / 3), 25));
         return new HudSnapshot("ch5", "Chapter 5: Osman Pamukoğlu", "1993 – 1995 • Hakkari Tugayı",
                 "HAKKARI", turn, total, EraTheme.HAKKARI_NIGHT, WarMapLayout.MapProfile.HAKKARI_MOUNTAINS,
                 focus, p / 20.0, stats, regions);
     }
 
-    // --- FxGameUI.Listener callbacks (always on FX Thread) ---
+    private int clamp25(int val) {
+        return Math.max(0, Math.min(25, val));
+    }
+
+    // --- FxGameUI.Listener callbacks ---
     @Override
     public void onHudSnapshot(HudSnapshot snapshot) {
+        this.lastSnapshot = snapshot;
         hudTitle.setText(snapshot.chapterTitle());
         hudSubtitle.setText(snapshot.eraLabel() + "  •  Tur " + snapshot.turn() + "/" + snapshot.totalTurns());
         eraBadge.setText(snapshot.route() == null ? "TARİHSEL" : snapshot.route());
-        if (heraldryCanvas != null) {
-            heraldryCanvas.draw(snapshot.chapterId(), snapshot.theme());
-        }
+        tickerLabel.setText(HistoricalTicker.buildLine(snapshot, lastOutcomeTitle));
+
+        if (heraldryCanvas != null) heraldryCanvas.draw(snapshot.chapterId(), snapshot.theme());
         if (eventGeoBadge != null) {
-            String regKey = snapshot.focusRegion() != null ? snapshot.focusRegion() : WarMapLayout.capitalFor(snapshot.chapterId());
+            String regKey = snapshot.focusRegion() != null ? snapshot.focusRegion() : WarMapLayout.primaryHqFor(snapshot.chapterId());
             HistoricalGazetteer.GeoPlace p = HistoricalGazetteer.find(snapshot.mapProfile(), regKey);
             eventGeoBadge.setText(p != null ? p.displayName() + "  •  " + p.formattedCoords() : "");
         }
@@ -842,47 +1213,50 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
 
         statsFlow.getChildren().clear();
+        boolean compactChips = snapshot.stats().size() > 8;
         for (HudSnapshot.StatSnapshot s : snapshot.stats()) {
-            VBox chip = new VBox(2);
+            VBox chip = new VBox(compactChips ? 1 : 2);
             chip.getStyleClass().add("stat-chip");
+            if (compactChips) {
+                chip.setStyle("-fx-padding: 3 7 4 7; -fx-min-width: 84;");
+            }
             Label lbl = new Label(s.label());
             lbl.getStyleClass().add("stat-chip-label");
-
-            Integer prev = previousStats.put(s.id(), s.value());
-            String deltaTxt = "";
-            if (prev != null && prev != s.value()) {
-                int diff = s.value() - prev;
-                deltaTxt = diff > 0 ? " (+" + diff + ")" : " (" + diff + ")";
+            if (compactChips) {
+                lbl.setStyle("-fx-font-size: 9px;");
             }
+            Integer prev = previousStats.put(s.id(), s.value());
+            String deltaTxt = (prev != null && prev != s.value())
+                    ? (s.value() > prev ? " (+" + (s.value() - prev) + ")" : " (" + (s.value() - prev) + ")") : "";
             Label val = new Label(s.value() + "/" + s.max() + deltaTxt);
             val.getStyleClass().add("stat-chip-value");
-            Color barColor = s.ratio() >= 0.66 ? Color.web("#4ade80") : (s.ratio() >= 0.34 ? Color.web("#facc15") : Color.web("#f87171"));
-            val.setTextFill(barColor);
-
+            if (compactChips) {
+                val.setStyle("-fx-font-size: 11px;");
+            }
+            val.setTextFill(s.ratio() >= 0.66 ? Color.web("#4ade80") : (s.ratio() >= 0.34 ? Color.web("#facc15") : Color.web("#f87171")));
             ProgressBar bar = new ProgressBar(s.ratio());
-            bar.setPrefWidth(104);
-            bar.setPrefHeight(5);
-            String barHex = s.ratio() >= 0.66 ? "#22c55e" : (s.ratio() >= 0.34 ? "#eab308" : "#ef4444");
-            bar.setStyle("-fx-accent: " + barHex + ";");
-
+            bar.setPrefWidth(compactChips ? 72 : 104);
+            bar.setPrefHeight(compactChips ? 4 : 5);
+            bar.setStyle("-fx-accent: " + (s.ratio() >= 0.66 ? "#22c55e" : (s.ratio() >= 0.34 ? "#eab308" : "#ef4444")) + ";");
             chip.getChildren().addAll(lbl, val, bar);
             statsFlow.getChildren().add(chip);
         }
 
         frontStripBox.getChildren().clear();
-        Label fh = new Label("CEPHE / BÖLGE");
-        fh.setStyle("-fx-text-fill: #d4a843; -fx-font-size: 10px; -fx-font-weight: bold;");
+        Label fh = new Label("BÖLGE HAKİMİYETİ (0–25)");
+        fh.setStyle("-fx-text-fill: #d4a843; -fx-font-size: 9.8px; -fx-font-weight: bold;");
         frontStripBox.getChildren().add(fh);
         for (HudSnapshot.RegionSnapshot r : snapshot.regions().values()) {
             HBox row = new HBox(8);
             row.setAlignment(Pos.CENTER_LEFT);
-            Label rn = new Label(r.name());
+            HistoricalGazetteer.GeoPlace gp = HistoricalGazetteer.find(snapshot.mapProfile(), r.name());
+            Label rn = new Label(gp != null ? gp.displayName() : r.name());
             rn.setStyle("-fx-text-fill: #e7dcc4; -fx-font-size: 10.5px;");
             Region sp = new Region();
             HBox.setHgrow(sp, Priority.ALWAYS);
             Label rv = new Label(r.value() + "/" + r.max());
-            rv.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: " +
-                    (r.ratio() >= 0.66 ? "#4ade80" : (r.ratio() >= 0.34 ? "#facc15" : "#f87171")) + ";");
+            rv.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: "
+                    + (r.ratio() >= 0.66 ? "#4ade80" : (r.ratio() >= 0.34 ? "#facc15" : "#f87171")) + ";");
             row.getChildren().addAll(rn, sp, rv);
             row.setOnMouseClicked(e -> {
                 UiSoundEffects.playSealClick();
@@ -892,12 +1266,26 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             row.setStyle("-fx-cursor: hand;");
             frontStripBox.getChildren().add(row);
         }
+        Separator legSep = new Separator();
+        legSep.setStyle("-fx-padding: 3 0 2 0;");
+        Label legHdr = new Label("HARİTA LEJANTI");
+        legHdr.setStyle("-fx-text-fill: #d4a843; -fx-font-size: 9px; -fx-font-weight: bold;");
+        Label legBody = new Label(
+                "Kubbeli Saray: Payitaht (İstanbul)\n" +
+                "Taş Konak/Üs: Sancak / Karargâh\n" +
+                "Burçlu Kule: Cephe Kalesi\n" +
+                "Altın Işık: Aktif Olay Odağı\n" +
+                "● 17+ İyi   ● 9–16 Denge   ● 0–8 Risk"
+        );
+        legBody.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 9px;");
+        frontStripBox.getChildren().addAll(legSep, legHdr, legBody);
 
         mapView.applySnapshot(snapshot);
     }
 
     @Override
     public void onEvent(String title, String speaker, String text, String[] choices) {
+        this.lastChoices = choices == null ? new String[0] : choices;
         String resolvedTitle = (title == null || title.isBlank()) ? hudTitle.getText() : title;
         String resolvedSpeaker = speaker == null ? "" : speaker;
         String resolvedText = text == null ? "" : text;
@@ -910,18 +1298,42 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         eventTitleLabel.setText(resolvedTitle);
         eventSpeakerLabel.setText(resolvedSpeaker);
-        eventTextLabel.setText(resolvedText);
+        eventTextLabel.setText(resolvedText.strip());
         eventScroll.setVvalue(0);
 
         choicesBox.getChildren().clear();
-        for (int i = 0; i < choices.length; i++) {
+        for (int i = 0; i < this.lastChoices.length; i++) {
             int choiceNum = i + 1;
-            Button btn = new Button("[" + choiceNum + "]  " + choices[i]);
-            btn.getStyleClass().add("choice-card");
-            btn.setMaxWidth(Double.MAX_VALUE);
-            btn.setWrapText(true);
-            btn.setOnAction(e -> submitChoice(choiceNum));
-            choicesBox.getChildren().add(btn);
+            String posture = i < activeChoicePostures.size() ? activeChoicePostures.get(i) : "";
+            HBox row = new HBox(8);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.getStyleClass().add("choice-card");
+            row.setMaxWidth(Double.MAX_VALUE);
+            row.setFocusTraversable(true);
+            Label numLbl = new Label("[" + choiceNum + "]");
+            numLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-weight: bold;");
+            numLbl.setMinWidth(Region.USE_PREF_SIZE);
+            row.getChildren().add(numLbl);
+            if (posture != null && !posture.isBlank()) {
+                Label pill = new Label(posture);
+                pill.getStyleClass().add("posture-pill");
+                pill.setMinWidth(Region.USE_PREF_SIZE);
+                row.getChildren().add(pill);
+            }
+            Label txt = new Label(this.lastChoices[i]);
+            txt.setStyle("-fx-text-fill: #f5ebd7; -fx-font-size: 12.5px;");
+            txt.setWrapText(true);
+            txt.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(txt, Priority.ALWAYS);
+            row.getChildren().add(txt);
+
+            row.setOnMouseClicked(e -> submitChoice(choiceNum));
+            row.setOnKeyPressed(e -> {
+                if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) {
+                    submitChoice(choiceNum);
+                }
+            });
+            choicesBox.getChildren().add(row);
         }
     }
 
@@ -951,10 +1363,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
     @Override
     public void onOutcome(String title, String text) {
+        lastOutcomeTitle = title == null ? "" : title;
         outcomeTitle.setText(title == null || title.isBlank() ? "Sonuç" : title);
         outcomeText.setText(text == null ? "" : text);
         outcomeBanner.setVisible(true);
         outcomeBanner.setManaged(true);
+        if (lastSnapshot != null) {
+            tickerLabel.setText(HistoricalTicker.buildLine(lastSnapshot, lastOutcomeTitle));
+        }
     }
 
     @Override
@@ -974,17 +1390,220 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
     }
 
+    // --- Modals ---
+    private void showModal(VBox card) {
+        showModal(card, 740, 640);
+    }
+
+    private void showModal(VBox card, double maxW, double maxH) {
+        card.getStyleClass().add("modal-card");
+        card.setMaxWidth(maxW);
+        card.setMaxHeight(maxH);
+        modalLayer.getChildren().setAll(card);
+        modalLayer.setVisible(true);
+    }
+
+    private void closeModal() {
+        modalLayer.setVisible(false);
+        modalLayer.getChildren().clear();
+    }
+
     private void showRegionIntel(String regionName) {
+        selectedIntelRegion = regionName;
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(activeChapterId);
         HistoricalGazetteer.GeoPlace place = HistoricalGazetteer.find(profile, regionName);
-        if (place == null) {
-            return;
-        }
+        if (place == null) return;
         regionIntelTitle.setText(place.displayName());
-        regionIntelCoords.setText(place.formattedCoords());
+        String hakStr = "";
+        if (lastSnapshot != null && lastSnapshot.regions() != null) {
+            HudSnapshot.RegionSnapshot rs = lastSnapshot.regions().get(place.key());
+            if (rs != null) hakStr = "\nBölge Hakimiyeti: " + rs.value() + "/" + rs.max();
+        }
+        regionIntelCoords.setText("Rol: " + describePlaceRole(activeChapterId, place) + "\n" + place.formattedCoords() + hakStr);
         regionIntelNote.setText(place.historicalNote());
+        fortifyIntelBtn.setDisable(commandPoints <= 0);
         regionIntelCard.setVisible(true);
         regionIntelCard.setManaged(true);
+    }
+
+    private void showCommandModal() {
+        VBox card = new VBox(10);
+        Label h = new Label("Stratejik Harekât Emirleri (Emir Puanı: " + commandPoints + "/2)");
+        h.getStyleClass().add("event-title");
+        Label info = new Label("Her 3 turda +1 Emir Puanı kazanırsınız. 3D harita üzerindeki kalelere tıklayarak da doğrudan tahkimat yapabilirsiniz.");
+        info.getStyleClass().add("event-text");
+        info.setWrapText(true);
+        card.getChildren().addAll(h, info);
+        for (CommandActionEngine.ActionType act : CommandActionEngine.ActionType.values()) {
+            Button b = new Button(act.getLabel() + "  —  " + act.getDescription());
+            b.getStyleClass().add("choice-card");
+            b.setMaxWidth(Double.MAX_VALUE);
+            b.setWrapText(true);
+            b.setDisable(commandPoints < act.getCost());
+            b.setOnAction(e -> {
+                String reg = selectedIntelRegion.isBlank() ? activeFocusRegionName : selectedIntelRegion;
+                executeCommand(act, reg);
+                closeModal();
+            });
+            card.getChildren().add(b);
+        }
+        Button close = new Button("Kapat");
+        close.getStyleClass().add("toolbar-btn");
+        close.setOnAction(e -> closeModal());
+        card.getChildren().add(close);
+        showModal(card);
+    }
+
+    private void showAdvisorModal() {
+        if (profileManager.recordCouncilConsult()) {
+            showToast("Nişan Kazanıldı: " + Achievement.COUNCIL_LISTENER.getTitle());
+        }
+        VBox card = new VBox(12);
+        Label h = new Label("Divan / Kurmay Heyeti İstişaresi");
+        h.getStyleClass().add("event-title");
+        card.getChildren().add(h);
+        List<AdvisorCouncil.AdvisorOpinion> opinions = AdvisorCouncil.consult(lastSnapshot, eventTitleLabel.getText(), lastChoices, activeChoicePostures);
+        for (AdvisorCouncil.AdvisorOpinion op : opinions) {
+            VBox box = new VBox(4);
+            box.getStyleClass().add("medal-card");
+            HBox hdr = new HBox(10);
+            hdr.setAlignment(Pos.CENTER_LEFT);
+            Label name = new Label(op.name() + "  (" + op.role() + ")");
+            name.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 13px; -fx-font-weight: bold;");
+            Label st = new Label(op.stance());
+            st.getStyleClass().add("posture-pill");
+            hdr.getChildren().addAll(name, st);
+            Label adv = new Label(op.advice());
+            adv.getStyleClass().add("event-text");
+            adv.setWrapText(true);
+            box.getChildren().addAll(hdr, adv);
+            card.getChildren().add(box);
+        }
+        Button close = new Button("İstişareyi Kapat");
+        close.getStyleClass().add("continue-btn");
+        close.setOnAction(e -> closeModal());
+        card.getChildren().add(close);
+        showModal(card);
+    }
+
+    private void showQuizModal() {
+        List<QuizQuestion> questions = HistoricalQuizBank.allQuestions();
+        AtomicInteger idx = new AtomicInteger(0);
+        AtomicInteger score = new AtomicInteger(0);
+        renderQuizStep(questions, idx, score);
+    }
+
+    private void renderQuizStep(List<QuizQuestion> questions, AtomicInteger idx, AtomicInteger score) {
+        int i = idx.get();
+        VBox card = new VBox(12);
+        if (i >= questions.size()) {
+            int correct = score.get();
+            int total = questions.size();
+            String rank = HistoricalQuizBank.rankForScore(correct, total);
+            boolean unlocked = profileManager.recordQuizResult(correct, total);
+            Label h = new Label("Tarihî Bilgi Sınavı Tamamlandı!");
+            h.getStyleClass().add("event-title");
+            Label sc = new Label("Skor: " + correct + " / " + total + "  (" + Math.round(100.0 * correct / total) + "%)");
+            sc.setStyle("-fx-text-fill: #4ade80; -fx-font-size: 20px; -fx-font-weight: bold;");
+            Label r = new Label("Unvanınız: " + rank);
+            r.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 15px; -fx-font-style: italic;");
+            Button close = new Button("Ana Menüye Dön");
+            close.getStyleClass().add("continue-btn");
+            close.setOnAction(e -> closeModal());
+            card.getChildren().addAll(h, sc, r, close);
+            if (unlocked) showToast("Nişan Kazanıldı: " + Achievement.QUIZ_MASTER.getTitle());
+            showModal(card);
+            return;
+        }
+        QuizQuestion q = questions.get(i);
+        Label badge = new Label("Soru " + (i + 1) + "/" + questions.size() + "  •  " + q.eraLabel() + "  •  Doğru: " + score.get());
+        badge.getStyleClass().add("era-badge");
+        Label qLbl = new Label(q.question());
+        qLbl.getStyleClass().add("event-title");
+        qLbl.setWrapText(true);
+        Label feedback = new Label("");
+        feedback.getStyleClass().add("event-text");
+        feedback.setWrapText(true);
+        VBox opts = new VBox(7);
+        Button nextBtn = new Button(i == questions.size() - 1 ? "Sonucu Gör" : "Sonraki Soru");
+        nextBtn.getStyleClass().add("continue-btn");
+        nextBtn.setVisible(false);
+        nextBtn.setManaged(false);
+        nextBtn.setOnAction(e -> {
+            idx.incrementAndGet();
+            renderQuizStep(questions, idx, score);
+        });
+
+        for (int o = 0; o < q.options().size(); o++) {
+            int chosen = o;
+            Button ob = new Button("[" + (o + 1) + "]  " + q.options().get(o));
+            ob.getStyleClass().add("choice-card");
+            ob.setMaxWidth(Double.MAX_VALUE);
+            ob.setOnAction(e -> {
+                opts.getChildren().forEach(n -> n.setDisable(true));
+                if (chosen == q.correctIndex()) {
+                    score.incrementAndGet();
+                    UiSoundEffects.playDecisionConfirm();
+                    feedback.setText("✓ DOĞRU!  " + q.explanation());
+                    feedback.setTextFill(Color.web("#4ade80"));
+                } else {
+                    feedback.setText("✗ Yanlış. Doğru cevap: " + q.options().get(q.correctIndex()) + "\n" + q.explanation());
+                    feedback.setTextFill(Color.web("#f87171"));
+                }
+                nextBtn.setVisible(true);
+                nextBtn.setManaged(true);
+            });
+            opts.getChildren().add(ob);
+        }
+        Button quit = new Button("Kapat");
+        quit.getStyleClass().add("toolbar-btn");
+        quit.setOnAction(e -> closeModal());
+        HBox bottom = new HBox(10, nextBtn, quit);
+        card.getChildren().addAll(badge, qLbl, opts, feedback, bottom);
+        showModal(card, 780, 620);
+    }
+
+    private void showMedalsModal() {
+        PlayerProfile p = profileManager.load();
+        VBox card = new VBox(12);
+        Label h = new Label("Nişan & Madalyalar (" + p.getUnlockedAchievements().size() + "/" + Achievement.values().length + ")");
+        h.getStyleClass().add("event-title");
+        Label stats = new Label("Tamamlanan Bölüm: " + p.getCompletedChapters().size() + "/5   •   En İyi Sınav: "
+                + p.getBestQuizScore() + "/" + HistoricalQuizBank.allQuestions().size()
+                + "   •   Harekât Emri: " + p.getCommandActionsUsed()
+                + "   •   Divan İstişaresi: " + p.getCouncilConsultations());
+        stats.setStyle("-fx-text-fill: #d8c8a8; -fx-font-size: 12px;");
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        Achievement[] all = Achievement.values();
+        for (int i = 0; i < all.length; i++) {
+            Achievement a = all[i];
+            boolean ok = p.isUnlocked(a);
+            VBox box = new VBox(3);
+            box.getStyleClass().add(ok ? "medal-card" : "medal-card-locked");
+            box.setPrefWidth(245);
+            Label t = new Label((ok ? "★ " : "○ ") + a.getTitle());
+            t.setStyle("-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: " + (ok ? "#f6dc93" : "#9c9180") + ";");
+            Label d = new Label(a.getDescription());
+            d.setStyle("-fx-font-size: 10.5px; -fx-text-fill: #d2c5ae;");
+            d.setWrapText(true);
+            box.getChildren().addAll(t, d);
+            grid.add(box, i % 3, i / 3);
+        }
+        Button close = new Button("Kapat");
+        close.getStyleClass().add("continue-btn");
+        close.setOnAction(e -> {
+            Runnable ret = pendingModalReturn;
+            if (ret != null) {
+                ret.run();
+            } else {
+                closeModal();
+            }
+        });
+        card.getChildren().addAll(h, stats, grid, close);
+        showModal(card, 840, 640);
     }
 
     private void showArchiveModal() {
@@ -993,15 +1612,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         h.getStyleClass().add("event-title");
         Label dateLbl = new Label(activeHistoricalDate.isBlank() ? "Tarihsel Kayıt" : activeHistoricalDate);
         dateLbl.getStyleClass().add("era-badge");
-        Label noteLbl = new Label(activeHistoricalNote.isBlank()
-                ? "Bu olay için ek arşiv notu bulunmuyor."
-                : activeHistoricalNote);
+        Label noteLbl = new Label(activeHistoricalNote.isBlank() ? "Bu olay için ek arşiv notu bulunmuyor." : activeHistoricalNote);
         noteLbl.getStyleClass().add("event-text");
         noteLbl.setWrapText(true);
 
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(activeChapterId);
         HistoricalGazetteer.GeoPlace place = HistoricalGazetteer.find(profile,
-                activeFocusRegionName.isBlank() ? WarMapLayout.capitalFor(activeChapterId) : activeFocusRegionName);
+                activeFocusRegionName.isBlank() ? WarMapLayout.primaryHqFor(activeChapterId) : activeFocusRegionName);
         if (place != null) {
             Label geoHdr = new Label("Coğrafi Dijital İkiz — " + place.displayName());
             geoHdr.setStyle("-fx-text-fill: #f3d98f; -fx-font-size: 13px; -fx-font-weight: bold;");
@@ -1017,20 +1634,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         close.setOnAction(e -> closeModal());
         card.getChildren().add(close);
         showModal(card);
-    }
-
-    // --- Modals ---
-    private void showModal(VBox card) {
-        card.getStyleClass().add("modal-card");
-        card.setMaxWidth(680);
-        card.setMaxHeight(620);
-        modalLayer.getChildren().setAll(card);
-        modalLayer.setVisible(true);
-    }
-
-    private void closeModal() {
-        modalLayer.setVisible(false);
-        modalLayer.getChildren().clear();
     }
 
     private void showSaveSlotModal() {
@@ -1056,13 +1659,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         showModal(card);
     }
 
-    private volatile String activeSaveSlot = "slot1";
-
     private void saveScenarioSlot(ScenarioDefinition def, ScenarioState state, int index) {
         SaveData data = new SaveData();
         data.setChapterId(def.getId());
         data.setChapterTitle(def.getTitle());
         data.setCurrentQuestionIndex(index);
+        data.setCommandPoints(commandPoints);
+        data.setHistoricalChoiceCount(historicalChoiceCount);
+        data.setHistoricalDecisionTotal(historicalDecisionTotal);
         data.setKararGecmisi(new ArrayList<>(activeHistory));
         data.setScenarioState(state.copy());
         saveManager.kaydet(activeSaveSlot, data);
@@ -1074,6 +1678,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         data.setChapterId("ch3");
         data.setChapterTitle("Chapter 3: Enver Paşa");
         data.setCurrentQuestionIndex(index);
+        data.setCommandPoints(commandPoints);
         data.setLastRandomEventIndex(lastRandomIdx);
         data.setKararGecmisi(new ArrayList<>(activeHistory));
         data.setCh3State(SaveData.Ch3State.from(ind));
@@ -1086,6 +1691,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         data.setChapterId("ch5");
         data.setChapterTitle("Chapter 5: Osman Pamukoğlu");
         data.setCurrentQuestionIndex(index);
+        data.setCommandPoints(commandPoints);
         data.setLastRandomEventIndex(lastRandomIdx);
         data.setKararGecmisi(new ArrayList<>(activeHistory));
         data.setCh5State(SaveData.Ch5State.from(ind));
@@ -1098,7 +1704,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Label h = new Label("Kayıtlı Oyunlar");
         h.getStyleClass().add("event-title");
         card.getChildren().add(h);
-
         List<SaveManager.SlotOzeti> slots = saveManager.slotlariListele();
         if (slots.isEmpty()) {
             Label empty = new Label("Henüz kayıtlı bir oyun bulunamadı (" + saveManager.getSaveDir() + ").");
@@ -1147,120 +1752,247 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         sp.setPrefHeight(360);
         Button close = new Button("Kapat");
         close.getStyleClass().add("toolbar-btn");
-        close.setOnAction(e -> closeModal());
+        close.setOnAction(e -> {
+            Runnable ret = pendingModalReturn;
+            if (ret != null) {
+                ret.run();
+            } else {
+                closeModal();
+            }
+        });
         card.getChildren().addAll(h, sp, close);
         showModal(card);
     }
 
-    private void showScenarioCheatModal(ScenarioDefinition def, ScenarioState state) {
-        VBox card = new VBox(10);
-        Label h = new Label("Osman — Kader Konsolu");
+    private void commitSpinner(Spinner<Integer> sp) {
+        if (sp == null || !sp.isEditable()) return;
+        try {
+            sp.increment(0);
+        } catch (Exception ignored) {
+            // Keep existing value if unparseable
+        }
+    }
+
+    private void showScenarioCheatModal(ScenarioDefinition def, ScenarioState state, int currentTurn) {
+        VBox body = new VBox(8);
+        Label h = new Label("Osman — " + def.getTitle() + " Konsolu");
         h.getStyleClass().add("event-title");
-        card.getChildren().add(h);
+        body.getChildren().add(h);
         Map<String, Spinner<Integer>> spinners = new LinkedHashMap<>();
         for (StatDefinition s : def.getStats()) {
-            HBox row = new HBox(12);
-            row.setAlignment(Pos.CENTER_LEFT);
-            Label lbl = new Label(s.getLabel() + ":");
-            lbl.getStyleClass().add("event-text");
-            lbl.setPrefWidth(190);
             Spinner<Integer> sp = new Spinner<>(s.getMin(), s.getMax(), state.getStat(s.getId()));
             sp.setEditable(true);
             spinners.put(s.getId(), sp);
-            row.getChildren().addAll(lbl, sp);
-            card.getChildren().add(row);
+            body.getChildren().add(labeledRow(s.getLabel() + " (" + s.getMin() + "-" + s.getMax() + "):", sp));
         }
-        HBox btns = new HBox(10);
+        Map<String, Spinner<Integer>> regSpinners = new LinkedHashMap<>();
+        if (!state.getRegions().isEmpty()) {
+            body.getChildren().add(new Separator());
+            for (Map.Entry<String, Integer> e : state.getRegions().entrySet()) {
+                Spinner<Integer> rsp = new Spinner<>(0, ScenarioState.MAX_REGION, e.getValue());
+                rsp.setEditable(true);
+                regSpinners.put(e.getKey(), rsp);
+                body.getChildren().add(labeledRow("Bölge • " + e.getKey() + " (0-25):", rsp));
+            }
+        }
+        TextField routeField = new TextField(state.getRoute() == null ? "" : state.getRoute());
+        body.getChildren().add(new Separator());
+        body.getChildren().add(labeledRow("Rota:", routeField));
+
+        ScrollPane spScroll = new ScrollPane(body);
+        spScroll.setFitToWidth(true);
+        spScroll.setPrefHeight(420);
+
         Button apply = new Button("Uygula");
         apply.getStyleClass().add("continue-btn");
         apply.setOnAction(e -> {
             for (StatDefinition s : def.getStats()) {
-                state.setStat(s, spinners.get(s.getId()).getValue());
+                Spinner<Integer> sp = spinners.get(s.getId());
+                commitSpinner(sp);
+                state.setStat(s, sp.getValue());
+            }
+            for (Map.Entry<String, Spinner<Integer>> re : regSpinners.entrySet()) {
+                commitSpinner(re.getValue());
+                state.getRegions().put(re.getKey(), re.getValue().getValue());
+            }
+            if (routeField.getText() != null && !routeField.getText().isBlank()) {
+                state.setRoute(HileKonsolu.normalizeRoute(routeField.getText()));
             }
             if (activeFxUI != null) {
-                activeFxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, 1, def.getEvents().size(),
-                        EraTheme.fromId(def.getThemeId()), WarMapLayout.profileForChapter(def.getId()), null));
+                activeFxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, currentTurn, def.getEvents().size(),
+                        EraTheme.fromId(def.getThemeId()), WarMapLayout.profileForChapter(def.getId()),
+                        activeFocusRegionName.isBlank() ? null : activeFocusRegionName));
             }
             closeModal();
         });
         Button close = new Button("Kapat");
         close.getStyleClass().add("toolbar-btn");
         close.setOnAction(e -> closeModal());
-        btns.getChildren().addAll(apply, close);
-        card.getChildren().add(btns);
-        showModal(card);
+        VBox card = new VBox(10, spScroll, new HBox(10, apply, close));
+        showModal(card, 640, 560);
     }
 
-    private void showCh3CheatModal(IndikatorlerCh3 ind) {
-        VBox card = new VBox(10);
-        Label h = new Label("Osman — Chapter 3 Kader Konsolu");
+    private void showCh3CheatModal(IndikatorlerCh3 ind, int currentTurn, int storyTotal) {
+        VBox body = new VBox(7);
+        Label h = new Label("Osman — Chapter 3 Kader Konsolu (12 Stat + 10 Bölge)");
         h.getStyleClass().add("event-title");
-        Spinner<Integer> ordu = new Spinner<>(0, 30, ind.getOrduGucu());
-        Spinner<Integer> ikmal = new Spinner<>(0, 30, ind.getIkmalDurumu());
-        Spinner<Integer> moral = new Spinner<>(0, 30, ind.getAskerMorali());
-        Spinner<Integer> halk = new Spinner<>(0, 30, ind.getHalkDestegi());
-        card.getChildren().addAll(h,
+        body.getChildren().add(h);
+
+        Spinner<Integer> ordu = makeCheatSpinner(0, 30, ind.getOrduGucu());
+        Spinner<Integer> ikmal = makeCheatSpinner(0, 30, ind.getIkmalDurumu());
+        Spinner<Integer> moral = makeCheatSpinner(0, 30, ind.getAskerMorali());
+        Spinner<Integer> padisah = makeCheatSpinner(0, 30, ind.getPadisahDestegi());
+        Spinner<Integer> halk = makeCheatSpinner(0, 30, ind.getHalkDestegi());
+        Spinner<Integer> subay = makeCheatSpinner(0, 30, ind.getSubayDestegi());
+        Spinner<Integer> savas = makeCheatSpinner(0, 5, ind.getSavasTehlikesi());
+        Spinner<Integer> balkan = makeCheatSpinner(0, 25, ind.getBalkanGucu());
+        Spinner<Integer> itilafIl = makeCheatSpinner(0, 25, ind.getItilafIliskisi());
+        Spinner<Integer> ittifakIl = makeCheatSpinner(0, 25, ind.getIttifakIliskisi());
+        Spinner<Integer> itilafG = makeCheatSpinner(0, 30, ind.getItilafGucu());
+        Spinner<Integer> ittifakG = makeCheatSpinner(0, 30, ind.getIttifakGucu());
+        Spinner<Integer> q11 = makeCheatSpinner(0, 3, ind.getonBirinciSorudaSecilenSik());
+
+        ComboBox<String> routeBox = new ComboBox<>();
+        routeBox.getItems().addAll("TARIHSEL", "TURAN", "SERIAT", "CUMHURIYET", "PARCALANMA", "KOMUNIST");
+        routeBox.setValue(HileKonsolu.VALID_CH3_ROUTES.contains(ind.getOyunYolu()) ? ind.getOyunYolu() : "TARIHSEL");
+        CheckBox turanCb = new CheckBox("Turan Bayrağı");
+        turanCb.setSelected(ind.isTuran());
+        turanCb.setStyle("-fx-text-fill: #f5ebd7;");
+        CheckBox muhbirCb = new CheckBox("Muhbir Başarısı");
+        muhbirCb.setSelected(ind.isMuhbirBasarisi());
+        muhbirCb.setStyle("-fx-text-fill: #f5ebd7;");
+        CheckBox devamCb = new CheckBox("Oyun Devam Ediyor");
+        devamCb.setSelected(ind.isOyunDevamEdiyor());
+        devamCb.setStyle("-fx-text-fill: #f5ebd7;");
+
+        body.getChildren().addAll(
                 labeledRow("Ordu Gücü (0-30):", ordu),
                 labeledRow("İkmal Durumu (0-30):", ikmal),
                 labeledRow("Asker Morali (0-30):", moral),
-                labeledRow("Halk Desteği (0-30):", halk));
-        HBox btns = new HBox(10);
+                labeledRow("Padişah Desteği (0-30):", padisah),
+                labeledRow("Halk Desteği (0-30):", halk),
+                labeledRow("Subay Desteği (0-30):", subay),
+                labeledRow("Savaş Riski (0-5):", savas),
+                labeledRow("Balkan Gücü (0-25):", balkan),
+                labeledRow("İtilaf İlişkisi (0-25):", itilafIl),
+                labeledRow("İttifak İlişkisi (0-25):", ittifakIl),
+                labeledRow("İtilaf Gücü (0-30):", itilafG),
+                labeledRow("İttifak Gücü (0-30):", ittifakG),
+                new Separator(),
+                labeledRow("Oyun Yolu:", routeBox),
+                labeledRow("11. Soru Şıkkı (0-3):", q11),
+                new HBox(16, turanCb, muhbirCb, devamCb),
+                new Separator()
+        );
+
+        Map<String, Spinner<Integer>> regSpinners = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> e : ind.getBolgeler().entrySet()) {
+            Spinner<Integer> rsp = makeCheatSpinner(0, 25, e.getValue());
+            regSpinners.put(e.getKey(), rsp);
+            body.getChildren().add(labeledRow("Bölge • " + e.getKey() + " (0-25):", rsp));
+        }
+
+        ScrollPane spScroll = new ScrollPane(body);
+        spScroll.setFitToWidth(true);
+        spScroll.setPrefHeight(460);
+
         Button apply = new Button("Uygula");
         apply.getStyleClass().add("continue-btn");
         apply.setOnAction(e -> {
+            List.of(ordu, ikmal, moral, padisah, halk, subay, savas, balkan, itilafIl, ittifakIl, itilafG, ittifakG, q11)
+                    .forEach(this::commitSpinner);
             ind.setSessizMod(true);
             ind.setOrduGucu(ordu.getValue());
             ind.setIkmalDurumu(ikmal.getValue());
             ind.setAskerMorali(moral.getValue());
+            ind.setPadisahDestegi(padisah.getValue());
             ind.setHalkDestegi(halk.getValue());
+            ind.setSubayDestegi(subay.getValue());
+            ind.setSavasTehlikesi(savas.getValue());
+            ind.setBalkanGucu(balkan.getValue());
+            ind.setItilafIliskisi(itilafIl.getValue());
+            ind.setIttifakIliskisi(ittifakIl.getValue());
+            ind.setItilafGucu(itilafG.getValue());
+            ind.setIttifakGucu(ittifakG.getValue());
+            ind.setOyunYolu(routeBox.getValue());
+            ind.setTuran(turanCb.isSelected() || "TURAN".equals(routeBox.getValue()));
+            ind.setMuhbirBasarisi(muhbirCb.isSelected());
+            ind.setOyunDevamEdiyor(devamCb.isSelected());
+            ind.setonBirinciSorudaSecilenSik(q11.getValue());
+            for (Map.Entry<String, Spinner<Integer>> re : regSpinners.entrySet()) {
+                commitSpinner(re.getValue());
+                ind.setBolgePuan(re.getKey(), re.getValue().getValue());
+            }
             ind.setSessizMod(false);
             if (activeFxUI != null) {
-                activeFxUI.pushHudSnapshot(buildCh3Snapshot(ind, 1, 66, null));
+                activeFxUI.pushHudSnapshot(buildCh3Snapshot(ind, currentTurn, storyTotal,
+                        activeFocusRegionName.isBlank() ? null : activeFocusRegionName));
             }
             closeModal();
         });
         Button close = new Button("Kapat");
         close.getStyleClass().add("toolbar-btn");
         close.setOnAction(e -> closeModal());
-        btns.getChildren().addAll(apply, close);
-        card.getChildren().add(btns);
-        showModal(card);
+        VBox card = new VBox(10, spScroll, new HBox(10, apply, close));
+        showModal(card, 700, 600);
     }
 
-    private void showCh5CheatModal(IndikatorlerCh5 ind) {
-        VBox card = new VBox(10);
-        Label h = new Label("Osman — Chapter 5 OHAL Konsolu");
+    private void showCh5CheatModal(IndikatorlerCh5 ind, int currentTurn, int storyTotal) {
+        VBox card = new VBox(9);
+        Label h = new Label("Osman — Chapter 5 OHAL Konsolu (7 Stat)");
         h.getStyleClass().add("event-title");
-        Spinner<Integer> tsk = new Spinner<>(0, 20, ind.getTskGucu());
-        Spinner<Integer> pkk = new Spinner<>(0, 20, ind.getPkkGucu());
-        Spinner<Integer> moral = new Spinner<>(0, 20, ind.getAskerMorali());
-        Spinner<Integer> hak = new Spinner<>(0, 50, ind.getBolgeHakimiyeti());
+        Spinner<Integer> tsk = makeCheatSpinner(0, 20, ind.getTskGucu());
+        Spinner<Integer> pkk = makeCheatSpinner(0, 20, ind.getPkkGucu());
+        Spinner<Integer> moral = makeCheatSpinner(0, 20, ind.getAskerMorali());
+        Spinner<Integer> halk = makeCheatSpinner(0, 20, ind.getHalkDestegi());
+        Spinner<Integer> ankara = makeCheatSpinner(0, 25, ind.getAnkaraDestegi());
+        Spinner<Integer> kurmay = makeCheatSpinner(0, 25, ind.getKurmayDestegi());
+        Spinner<Integer> hak = makeCheatSpinner(0, 50, ind.getBolgeHakimiyeti());
+        Spinner<Integer> q3 = makeCheatSpinner(0, 3, ind.getUcuncuSorudaSecilenSik());
+        Button apply = new Button("Uygula");
+        apply.getStyleClass().add("continue-btn");
+        apply.setOnAction(e -> {
+            List.of(tsk, pkk, moral, halk, ankara, kurmay, hak, q3).forEach(this::commitSpinner);
+            ind.setSessizMod(true);
+            try {
+                ind.setTskGucu(tsk.getValue());
+                ind.setPkkGucu(pkk.getValue());
+                ind.setAskerMorali(moral.getValue());
+                ind.setHalkDestegi(halk.getValue());
+                ind.setAnkaraDestegi(ankara.getValue());
+                ind.setKurmayDestegi(kurmay.getValue());
+                ind.setBolgeHakimiyeti(hak.getValue());
+                ind.setUcuncuSorudaSecilenSik(q3.getValue());
+            } finally {
+                ind.setSessizMod(false);
+            }
+            if (activeFxUI != null) {
+                activeFxUI.pushHudSnapshot(buildCh5Snapshot(ind, currentTurn, storyTotal,
+                        activeFocusRegionName.isBlank() ? null : activeFocusRegionName));
+            }
+            closeModal();
+        });
+        Button close = new Button("Kapat");
+        close.getStyleClass().add("toolbar-btn");
+        close.setOnAction(e -> closeModal());
         card.getChildren().addAll(h,
                 labeledRow("TSK Gücü (0-20):", tsk),
                 labeledRow("PKK Gücü (0-20):", pkk),
                 labeledRow("Asker Morali (0-20):", moral),
-                labeledRow("Bölge Hakimiyeti (0-50):", hak));
-        HBox btns = new HBox(10);
-        Button apply = new Button("Uygula");
-        apply.getStyleClass().add("continue-btn");
-        apply.setOnAction(e -> {
-            captureSilently(() -> {
-                ind.setTskGucu(tsk.getValue());
-                ind.setPkkGucu(pkk.getValue());
-                ind.setAskerMorali(moral.getValue());
-                ind.setBolgeHakimiyeti(hak.getValue());
-            });
-            if (activeFxUI != null) {
-                activeFxUI.pushHudSnapshot(buildCh5Snapshot(ind, 1, 18, null));
-            }
-            closeModal();
-        });
-        Button close = new Button("Kapat");
-        close.getStyleClass().add("toolbar-btn");
-        close.setOnAction(e -> closeModal());
-        btns.getChildren().addAll(apply, close);
-        card.getChildren().add(btns);
-        showModal(card);
+                labeledRow("Halk Desteği (0-20):", halk),
+                labeledRow("Ankara Desteği (0-25):", ankara),
+                labeledRow("Kurmay Desteği (0-25):", kurmay),
+                labeledRow("Bölge Hakimiyeti (0-50):", hak),
+                labeledRow("3. Soru Şıkkı (0-3):", q3),
+                new HBox(10, apply, close));
+        showModal(card, 560, 500);
+    }
+
+    private Spinner<Integer> makeCheatSpinner(int min, int max, int val) {
+        Spinner<Integer> sp = new Spinner<>(min, max, Math.max(min, Math.min(max, val)));
+        sp.setEditable(true);
+        sp.setPrefWidth(110);
+        return sp;
     }
 
     private HBox labeledRow(String text, Control control) {
@@ -1273,11 +2005,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         return row;
     }
 
-    private void showEndingModal(String chapterTitle, String endingTitle, String rank, String body, String tribute, String tone) {
+    private void showEndingModal(String chapterTitle, String endingTitle, String rank, String body,
+                                 String realHistory, String alignmentText, String tribute, String tone,
+                                 List<Achievement> unlocked) {
         UiSoundEffects.playEndingChord(!"BAD".equalsIgnoreCase(tone));
-        VBox card = new VBox(12);
+        VBox card = new VBox(11);
         card.setAlignment(Pos.CENTER);
-        Label ch = new Label(chapterTitle);
+        Label ch = new Label(chapterTitle + "  •  " + alignmentText);
         ch.getStyleClass().add("era-badge");
         Label title = new Label(endingTitle);
         title.getStyleClass().add("event-title");
@@ -1289,32 +2023,61 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Label rankLbl = new Label("Tarihin Sıfatı: " + (rank == null ? "" : rank));
         rankLbl.setStyle("-fx-text-fill: #f3d98f; -fx-font-size: 13px; -fx-font-style: italic;");
 
-        Label bodyLbl = new Label(body == null ? "" : body);
-        bodyLbl.getStyleClass().add("event-text");
-        bodyLbl.setWrapText(true);
-        ScrollPane sp = new ScrollPane(bodyLbl);
+        // Side-by-side comparison: Senin Tarihin vs Gerçek Tarihte Ne Oldu?
+        HBox compare = new HBox(12);
+        VBox yours = new VBox(5);
+        yours.getStyleClass().add("medal-card");
+        HBox.setHgrow(yours, Priority.ALWAYS);
+        Label yHdr = new Label("SENİN YAZDIĞIN TARİH");
+        yHdr.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 11px; -fx-font-weight: bold;");
+        Label yTxt = new Label(body == null ? "" : body);
+        yTxt.getStyleClass().add("event-text");
+        yTxt.setWrapText(true);
+        yours.getChildren().addAll(yHdr, yTxt);
+
+        VBox real = new VBox(5);
+        real.getStyleClass().add("medal-card");
+        HBox.setHgrow(real, Priority.ALWAYS);
+        Label rHdr = new Label("GERÇEK TARİHTE NE OLDU?");
+        rHdr.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 11px; -fx-font-weight: bold;");
+        Label rTxt = new Label(realHistory == null ? "" : realHistory);
+        rTxt.getStyleClass().add("event-text");
+        rTxt.setWrapText(true);
+        real.getChildren().addAll(rHdr, rTxt);
+        compare.getChildren().addAll(yours, real);
+
+        ScrollPane sp = new ScrollPane(compare);
         sp.setFitToWidth(true);
-        sp.setPrefHeight(190);
+        sp.setPrefHeight(220);
+
+        if (unlocked != null && !unlocked.isEmpty()) {
+            String names = String.join("  •  ", unlocked.stream().map(a -> "★ " + a.getTitle()).toList());
+            Label achLbl = new Label("Yeni Nişanlar: " + names);
+            achLbl.setStyle("-fx-text-fill: #ffe699; -fx-font-size: 12px; -fx-font-weight: bold;");
+            card.getChildren().addAll(ch, title, rankLbl, sp, achLbl);
+        } else {
+            card.getChildren().addAll(ch, title, rankLbl, sp);
+        }
 
         Label tribLbl = new Label(tribute == null ? "" : tribute);
-        tribLbl.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 11.5px; -fx-font-style: italic;");
+        tribLbl.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 11px; -fx-font-style: italic;");
         tribLbl.setWrapText(true);
 
-        HBox row = new HBox(12);
-        row.setAlignment(Pos.CENTER);
+        pendingModalReturn = () -> {
+            pendingModalReturn = null;
+            showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked);
+        };
         Button menuBtn = new Button("Ana Menüye Dön");
         menuBtn.getStyleClass().add("continue-btn");
-        menuBtn.setOnAction(e -> {
-            closeModal();
-            returnToMainMenu();
-        });
+        menuBtn.setOnAction(e -> { pendingModalReturn = null; closeModal(); returnToMainMenu(); });
         Button histBtn = new Button("Vekayiname");
         histBtn.getStyleClass().add("toolbar-btn");
         histBtn.setOnAction(e -> showHistoryModal());
-        row.getChildren().addAll(menuBtn, histBtn);
-
-        card.getChildren().addAll(ch, title, rankLbl, sp, tribLbl, row);
-        showModal(card);
+        Button medalBtn = new Button("Nişanlar");
+        medalBtn.getStyleClass().add("toolbar-btn");
+        medalBtn.setOnAction(e -> showMedalsModal());
+        card.getChildren().addAll(tribLbl, new HBox(10, menuBtn, histBtn, medalBtn));
+        showModal(card, 860, 660);
     }
 
     private void showCreditsModal() {
@@ -1328,6 +2091,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         "Seslendirme Kadrosu\nYunus Emir Gemici  •  Emir Yiğit Ünleyen  •  Yahya Dayıoğlu\n" +
                         "Yunus Emre Mergen  •  Barış Eroğlu  •  Eren Dede  •  Kaan Öztürk\n\n" +
                         "Özel Teşekkürler\nEfsane Komutan Osman Pamukoğlu  •  Şanlı Türk Silahlı Kuvvetleri\n\n" +
+                        "Coğrafi Veri Kaynakları: NASA SRTM / GEBCO (Mapzen Terrarium) & Natural Earth (1:50m / 1:10m)\n" +
                         "Orijinal AI öncesi sürüm 'orijinal-v3' dalında ve 'v3.0-orijinal' etiketinde korunmaktadır."
         );
         body.getStyleClass().add("event-text");
@@ -1340,32 +2104,88 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         showModal(card);
     }
 
+    private void refreshChapterBadges() {
+        var doneSet = profileManager.load().getCompletedChapters();
+        for (Map.Entry<String, Label> e : chapterBadgeLabels.entrySet()) {
+            String base = chapterBadgeDefaults.getOrDefault(e.getKey(), "");
+            e.getValue().setText(doneSet.contains(e.getKey()) ? base + "  ✓" : base);
+        }
+    }
+
+    private void updateReplayVoiceButton() {
+        Platform.runLater(() -> {
+            if (replayVoiceBtn != null) {
+                boolean hasVoice = activeVoiceAudio != null && !activeVoiceAudio.isBlank() && MuzikKutusu.kaynakVarMi(activeVoiceAudio);
+                replayVoiceBtn.setVisible(hasVoice);
+                replayVoiceBtn.setManaged(hasVoice);
+            }
+        });
+    }
+
+    private String parseEndingTitle(String output, String fallback) {
+        if (output == null || output.isBlank()) return fallback;
+        for (String line : output.split("\\R")) {
+            String t = line.trim();
+            if (t.contains("***") && (t.contains("SONUÇ") || t.contains("SON:") || t.contains("ZAFER") || t.contains("HEZİMET"))) {
+                return t.replace("*", "").trim();
+            }
+        }
+        return fallback;
+    }
+
+    private String parseCh3Tone(IndikatorlerCh3 ind, int idx, String output) {
+        if (idx < 5) return "BAD";
+        String up = (output == null ? "" : output).toUpperCase(Locale.ROOT);
+        if (up.contains("HEZİMET") || up.contains("HEZIMET") || up.contains("ÇÖKÜŞ") || up.contains("COKUS")
+                || up.contains("FELAKET") || up.contains("PARÇALANMA") || "PARCALANMA".equalsIgnoreCase(ind.getOyunYolu())) {
+            return "BAD";
+        }
+        if (up.contains("ZAFER") || up.contains("ALTIN") || up.contains("KURTULUŞ") || up.contains("ŞANLI")) {
+            return "GOOD";
+        }
+        return "NEUTRAL";
+    }
+
+    private String parseCh5Tone(IndikatorlerCh5 ind, String output) {
+        String up = (output == null ? "" : output).toUpperCase(Locale.ROOT);
+        if (up.contains("EFSANEVİ ZAFER") || up.contains("EFSANEVI ZAFER") || up.contains("ZAFER")) {
+            return "GOOD";
+        }
+        if (up.contains("HEZİMET") || up.contains("HEZIMET") || up.contains("İSYAN") || up.contains("ISYAN")
+                || up.contains("TERÖRÜN YÜKSELİŞİ") || up.contains("TERORUN YUKSELISI")) {
+            return "BAD";
+        }
+        if (ind.getBolgeHakimiyeti() >= 38 && ind.getPkkGucu() <= 6 && ind.getTskGucu() >= 12) {
+            return "GOOD";
+        }
+        return "NEUTRAL";
+    }
+
     private void returnToMainMenu() {
         stopActiveGame();
         MuzikKutusu.herseyiSustur();
+        pendingModalReturn = null;
+        refreshChapterBadges();
         hudPane.setVisible(false);
+        atlasPane.setVisible(false);
         menuOverlay.setVisible(true);
         mapView.setIdleOrbit(true);
         mapView.resetCamera();
-        MuzikKutusu intro = new MuzikKutusu();
-        intro.oynatOpsiyonel("secim.mp3", -12.0f);
+        new MuzikKutusu().oynatOpsiyonel("secim.mp3", -12.0f);
     }
 
     private void stopActiveGame() {
         FxGameUI fx = activeFxUI;
         activeFxUI = null;
-        if (fx != null) {
-            fx.abort();
-        }
+        if (fx != null) fx.abort();
         activeSaveAction = null;
         activeCheatAction = null;
+        activeCommandExecutor = null;
         activeChoiceFuture = null;
         activeContinueFuture = null;
         Thread t = gameThread;
         gameThread = null;
-        if (t != null && t.isAlive()) {
-            t.interrupt();
-        }
+        if (t != null && t.isAlive()) t.interrupt();
     }
 
     private String updateScenarioMusic(ScenarioDefinition def, ScenarioState state, MuzikKutusu music, String current) {
@@ -1373,27 +2193,27 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (def.getRouteMusic() != null && def.getRouteMusic().containsKey(state.getRoute())) {
             desired = def.getRouteMusic().get(state.getRoute());
         }
-        if (desired == null || desired.isBlank() || Objects.equals(desired, current)) {
-            return current;
-        }
+        if (desired == null || desired.isBlank() || Objects.equals(desired, current)) return current;
         music.oynatOpsiyonel(desired, -22.0f);
         return desired;
     }
 
-    private void updateCh3Music(MuzikKutusu sarki, IndikatorlerCh3 ind, int idx) {
+    private String updateCh3Music(MuzikKutusu sarki, IndikatorlerCh3 ind, int idx, String activeTrack) {
         String yeniYol = ind.getOyunYolu();
-        String eskiYol = ind.getEskiOyunYolu();
-        if (Objects.equals(yeniYol, eskiYol)) return;
+        String desired = switch (yeniYol) {
+            case "TARIHSEL" -> idx < 48 ? "music3Tarihsel.mp3" : "music3TarihselSon.mp3";
+            case "TURAN" -> "music3Turan.mp3";
+            case "SERIAT" -> "music3Seriat.mp3";
+            case "CUMHURIYET" -> "music3Cumhuriyet.mp3";
+            case "PARCALANMA" -> "music3Parcalanma.mp3";
+            case "KOMUNIST" -> "music3Komunist.mp3";
+            default -> null;
+        };
+        if (desired == null || Objects.equals(desired, activeTrack)) return activeTrack;
         sarki.durdur();
-        switch (yeniYol) {
-            case "TARIHSEL" -> sarki.oynatOpsiyonel(idx < 48 ? "music3Tarihsel.mp3" : "music3TarihselSon.mp3", -26.0f);
-            case "TURAN" -> sarki.oynatOpsiyonel("music3Turan.mp3", -26.0f);
-            case "SERIAT" -> sarki.oynatOpsiyonel("music3Seriat.mp3", -26.0f);
-            case "CUMHURIYET" -> sarki.oynatOpsiyonel("music3Cumhuriyet.mp3", -26.0f);
-            case "PARCALANMA" -> sarki.oynatOpsiyonel("music3Parcalanma.mp3", -26.0f);
-            case "KOMUNIST" -> sarki.oynatOpsiyonel("music3Komunist.mp3", -26.0f);
-        }
+        sarki.oynatOpsiyonel(desired, -26.0f);
         ind.setEskiOyunYolu(yeniYol);
+        return desired;
     }
 
     private String buildChoiceDeltaSummary(ScenarioDefinition def, ScenarioChoice choice) {
@@ -1401,17 +2221,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (choice.getStatChanges() != null) {
             for (Map.Entry<String, Integer> e : choice.getStatChanges().entrySet()) {
                 StatDefinition sd = def.findStat(e.getKey());
-                if (sd != null && e.getValue() != 0) {
-                    parts.add(sd.getLabel() + " " + (e.getValue() > 0 ? "+" : "") + e.getValue());
-                }
+                if (sd != null && e.getValue() != 0) parts.add(sd.getLabel() + " " + (e.getValue() > 0 ? "+" : "") + e.getValue());
             }
         }
         if (choice.getRegionChanges() != null) {
             for (Map.Entry<String, Integer> e : choice.getRegionChanges().entrySet()) {
-                if (e.getValue() != 0) {
-                    parts.add(e.getKey() + " " + (e.getValue() > 0 ? "+" : "") + e.getValue());
-                }
+                if (e.getValue() != 0) parts.add(e.getKey() + " " + (e.getValue() > 0 ? "+" : "") + e.getValue());
             }
+        }
+        if (choice.getSetRoute() != null && !choice.getSetRoute().isBlank()) {
+            parts.add("Yeni Rota: " + choice.getSetRoute());
         }
         return parts.isEmpty() ? "" : "Etki: " + String.join("  •  ", parts);
     }

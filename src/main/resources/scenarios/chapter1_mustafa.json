@@ -67,14 +67,19 @@
     {
       "id": "ch1_01_amasya_nakil",
       "title": "Manisa'dan Amasya'ya Nakil Fermanı (1541)",
-      "speaker": "Lala Mehmed Bey",
+      "speaker": "Lala Cafer Paşa",
+      "audio": "voice/ch1/ch1_01_amasya_nakil.mp3",
       "focusRegion": "Amasya",
-      "text": "Şehzadem, Payitaht'tan ağır bir ferman ulaştı. Tahta en yakın sancak sayılan Manisa'dan alınıp doğudaki Amasya Sancağı'na tayin edildiniz. Manisa halkı gözyaşları içinde uğurlama hazırlığı yaparken bazı beyler bunun bir gözden düşme işareti olduğunu fısıldıyor. Nasıl karşılık verelim?",
+      "historicalDate": "16 Haziran 1541",
+      "historicalNote": "Şehzade Mustafa, 1533–1541 arasında sancakbeyliği yaptığı Manisa'dan Amasya'ya nakledildi. Manisa'nın tahta yakınlığı sebebiyle bu tayin, Osmanlı saray siyasetinde en kritik kırılmalardan biri sayılır.",
+      "text": "Şehzadem, Payitaht'tan mührü ağır bir ferman erişti. Tahta en yakın sancak sayılan Manisa'dan alınıp doğudaki Amasya Sancağı'na tayin olundunuz. Dışarıda Manisa ahalisi gözyaşı döker, yaşlı beyler ise başlarını eğip bunun gözden düşüş olduğunu fısıldar. Evladım, bu fermana nasıl mukabele buyuralım?",
       "choices": [
         {
-          "text": "Ferman başım gözüm üstünedir; devletin doğu hududunu şerefle koruruz.",
-          "resultTitle": "Vakar ve İtaat",
-          "resultText": "Amasya'ya olgunluk ve disiplinle intikal ettiniz. Sultan Süleyman Han bu vakur duruşu takdirle not etti.",
+          "text": "Ferman başım gözüm üstünedir; doğu hududunu şerefle bekleriz.",
+          "resultTitle": "VAKAR VE İTAAT",
+          "resultText": "Amasya yoluna tek bir serzeniş dökmeden, vakur bir alayla çıktınız. Sultan Süleyman Han bu terbiyeyi gönlüne yazdı; ancak Manisa'nın hasreti geride kaldı.",
+          "posture": "ADALET",
+          "historicalChoice": true,
           "statChanges": {
             "kanuniGuveni": 3,
             "halkSevgisi": 2,
@@ -86,9 +91,10 @@
           }
         },
         {
-          "text": "Bizzat Sultan Babam'a niyetimi soran vakur bir arzuhal yollayalım.",
-          "resultTitle": "Saraya Açık Mektup",
-          "resultText": "Mektubunuz Divan'da okundu; samimiyetiniz takdir gördü ancak rakipleriniz bu çıkışı temkinle izledi.",
+          "text": "Bizzat Sultan Babam'a niyetimi soran edepli fakat açık bir arzuhal yollayalım.",
+          "resultTitle": "SARAYA AÇIK ARZUHAL",
+          "resultText": "Satırlarınız Divan'da sessizlikle okundu; samimiyetiniz kimi paşaları duygulandırdı, lakin rakipleriniz bu çıkışı 'sorgulama' diye mimledi.",
+          "posture": "DIPLOMASI",
           "statChanges": {
             "sarayNufuzu": 2,
             "kanuniGuveni": 1,
@@ -99,9 +105,10 @@
           }
         },
         {
-          "text": "Manisa'daki beyleri toplayıp yolda ocak ağalarıyla gücümüzü gösterelim.",
-          "resultTitle": "Gövde Gösterisi",
-          "resultText": "Yeniçeriler ve halk sevgi gösterileri yaptı; lakin Payitaht'taki fısıltı gazetesi bu kalabalığı abartarak aktardı.",
+          "text": "Sancak beylerini toplayıp yolda ocak ağalarıyla görkemli bir geçit yaptıralım.",
+          "resultTitle": "KILIÇLARIN GÖLGESİNDE VEDA",
+          "resultText": "Yol boyu toplanan ahali ve yeniçeriler adınıza alkış tuttu. Fakat Payitaht'a giden ulaklar bu kalabalığı olduğundan büyük anlattı; şüphe tohumu düştü.",
+          "posture": "ASKERI",
           "statChanges": {
             "yeniceriDestegi": 3,
             "halkSevgisi": 2,
@@ -113,21 +120,24 @@
             "Amasya": 1
           }
         }
-      ],
-      "historicalDate": "16 Haziran 1541",
-      "historicalNote": "Şehzade Mustafa, 1533–1541 arası sancakbeyliği yaptığı Manisa'dan Amasya'ya nakledildi. Manisa'nın tahta yakınlığı nedeniyle bu tayin Osmanlı siyasetinde önemli bir kırılma olarak görülür."
+      ]
     },
     {
       "id": "ch1_02_yeniceri_mektup",
       "title": "Yeniçeri Ocağı'ndan Gelen Gizli Mektup",
       "speaker": "Ocak Çorbacısı",
+      "audio": "voice/ch1/ch1_02_yeniceri_mektup.mp3",
       "focusRegion": "Istanbul",
-      "text": "Gece yarısı kılığında derviş görünen bir ulak gizli bir name getirdi: 'Şehzadem, ocakta herkes sizin adınızı anar. Bir işaretinizle İstanbul'daki dengeler değişir.' Bu mektubu nasıl değerlendirelim?",
+      "historicalDate": "1542–1543",
+      "historicalNote": "Şehzade Mustafa cömertliği, askerî disiplini ve adaletiyle Yeniçeri Ocağı ve sipahiler arasında büyük sevgi kazandı; bu popülerlik Payitaht'ta ciddi bir tedirginlik yarattı.",
+      "text": "Şehzadem, gece karanlığında derviş kılığında bir ulak kapıya dayandı; koynundan mühürsüz bir name çıktı. Satırlar kor gibi yanıyor: 'Ocakta herkes sizin adınızı anar, tek bir işaretinizle İstanbul'da devran döner!' Aman Şehzadem, bu ateşi şimdi söndürelim mi, yoksa közünü mü saklayalım?",
       "choices": [
         {
-          "text": "Mektubu derhal yak ve ulağa 'Ocak yalnız Padişah'a sadık kalır' diye tembihle.",
-          "resultTitle": "Kızıl Kırmızı Çizgi",
-          "resultText": "İsyan fitnesini daha doğmadan söndürdünüz. İstanbul'daki casuslar bu sadakati saraya rapor etti.",
+          "text": "Nameyi derhal ateşe at; ulağa 'Ocak yalnız Padişah'a sadık kalır' diye tembihle.",
+          "resultTitle": "ATEŞE ATILAN FİTNE",
+          "resultText": "Mektup mangalda kül oldu. İsyan kokusu daha doğmadan dağıldı; ocakta bazıları burkulsa da saraydaki gözler bu temiz sadakati not etti.",
+          "posture": "ADALET",
+          "historicalChoice": true,
           "statChanges": {
             "kanuniGuveni": 3,
             "fitneTehlikesi": -2,
@@ -141,9 +151,10 @@
           ]
         },
         {
-          "text": "Mektubu sakla; ne destek ver ne de ocağın gönlünü tamamen kır.",
-          "resultTitle": "Temkinli Denge",
-          "resultText": "Ocakla bağınız diri kaldı ancak belirsizlik saraydaki şüpheleri az da olsa besledi.",
+          "text": "Nameyi sandıkta tut; ne ümit ver ne de ocağın gönlünü kır.",
+          "resultTitle": "TEMKİNLİ SESSİZLİK",
+          "resultText": "Ne isyana göz kırptınız ne de kapıyı tamamen kapattınız. Ocak sizi beklemeyi sürdürdü, saraydaki şüphe ise ağır ağır mayalandı.",
+          "posture": "DIPLOMASI",
           "statChanges": {
             "yeniceriDestegi": 2,
             "sarayNufuzu": 1,
@@ -154,9 +165,10 @@
           }
         },
         {
-          "text": "Gönüllü ağalarla düzenli haberleşme ağı kur.",
-          "resultTitle": "Gizli İttifak",
-          "resultText": "Yeniçeri Ocağı'nın kalbi artık Amasya için atıyor; fakat Rüstem Paşa'nın hafiyeleri hareketliliği sezdi.",
+          "text": "Sadık ağalarla gizli haberleşme ve şifreli ulak ağı kur.",
+          "resultTitle": "GİZLİ OCAK AĞI",
+          "resultText": "Artık İstanbul kışlalarında fısıldanan her haber Amasya'ya akıyor. Lakin Rüstem Paşa'nın hafiyeleri bu gecelik gidiş gelişten huylandı.",
+          "posture": "ISTIHBARAT",
           "statChanges": {
             "yeniceriDestegi": 4,
             "kanuniGuveni": -3,
@@ -169,21 +181,61 @@
             "gizli_ocak_agi"
           ]
         }
-      ],
-      "historicalDate": "1542–1543",
-      "historicalNote": "Şehzade Mustafa, cömertliği, askerî disiplini ve adaletiyle Yeniçeri Ocağı ve sipahiler arasında olağanüstü sevgi kazanmıştı; bu durum Payitaht'ta endişe kaynağı oldu."
+      ]
+    },
+    {
+      "id": "ch1_02b_estergon_seferi",
+      "title": "1543 Estergon Seferi ve Batı Cephesi Haberleri",
+      "speaker": "Rumeli Çavuşu",
+      "audio": "voice/ch1/ch1_02b_estergon_seferi.mp3",
+      "focusRegion": "Istanbul",
+      "historicalDate": "10 Ağustos 1543",
+      "historicalNote": "Kanuni Sultan Süleyman'ın bizzat komuta ettiği 1543 Macaristan Seferi'nde Estergon, İstolni Belgrad ve Tata fethedildi. Amasya'da kalan Şehzade Mustafa sefer boyunca Anadolu'nun asayişini korudu.",
+      "text": "Şehzadem, müjdeler olsun! Hünkarımız Macaristan'da Estergon Kalesi'ni aldı, sancaklarımız Tuna boyunda dalgalanıyor. Tüm vilayetler şenlik içinde; doğu serhaddinden Babamızın otağına nasıl bir armağan ve haber ulaştıralım?",
+      "choices": [
+        {
+          "text": "Amasya'dan erzak katarı ve hayır duası yolla; zaferi Padişahımız adına ilan et.",
+          "resultTitle": "DEVLET BÜTÜNLÜĞÜ",
+          "resultText": "Batı'da zafer topları patlarken Doğu'da düzen ve vefa hüküm sürdü. Sultan Süleyman, oğlunun ağırbaşlı hizmetinden hoşnut kaldı.",
+          "posture": "EKONOMI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kanuniGuveni": 2,
+            "halkSevgisi": 1
+          },
+          "regionChanges": {
+            "Amasya": 1,
+            "Istanbul": 1
+          }
+        },
+        {
+          "text": "Bir sonraki gazâda bizzat saf tutmayı isteyen yiğit bir name gönder.",
+          "resultTitle": "KILIÇ ÖZLEMİ",
+          "resultText": "Yeniçeriler bu yiğitçe dileği övgüyle andı; fakat sarayda 'Şehzade orduya kavuşmak ister' fısıltıları hemen yayıldı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "yeniceriDestegi": 2,
+            "fitneTehlikesi": 1
+          }
+        }
+      ]
     },
     {
       "id": "ch1_03_rustem_pasa",
       "title": "Rüstem Paşa'nın Sadrazamlığı (1544)",
       "speaker": "Kethüda Bey",
+      "audio": "voice/ch1/ch1_03_rustem_pasa.mp3",
       "focusRegion": "Istanbul",
-      "text": "Payitaht'tan önemli haber: Rüstem Paşa Sadrazamlık mührünü aldı. Divan'da yeni bir siyasi düzen kuruluyor; mali disiplin ve sıkı istihbarat ağlarıyla tüm sancaklar yakından izleniyor.",
+      "historicalDate": "28 Kasım 1544",
+      "historicalNote": "Damat Rüstem Paşa, 28 Kasım 1544'te Kanuni Sultan Süleyman tarafından sadrazamlığa getirildi. Sıkı mali disiplini ve saray içi denge siyasetiyle dönemin en belirleyici isimlerinden biri oldu.",
+      "text": "Şehzadem, Payitaht'tan soğuk rüzgârlar esiyor: Rüstem Paşa mühr-i hümayunu devraldı. Divan'da yeni bir hesap devri başladı; hazine defterleri kuruş kuruş tutuluyor, sancaklara gönderilen hafiyelerin sayısı artıyor. Bu yeni sadrazama karşı hangi kapıdan yürüyelim?",
       "choices": [
         {
-          "text": "Sadrazam'a tebrik mektubu ve Amasya'nın vergi/düzen raporunu sun.",
-          "resultTitle": "Devlet Adabı",
-          "resultText": "Rüstem Paşa açıkça dost olmasa da elinde aleyhinize kullanabileceği bir açık bırakmadınız.",
+          "text": "Tebrik namesiyle birlikte Amasya'nın tertemiz vergi ve düzen defterini sun.",
+          "resultTitle": "DEVLET ADABI VE TEMİZ DEFTER",
+          "resultText": "Rüstem Paşa sizinle dost olmadı ama tek bir kuruşluk kusur da bulamadı. Açık vermeyen devlet adamı tavrınız Payitaht'ta itibar gördü.",
+          "posture": "EKONOMI",
+          "historicalChoice": true,
           "statChanges": {
             "sarayNufuzu": 2,
             "kanuniGuveni": 2,
@@ -194,9 +246,10 @@
           }
         },
         {
-          "text": "Divan'daki eski paşalarla ittifak kurarak Sadrazam'ı dengele.",
-          "resultTitle": "Saray İçi Denge",
-          "resultText": "Divan içinde ciddi bir destek topladınız; ancak Rüstem Paşa sizi en büyük siyasi rakibi ilan etti.",
+          "text": "Divan'daki emektar paşalarla gizli ittifak kurarak Sadrazam'ı dengele.",
+          "resultTitle": "DİVAN İTTİFAKI",
+          "resultText": "Eski vezirler sessizce safınıza geçti, Payitaht'ta eliniz güçlendi. Ancak Rüstem Paşa bunu sezdi ve sizi en büyük rakibi belledi.",
+          "posture": "DIPLOMASI",
           "statChanges": {
             "sarayNufuzu": 4,
             "fitneTehlikesi": 2
@@ -210,9 +263,10 @@
           ]
         },
         {
-          "text": "Payitaht entrikalarına sırt çevir; yalnızca Anadolu halkıyla ilgilen.",
-          "resultTitle": "Halkın Şehzadesi",
-          "resultText": "Anadolu'da adınız dilden dile dolaştı fakat İstanbul'da sizi savunacak sesler azaldı.",
+          "text": "Payitaht entrikalarına sırt çevir; bütün emeğini Anadolu halkına ver.",
+          "resultTitle": "HALKIN ŞEHZADESİ",
+          "resultText": "Köy köy, oba oba hayır duanız yükseldi. Lakin İstanbul Divanı'nda sizi savunacak sesler birer birer sustu.",
+          "posture": "ADALET",
           "statChanges": {
             "halkSevgisi": 3,
             "sarayNufuzu": -2,
@@ -223,21 +277,24 @@
             "Amasya": 2
           }
         }
-      ],
-      "historicalDate": "28 Kasım 1544",
-      "historicalNote": "Damat Rüstem Paşa, Kanuni Sultan Süleyman tarafından sadrazamlığa getirildi. Hazine disiplini ve saray içi denge siyasetiyle dönemin en etkili devlet adamlarından biri oldu."
+      ]
     },
     {
       "id": "ch1_04_amasya_kitlik",
       "title": "Amasya'da Kıtlık ve Adalet Divanı",
       "speaker": "Amasya Kadısı",
+      "audio": "voice/ch1/ch1_04_amasya_kitlik.mp3",
       "focusRegion": "Amasya",
-      "text": "Kış ağır geçti, köylerde buğday fiyatları fırladı. Bazı tüccarlar ambarları kilitleyip stokçuluk yapıyor. Amasya halkı sarayınızın önünde adalet bekliyor.",
+      "historicalDate": "1546–1547",
+      "historicalNote": "Amasya Sancağı 16. yüzyılda ilim, sanat ve şehzade eğitiminin kalbiydi. Osmanlı adalet geleneğinde narh düzeni ve vakıf aşevleri kıtlık yıllarında ahaliyi koruyan başlıca kurumlar olmuştur.",
+      "text": "Şehzadem, bu kış Amasya ovasını sert vurdu; kar yolları kapadı, buğdayın kilesi ateş pahası oldu. Fırsatçı tüccarlar ambarları kilitleyip fukarayı bekletiyor. Kapının önünde analar kucaklarında çocuklarla adalet bekliyor; hükmünüz nedir?",
       "choices": [
         {
-          "text": "Şahsi hazinemden tahıl dağıt ve stokçuları adaletle cezalandır.",
-          "resultTitle": "Adaletle Doğan Bereket",
-          "resultText": "Sancakta tek bir hane aç kalmadı. Ulema ve esnaf sizin için hutbelerde hayır dua etti.",
+          "text": "Şahsi hazinemden tahıl dağıt, kilitli ambarları açtır ve muhtekirleri adaletle yargıla.",
+          "resultTitle": "ADALETLE DOĞAN BEREKET",
+          "resultText": "Ocaklarda yeniden aş kaynadı, hiçbir hane aç sabahlamadı. Kadılar ve esnaf hutbelerde adınızı hayırla yâd etti; hazineniz ise epey hafifledi.",
+          "posture": "ADALET",
+          "historicalChoice": true,
           "statChanges": {
             "halkSevgisi": 4,
             "kanuniGuveni": 1,
@@ -249,9 +306,10 @@
           }
         },
         {
-          "text": "Esnaf loncalarıyla narh belirleyip kervanları teşvik et.",
-          "resultTitle": "Ticaret ve Denge",
-          "resultText": "Piyasa dengelendi, hazine yıpranmadan düzen kuruldu.",
+          "text": "Loncalarla makul narh belirle ve çevre sancaklardan tahıl kervanlarını teşvik et.",
+          "resultTitle": "TİCARET VE DENGE",
+          "resultText": "Çarşı pazar sarsılmadan toparlandı, keseler boşalmadı. Lakin stokçuların hafif kurtulması bazı fukaranın yüreğini burktu.",
+          "posture": "EKONOMI",
           "statChanges": {
             "halkSevgisi": 2,
             "sarayNufuzu": 2
@@ -261,21 +319,82 @@
             "Konya": 1
           }
         }
-      ],
-      "historicalDate": "1546–1547",
-      "historicalNote": "Amasya Sancağı 16. yüzyılda ilim, sanat ve şehzade eğitim merkeziydi. Osmanlı adalet geleneğinde narh uygulaması ve vakıf imaretleri kıtlık dönemlerinde halkı koruyan temel araçlardı."
+      ]
+    },
+    {
+      "id": "ch1_04b_sivas_karsilama",
+      "title": "İkinci İran Seferi'nde Sivas Karşılaması (1548)",
+      "speaker": "Ordugâh Defterdarı",
+      "audio": "voice/ch1/ch1_04b_sivas_karsilama.mp3",
+      "focusRegion": "Anadolu",
+      "historicalDate": "1548",
+      "historicalNote": "1548–1549 II. İran (Elkas Mirza) Seferi sırasında Şehzade Mustafa, babası Kanuni Sultan Süleyman'ı Sivas'ta karşılayarak Anadolu'daki iaşe ve menzil düzenine katkı sağladı.",
+      "text": "Şehzadem, Hünkarımız İran seferi için Anadolu'dan geçiyor, ordugâh Sivas ovasına kuruldu. Bu karşılaşma baba ile oğul arasındaki buzları eritmek için altın bir fırsat; ne var ki her bakışımız, her kelimemiz defterlere geçirilecek.",
+      "choices": [
+        {
+          "text": "Yaktığın yeniçeri mektubunun sadakat şerhini ve iaşe defterlerini bizzat Babamın önüne koy.",
+          "resultTitle": "SADAKATİN AÇIK BELGESİ",
+          "resultText": "Yıllar önce ateşe attığınız o mektubun tanıklığı Sultan Süleyman'ın kaşlarını çözdü. Sivas otağında kısa da olsa baba ile oğulun yürekleri yeniden buluştu.",
+          "condition": {
+            "requiredFlags": [
+              "ocak_sadakat_emri"
+            ]
+          },
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "kanuniGuveni": 4,
+            "halkSevgisi": 1,
+            "fitneTehlikesi": -2
+          },
+          "regionChanges": {
+            "Anadolu": 2,
+            "Istanbul": 1
+          }
+        },
+        {
+          "text": "Kusursuz bir disiplinle Otağ'a girip el öp ve eksiksiz iaşe defterlerini sun.",
+          "resultTitle": "ÖRNEK ŞEHZADE",
+          "resultText": "Ordu iaşesi tek bir gün aksamadı. Sultan Süleyman Han memnuniyetini gizlemedi; lakin saray çevresinin soğuk bakışları dinmedi.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kanuniGuveni": 2,
+            "halkSevgisi": 1,
+            "fitneTehlikesi": -1
+          },
+          "regionChanges": {
+            "Anadolu": 2
+          }
+        },
+        {
+          "text": "Amasya'da kalıp doğu geçitlerinin güvenliğini sürdür.",
+          "resultTitle": "GÖREV YERİNDE KALIŞ",
+          "resultText": "Amasya huzurlu kaldı ama babanın otağına çıkmamak Payitaht'taki dedikodu kazanını kaynattı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "sarayNufuzu": -1,
+            "fitneTehlikesi": 1
+          }
+        }
+      ]
     },
     {
       "id": "ch1_05_venedik_balyosu",
       "title": "Venedik Balyosunun Şaşırtıcı Ziyareti",
       "speaker": "Baş Tercüman",
+      "audio": "voice/ch1/ch1_05_venedik_balyosu.mp3",
       "focusRegion": "Akdeniz",
-      "text": "Venedik elçisi, Akdeniz ticaretini konuşma bahanesiyle görüşme talep ediyor. Ancak arkasından 'Avrupa sarayları en güçlü şehzadenin kim olduğunu biliyor' diyerek tehlikeli övgüler diziyor.",
+      "historicalDate": "1548–1549",
+      "historicalNote": "Venedik Cumhuriyeti balyosları, İstanbul'dan gönderdikleri 'Relazioni' raporlarında Şehzade Mustafa'nın askerî dirayetini, adaletini ve halk nezdindeki itibarını defalarca övgüyle anmışlardır.",
+      "text": "Şehzadem, Venedik balyosunun adamı Akdeniz ticareti bahanesiyle huzurunuza çıkmak istiyor. Lakin fısıltıyla söylediği söz çok tehlikelidir: 'Avrupa sarayları Osmanlı'nın yarınki en güçlü hükümdarını çok iyi bilir.' Bu ince tuzağı nasıl bozalım?",
       "choices": [
         {
-          "text": "Görüşmeyi reddet; yabancı elçilerin muhatabı yalnız Divan-ı Hümayun'dur.",
-          "resultTitle": "Tartışmasız Devlet Disiplini",
-          "resultText": "Batılı elçilerle bağımsız temas suçlamasının önünü tamamen kestiniz.",
+          "text": "Görüşmeyi kesinlikle reddet; yabancı elçinin muhatabı yalnız Divan-ı Hümayun'dur.",
+          "resultTitle": "TARTIŞMASIZ DEVLET DİSİPLİNİ",
+          "resultText": "Kapınız yabancı elçiye kapalı kaldı. Rakiplerinizin eline geçebilecek en küçük 'gizli pazarlık' söylentisi bile doğmadan öldü.",
+          "posture": "ADALET",
+          "historicalChoice": true,
           "statChanges": {
             "kanuniGuveni": 3,
             "fitneTehlikesi": -2,
@@ -287,9 +406,30 @@
           }
         },
         {
-          "text": "Görüşmeyi açık divanda, kâtiplerin zabıt tuttuğu şekilde kabul et.",
-          "resultTitle": "Şeffaf Diplomasi",
-          "resultText": "Tüm sözler kayıt altına alındı ve bir sureti İstanbul'a gönderildi. Hem itibar hem güven kazandınız.",
+          "text": "Divan'daki eski paşaların şahitliğinde açık meclis kurup sözleri mühürlü zabıtla İstanbul'a yolla.",
+          "resultTitle": "DİVAN ZABITLARIYLA KALKAN",
+          "resultText": "Emektar paşaların imzaladığı zabıt Rüstem Paşa'nın önüne kondu; kimse sözlerinizi çarpıtamadı, hem itibarınız hem güveniniz büyüdü.",
+          "condition": {
+            "requiredFlags": [
+              "divan_ittifaki"
+            ]
+          },
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "sarayNufuzu": 4,
+            "kanuniGuveni": 3,
+            "fitneTehlikesi": -2
+          },
+          "regionChanges": {
+            "Akdeniz": 2,
+            "Istanbul": 2
+          }
+        },
+        {
+          "text": "Görüşmeyi açık divanda kâtipler eşliğinde kabul edip suretini Payitaht'a arz et.",
+          "resultTitle": "ŞEFFAF DİPLOMASİ",
+          "resultText": "Her cümle kayda geçti ve İstanbul'a ulaştırıldı. Ölçülü devlet adamlığınız takdir topladı.",
+          "posture": "DIPLOMASI",
           "statChanges": {
             "sarayNufuzu": 2,
             "kanuniGuveni": 2,
@@ -300,9 +440,10 @@
           }
         },
         {
-          "text": "Baş başa görüşüp dış dünyadaki dengeleri öğren.",
-          "resultTitle": "Tehlikeli Sohbet",
-          "resultText": "Kıymetli istihbarat aldınız ama hafiyeler bu kapalı görüşmeyi 'gizli pazarlık' diye aktardı.",
+          "text": "Elçiyle baş başa görüşüp Avrupa ve Akdeniz dengelerini öğren.",
+          "resultTitle": "TEHLİKELİ SOHBET",
+          "resultText": "Kıymetli haberler edindiniz ama kapalı kapı ardındaki bu konuşma Payitaht'a 'yabancılarla gizli pazarlık' diye uçuruldu.",
+          "posture": "ISTIHBARAT",
           "statChanges": {
             "sarayNufuzu": 3,
             "kanuniGuveni": -3,
@@ -312,21 +453,23 @@
             "Akdeniz": 2
           }
         }
-      ],
-      "historicalDate": "1548–1549",
-      "historicalNote": "Venedik Cumhuriyeti balyosları (elçileri) İstanbul'dan yazdıkları 'Relazioni' raporlarında Şehzade Mustafa'nın askerî kabiliyetini ve halk arasındaki saygınlığını sıkça övgüyle anmışlardır."
+      ]
     },
     {
       "id": "ch1_06_sahte_muhur",
       "title": "Sahte Mühür ve Safevî İftirası",
       "speaker": "Sır Kâtibi",
+      "audio": "voice/ch1/ch1_06_sahte_muhur.mp3",
       "focusRegion": "Anadolu",
-      "text": "Çok vahim bir istihbarat ulaştı! Sınır boyunda ele geçirilen bir ulakta Şah Tahmasb'a hitaben yazılmış ve sizin mührünüzün birebir taklidini taşıyan sahte bir mektup hazırlanmakta olduğu öğrenildi. Bu kumpası nasıl bozalım?",
+      "historicalDate": "1552",
+      "historicalNote": "Tarihî kaynaklar ve dönem rivayetleri, Şehzade Mustafa'nın mührünün taklit edildiği ve Safevî Şahı I. Tahmasb'a yazılmış gibi gösterilen sahte mektup iddialarının Sultan Süleyman'ın güvenini ağır biçimde sarstığını aktarır.",
+      "text": "Şehzadem, elim titriyor! Sınır boyunda yakalanan gizli bir ulakta, Şah Tahmasb'a yazılmış ve sizin mührünüzün birebir taklidini taşıyan alçakça bir mektubun taslağı bulundu. Eğer bu kâğıt Payitaht'a varırsa babanızın yüreği bir daha onarılmaz! Ne emredersiniz?",
       "choices": [
         {
-          "text": "Kendi hafiyelerinle kumpasın kaynağını bas, delilleri bizzat Sultan Babam'a gönder.",
-          "resultTitle": "Sahte Mühür Ortaya Çıkarıldı",
-          "resultText": "Sahte mühür ve kâğıtlar suçüstü ele geçirildi! Kumpasçılar telaşa düştü, adınız temize çıktı.",
+          "text": "Sadık hafiyelerimle tertipçiyi suçüstü bas, sahte mührü ve şahitleri bizzat Babam'a yolla.",
+          "resultTitle": "SAHTE MÜHÜR ÇÖKTÜ",
+          "resultText": "Kalıpçı ve kurye karanlıkta kıskıvrak yakalandı! İnkâr edilemez deliller Payitaht'a ulaştı; adınızın üzerine düşen zehirli gölge parçalandı.",
+          "posture": "ISTIHBARAT",
           "statChanges": {
             "kanuniGuveni": 4,
             "sarayNufuzu": 2,
@@ -341,11 +484,12 @@
           ]
         },
         {
-          "text": "Ulağı sessizce yok et, kimsenin haberi olmasın.",
-          "resultTitle": "Sessiz Müdahale",
-          "resultText": "O anlık tehlike geçti ama asıl tertipçiler hâlâ gölgede ve başka bir mektup hazırlayabilirler.",
+          "text": "Ulağı sessizce bertaraf et; meseleyi dallandırmadan ört.",
+          "resultTitle": "SESSİZ MÜDAHALE",
+          "resultText": "O geceki kurye durduruldu ama gölgede kalan asıl tertipçiler yeni bir kumpas için kalemlerini yeniden sivriltmeye başladı.",
+          "posture": "ASKERI",
           "statChanges": {
-            "fitneTehlikesi": 1,
+            "fitneTehlikesi": 2,
             "sarayNufuzu": 1
           },
           "regionChanges": {
@@ -353,32 +497,37 @@
           }
         },
         {
-          "text": "Olaya aldırış etme; vicdanım ve sadakatim zaten herkesçe malum.",
-          "resultTitle": "Geciken Tedbir",
-          "resultText": "Sahte mektup Payitaht'a ulaştı ve Sultan Süleyman'ın kalbine derin bir şüphe zehri ekti.",
+          "text": "İftirayla uğraşmam; alnım ak, vicdanım ve sadakatim Babam'a malumdur.",
+          "resultTitle": "GECİKEN TEDBİR, DERİN ŞÜPHE",
+          "resultText": "Temiz vicdanınıza sığındınız. Ne var ki sahte mektup Payitaht'a erişti ve Sultan Süleyman'ın kalbine soğuk bir hançer gibi saplandı.",
+          "posture": "ADALET",
+          "historicalChoice": true,
           "statChanges": {
             "kanuniGuveni": -4,
-            "fitneTehlikesi": 4
+            "fitneTehlikesi": 5
           },
           "regionChanges": {
             "Istanbul": -3
           }
         }
-      ],
-      "historicalDate": "1552",
-      "historicalNote": "Tarihî kaynaklara göre Şehzade Mustafa'nın mührünü taklit eden sahte bir mektubun Safevî Şahı I. Tahmasb'a yazılmış gibi gösterildiği iddiaları sarayda büyük gerilim yarattı."
+      ]
     },
     {
       "id": "ch1_07_akdeniz_donanma",
       "title": "Akdeniz Donanması ve Deniz Beylerinin Selamı",
-      "speaker": "Deniz Beyleri Temsilcisi",
+      "speaker": "Levent Reisi",
+      "audio": "voice/ch1/ch1_07_akdeniz_donanma.mp3",
       "focusRegion": "Akdeniz",
-      "text": "Barbaros'un yetiştirdiği leventler ve Akdeniz reisleri Amasya'ya hediyeler yolladı. Batı Akdeniz'de İspanyol baskısına karşı sizin adınızı anarak moral bulduklarını bildiriyorlar.",
+      "historicalDate": "1551–1552",
+      "historicalNote": "Turgut Reis ve Osmanlı donanması 1551'de Trablusgarp'ı fethederek Orta Akdeniz'de Türk hâkimiyetini pekiştirdi. Deniz beyleri imparatorluğun en caydırıcı vurucu gücüydü.",
+      "text": "Şehzadem, Barbaros ocağından yetişen leventlerin selamını getirdim! Trablusgarp burçlarında sancağımız dalgalanır, İspanyol kadırgaları açık denize çıkamaz. Reisler güvertede sizin adınızı anıp moral bulur; bu gönül bağına nasıl cevap verelim?",
       "choices": [
         {
-          "text": "Donanmanın zaferi için Padişahımız adına dua ve teşekkür gönder.",
-          "resultTitle": "Tebrik ve Vefa",
-          "resultText": "Hem deniz beyleri hem de Payitaht bu ölçülü övgüden memnun kaldı.",
+          "text": "Donanmanın gazâsını Padişahımız adına tebrik et; reislerin duasını Babam'a arz et.",
+          "resultTitle": "TEBRİK VE VEFA",
+          "resultText": "Denizlerin aslanları bu edepli vefayı alkışladı, Payitaht ise ölçülü tavrınızı sükûnetle karşıladı.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
           "statChanges": {
             "kanuniGuveni": 2,
             "halkSevgisi": 2,
@@ -390,9 +539,10 @@
           }
         },
         {
-          "text": "Kıyı sancaklarıyla gizli ikmal bağlarını güçlendir.",
-          "resultTitle": "Mavi Destek",
-          "resultText": "Batı sahillerinde muazzam bir nüfuz kazandınız; ancak sarayda gözler yine üzerinize döndü.",
+          "text": "Batı kıyı sancakları ve leventlerle gizli ikmal bağlarını pekiştir.",
+          "resultTitle": "MAVİ DESTEK",
+          "resultText": "Akdeniz sahillerinde hatırı sayılır bir nüfuz doğdu; ancak gözlerden kaçmayan bu ağ sarayın dikkatini yeniden üzerinize çevirdi.",
+          "posture": "ISTIHBARAT",
           "statChanges": {
             "sarayNufuzu": 3,
             "yeniceriDestegi": 2,
@@ -403,21 +553,65 @@
             "Manisa": 2
           }
         }
-      ],
-      "historicalDate": "1551–1552",
-      "historicalNote": "Turgut Reis ve Osmanlı donanması 1551'de Trablusgarp'ı fethederek Orta Akdeniz'deki Türk hâkimiyetini pekiştirdi; deniz beyleri imparatorluğun en güçlü unsurlarından biriydi."
+      ]
+    },
+    {
+      "id": "ch1_07b_vakiflar_denge",
+      "title": "Payitaht Vakıfları ve Anadolu İmarı",
+      "speaker": "Hassa Mimarı",
+      "audio": "voice/ch1/ch1_07b_vakiflar_denge.mp3",
+      "focusRegion": "Manisa",
+      "historicalDate": "1550–1552",
+      "historicalNote": "Klasik çağda Osmanlı şehzadeleri sancaklarında medrese, darüşşifa, kervansaray ve imaretler yaptırarak halkla kalıcı bağ kurarlardı; Manisa ve Amasya bunun en parlak örnekleridir.",
+      "text": "Şehzadem, vakıf gelirlerimiz yüz güldürüyor; hazine fazlasıyla yeni taş eserler yükseltebiliriz. Bu bereketi ilim ve şifa kapılarına mı, yoksa doğu sınırındaki menzil ve kervansaray tahkimine mi harcayalım?",
+      "choices": [
+        {
+          "text": "Medrese, kütüphane ve darüşşifa kur; âlimleri ve fukarayı himaye et.",
+          "resultTitle": "İLİM VE İRFAN HAMLESİ",
+          "resultText": "Yeşilırmak kıyısında yükselen kubbeler ilimle çınladı. Ulemanın ve ahalinin duası Amasya'yı altın bir bahçeye çevirdi.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkSevgisi": 2,
+            "sarayNufuzu": 1,
+            "fitneTehlikesi": -1
+          },
+          "regionChanges": {
+            "Amasya": 1,
+            "Manisa": 1
+          }
+        },
+        {
+          "text": "Sınır kervansaraylarını güçlendir ve sipahi iaşe depolarını doldur.",
+          "resultTitle": "LOJİSTİK HAZIRLIK",
+          "resultText": "Anadolu yolları sağlamlaştı, sefer hazırlıkları hız kazandı. Ocak içinde adınız yine övgüyle anıldı ama saray şüpheyle baktı.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "yeniceriDestegi": 2,
+            "fitneTehlikesi": 1
+          },
+          "regionChanges": {
+            "Anadolu": 1
+          }
+        }
+      ]
     },
     {
       "id": "ch1_08_taslicali_yahya",
       "title": "Taşlıcalı Yahya Bey ve Şairler Meclisi",
       "speaker": "Taşlıcalı Yahya Bey",
+      "audio": "voice/ch1/ch1_08_taslicali_yahya.mp3",
       "focusRegion": "Amasya",
-      "text": "Amasya sarayınız ilim ve sanatın merkezi oldu. Şairler kasideler okuyor; halk sizi yalnız bir komutan değil, adil bir bilge şehzade olarak görüyor. Şairler meclisinde nasıl bir hutbe verelim?",
+      "historicalDate": "1550–1553",
+      "historicalNote": "Divan edebiyatının usta şairi Taşlıcalı Yahya Bey, Şehzade Mustafa'nın yakın çevresindeydi. 1553 sonrasında yazdığı 'Şehzade Mustafa Mersiyesi', Türk edebiyatının en dokunaklı ağıtlarındandır.",
+      "text": "Şehzadem, meclisimizde kalemler hazırdır, gönüller bir sözünüzü bekler. Bu gece yalnız Amasya değil, tüm Anadolu kulak kesilmiş dinliyor. İlim ve adalet meclisini hangi kelamla mühürlemek istersiniz?",
       "choices": [
         {
-          "text": "'Adalet mülkün temelidir; kalem ve kılıç birlikte yükselirse devlet ebedidir.'",
-          "resultTitle": "İlmin ve Adaletin Sesi",
-          "resultText": "Ulema ve halkın kalbinde silinmez bir iz bıraktınız. Sözleriniz tüm Anadolu'da yankılandı.",
+          "text": "'Adalet mülkün temelidir; kalem ve kılıç birlikte yükselirse devlet ebedî kalır.'",
+          "resultTitle": "İLMİN VE ADALETİN SESİ",
+          "resultText": "Sözleriniz kasidelere yazıldı, kervandan kervana Anadolu'ya yayıldı. Gönüllerde sarsılmaz bir bilge şehzade hatırası bıraktınız.",
+          "posture": "ADALET",
+          "historicalChoice": true,
           "statChanges": {
             "halkSevgisi": 3,
             "kanuniGuveni": 1,
@@ -430,9 +624,10 @@
           }
         },
         {
-          "text": "Gazâ ruhunu öne çıkar ve yeniçerinin kahramanlığını öv.",
-          "resultTitle": "Askerî Coşku",
-          "resultText": "Ordugâhta coşku büyüdü; fakat rakipleriniz bu sözleri 'taht iddiası' diye yorumladı.",
+          "text": "Gazâ ruhunu yücelt ve yeniçerinin bilek gücünü öven ateşli bir nutuk ver.",
+          "resultTitle": "ASKERÎ COŞKU",
+          "resultText": "Ordugâhta kılıç sesleri yankılandı; lakin İstanbul'a giden jurnalciler bu dizeleri 'tahta yürüyüş çağrısı' diye süsledi.",
+          "posture": "ASKERI",
           "statChanges": {
             "yeniceriDestegi": 3,
             "halkSevgisi": 1,
@@ -442,21 +637,24 @@
             "Anadolu": 2
           }
         }
-      ],
-      "historicalDate": "1550–1553",
-      "historicalNote": "Divan edebiyatının büyük şairi Taşlıcalı Yahya Bey, Şehzade Mustafa'nın yakın çevresindeydi. 1553 sonrası yazdığı 'Şehzade Mustafa Mersiyesi' edebiyat tarihinin en dokunaklı eserlerindendir."
+      ]
     },
     {
       "id": "ch1_09_cihangir_uyari",
       "title": "Şehzade Cihangir'in Payitahttan Uyarı Mektubu",
-      "speaker": "Özel Ulak",
+      "speaker": "Şehzade Cihangir'in Ulağı",
+      "audio": "voice/ch1/ch1_09_cihangir_uyari.mp3",
       "focusRegion": "Istanbul",
-      "text": "Sizi öz kardeşinden aziz bilen küçük kardeşiniz Şehzade Cihangir'den gözyaşlarıyla yazılmış bir name geldi: 'Ağabeyim, Babamızın öfkesi büyüyor. Yaklaşan Nahçıvan Seferi sizin için en ağır imtihan olacak. Ne yapacaksanız aklınızı koruyun.'",
+      "historicalDate": "Ağustos 1553",
+      "historicalNote": "Kanuni'nin en küçük oğlu Şehzade Cihangir, ağabeyi Mustafa'ya derin bir sevgi besliyordu. Tarihî kayıtlara göre Mustafa'nın ölümünün ardından duyduğu ağır üzüntüyle 27 Kasım 1553'te Halep'te vefat etti.",
+      "text": "Şehzadem, küçük kardeşiniz Cihangir Sultan'ın mührünü getirdim; kâğıdın kenarında gözyaşı izleri vardır. Şöyle yazar: 'Ağabeyim, Babamızın öfkesi artık gizlenmez oldu. Yaklaşan Nahçıvan Seferi sizin en ağır imtihanınız olacaktır. Aman sakının, aklınızı koruyun!' Nasıl cevap yazalım?",
       "choices": [
         {
-          "text": "Cihangir'e teselli verip Babama mutlak sadakatimizi bildiren ikinci bir mektup yolla.",
-          "resultTitle": "Kardeşlik ve Metanet",
-          "resultText": "Mektubunuz Cihangir'in gönlüne su serpti; saray içindeki vicdan sahibi paşalar sizden yana döndü.",
+          "text": "Cihangir'i teselli et; Babamıza mutlak sadakatimizi bildiren ikinci bir name yolla.",
+          "resultTitle": "KARDEŞLİK VE METANET",
+          "resultText": "Mektubunuz Cihangir'in yaralı kalbine merhem oldu. Saray içindeki vicdanlı devlet adamları da gözlerini sizin duruşunuza çevirdi.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
           "statChanges": {
             "kanuniGuveni": 2,
             "sarayNufuzu": 2,
@@ -470,9 +668,10 @@
           ]
         },
         {
-          "text": "Mektubu ciddiye al; Amasya'da yakın muhafız birliğini teyakkuza geçir.",
-          "resultTitle": "Tedbirli Bekleyiş",
-          "resultText": "Askeriniz her ihtimale karşı hazır; ancak tedbiriniz casusların defterine korku ya da isyan şüphesi olarak geçti.",
+          "text": "Uyarıyı ciddiye al; Amasya'daki seçkin muhafız birliğini gece gündüz teyakkuza geçir.",
+          "resultTitle": "TEDBİRLİ BEKLEYİŞ",
+          "resultText": "Sancağın kapıları tutuldu, nöbetler sıkılaştı. Fakat bu hazırlık hafiyelerin defterine 'şüphe ve başkaldırı işareti' olarak düştü.",
+          "posture": "ASKERI",
           "statChanges": {
             "yeniceriDestegi": 2,
             "fitneTehlikesi": 1,
@@ -482,21 +681,24 @@
             "Amasya": 2
           }
         }
-      ],
-      "historicalDate": "Ağustos 1553",
-      "historicalNote": "Kanuni'nin en küçük oğlu Şehzade Cihangir, ağabeyi Mustafa'ya derin bir sevgi besliyordu. Tarihî rivayetlere göre Mustafa'nın vefatından duyduğu üzüntüyle 27 Kasım 1553'te Halep'te öldü."
+      ]
     },
     {
       "id": "ch1_10_nahcivan_yol_ayrimi",
       "title": "1553 Nahçıvan Seferi — Ordugâhta 'Mustafa!' Seslenişi",
-      "speaker": "Ordugâh Subayı",
+      "speaker": "Kapıkulu Sipahi Ağası",
+      "audio": "voice/ch1/ch1_10_nahcivan_yol_ayrimi.mp3",
       "focusRegion": "Konya",
-      "text": "Sultan Süleyman Han yaşlı ve yorgun; ordunun bir kısmı Rüstem Paşa'ya karşı homurdanıyor. Konya Ereğlisi önlerinde büyük bir yol ayrımındasınız. Kader anı geldi: Nasıl bir yol tutacaksınız?",
+      "historicalDate": "Eylül 1553",
+      "historicalNote": "III. İran (Nahçıvan) Seferi'ne çıkan Osmanlı ordusu Konya Ereğlisi'nde konakladı. Şehzade Mustafa'nın ordugâha yaklaşması, asker arasında büyük bir heyecan ve sarayda ölümcül bir gerilim doğurdu.",
+      "text": "Şehzadem, Hünkarımız yaşlı ve yorgundur; Rüstem Paşa'nın sertliği yüzünden çadırlar arasında homurtular yükselir. Konya Ereğlisi önlerine indik, bütün ordugâh tek bir ağızdan adınızı fısıldar! Artık dönüşü olmayan kavşaktasınız; ne yöne at sürelim?",
       "choices": [
         {
           "text": "Babama ihanet asla! Silahsız ve onurlu şekilde Otağ-ı Hümayun'un davetini bekleyeceğim.",
-          "resultTitle": "Sadakat Yolu",
-          "resultText": "Kılıcınızı kınında tuttunuz. Bütün gözler şimdi Aköyük Ovası'nda.",
+          "resultTitle": "SADAKAT YOLU",
+          "resultText": "Kılıcınızı kınında bıraktınız. Çadırınız sessizliğe gömüldü; bütün gözler artık Aköyük Ovası'nda.",
+          "posture": "ADALET",
+          "historicalChoice": true,
           "statChanges": {
             "kanuniGuveni": 2,
             "halkSevgisi": 2,
@@ -509,9 +711,10 @@
           "setRoute": "SADAKAT"
         },
         {
-          "text": "Devletin selameti için Ulema ve Divan paşalarını toplayıp açık muhakeme talep edeyim.",
-          "resultTitle": "Diplomasi ve Hukuk Yolu",
-          "resultText": "Kardeş kanı dökülmeden gerçeği ortaya çıkarmaya kararlısınız. Şeyhülislam ve kadılar sürece dahil oldu.",
+          "text": "Kardeş kanı dökülmeden Şeyhülislam ve Divan paşaları önünde açık muhakeme talep edeceğim.",
+          "resultTitle": "HUKUK VE DİPLOMASİ YOLU",
+          "resultText": "Çelik yerine delil ve şeriat hükmüne başvurdunuz. Ulema ve emektar vezirler devreye girdi; hava gerildi ama kan henüz akmadı.",
+          "posture": "DIPLOMASI",
           "statChanges": {
             "sarayNufuzu": 3,
             "halkSevgisi": 2,
@@ -524,9 +727,10 @@
           "setRoute": "DIPLOMASI"
         },
         {
-          "text": "Fitneciler canıma ve devlete kastediyor! Yeniçeri Ocağı'nın desteğiyle tahtı korumak için yürüyeceğim.",
-          "resultTitle": "Yeniçeri Yürüyüşü Başladı",
-          "resultText": "Çadırlar kalktı, meşaleler yandı! Tarih artık geri dönülmez bir yola girdi.",
+          "text": "Fitneciler canıma ve devlete kastediyor! Yeniçerilerin desteğiyle tahtı korumak için yürüyeceğim.",
+          "resultTitle": "YENİÇERİ YÜRÜYÜŞÜ BAŞLADI",
+          "resultText": "Meşaleler yakıldı, tuğlar kaldırıldı! Tarih bir daha eski yatağına dönmeyecek bir ihtilalin eşiğine sürükleniyor.",
+          "posture": "ASKERI",
           "statChanges": {
             "yeniceriDestegi": 4,
             "kanuniGuveni": -6,
@@ -538,26 +742,28 @@
           },
           "setRoute": "TAHT_YURUYUSU"
         }
-      ],
-      "historicalDate": "Eylül 1553",
-      "historicalNote": "III. İran (Nahçıvan) Seferi'ne çıkan Osmanlı ordusu Konya Ereğlisi'nde konakladı. Şehzade Mustafa'nın ordugâha gelişi askerler arasında büyük yankı uyandırdı."
+      ]
     },
     {
       "id": "ch1_11_eregli_istisare",
       "title": "Konya Ereğlisi Yolunda Son İstişare",
-      "speaker": "Yakın Nedimler",
+      "speaker": "Baş Nedim",
+      "audio": "voice/ch1/ch1_11_eregli_istisare.mp3",
       "focusRegion": "Konya",
-      "text": "Aköyük Ovası'na bir menzil kaldı. Çadırın dışında rüzgâr uğulduyor. Nedimleriniz son kez önünüzdeki seçenekleri sıralıyor; bir hamle daha yapma vaktiniz var.",
+      "historicalDate": "5 Ekim 1553",
+      "historicalNote": "Konya Ereğlisi yakınındaki Aköyük mevkiinde kurulan ordugâhta, yakın çevresi Şehzade Mustafa'yı muhtemel tehlikeye karşı uyardıysa da şehzade babasına sadakatle otağa yürümeyi seçti.",
+      "text": "Şehzadem, Aköyük Ovası'na bir menzil kaldı; dışarıda rüzgâr çadırın eteklerini dövüyor. İçimizde karanlık bir endişe vardır: ya bu davet bir tuzaksa? Gün doğmadan yapacağınız tek bir hamle kaldı; ne buyurursunuz?",
       "choices": [
         {
-          "text": "Sahte mühür delillerini ve şahitleri Otağ'a bizzat götürüp Babamın elini öp.",
-          "resultTitle": "Gerçekler Sultanın Önünde",
-          "resultText": "Sahte kumpasın inkâr edilemez belgeleri masaya konuldu. Padişahın yüzündeki gölge dağılmaya başladı.",
+          "text": "Sahte mühür delillerini ve canlı şahitleri Otağ'a bizzat götürüp Babamın elini öp.",
+          "resultTitle": "GERÇEKLER SULTANIN ÖNÜNDE",
+          "resultText": "Kumpasın inkâr edilemez belgeleri masaya bırakıldı. Sultan Süleyman'ın yüzündeki koyu gölge ağır ağır dağılmaya başladı.",
           "condition": {
             "requiredFlags": [
               "sahte_mektup_bozuldu"
             ]
           },
+          "posture": "ISTIHBARAT",
           "statChanges": {
             "kanuniGuveni": 5,
             "fitneTehlikesi": -5,
@@ -569,17 +775,38 @@
           }
         },
         {
-          "text": "Bölge uleması ve Cihangir'in mektubuyla arabuluculuk divanı kur.",
-          "resultTitle": "Ulemanın Şahadeti",
-          "resultText": "Kılıçlar yerine deliller konuştu; ordugâhta sükûnet yeniden hâkim oldu.",
+          "text": "Cihangir'in gözyaşlarıyla yazdığı şahitlik namesini Şeyhülislam'a ve vezirlere okut.",
+          "resultTitle": "KARDEŞİN ŞAHADETİ",
+          "resultText": "Cihangir'in titreyen satırları çadırda yankılandı; vicdan sahibi paşalar sessizliği bozup arabuluculuk için öne çıktı.",
+          "condition": {
+            "requiredFlags": [
+              "cihangir_sahit"
+            ]
+          },
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "kanuniGuveni": 3,
+            "sarayNufuzu": 2,
+            "fitneTehlikesi": -2
+          },
+          "regionChanges": {
+            "Istanbul": 2,
+            "Konya": 1
+          }
+        },
+        {
+          "text": "Bölge uleması ve yaşlı kadılarla Otağ önünde barışçıl arabuluculuk divanı kur.",
+          "resultTitle": "ULEMANIN ARABULUCULUĞU",
+          "resultText": "Kılıçlar yerine akl-ı selim ve hukuk konuştu; ordugâhtaki uğultu yerini temkinli bir sükûnete bıraktı.",
           "condition": {
             "anyRoutes": [
               "DIPLOMASI",
               "SADAKAT"
             ]
           },
+          "posture": "DIPLOMASI",
           "statChanges": {
-            "kanuniGuveni": 3,
+            "kanuniGuveni": 2,
             "halkSevgisi": 2,
             "fitneTehlikesi": -2
           },
@@ -589,12 +816,33 @@
           }
         },
         {
-          "text": "Sipahi ve yeniçeri alaylarını otağ çevresinde saf tutup müzakereye zorla.",
-          "resultTitle": "Kılıçların Gölgesinde Divan",
-          "resultText": "Ordugâh tek bir ağızdan 'Şehzade Mustafa!' diye inliyor. Payitaht'ın eski dengesi sarsıldı.",
+          "text": "Yıllardır gizlice haberleştiğin ocak ağalarını Otağ çevresinde sessizce mevzilendir.",
+          "resultTitle": "GÖLGEDEKİ OCAK ÇEMBERİ",
+          "resultText": "Gece boyunca ağalar çadırınızın çevresini sardı; yeniçerilerin kalbi sizinle ama saraydaki şüphe doruğa vurdu.",
+          "condition": {
+            "requiredFlags": [
+              "gizli_ocak_agi"
+            ]
+          },
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "yeniceriDestegi": 3,
+            "sarayNufuzu": 1,
+            "kanuniGuveni": -2
+          },
+          "regionChanges": {
+            "Istanbul": 2,
+            "Konya": 2
+          }
+        },
+        {
+          "text": "Sipahi ve yeniçeri alaylarını Otağ önünde saf tutup müzakereye zorla.",
+          "resultTitle": "KILIÇLARIN GÖLGESİNDE DİVAN",
+          "resultText": "Ordugâh tek bir sesle 'Şehzade Mustafa!' diye inliyor. Payitaht'ın asırlık dengesi temelinden sarsıldı.",
           "condition": {
             "route": "TAHT_YURUYUSU"
           },
+          "posture": "ASKERI",
           "statChanges": {
             "yeniceriDestegi": 4,
             "sarayNufuzu": 2,
@@ -606,40 +854,44 @@
           }
         },
         {
-          "text": "Yalnızca dua edip ak kılıçsız, tek başıma yürümeye devam et.",
-          "resultTitle": "Kaderine Razı Yürüyüş",
-          "resultText": "Gölgeler uzarken tüm ordu sessizce arkanızdan baktı.",
+          "text": "Yalnızca dua edip kılıçsız, tek başıma yürümeye devam et.",
+          "resultTitle": "KADERİNE RAZI YÜRÜYÜŞ",
+          "resultText": "Bütün ordu nefesini tuttu; gölgeler uzarken siz başınız dik, silahsız yürüyüşe çıktınız.",
+          "posture": "ADALET",
+          "historicalChoice": true,
           "statChanges": {
             "halkSevgisi": 2,
             "fitneTehlikesi": 1
           }
         }
-      ],
-      "historicalDate": "5 Ekim 1553",
-      "historicalNote": "Konya Ereğlisi yakınındaki Aköyük mevkiinde kurulan ordugâhta, Şehzade Mustafa'nın çevresindekiler tehlikeye dikkat çekmişse de şehzade babasına sadakatle hareket etti."
+      ]
     },
     {
       "id": "ch1_12_akoyuk_final",
       "title": "Aköyük Ovası — Otağ-ı Hümayun",
       "speaker": "Anlatıcı",
+      "audio": "voice/ch1/ch1_12_akoyuk_final.mp3",
       "focusRegion": "Konya",
-      "text": "6 Ekim 1553. Aköyük Ovası'nda beyaz Otağ-ı Hümayun güneşin altında parlıyor. Tarihin en ağır kapısının eşiğindesiniz. Attığınız son adım Osmanlı'nın yüzyılını tayin edecek.",
+      "historicalDate": "6 Ekim 1553",
+      "historicalNote": "Şehzade Mustafa, 6 Ekim 1553'te Konya Ereğlisi yakınlarındaki Aköyük Ovası'nda kurulan Otağ-ı Hümayun'da hayatını kaybetti. Naaşı Bursa'daki Muradiye Külliyesi'ne defnedildi.",
+      "text": "6 Ekim 1553. Aköyük Ovası'nın serin sabahında beyaz Otağ-ı Hümayun güneşin altında parlıyor. Kuşlar susmuş, binlerce asker nefesini tutmuş durumda. Tarihin en ağır perdesinin önündesiniz; atacağınız son adım Osmanlı'nın yüzyılını tayin edecek.",
       "choices": [
         {
           "text": "Vakarla içeri gir ve devletin adaletine sığın.",
-          "resultTitle": "Tarihin Terazisi Kuruldu",
-          "resultText": "Bütün kararlarınız, mektuplarınız ve şahitleriniz artık tarihin hükmündedir.",
+          "resultTitle": "TARİHİN TERAZİSİ KURULDU",
+          "resultText": "Perde aralandı. Yıllardır yazılan mektuplar, korunan sadakatler ve söylenen her söz şimdi tarihin hükmündedir.",
+          "posture": "ADALET",
+          "historicalChoice": true,
           "endGame": true
         },
         {
           "text": "Mührümü ve kılıcımı askerlerin değil, milletin ve hakkın emanetine bırakıyorum.",
-          "resultTitle": "Son Söz Söylendi",
-          "resultText": "Aköyük ovasından yükselen ses yüzyıllar boyunca unutulmayacak.",
+          "resultTitle": "SON SÖZ SÖYLENDİ",
+          "resultText": "Aköyük Ovası'ndan yükselen ses yüzyıllar boyunca Anadolu'nun türkülerinde ve mersiyelerinde yaşayacaktır.",
+          "posture": "DIPLOMASI",
           "endGame": true
         }
-      ],
-      "historicalDate": "6 Ekim 1553",
-      "historicalNote": "Şehzade Mustafa, Konya Ereğlisi'ndeki Aköyük Ovası'nda kurulan Otağ-ı Hümayun'da hayatını kaybetti. Naaşı Bursa'daki Muradiye Külliyesi'ne defnedildi."
+      ]
     }
   ],
   "endings": [
@@ -650,6 +902,13 @@
       "tone": "GOOD",
       "text": "Sahte mühür kumpası ortaya çıkarıldı, fitne ocağı söndü. Sultan Süleyman Han gözyaşlarıyla oğlunu bağrına bastı ve adaletli bir devir teslimin yolunu açtı. Tarih sizi, Osmanlı'nın Altın Çağı'nı ilim, donanma ve adaletle bir asır daha uzatan bilge hükümdar olarak kaydetti.",
       "condition": {
+        "anyRoutes": [
+          "SADAKAT",
+          "DIPLOMASI"
+        ],
+        "requiredFlags": [
+          "sahte_mektup_bozuldu"
+        ],
         "minStats": {
           "kanuniGuveni": 18,
           "halkSevgisi": 18
@@ -685,6 +944,9 @@
         ],
         "minStats": {
           "halkSevgisi": 14
+        },
+        "maxStats": {
+          "fitneTehlikesi": 14
         }
       }
     },
@@ -696,5 +958,6 @@
       "text": "Saray entrikaları her koldan kuşatma kurdu. Ne ocaktan ne Divan'dan beklenen destek geldi. Tarih, iktidar savaşlarının gölgesinde yalnız bırakılan bir şehzadenin ağır vedasını yazdı."
     }
   ],
-  "closingTribute": "Şehzade Mustafa ve Osmanlı irfan geleneğinin aziz hatırasına saygıyla."
+  "closingTribute": "Şehzade Mustafa ve Osmanlı irfan geleneğinin aziz hatırasına saygıyla.",
+  "realHistorySummary": "Gerçek tarihte Şehzade Mustafa 1533–1541 arasında Manisa'da, 1541–1553 arasında Amasya'da sancakbeyliği yaptı. 6 Ekim 1553'te Konya Ereğlisi yakınlarındaki Aköyük Ovası'nda Otağ-ı Hümayun'da hayatını kaybetti ve Bursa Muradiye Külliyesi'ne defnedildi."
 }

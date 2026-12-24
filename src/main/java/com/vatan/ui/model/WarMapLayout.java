@@ -15,7 +15,14 @@ public final class WarMapLayout {
         HAKKARI_MOUNTAINS
     }
 
-    public record RegionCoord(double nx, double nz, String displayName, boolean capital) {
+    public record RegionCoord(double nx, double nz, String displayName, HistoricalGazetteer.PlaceRole role) {
+        public boolean capital() {
+            return role == HistoricalGazetteer.PlaceRole.IMPERIAL_CAPITAL;
+        }
+
+        public boolean commandHq() {
+            return role == HistoricalGazetteer.PlaceRole.COMMAND_HQ;
+        }
     }
 
     private static final Map<String, RegionCoord> OTTOMAN_COORDS;
@@ -41,7 +48,7 @@ public final class WarMapLayout {
             HistoricalGazetteer.GeoPlace p = e.getValue();
             double nx = ((p.lon() - minLon) / (maxLon - minLon)) * 2.0 - 1.0;
             double nz = ((maxLat - p.lat()) / (maxLat - minLat)) * 2.0 - 1.0;
-            out.put(e.getKey(), new RegionCoord(nx, nz, p.displayName(), p.capital()));
+            out.put(e.getKey(), new RegionCoord(nx, nz, p.displayName(), p.role()));
         }
         return Collections.unmodifiableMap(out);
     }
@@ -76,12 +83,31 @@ public final class WarMapLayout {
 
     public static String capitalFor(String chapterId) {
         if (chapterId == null) return "Istanbul";
+        return "ch5".equalsIgnoreCase(chapterId) ? "Ankara" : "Istanbul";
+    }
+
+    public static String primaryHqFor(String chapterId) {
+        if (chapterId == null) return "Istanbul";
         return switch (chapterId.toLowerCase()) {
             case "ch1" -> "Amasya";
             case "ch2", "ch3" -> "Istanbul";
             case "ch4" -> "Erzurum";
             case "ch5" -> "Hakkari";
             default -> "Istanbul";
+        };
+    }
+
+    public static boolean isChapterHq(String chapterId, String regionKey) {
+        if (chapterId == null || regionKey == null) {
+            return false;
+        }
+        String ch = chapterId.toLowerCase();
+        String reg = normalize(regionKey);
+        return switch (ch) {
+            case "ch1" -> "amasya".equals(reg);
+            case "ch4" -> "erzurum".equals(reg) || "ankara".equals(reg);
+            case "ch5" -> "hakkari".equals(reg);
+            default -> false;
         };
     }
 

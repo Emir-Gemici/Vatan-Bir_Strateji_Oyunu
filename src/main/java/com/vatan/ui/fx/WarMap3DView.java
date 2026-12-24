@@ -60,6 +60,7 @@ public class WarMap3DView extends StackPane {
     private final Group fleetGroup = new Group();
     private final Group particleGroup = new Group();
     private final Group compassGroup = new Group();
+    private final Group compassRing = new Group();
     private final Pane labelOverlay = new Pane();
 
     private final PerspectiveCamera camera = new PerspectiveCamera(true);
@@ -90,7 +91,10 @@ public class WarMap3DView extends StackPane {
     private double[] arcEnd;
     private final AnimationTimer animTimer;
     private double elapsedSec = 0;
+    private double flashTimer = 0;
+    private String flashedRegion;
     private boolean idleOrbit = true;
+    private boolean atlasMode = false;
     private Consumer<String> onRegionClicked;
 
     private double lastMouseX;
@@ -167,12 +171,42 @@ public class WarMap3DView extends StackPane {
         }
     }
 
+    public void loadAtlasEra(String chapterId) {
+        this.atlasMode = true;
+        EraTheme theme = EraTheme.forChapter(chapterId);
+        WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(chapterId);
+        rebuildTerrain(chapterId, profile, theme);
+        currentCapital = WarMapLayout.primaryHqFor(chapterId);
+        String atlasFocus = switch (chapterId.toLowerCase()) {
+            case "ch4" -> "Erzurum";
+            case "ch5" -> "Hakkari";
+            default -> "Istanbul";
+        };
+        activeFocusRegion = null;
+        Map<String, HudSnapshot.RegionSnapshot> atlasRegions = new LinkedHashMap<>();
+        for (HistoricalGazetteer.GeoPlace p : HistoricalGazetteer.placesFor(profile).values()) {
+            int score = p.capital() ? 24 : (WarMapLayout.isChapterHq(chapterId, p.key()) ? 20 : 18);
+            atlasRegions.put(p.key(), new HudSnapshot.RegionSnapshot(p.key(), score, 25));
+        }
+        updatePins(atlasRegions, atlasFocus);
+        routeArcGroup.getChildren().clear();
+        updateLighting(theme, 0.15);
+        idleOrbit = false;
+        resetCamera();
+    }
+
+    public void flashRegion(String regionName) {
+        this.flashedRegion = regionName;
+        this.flashTimer = 1.6;
+    }
+
     public void previewChapter(String chapterId, EraTheme theme) {
+        this.atlasMode = false;
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(chapterId);
         if (!chapterId.equalsIgnoreCase(currentChapterId) || profile != currentProfile || theme != currentTheme) {
             rebuildTerrain(chapterId, profile, theme);
         }
-        currentCapital = WarMapLayout.capitalFor(chapterId);
+        currentCapital = WarMapLayout.primaryHqFor(chapterId);
         updateLighting(theme, 0.2);
         flyToRegion(currentCapital, -680, -44);
     }
@@ -181,16 +215,19 @@ public class WarMap3DView extends StackPane {
         if (snapshot == null) {
             return;
         }
+        this.atlasMode = false;
         if (!snapshot.chapterId().equalsIgnoreCase(currentChapterId)
                 || snapshot.mapProfile() != currentProfile
                 || snapshot.theme() != currentTheme) {
             rebuildTerrain(snapshot.chapterId(), snapshot.mapProfile(), snapshot.theme());
         }
-        currentCapital = WarMapLayout.capitalFor(snapshot.chapterId());
+        currentCapital = WarMapLayout.primaryHqFor(snapshot.chapterId());
         updateLighting(snapshot.theme(), snapshot.crisisLevel());
         updatePins(snapshot.regions(), snapshot.focusRegion());
         rebuildCampaignArc(currentCapital, snapshot.focusRegion());
-        if (snapshot.focusRegion() != null && !snapshot.focusRegion().equals(activeFocusRegion)) {
+        if (snapshot.focusRegion() == null || snapshot.focusRegion().isBlank()) {
+            activeFocusRegion = null;
+        } else if (!snapshot.focusRegion().equals(activeFocusRegion)) {
             activeFocusRegion = snapshot.focusRegion();
             flyToRegion(snapshot.focusRegion(), snapshot.mapProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? -680 : -720, -44);
         }
@@ -266,8 +303,8 @@ public class WarMap3DView extends StackPane {
         } else {
             mat.setDiffuseMap(TerrainMeshBuilder.buildReliefTexture(currentGrid, theme, 512, 384));
         }
-        mat.setSpecularColor(Color.web(theme.getAccentHex(), 0.16));
-        mat.setSpecularPower(28);
+        mat.setSpecularColor(Color.rgb(34, 30, 24, 0.20));
+        mat.setSpecularPower(150);
 
         terrainView = new MeshView(mesh);
         terrainView.setMaterial(mat);
@@ -279,7 +316,7 @@ public class WarMap3DView extends StackPane {
         seaMat.setSpecularPower(54);
         seaPlane = new Box(MAP_WIDTH - 2, 3, MAP_DEPTH - 2);
         seaPlane.setMaterial(seaMat);
-        seaPlane.setTranslateY(-1.2);
+        seaPlane.setTranslateY(0.4);
         seaPlane.setVisible(profile != WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
 
         fleetGroup.setVisible(profile == WarMapLayout.MapProfile.OTTOMAN_GRAND);
@@ -363,6 +400,12 @@ public class WarMap3DView extends StackPane {
         brass.setSpecularColor(Color.web("#fff3c4"));
         Cylinder ring = new Cylinder(34, 4);
         ring.setMaterial(brass);
+        Cylinder outerNotch = new Cylinder(36, 1.5);
+        outerNotch.setMaterial(new PhongMaterial(Color.web("#7a5c28")));
+        outerNotch.setTranslateY(2);
+        compassRing.getChildren().addAll(ring, outerNotch);
+
+        // Kuzey (+Z) sabit kırmızı ibre — pusula dönse bile yönü daima doğru gösterir
         Box nsNeedle = new Box(5, 6, 78);
         nsNeedle.setMaterial(new PhongMaterial(Color.web("#c83e37")));
         Box ewNeedle = new Box(78, 5, 5);
@@ -371,7 +414,7 @@ public class WarMap3DView extends StackPane {
         center.setMaterial(new PhongMaterial(Color.web("#f7e3a1")));
         center.setTranslateY(-5);
 
-        compassGroup.getChildren().addAll(ring, nsNeedle, ewNeedle, center);
+        compassGroup.getChildren().addAll(compassRing, nsNeedle, ewNeedle, center);
         compassGroup.setTranslateX(-MAP_WIDTH * 0.42);
         compassGroup.setTranslateZ(-MAP_DEPTH * 0.36);
         compassGroup.setTranslateY(-24);
@@ -470,20 +513,21 @@ public class WarMap3DView extends StackPane {
             Color statusColor = snap.ratio() >= 0.66
                     ? Color.web("#2ecc71")
                     : (snap.ratio() >= 0.34 ? Color.web("#f1c40f") : Color.web("#e74c3c"));
-            if (focused) {
-                statusColor = Color.web("#ffe98a");
-            }
+            Color ringColor = focused ? Color.web("#ffe98a") : statusColor;
+
+            boolean isImperialCapital = coord.capital();
+            boolean isActiveHq = !isImperialCapital && coord.commandHq() && WarMapLayout.isChapterHq(currentChapterId, name);
 
             Group marker = new Group();
             double topOffset;
-            Cylinder baseRing = new Cylinder(focused ? 17 : (coord.capital() ? 15 : 10.5), 3);
-            baseRing.setMaterial(new PhongMaterial(statusColor));
+            Cylinder baseRing = new Cylinder(focused ? 17 : (isImperialCapital ? 15 : (isActiveHq ? 13 : 10.5)), 3);
+            baseRing.setMaterial(new PhongMaterial(ringColor));
             baseRing.setTranslateY(-1.5);
             marker.getChildren().add(baseRing);
 
             Sphere beacon;
-            if (coord.capital()) {
-                // Kubbeli başkent sarayı / karargâhı
+            if (isImperialCapital) {
+                // Kubbeli Payitaht sarayı (yalnız İstanbul)
                 PhongMaterial stone = new PhongMaterial(Color.web("#e8d6b0"));
                 PhongMaterial gold = new PhongMaterial(Color.web("#e0b958"));
                 gold.setSpecularColor(Color.WHITE);
@@ -513,6 +557,36 @@ public class WarMap3DView extends StackPane {
                 beacon.setTranslateY(-44);
                 marker.getChildren().addAll(hall, dome, minL, minR, pole, flag, beacon);
                 topOffset = 58;
+            } else if (isActiveHq) {
+                // Sancak Konağı / Askerî Karargâh (kubbe ve minaresiz taş yapı)
+                PhongMaterial wallMat = new PhongMaterial(Color.web("#b8ad99"));
+                PhongMaterial roofMat = new PhongMaterial(Color.web("#3b3127"));
+                Box hqBody = new Box(15, 11, 13);
+                hqBody.setMaterial(wallMat);
+                hqBody.setTranslateY(-5.5);
+                Box roof = new Box(17, 3, 15);
+                roof.setMaterial(roofMat);
+                roof.setTranslateY(-12.5);
+                Cylinder watchtower = new Cylinder(3.0, 20);
+                watchtower.setMaterial(wallMat);
+                watchtower.setTranslateX(-6);
+                watchtower.setTranslateY(-10);
+                Box watchCap = new Box(7.2, 2.8, 7.2);
+                watchCap.setMaterial(roofMat);
+                watchCap.setTranslateX(-6);
+                watchCap.setTranslateY(-20.5);
+                Cylinder pole = new Cylinder(0.85, 15);
+                pole.setMaterial(new PhongMaterial(Color.web("#f3e3b8")));
+                pole.setTranslateY(-21.5);
+                Box flag = new Box(9.5, 4.8, 0.8);
+                flag.setMaterial(new PhongMaterial(Color.web("#b83932")));
+                flag.setTranslateX(4.8);
+                flag.setTranslateY(-26);
+                beacon = new Sphere(4.0);
+                beacon.setMaterial(new PhongMaterial(statusColor));
+                beacon.setTranslateY(-31);
+                marker.getChildren().addAll(hqBody, roof, watchtower, watchCap, pole, flag, beacon);
+                topOffset = 46;
             } else {
                 // Burçlu cephe kalesi
                 double towerHeight = 12 + snap.ratio() * 20;
@@ -556,12 +630,23 @@ public class WarMap3DView extends StackPane {
                     onRegionClicked.accept(name);
                 }
             });
-            String tip = place != null
-                    ? place.displayName() + " (" + snap.value() + "/" + snap.max() + ")\n" + place.formattedCoords()
-                    : coord.displayName() + " (" + snap.value() + "/" + snap.max() + ")";
+            String roleBadge = roleBadgeFor(currentChapterId, isImperialCapital, isActiveHq);
+            String roleTitle = roleTitleFor(currentChapterId, isImperialCapital, isActiveHq);
+            String tip;
+            String labelText;
+            if (atlasMode && place != null) {
+                String elevStr = String.format(java.util.Locale.GERMANY, "%,d m", place.elevationMeters());
+                labelText = roleBadge + coord.displayName() + " • " + elevStr;
+                tip = place.displayName() + " — " + roleTitle + "\nGerçek Rakım: " + elevStr + "\n" + place.formattedCoords();
+            } else {
+                labelText = roleBadge + coord.displayName() + " • " + snap.value() + "/" + snap.max();
+                tip = place != null
+                        ? place.displayName() + " — " + roleTitle + "\nBölge Hakimiyeti: " + snap.value() + "/" + snap.max() + "\n" + place.formattedCoords()
+                        : coord.displayName() + " — " + roleTitle + "\nBölge Hakimiyeti: " + snap.value() + "/" + snap.max();
+            }
             Tooltip.install(marker, new Tooltip(tip));
 
-            Label tag = new Label(coord.displayName() + " " + snap.value());
+            Label tag = new Label(labelText);
             tag.getStyleClass().add(focused ? "map-pin-label-focus" : "map-pin-label");
             tag.setMouseTransparent(true);
 
@@ -569,6 +654,26 @@ public class WarMap3DView extends StackPane {
             labelOverlay.getChildren().add(tag);
             pins.put(name, new RegionPin3D(name, -topOffset, marker, baseRing, beacon, tag));
         }
+    }
+
+    private String roleBadgeFor(String chapterId, boolean isImperialCapital, boolean isActiveHq) {
+        if (isImperialCapital) return "[PAYİTAHT] ";
+        if (isActiveHq) {
+            if ("ch1".equalsIgnoreCase(chapterId)) return "[SANCAK] ";
+            if ("ch5".equalsIgnoreCase(chapterId)) return "[TUGAY] ";
+            return "[KARARGÂH] ";
+        }
+        return "";
+    }
+
+    private String roleTitleFor(String chapterId, boolean isImperialCapital, boolean isActiveHq) {
+        if (isImperialCapital) return "Osmanlı Payitahtı (Başkent)";
+        if (isActiveHq) {
+            if ("ch1".equalsIgnoreCase(chapterId)) return "Şehzade Sancağı (1541–1553)";
+            if ("ch5".equalsIgnoreCase(chapterId)) return "Tugay Karargâhı";
+            return "Askerî Karargâh";
+        }
+        return "Cephe / Sancak Kalesi";
     }
 
     private void rebuildCampaignArc(String fromRegion, String toRegion) {
@@ -625,8 +730,8 @@ public class WarMap3DView extends StackPane {
         if (idleOrbit && (cameraFlight == null || cameraFlight.getStatus() != Timeline.Status.RUNNING)) {
             camYaw.setAngle(Math.sin(elapsedSec * 0.16) * 18.0);
         }
-        compassGroup.setRotate(elapsedSec * 11.0);
-        compassGroup.setRotationAxis(Rotate.Y_AXIS);
+        compassRing.setRotate(elapsedSec * 14.0);
+        compassRing.setRotationAxis(Rotate.Y_AXIS);
 
         if (expeditionCourier != null && arcStart != null && arcEnd != null) {
             double t = (elapsedSec * 0.32) % 1.0;
@@ -649,13 +754,30 @@ public class WarMap3DView extends StackPane {
         }
 
         double pulse = 1.0 + Math.sin(elapsedSec * 3.8) * 0.15;
+        if (flashTimer > 0) {
+            flashTimer = Math.max(0, flashTimer - dt);
+        }
         for (RegionPin3D pin : pins.values()) {
-            if (pin.name.equalsIgnoreCase(activeFocusRegion)) {
+            boolean isFlashed = flashTimer > 0 && pin.name.equalsIgnoreCase(flashedRegion);
+            if (isFlashed) {
+                double fScale = 1.35 + Math.sin(elapsedSec * 18.0) * 0.22;
+                pin.ring.setScaleX(fScale);
+                pin.ring.setScaleZ(fScale);
+                pin.beacon.setScaleX(fScale);
+                pin.beacon.setScaleY(fScale);
+                pin.beacon.setScaleZ(fScale);
+            } else if (pin.name.equalsIgnoreCase(activeFocusRegion)) {
                 pin.ring.setScaleX(pulse);
                 pin.ring.setScaleZ(pulse);
                 pin.beacon.setScaleX(pulse);
                 pin.beacon.setScaleY(pulse);
                 pin.beacon.setScaleZ(pulse);
+            } else {
+                pin.ring.setScaleX(1.0);
+                pin.ring.setScaleZ(1.0);
+                pin.beacon.setScaleX(1.0);
+                pin.beacon.setScaleY(1.0);
+                pin.beacon.setScaleZ(1.0);
             }
         }
 
@@ -713,8 +835,10 @@ public class WarMap3DView extends StackPane {
             } else if (ev.getButton() == MouseButton.SECONDARY || ev.getButton() == MouseButton.MIDDLE) {
                 double rad = Math.toRadians(camYaw.getAngle());
                 double scale = Math.abs(camDistance.getZ()) / 700.0;
-                camPivot.setX(camPivot.getX() - (dx * Math.cos(rad) + dy * Math.sin(rad)) * scale * 0.8);
-                camPivot.setZ(camPivot.getZ() + (-dx * Math.sin(rad) + dy * Math.cos(rad)) * scale * 0.8);
+                double nextX = camPivot.getX() - (dx * Math.cos(rad) + dy * Math.sin(rad)) * scale * 0.8;
+                double nextZ = camPivot.getZ() + (-dx * Math.sin(rad) + dy * Math.cos(rad)) * scale * 0.8;
+                camPivot.setX(Math.max(-MAP_WIDTH * 0.55, Math.min(MAP_WIDTH * 0.55, nextX)));
+                camPivot.setZ(Math.max(-MAP_DEPTH * 0.55, Math.min(MAP_DEPTH * 0.55, nextZ)));
             }
         });
         subScene.addEventHandler(ScrollEvent.SCROLL, ev -> {

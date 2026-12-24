@@ -21,8 +21,17 @@ public class IndikatorlerCh5 implements RenkliYazici {
     private int ilkKurmayDestegi;
     private int ilkTskGucu;
     private int ilkBolgeHakimiyeti;
+    private boolean sessizMod = false;
 
     public IndikatorlerCh5() {}
+
+    public boolean isSessizMod() {
+        return sessizMod;
+    }
+
+    public void setSessizMod(boolean sessizMod) {
+        this.sessizMod = sessizMod;
+    }
     public int getUcuncuSorudaSecilenSik() {
 
         return UcuncuSorudaSecilenSik;
@@ -40,8 +49,10 @@ public class IndikatorlerCh5 implements RenkliYazici {
         else if (bolgeHakimiyeti < 0) this.bolgeHakimiyeti = 0;
         else this.bolgeHakimiyeti = bolgeHakimiyeti;
         int sonSecim = getBolgeHakimiyeti();
-        if (ilkSecim > sonSecim) kirmiziYaz("Bölge Hakimiyeti "+(ilkSecim-sonSecim)+" düştü...\n");
-        else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkBolgeHakimiyeti())) yesilYaz("Bölge Hakimiyeti "+(sonSecim-ilkSecim)+" arttı...\n");
+        if (!sessizMod) {
+            if (ilkSecim > sonSecim) kirmiziYaz("Bölge Hakimiyeti "+(ilkSecim-sonSecim)+" düştü...\n");
+            else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkBolgeHakimiyeti())) yesilYaz("Bölge Hakimiyeti "+(sonSecim-ilkSecim)+" arttı...\n");
+        }
     }
     public int getTskGucu() {
         return tskGucu;
@@ -51,13 +62,15 @@ public class IndikatorlerCh5 implements RenkliYazici {
         if (tskGucu > 20) this.tskGucu = 20;
         else if (tskGucu < 0) this.tskGucu = 0;
         else this.tskGucu = tskGucu;
-        if (this.tskGucu < 5) {
+        if (!sessizMod && this.tskGucu < 5) {
             kritikHata("\n!!! ACİL DURUM: TSK GÜCÜ KRİTİK SEVİYEDE (" + this.tskGucu + ") !!!");
             kritikHata("!!! KURMAYDAN DESTEK İSTEMELİSİNİZ !!!\n");
         }
         int sonSecim = getTskGucu();
-        if (ilkSecim > sonSecim) kirmiziYaz("Tsk Gücü "+(ilkSecim-sonSecim)+" düştü...\n");
-        else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkTskGucu())) yesilYaz("Tsk Gücü "+(sonSecim-ilkSecim)+" arttı...\n");
+        if (!sessizMod) {
+            if (ilkSecim > sonSecim) kirmiziYaz("Tsk Gücü "+(ilkSecim-sonSecim)+" düştü...\n");
+            else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkTskGucu())) yesilYaz("Tsk Gücü "+(sonSecim-ilkSecim)+" arttı...\n");
+        }
     }
     public int getKurmayDestegi() {
         return kurmayDestegi;
@@ -68,8 +81,10 @@ public class IndikatorlerCh5 implements RenkliYazici {
         else if (kurmayDestegi < 0) this.kurmayDestegi = 0;
         else this.kurmayDestegi = kurmayDestegi;
         int sonSecim = getKurmayDestegi();
-        if (ilkSecim > sonSecim) kirmiziYaz("Kurmay Desteği "+(ilkSecim-sonSecim)+" düştü...\n");
-        else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkKurmayDestegi())) yesilYaz("Kurmay Desteği "+(sonSecim-ilkSecim)+" arttı...\n");
+        if (!sessizMod) {
+            if (ilkSecim > sonSecim) kirmiziYaz("Kurmay Desteği "+(ilkSecim-sonSecim)+" düştü...\n");
+            else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkKurmayDestegi())) yesilYaz("Kurmay Desteği "+(sonSecim-ilkSecim)+" arttı...\n");
+        }
     }
     public int getAnkaraDestegi() {
         return ankaraDestegi;
@@ -80,9 +95,10 @@ public class IndikatorlerCh5 implements RenkliYazici {
         else if (ankaraDestegi < 0) this.ankaraDestegi = 0;
         else this.ankaraDestegi = ankaraDestegi;
         int sonSecim = getAnkaraDestegi();
-        if (ilkSecim > sonSecim) kirmiziYaz("Ankara Desteği "+(ilkSecim-sonSecim)+" düştü...\n");
-        else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkAnkaraDestegi())) yesilYaz("Ankara Desteği "+(sonSecim-ilkSecim)+" arttı...\n");
-
+        if (!sessizMod) {
+            if (ilkSecim > sonSecim) kirmiziYaz("Ankara Desteği "+(ilkSecim-sonSecim)+" düştü...\n");
+            else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkAnkaraDestegi())) yesilYaz("Ankara Desteği "+(sonSecim-ilkSecim)+" arttı...\n");
+        }
     }
     public int getAskerMorali() {
         return askerMorali;
@@ -93,8 +109,10 @@ public class IndikatorlerCh5 implements RenkliYazici {
         else if (askerMorali < 0) this.askerMorali = 0;
         else this.askerMorali = askerMorali;
         int sonSecim = getAskerMorali();
-        if (ilkSecim > sonSecim) kirmiziYaz("Asker Morali "+(ilkSecim-sonSecim)+" düştü...\n");
-        else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkAskerMorali())) yesilYaz("Asker Morali "+(sonSecim-ilkSecim)+" arttı...\n");
+        if (!sessizMod) {
+            if (ilkSecim > sonSecim) kirmiziYaz("Asker Morali "+(ilkSecim-sonSecim)+" düştü...\n");
+            else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkAskerMorali())) yesilYaz("Asker Morali "+(sonSecim-ilkSecim)+" arttı...\n");
+        }
     }
     public int getHalkDestegi() {
         return halkDestegi;
@@ -105,8 +123,10 @@ public class IndikatorlerCh5 implements RenkliYazici {
         else if (halkDestegi < 0) this.halkDestegi = 0;
         else this.halkDestegi = halkDestegi;
         int sonSecim = getHalkDestegi();
-        if (ilkSecim > sonSecim) kirmiziYaz("Halk Desteği "+(ilkSecim-sonSecim)+" düştü...\n");
-        else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkHalkDestegi())) yesilYaz("Halk Desteği "+(sonSecim-ilkSecim)+" arttı...\n");
+        if (!sessizMod) {
+            if (ilkSecim > sonSecim) kirmiziYaz("Halk Desteği "+(ilkSecim-sonSecim)+" düştü...\n");
+            else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkHalkDestegi())) yesilYaz("Halk Desteği "+(sonSecim-ilkSecim)+" arttı...\n");
+        }
     }
     public int getPkkGucu() {
         return pkkGucu;
@@ -117,8 +137,10 @@ public class IndikatorlerCh5 implements RenkliYazici {
         else if (pkkGucu < 0) this.pkkGucu = 0;
         else this.pkkGucu = pkkGucu;
         int sonSecim = getPkkGucu();
-        if (ilkSecim>sonSecim) yesilYaz("Pkk Gücü "+(ilkSecim-sonSecim)+" azaldı...\n");
-        else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkPkkGucu())) kirmiziYaz("Pkk Gücü "+(sonSecim-ilkSecim)+" arttı...\n");
+        if (!sessizMod) {
+            if (ilkSecim>sonSecim) yesilYaz("Pkk Gücü "+(ilkSecim-sonSecim)+" azaldı...\n");
+            else if (sonSecim > ilkSecim && !(ilkSecim == 0 && sonSecim == getIlkPkkGucu())) kirmiziYaz("Pkk Gücü "+(sonSecim-ilkSecim)+" arttı...\n");
+        }
     }
     public int getAtlanacakSoruIndex() {
         return atlanacakSoruIndex;

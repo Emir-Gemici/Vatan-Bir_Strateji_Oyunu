@@ -13,7 +13,7 @@ And bakes offline runtime assets into src/main/resources/geo/:
   - ottoman_ch2_1878.png    (19th c. Yıldız Palace dark cartography + Baghdad & Hejaz railways)
   - ottoman_ch3_1914.png    (1914 Harbiye Nezareti staff operations map + WWI fronts)
   - ottoman_ch4_1920.png    (1920 Eastern Front Misak-ı Millî & supply lines)
-  - hakkari_ch5_1993.png    (1993 tactical topographic mountain map, TR-IQ-IR border & Zap river)
+  - hakkari_ch5_1993.png    (1993 tactical topographic mountain map, TR-IQ-IR border & NE 1:10m rivers)
 
 No runtime internet access is required by the game.
 """
@@ -353,42 +353,92 @@ def render_map_texture(
 # Real historical route / railway / front coordinates (WGS84 lon, lat)
 BAGHDAD_RAILWAY = [
     (29.02, 40.99), (30.52, 39.77), (32.48, 37.87), (34.63, 37.54),
-    (36.16, 37.00), (37.13, 36.20), (38.79, 36.86), (43.13, 36.34), (44.36, 33.31)
+    (35.32, 37.00), (36.16, 37.00), (37.13, 36.20), (38.79, 36.86),
+    (41.22, 37.07), (43.13, 36.34), (44.36, 33.31)
+]
+BAGHDAD_RAILWAY_BUILT_1914 = [
+    (29.02, 40.99), (30.52, 39.77), (32.48, 37.87), (34.63, 37.54),
+]
+BAGHDAD_RAILWAY_PLANNED_1914 = [
+    (34.63, 37.54), (35.32, 37.00), (36.16, 37.00), (37.13, 36.20),
+    (38.79, 36.86), (41.22, 37.07), (43.13, 36.34), (44.36, 33.31)
 ]
 HEJAZ_RAILWAY = [
-    (36.29, 33.51), (35.93, 31.95), (35.73, 30.19), (36.10, 29.53),
+    (36.29, 33.51), (35.93, 31.95), (35.73, 30.19), (36.03, 29.33),
     (36.57, 28.39), (37.92, 26.80), (39.61, 24.47)
 ]
 OTTOMAN_1553_FRONTIER = [
     (16.0, 45.8), (19.0, 46.8), (22.5, 46.0), (26.0, 45.5), (29.5, 46.2),
-    (33.5, 46.5), (37.0, 45.4), (41.0, 43.2), (43.8, 41.0), (45.2, 37.5),
+    (33.5, 46.5), (37.0, 45.4), (40.5, 43.0), (43.8, 41.0), (45.2, 37.5),
     (46.8, 34.0), (48.0, 30.4), (45.0, 28.5), (41.5, 22.0), (43.2, 14.0)
 ]
-OTTOMAN_1878_FRONTIER = [
-    (18.5, 42.4), (20.8, 42.8), (23.0, 42.2), (25.6, 41.9), (27.8, 42.1),
-    (40.2, 41.1), (41.8, 40.3), (43.5, 39.2), (44.8, 37.3), (46.8, 34.0),
-    (48.0, 30.4), (44.5, 29.0), (41.5, 22.0), (43.2, 14.5)
+# Split into Thrace and Eastern Anatolia/Mesopotamia so no line crosses the Black Sea!
+OTTOMAN_1878_THRACE_FRONTIER = [
+    (18.5, 42.4), (20.8, 42.8), (23.0, 42.2), (25.6, 41.9), (27.8, 42.1)
 ]
-OTTOMAN_1914_FRONTIER = [
-    (26.1, 41.8), (27.9, 41.9), (40.3, 41.1), (41.8, 40.3), (43.5, 39.2),
-    (44.8, 37.3), (46.8, 34.0), (48.0, 30.4), (43.5, 29.0), (41.5, 22.0), (43.2, 14.5)
+OTTOMAN_1878_EAST_FRONTIER = [
+    (41.55, 41.45), (41.65, 40.70), (42.20, 40.35), (43.55, 40.10), (44.75, 39.70),
+    (44.80, 37.30), (46.80, 34.00), (48.00, 30.40), (44.50, 29.00), (41.50, 22.00), (43.20, 14.50)
+]
+OTTOMAN_1914_THRACE_FRONTIER = [
+    (26.1, 41.8), (27.9, 41.9)
+]
+OTTOMAN_1914_EAST_FRONTIER = [
+    (41.55, 41.45), (41.65, 40.70), (42.20, 40.35), (43.55, 40.10), (44.75, 39.70),
+    (44.80, 37.30), (46.80, 34.00), (48.00, 30.40), (43.50, 29.00), (41.50, 22.00), (43.20, 14.50)
 ]
 EASTERN_FRONT_1920 = [
     (32.85, 39.93), (35.83, 40.65), (39.72, 41.00), (41.27, 39.90),
     (42.59, 40.33), (43.09, 40.60), (43.84, 40.79)
 ]
-ZAP_RIVER = [
-    (44.12, 38.00), (43.92, 37.76), (43.76, 37.58), (43.62, 37.41),
-    (43.56, 37.24), (43.54, 37.06), (43.46, 36.85)
-]
+
+
+def draw_cartographic_labels(img: Image.Image, labels: list, bounds, w: int, h: int):
+    font_candidates = [
+        r"C:\Windows\Fonts\palai.ttf",
+        r"C:\Windows\Fonts\georgiai.ttf",
+        r"C:\Windows\Fonts\timesi.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
+        "/System/Library/Fonts/Supplemental/Georgia Italic.ttf",
+    ]
+    font_path = next((p for p in font_candidates if os.path.exists(p)), None)
+    bold_candidates = [
+        r"C:\Windows\Fonts\palab.ttf",
+        r"C:\Windows\Fonts\georgiab.ttf",
+        r"C:\Windows\Fonts\timesbd.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
+    ]
+    bold_path = next((p for p in bold_candidates if os.path.exists(p)), font_path)
+    draw = ImageDraw.Draw(img)
+
+    for item in labels:
+        lon, lat, text, size, color, tracked, bold = item
+        fp = bold_path if bold else font_path
+        try:
+            font = ImageFont.truetype(fp, size) if fp else ImageFont.load_default()
+        except Exception:
+            font = ImageFont.load_default()
+        display = " ".join(text) if tracked else text
+        cx, cy = project_pt(lon, lat, bounds, w, h)
+        bbox = draw.textbbox((0, 0), display, font=font)
+        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        x, y = cx - tw / 2.0, cy - th / 2.0
+        # Soft dark cartographic halo for crisp readability over relief terrain
+        halo = (10, 12, 16, 175)
+        for ox, oy in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, 2)):
+            draw.text((x + ox, y + oy), display, font=font, fill=halo)
+        draw.text((x, y), display, font=font, fill=color)
 
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    print("=== Loading Natural Earth 1:50m GeoJSON ===")
+    print("=== Loading Natural Earth 1:50m GeoJSON + 1:10m Rivers ===")
     land_gj = json.loads(download_cached(f"{NE_BASE}/ne_50m_land.geojson", "ne_50m_land.geojson").read_text(encoding="utf-8"))
     lakes_gj = json.loads(download_cached(f"{NE_BASE}/ne_50m_lakes.geojson", "ne_50m_lakes.geojson").read_text(encoding="utf-8"))
-    rivers_gj = json.loads(download_cached(f"{NE_BASE}/ne_50m_rivers_lake_centerlines.geojson", "ne_50m_rivers.geojson").read_text(encoding="utf-8"))
+    rivers_gj = json.loads(download_cached(f"{NE_BASE}/ne_10m_rivers_lake_centerlines.geojson", "ne_10m_rivers.geojson").read_text(encoding="utf-8"))
     countries_gj = json.loads(download_cached(f"{NE_BASE}/ne_50m_admin_0_countries.geojson", "ne_50m_countries.geojson").read_text(encoding="utf-8"))
 
     print("\n=== Baking OTTOMAN_GRAND Real Satellite DEM (Zoom 5) ===")
@@ -398,10 +448,14 @@ def main():
     print("\n=== Baking OTTOMAN_GRAND Texture DEM (Zoom 6, 1280x960) ===")
     ott_tex_dem = sample_equirect_dem(OTTOMAN_BOUNDS, z=6, cols=1280, rows=960)
     ott_land = build_water_mask(land_gj, lakes_gj, OTTOMAN_BOUNDS, 1280, 960)
+    # Ocean-only mask (keeps inland plateau lakes like Van 1,648m, Tuz 905m, Urmiye 1,275m at real elevation!)
+    ott_continent = build_water_mask(land_gj, {"features": []}, OTTOMAN_BOUNDS, 1280, 960)
 
-    # Zero out ocean pixels inside DEM mesh where Natural Earth confirms sea
-    ott_mask_small = np.asarray(Image.fromarray((ott_land * 255).astype(np.uint8)).resize((180, 140), Image.Resampling.BILINEAR)) > 120
+    # Zero out ONLY ocean/sea pixels inside DEM mesh where Natural Earth confirms sea (keep Caspian <= 0 naturally)
+    ott_mask_small = np.asarray(Image.fromarray((ott_continent * 255).astype(np.uint8)).resize((180, 140), Image.Resampling.BILINEAR)) > 120
     ottoman_dem_clean = np.where(ott_mask_small, np.maximum(ottoman_dem, 10.0), np.minimum(ottoman_dem, 0.0))
+    # Restore Caspian Sea depression (real elevation ~ -28m)
+    ottoman_dem_clean = np.where(ottoman_dem < -10.0, np.minimum(ottoman_dem, 0.0), ottoman_dem_clean)
     write_dem_bin_gz(OUT_DIR / "ottoman_dem.bin.gz", OTTOMAN_BOUNDS, ottoman_dem_clean)
 
     # 1. Chapter 1: 1553 Golden Age Parchment
@@ -443,13 +497,14 @@ def main():
             "river_width": 2,
             "coast_color": (198, 162, 96, 195),
             "coast_width": 2,
-            "draw_modern_borders": True,
+            "draw_modern_borders": False,
             "border_color": (200, 170, 105, 95),
             "border_width": 1,
         },
         [
-            {"coords": OTTOMAN_1878_FRONTIER, "color": (212, 175, 55, 220), "width": 3, "dash": True},
-            {"coords": BAGHDAD_RAILWAY, "color": (255, 196, 86, 235), "width": 3, "dash": False},
+            {"coords": OTTOMAN_1878_THRACE_FRONTIER, "color": (212, 175, 55, 220), "width": 3, "dash": True},
+            {"coords": OTTOMAN_1878_EAST_FRONTIER, "color": (212, 175, 55, 220), "width": 3, "dash": True},
+            {"coords": BAGHDAD_RAILWAY, "color": (255, 196, 86, 235), "width": 3, "dash": True},
             {"coords": HEJAZ_RAILWAY, "color": (126, 230, 166, 235), "width": 3, "dash": False},
         ],
     )
@@ -471,13 +526,15 @@ def main():
             "river_width": 2,
             "coast_color": (56, 36, 28, 220),
             "coast_width": 2,
-            "draw_modern_borders": True,
+            "draw_modern_borders": False,
             "border_color": (220, 160, 120, 95),
             "border_width": 1,
         },
         [
-            {"coords": OTTOMAN_1914_FRONTIER, "color": (228, 88, 62, 230), "width": 3, "dash": True},
-            {"coords": BAGHDAD_RAILWAY, "color": (245, 210, 130, 190), "width": 2, "dash": False},
+            {"coords": OTTOMAN_1914_THRACE_FRONTIER, "color": (228, 88, 62, 230), "width": 3, "dash": True},
+            {"coords": OTTOMAN_1914_EAST_FRONTIER, "color": (228, 88, 62, 230), "width": 3, "dash": True},
+            {"coords": BAGHDAD_RAILWAY_BUILT_1914, "color": (245, 210, 130, 215), "width": 2, "dash": False},
+            {"coords": BAGHDAD_RAILWAY_PLANNED_1914, "color": (245, 210, 130, 165), "width": 2, "dash": True},
         ],
     )
 
@@ -498,7 +555,7 @@ def main():
             "river_width": 2,
             "coast_color": (42, 62, 78, 225),
             "coast_width": 2,
-            "draw_modern_borders": True,
+            "draw_modern_borders": False,
             "border_color": (240, 244, 248, 145),
             "border_width": 2,
         },
@@ -512,6 +569,7 @@ def main():
     print("\n=== Baking HAKKARI_MOUNTAINS Tactical Topographic Texture (1280x880) ===")
     hak_tex_dem = sample_equirect_dem(HAKKARI_BOUNDS, z=8, cols=1280, rows=880)
     hak_land = np.ones((880, 1280), dtype=bool)
+    # Remove synthetic straight line overlays — use authentic Natural Earth 1:10m rivers!
     render_map_texture(
         OUT_DIR / "hakkari_ch5_1993.png", hak_tex_dem, hak_land, HAKKARI_BOUNDS,
         land_gj, lakes_gj, rivers_gj, countries_gj,
@@ -524,7 +582,7 @@ def main():
             "land_stops": [(0.0, (52, 86, 68)), (0.30, (66, 98, 72)), (0.55, (108, 114, 88)), (0.76, (148, 144, 134)), (0.90, (214, 224, 226)), (1.0, (246, 252, 255))],
             "graticule_deg": 0.5,
             "graticule_color": (86, 197, 150, 58),
-            "river_color": (56, 168, 210, 235),
+            "river_color": (70, 188, 232, 235),
             "river_width": 3,
             "coast_color": (86, 197, 150, 190),
             "coast_width": 2,
@@ -532,8 +590,56 @@ def main():
             "border_color": (255, 110, 88, 230),
             "border_width": 3,
         },
-        [{"coords": ZAP_RIVER, "color": (72, 194, 235, 240), "width": 4, "dash": False}],
+        [],
     )
+
+    # Apply museum-grade serif calligraphic cartographic labels onto all 5 maps
+    ottoman_labels = [
+        (34.2, 43.3, "KARADENİZ", 20, (164, 206, 226, 210), True, False),
+        (25.2, 34.0, "AKDENİZ", 22, (164, 206, 226, 210), True, False),
+        (25.1, 38.2, "EGE", 14, (164, 206, 226, 195), True, False),
+        (37.2, 22.8, "KIZILDENİZ", 15, (164, 206, 226, 195), True, False),
+        (49.4, 41.2, "HAZAR", 14, (164, 206, 226, 195), True, False),
+        (49.0, 29.0, "BASRA KÖRFEZİ", 11, (164, 206, 226, 190), True, False),
+        (42.9, 38.6, "Van Gölü", 12, (186, 224, 240, 220), False, False),
+        (33.2, 35.1, "KIBRIS", 13, (242, 228, 196, 225), False, True),
+        (24.9, 35.2, "GİRİT", 12, (242, 228, 196, 220), False, True),
+        (34.4, 45.2, "KIRIM", 14, (242, 228, 196, 220), True, True),
+        (44.3, 39.7, "Ağrı Dağı 5.137m", 12, (248, 240, 222, 215), False, False),
+        (33.8, 37.1, "Toroslar", 14, (238, 222, 190, 195), False, False),
+        (44.2, 42.9, "Kafkas Dağları", 15, (238, 222, 190, 200), False, False),
+    ]
+    ch2_extra = [
+        (37.2, 36.8, "Bağdat Demiryolu (1903+)", 12, (255, 208, 110, 235), False, True),
+        (37.4, 29.2, "Hicaz Demiryolu (1900–1908)", 12, (140, 238, 178, 235), False, True),
+    ]
+    for fname, extra in [
+        ("ottoman_ch1_1553.png", []),
+        ("ottoman_ch2_1878.png", ch2_extra),
+        ("ottoman_ch3_1914.png", []),
+        ("ottoman_ch4_1920.png", []),
+    ]:
+        p = OUT_DIR / fname
+        im = Image.open(p).convert("RGBA")
+        lbl_layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        draw_cartographic_labels(lbl_layer, ottoman_labels + extra, OTTOMAN_BOUNDS, im.width, im.height)
+        Image.alpha_composite(im, lbl_layer).convert("RGB").save(p, format="PNG", optimize=True)
+
+    hakkari_labels = [
+        (44.00, 37.43, "CİLO / ULUDORUK (4.135m)", 18, (236, 250, 244, 235), False, True),
+        (44.29, 37.60, "YÜKSEKOVA OVASI", 17, (226, 245, 236, 220), True, False),
+        (44.18, 37.30, "İKİYAKA", 17, (248, 224, 196, 225), False, True),
+        (44.22, 37.09, "BALKAYA (2.487m)", 16, (248, 224, 196, 225), False, True),
+        (43.05, 37.61, "KATO DAĞI", 18, (236, 250, 244, 225), False, True),
+        (42.17, 37.53, "GABAR", 17, (236, 250, 244, 220), False, True),
+        (43.40, 37.02, "TÜRKİYE – IRAK SINIRI", 15, (255, 168, 150, 225), True, True),
+    ]
+    hp = OUT_DIR / "hakkari_ch5_1993.png"
+    him = Image.open(hp).convert("RGBA")
+    hlbl = Image.new("RGBA", him.size, (0, 0, 0, 0))
+    draw_cartographic_labels(hlbl, hakkari_labels, HAKKARI_BOUNDS, him.width, him.height)
+    Image.alpha_composite(him, hlbl).convert("RGB").save(hp, format="PNG", optimize=True)
+    print("Applied calligraphic cartographic labels to all 5 maps.")
 
     total = sum(p.stat().st_size for p in OUT_DIR.iterdir() if p.is_file())
     print(f"\nDONE! Total digital twin geo assets: {total:,} bytes ({total / (1024 * 1024):.2f} MB)")

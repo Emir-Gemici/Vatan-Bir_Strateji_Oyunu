@@ -1,7 +1,12 @@
 package com.vatan.ui.model;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 
+/**
+ * Türkçe kelime sınırı duyarlı bölge odak algılayıcı.
+ * ("karşı" -> Kars, "bırak" -> Irak, "sınır" -> KuzeyIrak gibi yanlış eşleşmeleri önler.)
+ */
 public final class RegionFocusDetector {
     private RegionFocusDetector() {
     }
@@ -15,42 +20,96 @@ public final class RegionFocusDetector {
             return null;
         }
 
-        // Özel tarihsel anahtar kelimeler
         if (profile == WarMapLayout.MapProfile.OTTOMAN_GRAND) {
-            if (combined.contains("plevne") || combined.contains("domeke") || combined.contains("rumeli") || combined.contains("makedonya")) {
+            if (containsAnyWord(combined, "plevne", "domeke", "rumeli", "makedonya", "bulgaristan", "sirbistan", "kumanova")) {
                 return "Balkanlar";
             }
-            if (combined.contains("baku") || combined.contains("pamir") || combined.contains("cegan") || combined.contains("turkistan")) {
+            if (containsAnyWord(combined, "baku", "pamir", "cegan", "turkistan", "buhara", "tiflis")) {
                 return "Kafkas";
             }
-            if (combined.contains("kut") || combined.contains("basra") || combined.contains("selman")) {
+            if (containsAnyWord(combined, "kut", "kutul", "basra", "selman", "mezopotamya")) {
                 return "Irak";
             }
-            if (combined.contains("medine") || combined.contains("mekke") || combined.contains("filistin") || combined.contains("kudus")) {
+            if (containsAnyWord(combined, "filistin", "kudus", "sam", "halep", "nablus", "gazze")) {
+                return "Suriye";
+            }
+            if (containsAnyWord(combined, "medine", "mekke")) {
                 return "Hicaz";
             }
-            if (combined.contains("akoyuk") || combined.contains("eregli")) {
+            if (containsAnyWord(combined, "akoyuk", "eregli")) {
                 return "Konya";
             }
-            if (combined.contains("gumru")) {
+            if (containsAnyWord(combined, "gumru")) {
                 return "Kars";
             }
-            if (combined.contains("payitaht") || combined.contains("yildiz") || combined.contains("ayasofya") || combined.contains("bogaz")) {
+            if (containsAnyWord(combined, "canakkale", "gelibolu", "gallipoli", "seddulbahir", "anafartalar")
+                    || combined.contains("canakkale bogaz")) {
+                return "Canakkale";
+            }
+            if (containsAnyWord(combined, "payitaht", "yildiz", "ayasofya", "topkapi", "istanbul")
+                    || containsAnyWord(combined, "bogaz", "bogazici")) {
                 return "Istanbul";
             }
         } else {
-            if (combined.contains("irak") || combined.contains("sinir")) {
+            // Hakkari profilinde önce spesifik dağ ve ilçeler eşleşsin!
+            if (containsAnyWord(combined, "cilo", "uludoruk")) return "Cilo";
+            if (containsAnyWord(combined, "ikiyaka", "sat")) return "Ikiyaka";
+            if (containsAnyWord(combined, "balkaya")) return "Balkaya";
+            if (containsAnyWord(combined, "kato")) return "Kato";
+            if (containsAnyWord(combined, "gabar")) return "Gabar";
+            if (containsAnyWord(combined, "yuksekova")) return "Yuksekova";
+            if (containsAnyWord(combined, "cukurca")) return "Cukurca";
+            if (containsAnyWord(combined, "hakkari")) return "Hakkari";
+            if (combined.contains("kuzey irak") || combined.contains("irak sinir") || combined.contains("sinir otesi")
+                    || containsAnyWord(combined, "zap", "irak")) {
                 return "KuzeyIrak";
             }
+            return null;
         }
 
         for (Map.Entry<String, WarMapLayout.RegionCoord> e : WarMapLayout.coordsFor(profile).entrySet()) {
             String keyNorm = WarMapLayout.normalize(e.getKey());
             String dispNorm = WarMapLayout.normalize(e.getValue().displayName());
-            if (combined.contains(keyNorm) || combined.contains(dispNorm)) {
+            if (matchesPlace(combined, keyNorm) || matchesPlace(combined, dispNorm)) {
                 return e.getKey();
             }
         }
         return null;
+    }
+
+    private static boolean containsAnyWord(String text, String... tokens) {
+        for (String t : tokens) {
+            if (matchesPlace(text, t)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Yer adını Türkçe hâl ekleriyle güvenli eşleştirir:
+     * - "kars" -> "kars", "kars'a", "karsa", "karsta", "karstan", "karsin" (AMA "karsi", "karsilik", "karsimizda" ASLA!)
+     * - "irak" -> "irak", "irak'a", "iraka", "irakta", "iraktan" (AMA "birak", "cirak" ASLA!)
+     * - "van"  -> "van", "van'a", "vanda", "vandan" (AMA "hayvan", "tavan", "karavan" ASLA!)
+     */
+    private static boolean matchesPlace(String text, String token) {
+        if (token == null || token.isBlank()) {
+            return false;
+        }
+        if (token.equals("kars")) {
+            return Pattern.compile("(?<![a-z0-9])kars(?:'?[a-z]{0,4})?(?![a-z0-9])")
+                    .matcher(text).results()
+                    .anyMatch(m -> {
+                        String w = m.group();
+                        return w.equals("kars")
+                                || w.startsWith("kars'")
+                                || w.equals("karsa")
+                                || w.equals("karsta")
+                                || w.equals("karstan")
+                                || w.equals("karsin");
+                    });
+        }
+        String suffix = token.length() <= 4 ? "(?:'[a-z]+)?(?![a-z0-9])" : "(?:'?[a-z]{0,5})?(?![a-z0-9])";
+        return Pattern.compile("(?<![a-z0-9])" + Pattern.quote(token) + suffix).matcher(text).find();
     }
 }

@@ -137,6 +137,7 @@ public class Vatan {
         MuzikKutusu startMusic = new MuzikKutusu();
 
         boolean calisiyor = true;
+        boolean creditsShown = false;
         while (calisiyor) {
             MuzikKutusu.herseyiSustur();
             startMusic.oynat("secim.mp3", 6);
@@ -160,21 +161,24 @@ public class Vatan {
                 case 3:
                     MuzikKutusu.herseyiSustur();
                     new BitisEkrani().EmegiGecenlerBitis();
+                    creditsShown = true;
                     break;
             }
         }
         MuzikKutusu.herseyiSustur();
-        new BitisEkrani().EmegiGecenlerBitis();
+        if (!creditsShown) {
+            new BitisEkrani().EmegiGecenlerBitis();
+        }
     }
 
     private static void bolumSecimMenusu(InputHandler input, SaveManager saveManager) {
         System.out.println("\n" + RenkliYazici.MAVI + "=================================================" + RenkliYazici.RESET);
         System.out.println(RenkliYazici.SARI + "              BÖLÜM SEÇİMİ (CHAPTERS)            " + RenkliYazici.RESET);
         System.out.println(RenkliYazici.MAVI + "=================================================" + RenkliYazici.RESET);
-        System.out.println("[1] Chapter 1: Şehzade Mustafa (Aktif - 12 Olay)");
-        System.out.println("[2] Chapter 2: II. Abdülhamid (Aktif - 12 Olay)");
+        System.out.println("[1] Chapter 1: Şehzade Mustafa (Aktif - 15 Olay)");
+        System.out.println("[2] Chapter 2: II. Abdülhamid (Aktif - 15 Olay)");
         System.out.println("[3] Chapter 3: Enver Paşa (Aktif - 65 Olay)");
-        System.out.println("[4] Chapter 4: Kazım Karabekir (Aktif - 12 Olay)");
+        System.out.println("[4] Chapter 4: Kazım Karabekir (Aktif - 15 Olay)");
         System.out.println("[5] Chapter 5: Osman Pamukoğlu (Aktif - 17 Olay)");
         System.out.println("[0] Ana Menüye Dön");
 
@@ -320,8 +324,13 @@ public class Vatan {
             }
 
             boolean bolumTamamlandi = true;
+            String aktifCh3Parca = null;
             for (int i = baslangicIndex; i < chapter3.size(); i++) {
-                ch3MuzikGuncelle(sarki, yeniOyuncu, i);
+                if (yeniOyuncu.getAtlanacakSoruIndex() == i) {
+                    yeniOyuncu.setAtlanacakSoruIndex(-1);
+                    continue;
+                }
+                aktifCh3Parca = ch3MuzikGuncelle(sarki, yeniOyuncu, i, aktifCh3Parca);
                 yeniOyuncu.chapter3DurumYazdir();
                 System.out.println("Sıradaki soru için Enter'a basın  |  [k] Kaydet  [g] Geçmiş  [m] Menü");
                 String giris = input.satirOku().trim();
@@ -377,6 +386,7 @@ public class Vatan {
                         MuzikKutusu yenilgiMusic = new MuzikKutusu();
                         yenilgiMusic.oynat("yenilgi.mp3", 6);
                         System.out.println(RenkliYazici.KIRMIZI + "\nERKEN SON..." + RenkliYazici.RESET);
+                        bolumTamamlandi = false;
                     } else {
                         chapter3.get(chapter3.size() - 1).oynat(yeniOyuncu);
                     }
@@ -446,6 +456,10 @@ public class Vatan {
             boolean bolumTamamlandi = true;
 
             for (int i = baslangicIndex; i < chapter5.size(); i++) {
+                if (yeniOyuncu.getAtlanacakSoruIndex() == i) {
+                    yeniOyuncu.setAtlanacakSoruIndex(-1);
+                    continue;
+                }
                 yeniOyuncu.chapter5DurumYazdir();
                 System.out.println("Sıradaki soru için Enter'a basın  |  [k] Kaydet  [g] Geçmiş  [m] Menü");
                 String giris = input.satirOku().trim();
@@ -532,36 +546,24 @@ public class Vatan {
         }
     }
 
-    private static void ch3MuzikGuncelle(MuzikKutusu sarki, IndikatorlerCh3 ind, int questionIndex) {
+    private static String ch3MuzikGuncelle(MuzikKutusu sarki, IndikatorlerCh3 ind, int questionIndex, String aktifParca) {
         String yeniYol = ind.getOyunYolu();
-        String eskiYol = ind.getEskiOyunYolu();
-        if (Objects.equals(yeniYol, eskiYol)) {
-            return;
+        String istenen = switch (yeniYol) {
+            case "TARIHSEL" -> questionIndex < 48 ? "music3Tarihsel.mp3" : "music3TarihselSon.mp3";
+            case "TURAN" -> "music3Turan.mp3";
+            case "SERIAT" -> "music3Seriat.mp3";
+            case "CUMHURIYET" -> "music3Cumhuriyet.mp3";
+            case "PARCALANMA" -> "music3Parcalanma.mp3";
+            case "KOMUNIST" -> "music3Komunist.mp3";
+            default -> null;
+        };
+        if (istenen == null || Objects.equals(istenen, aktifParca)) {
+            return aktifParca;
         }
         MuzikKutusu.herseyiSustur();
-        switch (yeniYol) {
-            case "TARIHSEL":
-                sarki.oynat(questionIndex < 48 ? "music3Tarihsel.mp3" : "music3TarihselSon.mp3", -30.0f);
-                break;
-            case "TURAN":
-                sarki.oynat("music3Turan.mp3", -30.0f);
-                break;
-            case "SERIAT":
-                sarki.oynat("music3Seriat.mp3", -30.0f);
-                break;
-            case "CUMHURIYET":
-                sarki.oynat("music3Cumhuriyet.mp3", -30.0f);
-                break;
-            case "PARCALANMA":
-                sarki.oynat("music3Parcalanma.mp3", -30.0f);
-                break;
-            case "KOMUNIST":
-                sarki.oynat("music3Komunist.mp3", -30.0f);
-                break;
-            default:
-                break;
-        }
+        sarki.oynat(istenen, -30.0f);
         ind.setEskiOyunYolu(yeniYol);
+        return istenen;
     }
 
     public static int oyunIciMenu(InputHandler input) {

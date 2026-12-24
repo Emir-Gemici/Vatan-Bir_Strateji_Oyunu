@@ -22,6 +22,7 @@ public class ScenarioDefinition {
     private List<ScenarioEvent> events = new ArrayList<>();
     private List<ScenarioEnding> endings = new ArrayList<>();
     private String closingTribute;
+    private String realHistorySummary;
 
     public ScenarioDefinition() {
     }
@@ -80,4 +81,6 @@ public class ScenarioDefinition {
     public void setEndings(List<ScenarioEnding> endings) { this.endings = endings == null ? new ArrayList<>() : endings; }
     public String getClosingTribute() { return closingTribute; }
     public void setClosingTribute(String closingTribute) { this.closingTribute = closingTribute; }
+    public String getRealHistorySummary() { return realHistorySummary; }
+    public void setRealHistorySummary(String realHistorySummary) { this.realHistorySummary = realHistorySummary; }
 }

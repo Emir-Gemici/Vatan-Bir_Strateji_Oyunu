@@ -100,7 +100,7 @@ public class ScenarioEngine implements RenkliYazici {
                 }
 
                 if (ev.getAudio() != null && !ev.getAudio().isBlank()) {
-                    eventMusic.oynatOpsiyonel(ev.getAudio());
+                    eventMusic.oynatTekSefer(ev.getAudio());
                 }
 
                 String[] choiceTexts = new String[availableChoices.size()];

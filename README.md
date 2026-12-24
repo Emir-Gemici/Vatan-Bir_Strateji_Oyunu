@@ -1,15 +1,19 @@
-# VATAN: Tarihsel Strateji Simülasyonu (`v4.5`)
+# VATAN: Tarihsel Strateji Simülasyonu (`v4.6`)
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
 **VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla Osmanlı İmparatorluğu'nun ve Türkiye Cumhuriyeti'nin kaderine yön verdiğiniz strateji tabanlı tarihsel simülasyon oyunudur. **v4.x** hattıyla birlikte proje:
 
-- **5/5 oynanabilir bölüm** (Chapter 1–5 eksiksiz aktif),
-- **JavaFX 21 donanım hızlandırmalı 3D Harekat Odası** (etkileşimli 3D kabartma harita, kale/sancak işaretçileri, sefer yayları, dönem temaları ve atmosfer parçacıkları),
+- **5/5 oynanabilir bölüm** (Chapter 1–5 eksiksiz aktif, toplam **127 olay**),
+- **45 karakter bazlı duygusal Türkçe MP3 seslendirme** (Chapter 1, 2, 4 — `tools/generate_chapter_voices.py`, benzersiz kast & dönem akustiği, `Tekrar` dinleme butonu),
+- **Gerçek dünya dijital ikiz 3D haritalar** (NASA SRTM/GEBCO uydu DEM + Natural Earth 1:50m kıyı/göl + 1:10m nehir + doğrulanmış WGS84/rakım + Payitaht / Sancak Konağı / Askerî Karargâh / Cephe Kalesi 3D ayrımı),
+- **Orijinal v3.0 tam parametre paritesi** (Chapter 3 tüm 12 stat + 10 bölge, Chapter 5 tüm 7 stat + 9 Hakkari bölgesi, tam kapsamlı `Osman` Kader/OHAL konsolları),
+- **Kalıcı 3 Ajanlı AAA Stüdyo Altyapısı** (`AGENTS.md`, `.agents/skills/`, `.agents/hooks.json` — oturum kapansa veya kota sıfırlansa bile her CLI açılışında otomatik yüklenir),
+- **JavaFX 21 donanım hızlandırmalı 3D Harekat Odası** (Divan istişaresi, 3D harita harekât emirleri, 3D Tarihî Atlas, 25 soruluk Tarihî Bilgi Sınavı, 12 kalıcı Nişan/Madalya),
 - Klasik **Jansi renkli terminal modu (`--cli`)**,
 - **JSON tabanlı Kaydet / Yükle (Save/Load)** ve **Vekayiname (karar geçmişi)**,
 - **Veri odaklı JSON senaryo motoru (`ScenarioEngine`)**,
-- **JUnit 5 otomatik test paketi** ve **GitHub Actions CI/Release** dağıtım altyapısı
+- **JUnit 5 otomatik test & denetim paketi (`HistoricalGeoLogicAuditTest`)** ve **GitHub Actions CI/Release** dağıtım altyapısı
 
 ile modern, sürdürülebilir bir Java 21 LTS mimarisine taşındı.
 
@@ -19,11 +23,11 @@ ile modern, sürdürülebilir bir Java 21 LTS mimarisine taşındı.
 
 | Bölüm | Tarihsel Figür | Dönem | Altyapı | İçerik |
 |---|---|---|---|---|
-| **Chapter 1** | **Şehzade Mustafa** | 1541–1553 | JSON `ScenarioEngine` | 12 olay • 4 dallanan son • Amasya/Manisa/Konya/Akdeniz |
-| **Chapter 2** | **Sultan II. Abdülhamid** | 1876–1908 | JSON `ScenarioEngine` | 12 olay • 4 dallanan son • Yıldız/Balkanlar/Hicaz/Bağdat |
+| **Chapter 1** | **Şehzade Mustafa** | 1541–1553 | JSON `ScenarioEngine` | 15 olay • 4 dallanan son • Amasya/Manisa/Estergon/Aköyük |
+| **Chapter 2** | **Sultan II. Abdülhamid** | 1876–1908 | JSON `ScenarioEngine` | 15 olay • 4 dallanan son • Yıldız/Mısır/Hicaz/Bağdat |
 | **Chapter 3** | **Enver Paşa** | 1912–1922 | Klasik + 3D Köprü | 65 olay • 6 rota (`TARIHSEL`, `TURAN`, `CUMHURIYET`, `SERIAT`, `KOMUNIST`, `PARCALANMA`) |
-| **Chapter 4** | **Kazım Karabekir** | 1919–1921 | JSON `ScenarioEngine` | 12 olay • 4 dallanan son • Erzurum/Sarıkamış/Kars/Trabzon |
-| **Chapter 5** | **Osman Pamukoğlu** | 1993–1995 | Klasik + 3D Köprü | 17 olay • 7 son • Hakkari Dağ ve Komando Tugayı |
+| **Chapter 4** | **Kazım Karabekir** | 1919–1921 | JSON `ScenarioEngine` | 15 olay • 4 dallanan son • Erzurum/Sivas/Kars/Batum |
+| **Chapter 5** | **Osman Pamukoğlu** | 1993–1995 | Klasik + 3D Köprü | 17 olay • 7 son • Gerçek SRTM Hakkari–Cilo–İkiyaka dağları |
 
 ---
 
@@ -46,7 +50,8 @@ Oyun varsayılan olarak **JavaFX 21 3D Harekat Odası** arayüzüyle açılır (
 - **Vekayiname (Karar Geçmişi):** Her turda alınan kararlar otomatik kaydedilir ve hem oyun içinde hem finalde özetlenir.
 - **Tekrarsız Rastgele Olaylar (`RastgeleOlaySecici`):** Ch3 ve Ch5 rastgele olayları üst üste aynı şekilde tekrarlanmaz.
 - **Kader Konsolu (`Osman`):** Hem 3D arayüzde **Osman** butonuyla hem `--cli` modunda `Osman` yazarak stat/bölge/soru atlama kontrolü.
-- **MP3 Müzik & Seslendirme:** `MuzikKutusu` + JLayer/MP3SPI/Tritonus; tüm 315 ses dosyası fat JAR içinde gömülüdür ve tek tıkla açılıp kapatılabilir.
+- **MP3 Müzik & Seslendirme:** `MuzikKutusu` + JLayer/MP3SPI/Tritonus; eski bölümlerin 315 ses dosyası + yeni bölümlerin **45 özgün duygusal Türkçe seslendirmesi** (toplam 360 ses dosyası) fat JAR içinde gömülüdür ve tek tıkla açılıp kapatılabilir.
+- **Kalıcı 3 Uzman Ajan (`AGENTS.md` + `.agents/`):** `vatan-denetci-ajan` (tarih/coğrafya/mantık/parametre denetimi), `vatan-senaryo-yazari-ajani` (Ch3/Ch5 stili & gerçek tarih senaryoları), `vatan-seslendirme-ajani` (karakter bazlı kast, duygusal prosodi ve mastering). Her CLI oturumunda otomatik aktiftir.
 
 ---
 
@@ -98,10 +103,10 @@ Yeni bir bölüm eklemek için Java sınıfı kopyalamaya gerek yoktur. `src/mai
 ./mvnw clean package     # Windows: .\mvnw.cmd clean package
 
 # 3D Harekat Odası (varsayılan masaüstü modu)
-java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.5.0.jar
+java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.6.0.jar
 
 # Klasik renkli terminal modu
-java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.5.0.jar --cli
+java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.6.0.jar --cli
 ```
 
 Dağıtım paketleri (`vatan-<sürüm>.jar`, `vatan.bat`, `vatan-cli.bat`, `vatan.sh`, `Vatan-<sürüm>-windows-x64.zip` ve `SHA256SUMS.txt`) MediaFire yerine **GitHub Actions + GitHub Releases** üzerinden otomatik üretilir.
@@ -129,6 +134,7 @@ Bu dallara ve etikete asla commit atılmaz veya değiştirilmez; tüm modern gel
 - **`v4.3`**: JavaFX 21 donanım hızlandırmalı **3D Harekat Odası**, 3D kabartma harita, etkileşimli kamera, 5 dönem teması, canlı 3D işaretçiler ve `--cli` uyumluluğu.
 - **`v4.4`**: GitHub Actions CI/Release workflow'ları (JAR + Windows portable `jpackage`), başlatıcı betikler ve güncel dokümantasyon.
 - **`v4.5`**: **Gerçek Uydu DEM (NASA SRTM/GEBCO) + Natural Earth 1:50m** dijital ikiz 3D haritaları, WGS84 `HistoricalGazetteer`, döneme özel 5 kartografya dokusu, kubbeli başkent sarayları & donanma silüetleri, `HeraldryCanvas` hanedan armaları, **Tarihî Arşiv (Codex)** ve saf PCM `UiSoundEffects`.
+- **`v4.6`**: Natural Earth **1:10m gerçek nehirler** + kaligrafik kartografya etiketleri, mat 3D kabartma ışıklandırması, **15'er olaylık genişletilmiş Ch1/Ch2/Ch4** (toplam **127 olay**), **Divan / Kurmay İstişaresi**, **3D Harita Stratejik Harekât Emirleri** (`Emir Puanı` & kale tahkimatı), **Serbest 3D Tarihî Atlas**, **25 soruluk Tarihî Bilgi Sınavı**, **12 Nişan & Madalya**, canlı telgraf şeridi ve **Gerçek Tarihte Ne Oldu vs Senin Tarihin** final karşılaştırması.
 
 ---
 
