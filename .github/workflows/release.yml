@@ -1,0 +1,117 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v4*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-jar:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Determine release version
+        id: meta
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=v$(./mvnw -q -DforceStdout help:evaluate -Dexpression=project.version)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and test fat JAR
+        run: ./mvnw -B clean package
+
+      - name: Prepare distribution artifacts
+        run: |
+          mkdir -p dist
+          cp target/vatan-*.jar "dist/vatan-${{ steps.meta.outputs.version }}.jar"
+          cp scripts/vatan.bat scripts/vatan-cli.bat scripts/vatan.sh dist/
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+
+      - name: Upload dist artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dist
+          path: dist/*
+
+  package-windows:
+    runs-on: windows-latest
+    needs: build-jar
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build fat JAR
+        run: .\mvnw.cmd -B clean package -DskipTests
+
+      - name: Package portable Windows app with jpackage
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force jpackage-in | Out-Null
+          Copy-Item target\vatan-*.jar jpackage-in\vatan.jar
+          $appVersion = "${{ needs.build-jar.outputs.version }}".TrimStart('v')
+          if ($appVersion -notmatch '^\d+\.\d+\.\d+$') { $appVersion = "$appVersion.0" }
+          jpackage `
+            --type app-image `
+            --name Vatan `
+            --input jpackage-in `
+            --main-jar vatan.jar `
+            --main-class com.vatan.main.Vatan `
+            --app-version $appVersion `
+            --java-options "-Dfile.encoding=UTF-8" `
+            --java-options "-Djansi.mode=force" `
+            --java-options "--enable-native-access=ALL-UNNAMED" `
+            --dest jpackage-out
+          Compress-Archive -Path jpackage-out\Vatan\* -DestinationPath "Vatan-${{ needs.build-jar.outputs.version }}-windows-x64.zip" -Force
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: Vatan-*-windows-x64.zip
+
+  publish-release:
+    runs-on: ubuntu-latest
+    needs: [build-jar, package-windows]
+    if: startsWith(github.ref, 'refs/tags/v4')
+    steps:
+      - name: Download dist artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist
+          path: release-assets
+
+      - name: Download Windows package
+        uses: actions/download-artifact@v4
+        with:
+          name: release-windows
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*
