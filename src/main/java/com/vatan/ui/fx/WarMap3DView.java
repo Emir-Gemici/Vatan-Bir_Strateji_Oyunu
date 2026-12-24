@@ -9,6 +9,7 @@ import com.vatan.ui.model.TerrainGrid;
 import com.vatan.ui.model.TerrainMeshBuilder;
 import com.vatan.ui.model.WarMapLayout;
 import javafx.animation.AnimationTimer;
+import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -77,6 +78,8 @@ public class WarMap3DView extends StackPane {
     private final PointLight crisisLight = new PointLight();
 
     private final SubScene subScene;
+    private final Pane backdropPane = new Pane();
+    private final Pane vignettePane = new Pane();
     private MeshView terrainView;
     private Box seaPlane;
     private TerrainGrid currentGrid;
@@ -88,6 +91,7 @@ public class WarMap3DView extends StackPane {
 
     private final Map<String, RegionPin3D> pins = new LinkedHashMap<>();
     private final Map<String, Image> textureCache = new HashMap<>();
+    private final Map<String, Image> bumpCache = new HashMap<>();
     private final Map<String, TriangleMesh> meshCache = new HashMap<>();
     private final Map<String, PhongMaterial> materialPool = new HashMap<>();
     private final List<Particle3D> particles = new ArrayList<>();
@@ -152,10 +156,14 @@ public class WarMap3DView extends StackPane {
                 ambientLight, keyLight, crisisLight);
 
         subScene = new SubScene(worldRoot, 1180, 660, true, SceneAntialiasing.BALANCED);
-        subScene.setFill(Color.web("#0f0c0a"));
+        subScene.setFill(Color.TRANSPARENT);
         subScene.setCamera(camera);
         subScene.widthProperty().bind(widthProperty());
         subScene.heightProperty().bind(heightProperty());
+
+        backdropPane.setMouseTransparent(true);
+        vignettePane.setMouseTransparent(true);
+        vignettePane.setStyle("-fx-background-color: radial-gradient(center 50% 48%, radius 74%, rgba(0,0,0,0) 50%, rgba(6,5,4,0.62) 100%);");
 
         buildWarTableFrame();
         buildCompassRose();
@@ -163,7 +171,7 @@ public class WarMap3DView extends StackPane {
         buildFleet();
         rebuildTerrain("ch1", WarMapLayout.MapProfile.OTTOMAN_GRAND, EraTheme.OTTOMAN_GOLDEN);
 
-        getChildren().addAll(subScene, labelOverlay);
+        getChildren().addAll(backdropPane, subScene, vignettePane, labelOverlay);
         installCameraControls();
 
         animTimer = new AnimationTimer() {
@@ -320,6 +328,7 @@ public class WarMap3DView extends StackPane {
             cameraFlight = null;
         }
         textureCache.clear();
+        bumpCache.clear();
         meshCache.clear();
         materialPool.clear();
         pins.clear();
@@ -398,13 +407,46 @@ public class WarMap3DView extends StackPane {
             cameraFlight.stop();
         }
         double targetZ = currentProfile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 0 : 100;
-        cameraFlight = new Timeline(new KeyFrame(Duration.millis(700),
-                new KeyValue(camPivot.xProperty(), 0),
-                new KeyValue(camPivot.yProperty(), -12),
-                new KeyValue(camPivot.zProperty(), targetZ),
-                new KeyValue(camYaw.angleProperty(), 0),
-                new KeyValue(camPitch.angleProperty(), -48),
-                new KeyValue(camDistance.zProperty(), -920)
+        Interpolator ease = Interpolator.SPLINE(0.22, 0.10, 0.25, 1.0);
+        cameraFlight = new Timeline(new KeyFrame(Duration.millis(760),
+                new KeyValue(camPivot.xProperty(), 0, ease),
+                new KeyValue(camPivot.yProperty(), -12, ease),
+                new KeyValue(camPivot.zProperty(), targetZ, ease),
+                new KeyValue(camYaw.angleProperty(), 0, ease),
+                new KeyValue(camPitch.angleProperty(), -48, ease),
+                new KeyValue(camDistance.zProperty(), -920, ease)
+        ));
+        cameraFlight.play();
+    }
+
+    public void playChapterIntroSwoop(String focusRegion) {
+        idleOrbit = false;
+        if (cameraFlight != null) {
+            cameraFlight.stop();
+        }
+        String target = (focusRegion == null || focusRegion.isBlank()) ? currentCapital : focusRegion;
+        WarMapLayout.RegionCoord coord = WarMapLayout.coordFor(currentProfile, target);
+        double maxH = currentMaxHeight();
+        double wx = coord == null ? 0 : coord.nx() * (MAP_WIDTH * 0.5);
+        double wz = coord == null ? 0 : -coord.nz() * (MAP_DEPTH * 0.5);
+        double wy = (coord == null || currentGrid == null) ? -12 : -currentGrid.sampleHeightNormalized(coord.nx(), coord.nz()) * maxH * 0.65;
+        double yawHint = coord == null ? 0 : -coord.nx() * 11.0;
+
+        camPivot.setX(wx * 0.25);
+        camPivot.setY(-22);
+        camPivot.setZ(wz * 0.25 + 90);
+        camYaw.setAngle(yawHint - 16);
+        camPitch.setAngle(-60);
+        camDistance.setZ(-1260);
+
+        Interpolator ease = Interpolator.SPLINE(0.18, 0.08, 0.22, 1.0);
+        cameraFlight = new Timeline(new KeyFrame(Duration.millis(1450),
+                new KeyValue(camPivot.xProperty(), wx, ease),
+                new KeyValue(camPivot.yProperty(), wy, ease),
+                new KeyValue(camPivot.zProperty(), wz, ease),
+                new KeyValue(camYaw.angleProperty(), yawHint, ease),
+                new KeyValue(camPitch.angleProperty(), currentProfile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? -44 : -45, ease),
+                new KeyValue(camDistance.zProperty(), currentProfile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? -680 : -720, ease)
         ));
         cameraFlight.play();
     }
@@ -431,13 +473,14 @@ public class WarMap3DView extends StackPane {
         if (cameraFlight != null) {
             cameraFlight.stop();
         }
-        cameraFlight = new Timeline(new KeyFrame(Duration.millis(880),
-                new KeyValue(camPivot.xProperty(), wx),
-                new KeyValue(camPivot.yProperty(), wy),
-                new KeyValue(camPivot.zProperty(), wz),
-                new KeyValue(camYaw.angleProperty(), yawHint),
-                new KeyValue(camPitch.angleProperty(), targetPitch),
-                new KeyValue(camDistance.zProperty(), targetDist)
+        Interpolator ease = Interpolator.SPLINE(0.22, 0.10, 0.25, 1.0);
+        cameraFlight = new Timeline(new KeyFrame(Duration.millis(900),
+                new KeyValue(camPivot.xProperty(), wx, ease),
+                new KeyValue(camPivot.yProperty(), wy, ease),
+                new KeyValue(camPivot.zProperty(), wz, ease),
+                new KeyValue(camYaw.angleProperty(), yawHint, ease),
+                new KeyValue(camPitch.angleProperty(), targetPitch, ease),
+                new KeyValue(camDistance.zProperty(), targetDist, ease)
         ));
         cameraFlight.play();
     }
@@ -469,8 +512,14 @@ public class WarMap3DView extends StackPane {
         } else {
             mat.setDiffuseMap(TerrainMeshBuilder.buildReliefTexture(currentGrid, theme, 512, 384));
         }
-        mat.setSpecularColor(Color.rgb(34, 30, 24, 0.20));
-        mat.setSpecularPower(150);
+        if (quality != GraphicsQuality.LOW) {
+            Image bump = bumpCache.computeIfAbsent(profile.name(),
+                    k -> TerrainMeshBuilder.buildBumpMap(currentGrid, 256, 192,
+                            profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 14.0 : 9.0));
+            mat.setBumpMap(bump);
+        }
+        mat.setSpecularColor(Color.rgb(48, 40, 30, 0.24));
+        mat.setSpecularPower(118);
 
         terrainView = new MeshView(mesh);
         terrainView.setMaterial(mat);
@@ -478,8 +527,8 @@ public class WarMap3DView extends StackPane {
         terrainView.setCullFace(CullFace.NONE);
 
         PhongMaterial seaMat = new PhongMaterial(Color.web(theme.getSeaHex(), profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 0.0 : 0.42));
-        seaMat.setSpecularColor(Color.web(theme.getHighlightHex(), 0.30));
-        seaMat.setSpecularPower(54);
+        seaMat.setSpecularColor(Color.web(theme.getHighlightHex(), 0.34));
+        seaMat.setSpecularPower(50);
         seaPlane = new Box(MAP_WIDTH - 2, 3, MAP_DEPTH - 2);
         seaPlane.setMaterial(seaMat);
         seaPlane.setTranslateY(0.4);
@@ -487,11 +536,25 @@ public class WarMap3DView extends StackPane {
 
         mapGroup.getChildren().addAll(terrainView, seaPlane);
         applyQualityToSceneObjects();
-        if (subScene != null) {
-            subScene.setFill(Color.web(theme.getBackgroundHex()));
-        }
+        updateAtmosphereBackdrop(theme);
         updateLighting(theme, 0.2);
         lastTerrainBuildNs = System.nanoTime() - t0;
+    }
+
+    private void updateAtmosphereBackdrop(EraTheme theme) {
+        String bg = theme.getBackgroundHex();
+        String horizon = switch (theme) {
+            case OTTOMAN_GOLDEN -> "#3a291a";
+            case YILDIZ_PALACE -> "#1c2c42";
+            case ENVER_WAR -> "#3e1d19";
+            case INDEPENDENCE_EAST -> "#1f3448";
+            case HAKKARI_NIGHT -> "#172d28";
+        };
+        backdropPane.setStyle("-fx-background-color: "
+                + "radial-gradient(center 50% 42%, radius 68%, " + horizon + " 0%, " + bg + " 66%, #060504 100%);");
+        if (subScene != null) {
+            subScene.setFill(Color.TRANSPARENT);
+        }
     }
 
     private Image loadBakedTexture(String chapterId) {
@@ -694,9 +757,9 @@ public class WarMap3DView extends StackPane {
             boolean focused = name.equalsIgnoreCase(focusRegion);
 
             Color statusColor = snap.ratio() >= 0.66
-                    ? Color.web("#2ecc71")
-                    : (snap.ratio() >= 0.34 ? Color.web("#f1c40f") : Color.web("#e74c3c"));
-            Color ringColor = focused ? Color.web("#ffe98a") : statusColor;
+                    ? Color.web("#3fb97a")
+                    : (snap.ratio() >= 0.34 ? Color.web("#d8a948") : Color.web("#c8463e"));
+            Color ringColor = focused ? Color.web("#f7de91") : statusColor;
             boolean criticalFront = !atlasMode && snap.value() <= 8;
 
             boolean isImperialCapital = coord.capital();
@@ -705,15 +768,21 @@ public class WarMap3DView extends StackPane {
             Group marker = new Group();
             double topOffset;
             double baseR = focused ? 17 : (isImperialCapital ? 15 : (isActiveHq ? 13 : 10.5));
-            Cylinder baseRing = new Cylinder(baseR, 3);
+            // Zemin temas gölgesi diski — yapıları araziye gerçekçi oturtur
+            Cylinder shadowDisc = new Cylinder(baseR + 3.5, 0.8);
+            shadowDisc.setMaterial(pooledMaterial("shadowDisc", Color.rgb(6, 5, 4, 0.56), null, 0));
+            shadowDisc.setTranslateY(-0.4);
+            marker.getChildren().add(shadowDisc);
+
+            Cylinder baseRing = new Cylinder(baseR, 2.2);
             baseRing.setMaterial(pooledMaterial("ring:" + ringColor, ringColor, null, 0));
-            baseRing.setTranslateY(-1.5);
+            baseRing.setTranslateY(-1.3);
             marker.getChildren().add(baseRing);
 
             Cylinder siegeRing = null;
             if (criticalFront) {
                 siegeRing = new Cylinder(baseR + 9.0, 1.4);
-                siegeRing.setMaterial(pooledMaterial("siegeRing", Color.web("#ff3b30", 0.52), null, 0));
+                siegeRing.setMaterial(pooledMaterial("siegeRing", Color.web("#e04138", 0.52), null, 0));
                 siegeRing.setTranslateY(-0.9);
                 marker.getChildren().add(siegeRing);
             }
@@ -721,8 +790,8 @@ public class WarMap3DView extends StackPane {
             Sphere beacon;
             if (isImperialCapital) {
                 // Kubbeli Payitaht sarayı (yalnız İstanbul)
-                PhongMaterial stone = pooledMaterial("capStone", Color.web("#e8d6b0"), null, 0);
-                PhongMaterial gold = pooledMaterial("capGold", Color.web("#e0b958"), Color.WHITE, 45);
+                PhongMaterial stone = pooledMaterial("capStone", Color.web("#e0cfb0"), Color.web("#5e4d3a"), 18);
+                PhongMaterial gold = pooledMaterial("capGold", Color.web("#d9b154"), Color.WHITE, 55);
                 Box hall = new Box(18, 15, 18);
                 hall.setMaterial(stone);
                 hall.setTranslateY(-9);
@@ -741,74 +810,95 @@ public class WarMap3DView extends StackPane {
                 pole.setMaterial(gold);
                 pole.setTranslateY(-34);
                 Box flag = new Box(13, 7, 0.8);
-                flag.setMaterial(pooledMaterial("capFlag", Color.web("#c83e37"), null, 0));
+                flag.setMaterial(pooledMaterial("capFlag", Color.web("#b5332d"), null, 0));
                 flag.setTranslateX(6.5);
                 flag.setTranslateY(-39);
-                beacon = new Sphere(4.5);
-                beacon.setMaterial(pooledMaterial("st:" + statusColor, statusColor, null, 0));
+                beacon = new Sphere(4.1);
+                beacon.setMaterial(pooledMaterial("st:" + statusColor, statusColor, Color.WHITE, 40));
                 beacon.setTranslateY(-44);
                 marker.getChildren().addAll(hall, dome, minL, minR, pole, flag, beacon);
                 topOffset = 58;
             } else if (isActiveHq) {
-                // Sancak Konağı / Askerî Karargâh (kubbe ve minaresiz taş yapı)
-                PhongMaterial wallMat = pooledMaterial("hqWall", Color.web("#b8ad99"), null, 0);
-                PhongMaterial roofMat = pooledMaterial("hqRoof", Color.web("#3b3127"), null, 0);
-                Box hqBody = new Box(15, 11, 13);
+                // Sancak Konağı / Askerî Karargâh (kubbe ve minaresiz taş yapı + köşe burçları)
+                PhongMaterial wallMat = pooledMaterial("hqWall", Color.web("#c4b69f"), Color.web("#504436"), 14);
+                PhongMaterial roofMat = pooledMaterial("hqRoof", Color.web("#4c3224"), null, 0);
+                PhongMaterial trimMat = pooledMaterial("hqBronze", Color.web("#b89146"), Color.WHITE, 40);
+                Box hqBody = new Box(16, 11.5, 13.5);
                 hqBody.setMaterial(wallMat);
-                hqBody.setTranslateY(-5.5);
-                Box roof = new Box(17, 3, 15);
+                hqBody.setTranslateY(-5.75);
+                Box roof = new Box(18, 2.8, 15.5);
                 roof.setMaterial(roofMat);
-                roof.setTranslateY(-12.5);
-                Cylinder watchtower = new Cylinder(3.0, 20);
+                roof.setTranslateY(-12.6);
+                Cylinder watchtower = new Cylinder(3.1, 20.5);
                 watchtower.setMaterial(wallMat);
-                watchtower.setTranslateX(-6);
-                watchtower.setTranslateY(-10);
-                Box watchCap = new Box(7.2, 2.8, 7.2);
+                watchtower.setTranslateX(-6.2);
+                watchtower.setTranslateY(-10.2);
+                Box watchCap = new Box(7.4, 2.6, 7.4);
                 watchCap.setMaterial(roofMat);
-                watchCap.setTranslateX(-6);
-                watchCap.setTranslateY(-20.5);
+                watchCap.setTranslateX(-6.2);
+                watchCap.setTranslateY(-20.8);
+                if (quality == GraphicsQuality.HIGH) {
+                    Cylinder bastion = new Cylinder(2.5, 12);
+                    bastion.setMaterial(wallMat);
+                    bastion.setTranslateX(6.8);
+                    bastion.setTranslateZ(4.5);
+                    bastion.setTranslateY(-6);
+                    marker.getChildren().add(bastion);
+                }
                 Cylinder pole = new Cylinder(0.85, 15);
-                pole.setMaterial(pooledMaterial("poleLight", Color.web("#f3e3b8"), null, 0));
+                pole.setMaterial(trimMat);
                 pole.setTranslateY(-21.5);
-                Box flag = new Box(9.5, 4.8, 0.8);
-                flag.setMaterial(pooledMaterial("hqFlag", Color.web("#b83932"), null, 0));
-                flag.setTranslateX(4.8);
+                Box flag = new Box(10.0, 5.0, 0.8);
+                flag.setMaterial(pooledMaterial("hqFlag", Color.web("#a8322c"), null, 0));
+                flag.setTranslateX(5.0);
                 flag.setTranslateY(-26);
-                beacon = new Sphere(4.0);
-                beacon.setMaterial(pooledMaterial("st:" + statusColor, statusColor, null, 0));
+                beacon = new Sphere(3.8);
+                beacon.setMaterial(pooledMaterial("st:" + statusColor, statusColor, Color.WHITE, 40));
                 beacon.setTranslateY(-31);
                 marker.getChildren().addAll(hqBody, roof, watchtower, watchCap, pole, flag, beacon);
                 topOffset = 46;
             } else {
-                // Burçlu cephe kalesi
-                double towerHeight = 12 + snap.ratio() * 20;
-                Cylinder tower = new Cylinder(4.4, towerHeight);
-                PhongMaterial towerMat = pooledMaterial("tw:" + statusColor.darker(), statusColor.darker(), Color.WHITE, 32);
-                tower.setMaterial(towerMat);
+                // Antik taş & bronz burçlu cephe kalesi (oyuncak neon silindir yerine gerçekçi doku!)
+                double towerHeight = 11.5 + snap.ratio() * 17.5;
+                PhongMaterial stoneMat = pooledMaterial("fortStone", Color.web("#a99a82"), Color.web("#4c4034"), 14);
+                PhongMaterial roofMat = pooledMaterial("fortSlate", Color.web("#3a322a"), null, 0);
+                PhongMaterial bronzeMat = pooledMaterial("fortBronze", Color.web("#b9934c"), Color.WHITE, 42);
+                Cylinder tower = new Cylinder(4.5, towerHeight);
+                tower.setMaterial(stoneMat);
                 tower.setTranslateY(-towerHeight * 0.5);
-                Box crown = new Box(10.5, 3.8, 10.5);
-                crown.setMaterial(towerMat);
-                crown.setTranslateY(-towerHeight - 1);
+                Box crown = new Box(10.8, 3.4, 10.8);
+                crown.setMaterial(roofMat);
+                crown.setTranslateY(-towerHeight - 1.1);
+                if (quality == GraphicsQuality.HIGH) {
+                    Box keep = new Box(7.8, 5.5, 7.8);
+                    keep.setMaterial(stoneMat);
+                    keep.setTranslateX(4.4);
+                    keep.setTranslateY(-2.75);
+                    marker.getChildren().add(keep);
+                }
                 double poleH = 12;
-                Cylinder pole = new Cylinder(0.8, poleH);
-                pole.setMaterial(pooledMaterial("poleLight", Color.web("#f3e3b8"), null, 0));
+                Cylinder pole = new Cylinder(0.75, poleH);
+                pole.setMaterial(bronzeMat);
                 pole.setTranslateY(-towerHeight - 3 - poleH * 0.5);
-                Box flag = new Box(8.5, 4.8, 0.8);
+                Box flag = new Box(9.0, 5.0, 0.8);
                 flag.setMaterial(pooledMaterial("st:" + statusColor, statusColor, null, 0));
-                flag.setTranslateX(4.4);
+                flag.setTranslateX(4.5);
                 flag.setTranslateY(-towerHeight - 3 - poleH + 2.4);
-                beacon = new Sphere(focused ? 5.2 : 3.2);
-                beacon.setMaterial(pooledMaterial("st:" + statusColor, statusColor, null, 0));
-                beacon.setTranslateY(-towerHeight - 3 - poleH - 2.5);
+                beacon = new Sphere(focused ? 4.4 : 2.9);
+                beacon.setMaterial(pooledMaterial("st:" + statusColor, statusColor, Color.WHITE, 42));
+                beacon.setTranslateY(-towerHeight - 3 - poleH - 2.3);
                 marker.getChildren().addAll(tower, crown, pole, flag, beacon);
                 topOffset = towerHeight + poleH + 18;
             }
 
             if (focused) {
-                Cylinder beam = new Cylinder(2.2, 130);
-                beam.setMaterial(pooledMaterial("focusBeam", Color.web("#ffe98a", 0.30), null, 0));
-                beam.setTranslateY(-68);
-                marker.getChildren().add(beam);
+                Cylinder haloOuter = new Cylinder(baseR + 7.5, 0.9);
+                haloOuter.setMaterial(pooledMaterial("focusHalo", Color.web("#f7d87c", 0.34), null, 0));
+                haloOuter.setTranslateY(-0.7);
+                Cylinder beam = new Cylinder(1.15, 74);
+                beam.setMaterial(pooledMaterial("focusBeam", Color.web("#ffe98a", 0.22), null, 0));
+                beam.setTranslateY(-40);
+                marker.getChildren().addAll(haloOuter, beam);
             }
 
             marker.setTranslateX(wx);
@@ -1010,8 +1100,18 @@ public class WarMap3DView extends StackPane {
         }
     }
 
+    private final List<double[]> placedLabelBoxes = new ArrayList<>();
+
     private void updateFloatingLabels() {
-        for (RegionPin3D pin : pins.values()) {
+        placedLabelBoxes.clear();
+        List<RegionPin3D> ordered = new ArrayList<>(pins.values());
+        // Önce odak / başkent etiketlerini yerleştir, sonra diğerlerini çakışmasız kademele
+        ordered.sort((a, b) -> {
+            int pa = a.name.equalsIgnoreCase(activeFocusRegion) ? 0 : (a.name.equalsIgnoreCase(currentCapital) ? 1 : 2);
+            int pb = b.name.equalsIgnoreCase(activeFocusRegion) ? 0 : (b.name.equalsIgnoreCase(currentCapital) ? 1 : 2);
+            return Integer.compare(pa, pb);
+        });
+        for (RegionPin3D pin : ordered) {
             Point3D rootPt = pin.marker.localToScene(0, pin.labelLocalY, 0, true);
             if (rootPt == null) {
                 pin.label.setVisible(false);
@@ -1022,13 +1122,32 @@ public class WarMap3DView extends StackPane {
                 pin.label.setVisible(false);
                 continue;
             }
-            double x = localPt.getX();
-            double y = localPt.getY();
-            boolean inside = x > 18 && x < getWidth() - 18 && y > 10 && y < getHeight() - 10;
+            double w = pin.label.getWidth() > 10 ? pin.label.getWidth() : Math.max(72, pin.label.getText().length() * 6.3);
+            double h = 20.0;
+            double x = localPt.getX() - w * 0.5;
+            double y = localPt.getY() - 10;
+            boolean inside = localPt.getX() > 18 && localPt.getX() < getWidth() - 18
+                    && localPt.getY() > 10 && localPt.getY() < getHeight() - 10;
             pin.label.setVisible(inside);
             if (inside) {
-                pin.label.setLayoutX(x - pin.label.getWidth() * 0.5);
-                pin.label.setLayoutY(y - 10);
+                for (int attempt = 0; attempt < 12; attempt++) {
+                    boolean collides = false;
+                    for (double[] box : placedLabelBoxes) {
+                        if (x < box[0] + box[2] + 6 && x + w + 6 > box[0]
+                                && y < box[1] + box[3] + 3 && y + h + 3 > box[1]) {
+                            collides = true;
+                            double step = 22.0 * (1 + attempt / 2);
+                            y = (attempt % 2 == 0) ? (localPt.getY() - 10 - step) : (localPt.getY() - 10 + step);
+                            break;
+                        }
+                    }
+                    if (!collides) break;
+                }
+                y = Math.max(12, Math.min(getHeight() - 28, y));
+                x = Math.max(8, Math.min(getWidth() - w - 8, x));
+                pin.label.setLayoutX(x);
+                pin.label.setLayoutY(y);
+                placedLabelBoxes.add(new double[]{x, y, w, h});
             }
         }
     }

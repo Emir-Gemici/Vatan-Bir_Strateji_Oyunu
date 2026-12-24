@@ -4,14 +4,17 @@ import com.vatan.ui.model.EraTheme;
 import com.vatan.ui.model.WarMapLayout;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.RadialGradient;
 import javafx.scene.paint.Stop;
+import javafx.scene.shape.ArcType;
 
 /**
- * Detroit: Become Human tarzında aktif konuşmacının dönem ve rolüne göre
- * stilize portre madalyonu ve gerilim halesi çizen bileşen.
+ * Altın çerçeveli yağlıboya tarihsel karakter portresi ve gerilim halesi çizen bileşen.
+ * Görsel varlık henüz yoksa (veya headless test ortamında) klasik vektör portreye zarifçe döner.
  */
 public class CharacterPortraitCanvas extends Canvas {
     public CharacterPortraitCanvas(double size) {
@@ -24,84 +27,84 @@ public class CharacterPortraitCanvas extends Canvas {
         double h = getHeight();
         double cx = w * 0.5;
         double cy = h * 0.5;
-        double r = Math.min(w, h) * 0.45;
+        double r = Math.min(w, h) * 0.455;
         GraphicsContext g = getGraphicsContext2D();
         g.clearRect(0, 0, w, h);
 
-        String sp = WarMapLayout.normalize(speaker);
+        EraTheme resolvedTheme = theme == null ? EraTheme.OTTOMAN_GOLDEN : theme;
         Color ringColor = tension >= 0.65 ? Color.web("#f87171")
-                : (tension >= 0.40 ? Color.web("#f5d787") : Color.web(theme.getHighlightHex()));
+                : (tension >= 0.40 ? Color.web("#f5d787") : Color.web(resolvedTheme.getHighlightHex()));
 
-        // Madalyon arka planı
+        // Dış atmosfer parıltısı
+        g.setFill(new RadialGradient(0, 0, cx, cy, r * 1.12, false, CycleMethod.NO_CYCLE,
+                new Stop(0.75, ringColor.deriveColor(0, 1, 1, 0.28)),
+                new Stop(1.0, Color.TRANSPARENT)));
+        g.fillOval(cx - r * 1.12, cy - r * 1.12, r * 2.24, r * 2.24);
+
+        // Arka plan diski
         g.setFill(new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#2b2118")), new Stop(1, Color.web("#0f0b08"))));
+                new Stop(0, Color.web("#2b2118")), new Stop(1, Color.web("#0c0907"))));
         g.fillOval(cx - r, cy - r, r * 2, r * 2);
 
-        // Gerilim halesi
-        g.setStroke(ringColor);
-        g.setLineWidth(2.4);
-        g.strokeOval(cx - r, cy - r, r * 2, r * 2);
-        g.setLineWidth(0.9);
-        g.setStroke(Color.web("#fff3da", 0.32));
-        g.strokeOval(cx - r * 0.87, cy - r * 0.87, r * 1.74, r * 1.74);
+        Image portrait = null;
+        try {
+            portrait = PortraitLibrary.loadPortrait(speaker, chapterId);
+        } catch (Throwable ignored) { }
 
-        // Omuz ve gövde silüeti
+        if (portrait != null && !portrait.isError()) {
+            g.save();
+            g.beginPath();
+            g.arc(cx, cy, r - 2.2, r - 2.2, 0, 360);
+            g.closePath();
+            g.clip();
+            double iw = portrait.getWidth();
+            double ih = portrait.getHeight();
+            double side = Math.min(iw, ih);
+            double sx = (iw - side) * 0.5;
+            double sy = (ih - side) * 0.22;
+            g.drawImage(portrait, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
+            // Alt chiaroscuro vinyeti
+            g.setFill(new RadialGradient(0, 0, cx, cy - r * 0.08, r * 1.05, false, CycleMethod.NO_CYCLE,
+                    new Stop(0.55, Color.TRANSPARENT),
+                    new Stop(1.0, Color.rgb(10, 7, 5, 0.62))));
+            g.fillOval(cx - r, cy - r, r * 2, r * 2);
+            g.restore();
+        } else {
+            drawFallbackSilhouette(g, speaker, chapterId, cx, cy, r);
+        }
+
+        // Çift altın / gerilim çerçevesi
+        g.setStroke(ringColor);
+        g.setLineWidth(Math.max(2.0, r * 0.075));
+        g.strokeOval(cx - r, cy - r, r * 2, r * 2);
+        g.setLineWidth(0.95);
+        g.setStroke(Color.web("#fff3da", 0.36));
+        g.strokeOval(cx - r * 0.90, cy - r * 0.90, r * 1.80, r * 1.80);
+    }
+
+    private void drawFallbackSilhouette(GraphicsContext g, String speaker, String chapterId, double cx, double cy, double r) {
+        String sp = WarMapLayout.normalize(speaker);
         g.setFill(Color.web("#1c1510"));
         g.fillOval(cx - r * 0.56, cy + r * 0.14, r * 1.12, r * 0.72);
-        // Baş
         g.setFill(Color.web("#d8c2a1", 0.90));
         g.fillOval(cx - r * 0.24, cy - r * 0.26, r * 0.48, r * 0.52);
 
         if (sp.contains("ogretmen")) {
-            // Yetimhane Başöğretmeni: zarif başörtüsü & kitap
             g.setFill(Color.web("#90c8e8", 0.85));
-            g.fillArc(cx - r * 0.34, cy - r * 0.38, r * 0.68, r * 0.64, 0, 180, javafx.scene.shape.ArcType.CHORD);
-            g.setFill(Color.web("#f6dc93"));
-            g.fillRect(cx - r * 0.24, cy + r * 0.36, r * 0.48, r * 0.20);
+            g.fillArc(cx - r * 0.34, cy - r * 0.38, r * 0.68, r * 0.64, 0, 180, ArcType.CHORD);
         } else if (sp.contains("lala") || sp.contains("kadi") || sp.contains("yahya") || sp.contains("nedim") || sp.contains("mimar")) {
-            // Osmanlı kavuk / sarık
             g.setFill(Color.web("#f2ead7"));
             g.fillOval(cx - r * 0.33, cy - r * 0.48, r * 0.66, r * 0.36);
             g.setFill(Color.web("#c83e37"));
             g.fillOval(cx - r * 0.12, cy - r * 0.54, r * 0.24, r * 0.16);
         } else if (sp.contains("yeniceri") || sp.contains("corbaci") || sp.contains("sipahi") || sp.contains("levent")) {
-            // Yeniçeri börkü / askerî başlık
             g.setFill(Color.web("#efe6d2"));
             g.fillRect(cx - r * 0.20, cy - r * 0.58, r * 0.40, r * 0.36);
             g.setFill(Color.web("#d4a843"));
             g.fillRect(cx - r * 0.24, cy - r * 0.26, r * 0.48, r * 0.08);
-        } else if (sp.contains("rawlinson") || sp.contains("ingiliz") || sp.contains("elci") || sp.contains("tercuman")) {
-            // Diplomat / İngiliz subay şapkası
-            g.setFill(Color.web("#5b6254"));
-            g.fillRect(cx - r * 0.34, cy - r * 0.30, r * 0.68, r * 0.09);
-            g.fillRect(cx - r * 0.24, cy - r * 0.46, r * 0.48, r * 0.18);
-        } else if (sp.contains("hafiye") || sp.contains("katib") || sp.contains("ulak") || sp.contains("istihbarat")) {
-            // Gizli haberleşme / gölgeli fes & pelerin
-            g.setFill(Color.web("#7a1f1d"));
-            g.fillPolygon(new double[]{cx - r * 0.22, cx + r * 0.22, cx + r * 0.17, cx - r * 0.17},
-                    new double[]{cy - r * 0.20, cy - r * 0.20, cy - r * 0.50, cy - r * 0.50}, 4);
-            g.setStroke(Color.web("#8ecae6", 0.78));
-            g.setLineWidth(1.3);
-            g.strokeLine(cx - r * 0.32, cy + r * 0.30, cx + r * 0.32, cy + r * 0.30);
-        } else if (sp.contains("pasa") || sp.contains("albay") || sp.contains("yuzbasi") || sp.contains("komutan") || sp.contains("nazir") || sp.contains("sadrazam")) {
-            // Kalpak / Fes + altın omuz sırması
-            if ("ch4".equalsIgnoreCase(chapterId) || "ch5".equalsIgnoreCase(chapterId)) {
-                g.setFill(Color.web("#3a342e"));
-                g.fillRect(cx - r * 0.25, cy - r * 0.48, r * 0.50, r * 0.26);
-            } else {
-                g.setFill(Color.web("#9e2a2b"));
-                g.fillPolygon(new double[]{cx - r * 0.22, cx + r * 0.22, cx + r * 0.17, cx - r * 0.17},
-                        new double[]{cy - r * 0.20, cy - r * 0.20, cy - r * 0.50, cy - r * 0.50}, 4);
-            }
-            g.setStroke(Color.web("#f6dc93"));
-            g.setLineWidth(2.2);
-            g.strokeLine(cx - r * 0.44, cy + r * 0.34, cx - r * 0.24, cy + r * 0.34);
-            g.strokeLine(cx + r * 0.24, cy + r * 0.34, cx + r * 0.44, cy + r * 0.34);
-        } else {
-            // Anlatıcı: altın tüy kalem amblemi
-            g.setFill(Color.web("#f6dc93"));
-            g.fillPolygon(new double[]{cx - r * 0.10, cx + r * 0.36, cx + r * 0.08, cx - r * 0.22},
-                    new double[]{cy + r * 0.48, cy - r * 0.20, cy - r * 0.06, cy + r * 0.48}, 4);
+        } else if (sp.contains("pasa") || sp.contains("albay") || sp.contains("yuzbasi") || sp.contains("komutan")) {
+            g.setFill(Color.web(("ch4".equalsIgnoreCase(chapterId) || "ch5".equalsIgnoreCase(chapterId)) ? "#3a342e" : "#9e2a2b"));
+            g.fillRect(cx - r * 0.24, cy - r * 0.48, r * 0.48, r * 0.26);
         }
     }
 }

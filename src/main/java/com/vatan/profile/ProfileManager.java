@@ -238,4 +238,31 @@ public class ProfileManager {
         p.setTelemetryOverlay(enabled);
         save(p);
     }
+
+    public synchronized double getMusicVolume() { return load().getMusicVolume(); }
+    public synchronized void setMusicVolume(double v) { PlayerProfile p = load(); p.setMusicVolume(v); save(p); }
+
+    public synchronized double getVoiceVolume() { return load().getVoiceVolume(); }
+    public synchronized void setVoiceVolume(double v) { PlayerProfile p = load(); p.setVoiceVolume(v); save(p); }
+
+    public synchronized double getSfxVolume() { return load().getSfxVolume(); }
+    public synchronized void setSfxVolume(double v) { PlayerProfile p = load(); p.setSfxVolume(v); save(p); }
+
+    public synchronized String getTextSpeed() { return load().getTextSpeed(); }
+    public synchronized void setTextSpeed(String s) { PlayerProfile p = load(); p.setTextSpeed(s); save(p); }
+
+    public synchronized int getFontSizeOffset() { return load().getFontSizeOffset(); }
+    public synchronized void setFontSizeOffset(int off) { PlayerProfile p = load(); p.setFontSizeOffset(off); save(p); }
+
+    public synchronized boolean isSubtitlesEnabled() { return load().isSubtitlesEnabled(); }
+    public synchronized void setSubtitlesEnabled(boolean enabled) { PlayerProfile p = load(); p.setSubtitlesEnabled(enabled); save(p); }
+
+    public synchronized boolean isReducedMotion() { return load().isReducedMotion(); }
+    public synchronized void setReducedMotion(boolean enabled) { PlayerProfile p = load(); p.setReducedMotion(enabled); save(p); }
+
+    public synchronized String getLanguage() { return load().getLanguage(); }
+    public synchronized void setLanguage(String lang) { PlayerProfile p = load(); p.setLanguage(lang); save(p); }
+
+    public synchronized boolean isTutorialCompleted() { return load().isTutorialCompleted(); }
+    public synchronized void setTutorialCompleted(boolean done) { PlayerProfile p = load(); p.setTutorialCompleted(done); save(p); }
 }

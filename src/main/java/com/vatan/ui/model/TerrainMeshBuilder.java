@@ -198,6 +198,39 @@ public final class TerrainMeshBuilder {
         return mesh;
     }
 
+    /**
+     * Gerçek DEM yükseklik gradyanından donanım dostu teğet uzay normal / kabartma haritası (bumpMap) üretir.
+     * Sıfır ek üçgen maliyetiyle dağ sırtlarında keskin ışık-gölge derinliği sağlar.
+     */
+    public static WritableImage buildBumpMap(TerrainGrid grid, int texW, int texH, double strength) {
+        int w = Math.max(64, texW);
+        int h = Math.max(64, texH);
+        WritableImage image = new WritableImage(w, h);
+        PixelWriter pw = image.getPixelWriter();
+        double invX = 2.0 / Math.max(1, w - 1);
+        double invZ = 2.0 / Math.max(1, h - 1);
+        double step = 0.012;
+        for (int y = 0; y < h; y++) {
+            double nz = y * invZ - 1.0;
+            for (int x = 0; x < w; x++) {
+                double nx = x * invX - 1.0;
+                double hL = grid.sampleHeightNormalized(nx - step, nz);
+                double hR = grid.sampleHeightNormalized(nx + step, nz);
+                double hU = grid.sampleHeightNormalized(nx, nz - step);
+                double hD = grid.sampleHeightNormalized(nx, nz + step);
+                double dx = (hL - hR) * strength;
+                double dy = (hU - hD) * strength;
+                double dz = 1.0;
+                double invLen = 1.0 / Math.sqrt(dx * dx + dy * dy + dz * dz);
+                double r = Math.max(0.0, Math.min(1.0, dx * invLen * 0.5 + 0.5));
+                double g = Math.max(0.0, Math.min(1.0, dy * invLen * 0.5 + 0.5));
+                double b = Math.max(0.0, Math.min(1.0, dz * invLen * 0.5 + 0.5));
+                pw.setColor(x, y, new Color(r, g, b, 1.0));
+            }
+        }
+        return image;
+    }
+
     public static WritableImage buildReliefTexture(TerrainGrid grid, EraTheme theme, int texW, int texH) {
         WritableImage image = new WritableImage(texW, texH);
         PixelWriter pw = image.getPixelWriter();

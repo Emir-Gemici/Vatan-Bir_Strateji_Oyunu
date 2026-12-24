@@ -1,19 +1,48 @@
 package com.vatan.ui.fx;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.text.Text;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Page breaks follow the actual font and the space left by the HUD. */
+/**
+ * Sayfa kırılımlarını gerçek yazı tipine ve ekranda kalan alana göre hesaplayan,
+ * ayarlanabilir yazı boyutu ve daktilo/sinematik metin hızı destekli okuma paneli.
+ */
 final class ReadingPane extends VBox {
+    enum TextSpeed {
+        INSTANT("Anlık", 0),
+        FAST("Hızlı", 9),
+        NORMAL("Normal", 18),
+        CINEMATIC("Sinematik", 30);
+
+        final String label;
+        final int msPerChar;
+
+        TextSpeed(String label, int msPerChar) {
+            this.label = label;
+            this.msPerChar = msPerChar;
+        }
+
+        static TextSpeed fromString(String value) {
+            if (value == null || value.isBlank()) return INSTANT;
+            for (TextSpeed ts : values()) {
+                if (ts.name().equalsIgnoreCase(value.trim())) return ts;
+            }
+            return INSTANT;
+        }
+    }
+
     private final Label body = new Label();
     private final Label count = new Label();
     private final Button back = new Button("‹ Önceki");
@@ -26,6 +55,10 @@ final class ReadingPane extends VBox {
     private double lastH = -1;
     private String text = "";
     private int page;
+    private TextSpeed textSpeed = TextSpeed.INSTANT;
+    private boolean reducedMotion = false;
+    private Timeline typeTimer;
+    private int revealIndex = 0;
 
     ReadingPane() {
         body.getStyleClass().add("event-text");
@@ -34,6 +67,7 @@ final class ReadingPane extends VBox {
         body.setMinSize(0, 0);
         area.setAlignment(Pos.TOP_LEFT);
         area.setMinSize(0, 0);
+        area.setOnMouseClicked(e -> finishReveal());
         setVgrow(area, Priority.ALWAYS);
         controls.setAlignment(Pos.CENTER_LEFT);
         count.setStyle("-fx-text-fill: #eacb89;");
@@ -47,8 +81,25 @@ final class ReadingPane extends VBox {
         body.fontProperty().addListener(o -> paginate());
     }
 
+    void setFontSizePx(double px) {
+        double clamped = Math.max(12.0, Math.min(22.0, px));
+        body.setStyle("-fx-font-size: " + String.format(java.util.Locale.US, "%.1fpx", clamped) + ";");
+        lastW = -1;
+        lastH = -1;
+        paginate();
+    }
+
+    void setTextSpeed(String speedName) {
+        this.textSpeed = TextSpeed.fromString(speedName);
+    }
+
+    void setReducedMotion(boolean reduced) {
+        this.reducedMotion = reduced;
+        if (reduced) finishReveal();
+    }
+
     void setText(String value) {
-        text = value;
+        text = value == null ? "" : value;
         page = 0;
         lastW = -1;
         lastH = -1;
@@ -57,15 +108,50 @@ final class ReadingPane extends VBox {
 
     String getText() { return text; }
 
+    void finishReveal() {
+        if (typeTimer != null) {
+            typeTimer.stop();
+            typeTimer = null;
+        }
+        if (!pages.isEmpty()) {
+            body.setText(pages.get(page));
+        }
+    }
+
+    void stopAnimations() {
+        if (typeTimer != null) {
+            typeTimer.stop();
+            typeTimer = null;
+        }
+    }
+
     void move(int delta) {
         if (pages.isEmpty()) return;
+        stopAnimations();
         page = Math.clamp(page + delta, 0, pages.size() - 1);
-        body.setText(pages.get(page));
+        String pageText = pages.get(page);
         count.setText((page + 1) + " / " + pages.size());
         controls.setVisible(pages.size() > 1);
         controls.setManaged(pages.size() > 1);
         back.setDisable(page == 0);
         next.setDisable(page == pages.size() - 1);
+
+        if (textSpeed == TextSpeed.INSTANT || reducedMotion || pageText.length() < 4) {
+            body.setText(pageText);
+            return;
+        }
+        revealIndex = 0;
+        body.setText("");
+        int step = Math.max(1, pageText.length() > 260 ? 3 : 2);
+        typeTimer = new Timeline(new KeyFrame(Duration.millis(textSpeed.msPerChar), ev -> {
+            revealIndex = Math.min(pageText.length(), revealIndex + step);
+            body.setText(pageText.substring(0, revealIndex));
+            if (revealIndex >= pageText.length()) {
+                stopAnimations();
+            }
+        }));
+        typeTimer.setCycleCount(Timeline.INDEFINITE);
+        typeTimer.play();
     }
 
     private void paginate() {
@@ -84,6 +170,10 @@ final class ReadingPane extends VBox {
         String rest = text;
         do {
             int low = 1, high = rest.length();
+            if (high == 0) {
+                pages.add("");
+                break;
+            }
             while (low < high) {
                 int mid = (low + high + 1) / 2;
                 measure.setText(rest.substring(0, mid));

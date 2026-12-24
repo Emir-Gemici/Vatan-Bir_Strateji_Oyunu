@@ -13,6 +13,15 @@ public class PlayerProfile {
     private String graphicsQuality = "HIGH";
     private boolean sfxEnabled = true;
     private boolean telemetryOverlay = false;
+    private double musicVolume = 0.72;
+    private double voiceVolume = 0.95;
+    private double sfxVolume = 0.80;
+    private String textSpeed = "INSTANT";
+    private int fontSizeOffset = 0;
+    private boolean subtitlesEnabled = true;
+    private boolean reducedMotion = false;
+    private String language = "tr";
+    private boolean tutorialCompleted = false;
     private int bestQuizScore;
     private int totalQuizQuestions;
     private int commandActionsUsed;
@@ -73,6 +82,42 @@ public class PlayerProfile {
 
     public boolean isTelemetryOverlay() { return telemetryOverlay; }
     public void setTelemetryOverlay(boolean telemetryOverlay) { this.telemetryOverlay = telemetryOverlay; }
+
+    public double getMusicVolume() { return musicVolume; }
+    public void setMusicVolume(double musicVolume) { this.musicVolume = clampUnit(musicVolume, 0.72); }
+
+    public double getVoiceVolume() { return voiceVolume; }
+    public void setVoiceVolume(double voiceVolume) { this.voiceVolume = clampUnit(voiceVolume, 0.95); }
+
+    public double getSfxVolume() { return sfxVolume; }
+    public void setSfxVolume(double sfxVolume) { this.sfxVolume = clampUnit(sfxVolume, 0.80); }
+
+    public String getTextSpeed() { return textSpeed; }
+    public void setTextSpeed(String textSpeed) {
+        this.textSpeed = (textSpeed == null || textSpeed.isBlank()) ? "INSTANT" : textSpeed;
+    }
+
+    public int getFontSizeOffset() { return fontSizeOffset; }
+    public void setFontSizeOffset(int fontSizeOffset) { this.fontSizeOffset = Math.max(-2, Math.min(4, fontSizeOffset)); }
+
+    public boolean isSubtitlesEnabled() { return subtitlesEnabled; }
+    public void setSubtitlesEnabled(boolean subtitlesEnabled) { this.subtitlesEnabled = subtitlesEnabled; }
+
+    public boolean isReducedMotion() { return reducedMotion; }
+    public void setReducedMotion(boolean reducedMotion) { this.reducedMotion = reducedMotion; }
+
+    public String getLanguage() { return language; }
+    public void setLanguage(String language) {
+        this.language = (language != null && language.equalsIgnoreCase("en")) ? "en" : "tr";
+    }
+
+    public boolean isTutorialCompleted() { return tutorialCompleted; }
+    public void setTutorialCompleted(boolean tutorialCompleted) { this.tutorialCompleted = tutorialCompleted; }
+
+    private static double clampUnit(double value, double fallback) {
+        if (Double.isNaN(value) || Double.isInfinite(value)) return fallback;
+        return Math.max(0.0, Math.min(1.0, value));
+    }
 
     public int getBestQuizScore() { return bestQuizScore; }
     public void setBestQuizScore(int bestQuizScore) { this.bestQuizScore = bestQuizScore; }

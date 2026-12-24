@@ -13,6 +13,7 @@ import com.vatan.quiz.HistoricalQuizBank;
 import com.vatan.quiz.QuizQuestion;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
+import com.vatan.ui.UiI18n;
 import com.vatan.ui.model.EraTheme;
 import com.vatan.ui.model.GraphicsQuality;
 import com.vatan.ui.model.HistoricalGazetteer;
@@ -54,12 +55,24 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private BorderPane atlasPane;
     private DecisionFlowchartView flowchartPane;
     private StackPane menuOverlay;
+    private StackPane introOverlay;
+    private StackPane tutorialOverlay;
     private StackPane modalLayer;
     private StackPane toastLayer;
     private VBox pulseStack;
     private Label telemetryLabel;
     private javafx.animation.Timeline telemetryTimeline;
     private Button menuQualityBtn;
+    private Button continueSaveBtn;
+    private Label menuSubtitleLbl;
+    private Label subtitleStrip;
+    private Label speakerTrustPill;
+    private boolean demoMode = false;
+    private boolean skipIntroFlag = false;
+    private String latestSaveSlot = null;
+    private javafx.animation.Timeline introTimeline;
+    private volatile Map<String, Integer> activeRelationships = Map.of();
+    private volatile List<String> activeMemories = List.of();
 
     // HUD controls
     private Label eraBadge;
@@ -149,6 +162,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         this.primaryStage = stage;
         stage.setTitle(GameVersion.bannerTitle() + " — 3D Harekat Odası");
 
+        UiI18n.setLanguage(profileManager.getLanguage());
+        List<String> rawArgs = getParameters().getRaw();
+        demoMode = rawArgs.contains("--demo") || "true".equalsIgnoreCase(getParameters().getNamed().get("demo"));
+        skipIntroFlag = rawArgs.contains("--skip-intro") || getParameters().getNamed().containsKey("screenshot");
+
         UiSoundEffects.setSfxEnabled(profileManager.isSfxEnabled());
         mapView = new WarMap3DView();
         String qualityParam = getParameters().getNamed().get("quality");
@@ -234,7 +252,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         telemetryTimeline.setCycleCount(javafx.animation.Animation.INDEFINITE);
         if (telemetryLabel.isVisible()) telemetryTimeline.play();
 
-        rootStack = new StackPane(mapView, hudPane, atlasPane, flowchartPane, menuOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel);
+        introOverlay = new StackPane();
+        introOverlay.getStyleClass().add("intro-overlay");
+        introOverlay.setVisible(false);
+
+        tutorialOverlay = new StackPane();
+        tutorialOverlay.setVisible(false);
+        tutorialOverlay.setStyle("-fx-background-color: rgba(6, 5, 4, 0.72);");
+
+        rootStack = new StackPane(mapView, hudPane, atlasPane, flowchartPane, menuOverlay, introOverlay, tutorialOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel);
+        applyReadingPreferences();
         Scene scene = new Scene(rootStack, initW, initH);
         var cssUrl = getClass().getResource("/styles/vatan-theme.css");
         if (cssUrl != null) {
@@ -491,95 +518,183 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         StackPane overlay = new StackPane();
         overlay.getStyleClass().add("menu-overlay");
 
+        // Full-bleed painterly key art softly blended over live orbiting 3D war map
+        javafx.scene.image.Image keyArt = PortraitLibrary.loadKeyArt();
+        if (keyArt != null) {
+            javafx.scene.image.ImageView bgArt = new javafx.scene.image.ImageView(keyArt);
+            bgArt.setPreserveRatio(true);
+            bgArt.fitWidthProperty().bind(overlay.widthProperty());
+            bgArt.setOpacity(0.54);
+            bgArt.setMouseTransparent(true);
+            overlay.getChildren().add(bgArt);
+        }
+        Pane scrim = new Pane();
+        scrim.getStyleClass().add("menu-hero-scrim");
+        scrim.setMouseTransparent(true);
+        overlay.getChildren().add(scrim);
+
+        BorderPane shell = new BorderPane();
+        if (demoMode) {
+            Label demoRibbon = new Label(UiI18n.demoRibbon());
+            demoRibbon.getStyleClass().add("demo-ribbon");
+            demoRibbon.setMaxWidth(Double.MAX_VALUE);
+            demoRibbon.setAlignment(Pos.CENTER);
+            shell.setTop(demoRibbon);
+        }
+
         VBox content = new VBox(14);
         content.setAlignment(Pos.CENTER);
-        content.setPadding(new Insets(22, 36, 22, 36));
+        content.setPadding(new Insets(20, 38, 18, 38));
         content.setMaxWidth(1240);
 
-        Label versionTag = new Label("3D HAREKAT ODASI  •  GERÇEK DEM & NATURAL EARTH 1:10m  •  127 OLAY  •  v" + GameVersion.VERSION);
-        versionTag.getStyleClass().add("era-badge");
-
+        // Hero Header
+        HBox heroRow = new HBox(18);
+        heroRow.setAlignment(Pos.CENTER_LEFT);
+        VBox brandCol = new VBox(4);
+        brandCol.setAlignment(Pos.CENTER_LEFT);
         Label brand = new Label("VATAN");
         brand.getStyleClass().add("menu-brand-title");
+        brand.setStyle("-fx-font-size: 54px; -fx-text-fill: #f6dc93;");
+        menuSubtitleLbl = new Label(UiI18n.tagline());
+        menuSubtitleLbl.getStyleClass().add("menu-brand-subtitle");
+        Label editionLine = new Label(UiI18n.t("Tarihsel Strateji Simülasyonu  •  Beş Dönem, Yüz Yirmi Yedi Kader Kararı",
+                "Historical Strategy Simulation  •  Five Eras, 127 Fateful Decisions") + "  •  v" + GameVersion.VERSION);
+        editionLine.setStyle("-fx-text-fill: #cbb793; -fx-font-size: 11.5px;");
+        brandCol.getChildren().addAll(brand, menuSubtitleLbl, editionLine);
 
-        Label subtitle = new Label("“Tarihi sadece okumayın, kararları siz verin.”");
-        subtitle.getStyleClass().add("menu-brand-subtitle");
+        Region heroSpacer = new Region();
+        HBox.setHgrow(heroSpacer, Priority.ALWAYS);
 
+        VBox ctaCol = new VBox(8);
+        ctaCol.setAlignment(Pos.CENTER_RIGHT);
+        latestSaveSlot = findLatestSaveSlot();
+        continueSaveBtn = new Button(UiI18n.continueLabel());
+        continueSaveBtn.getStyleClass().add("continue-btn");
+        continueSaveBtn.setStyle("-fx-padding: 11 24 11 24; -fx-font-size: 13px;");
+        continueSaveBtn.setVisible(latestSaveSlot != null);
+        continueSaveBtn.setManaged(latestSaveSlot != null);
+        continueSaveBtn.setOnAction(e -> {
+            if (latestSaveSlot != null) {
+                SaveData d = saveManager.yukle(latestSaveSlot).orElse(null);
+                if (d != null) {
+                    startChapter(d.getChapterId(), d);
+                    return;
+                }
+            }
+            showLoadModal();
+        });
+
+        Button langBtn = new Button(UiI18n.isEnglish() ? "TR / EN" : "TR / EN");
+        langBtn.getStyleClass().add("toolbar-btn");
+        langBtn.setOnAction(e -> {
+            String next = UiI18n.isEnglish() ? "tr" : "en";
+            UiI18n.setLanguage(next);
+            profileManager.setLanguage(next);
+            menuSubtitleLbl.setText(UiI18n.tagline());
+            continueSaveBtn.setText(UiI18n.continueLabel());
+            showToast(UiI18n.t("Arayüz dili: Türkçe", "Interface language: English"));
+        });
+        ctaCol.getChildren().addAll(continueSaveBtn, langBtn);
+        heroRow.getChildren().addAll(brandCol, heroSpacer, ctaCol);
+
+        // 5 Illustrated Chapter Cards (3+2 centered cleanly)
         GridPane cards = new GridPane();
-        cards.setHgap(15);
-        cards.setVgap(13);
+        cards.setHgap(16);
+        cards.setVgap(14);
         cards.setAlignment(Pos.CENTER);
 
         cards.add(createChapterCard("ch1", "CHAPTER 1  •  1541–1553", "Şehzade Mustafa",
-                "Amasya Sancağı, Yeniçeri Ocağı, Estergon ve Aköyük Ovası. Altın Çağı adaletle yönetin.", "15 Olay • 4 Son", EraTheme.OTTOMAN_GOLDEN), 0, 0);
+                UiI18n.t("Amasya Sancağı, Yeniçeri Ocağı ve tahtın gölgesi. Altın Çağda sadakat ile kader.",
+                        "Amasya Sanjak, the Janissary Corps, and the shadow of the throne."),
+                "15 Olay • 4 Son", EraTheme.OTTOMAN_GOLDEN), 0, 0);
         cards.add(createChapterCard("ch2", "CHAPTER 2  •  1876–1908", "Sultan II. Abdülhamid",
-                "Yıldız Sarayı, Berlin Kongresi, Bağdat ve Hicaz Demiryolları, 32 yıllık denge siyaseti (1876–1908).", "15 Olay • 4 Son", EraTheme.YILDIZ_PALACE), 1, 0);
+                UiI18n.t("Yıldız Sarayı, Hicaz ve Bağdat Demiryolları. 32 yıllık ince denge siyaseti.",
+                        "Yıldız Palace, Hejaz & Baghdad railways. 32 years of delicate balance."),
+                "15 Olay • 4 Son", EraTheme.YILDIZ_PALACE), 1, 0);
         cards.add(createChapterCard("ch3", "CHAPTER 3  •  1912–1922", "Enver Paşa",
-                "Balkan Harbi, Cihan Harbi, 6 farklı rota ve Pamir'den İstanbul'a kader kararları.", "65 Olay • 6 Rota", EraTheme.ENVER_WAR), 2, 0);
+                UiI18n.t("Balkan Harbi, Cihan Harbi ve 6 farklı rota. Pamir'den İstanbul'a kader kararları.",
+                        "Balkan War, Great War, and 6 distinct routes from Istanbul to the Pamirs."),
+                "65 Olay • 6 Rota", EraTheme.ENVER_WAR), 2, 0);
         cards.add(createChapterCard("ch4", "CHAPTER 4  •  1919–1921", "Kazım Karabekir",
-                "15. Kolordu, Yetim Babası, Sarıkamış, Kars Kalesi, Gümrü ve Kars Antlaşmaları.", "15 Olay • 4 Son", EraTheme.INDEPENDENCE_EAST), 0, 1);
+                UiI18n.t("15. Kolordu, Yetim Babası, Sarıkamış, Kars Kalesi ve Doğu'da kurtuluş.",
+                        "15th Corps, Father of Orphans, Sarıkamış, Kars Fortress, and eastern liberation."),
+                "15 Olay • 4 Son", EraTheme.INDEPENDENCE_EAST), 0, 1);
         cards.add(createChapterCard("ch5", "CHAPTER 5  •  1993–1995", "Osman Pamukoğlu",
-                "Hakkari Dağ ve Komando Tugayı; gerçek SRTM Cilo, İkiyaka ve Balkaya dağları.", "17 Olay • 7 Son", EraTheme.HAKKARI_NIGHT), 1, 1);
+                UiI18n.t("Hakkari Dağ ve Komando Tugayı; Cilo, İkiyaka ve Balkaya'da zorlu gece.",
+                        "Hakkari Mountain Commando Brigade across Cilo, İkiyaka, and Balkaya peaks."),
+                "17 Olay • 7 Son", EraTheme.HAKKARI_NIGHT), 1, 1);
 
-        VBox infoCard = new VBox(7);
+        VBox infoCard = new VBox(8);
         infoCard.getStyleClass().add("chapter-card");
-        infoCard.setPrefWidth(346);
-        infoCard.setPrefHeight(138);
-        Label icTitle = new Label("Harekat Odası & Kontroller");
+        infoCard.setPrefWidth(360);
+        infoCard.setPrefHeight(198);
+        infoCard.setAlignment(Pos.CENTER_LEFT);
+        Label icNum = new Label(UiI18n.t("HAREKAT ODASI", "WAR ROOM"));
+        icNum.getStyleClass().add("chapter-card-num");
+        Label icTitle = new Label(UiI18n.t("Kontroller & İpuçları", "Controls & Quick Tips"));
         icTitle.getStyleClass().add("chapter-card-title");
-        Label icDesc = new Label("• Sol sürükle: 3D haritayı döndür\n• Sağ sürükle: Kaydır  |  Tekerlek: Yakınlaştır\n• Kaleye tıkla: Rakım, WGS84 & Tahkimat\n• Divan butonu: 3 tarihî danışman tavsiyesi\n• Klavye: 1–9 seçim, Enter devam");
+        Label icDesc = new Label(UiI18n.t(
+                "• Fare: Sol döndür  |  Sağ kaydır  |  Tekerlek yakınlaştır\n" +
+                "• Klavye: WASD/Ok kaydır  |  R sıfırla  |  F odak\n" +
+                "• Karar: 1–9 seçim  |  Enter devam  |  PageUp/Down oku\n" +
+                "• Kısayol: F10 Ayarlar  |  F3 Canlı Telemetri\n" +
+                "• Akış Şeması: Kayıtlı noktalardan yeniden oyna",
+                "• Mouse: Left orbit | Right pan | Wheel zoom\n" +
+                "• Keys: WASD/Arrows pan | R reset | F focus\n" +
+                "• Choice: 1–9 select | Enter continue\n" +
+                "• Shortcuts: F10 Settings | F3 Telemetry\n" +
+                "• Flowchart: Replay directly from checkpoints"));
         icDesc.getStyleClass().add("chapter-card-desc");
-        infoCard.getChildren().addAll(icTitle, icDesc);
+        icDesc.setStyle("-fx-line-spacing: 3px;");
+        infoCard.getChildren().addAll(icNum, icTitle, icDesc);
         cards.add(infoCard, 2, 1);
 
-        FlowPane actionRow = new FlowPane(7, 7);
+        // Calm Secondary Action Bar (6 crisp controls)
+        HBox actionRow = new HBox(10);
         actionRow.setAlignment(Pos.CENTER);
-        actionRow.setPrefWrapLength(1220);
 
-        Button loadBtn = new Button("Kayıtlı Oyunu Yükle");
-        loadBtn.getStyleClass().add("continue-btn");
+        Button loadBtn = new Button(UiI18n.t("Kayıt Yükle", "Load Game"));
+        loadBtn.getStyleClass().add("toolbar-btn");
         loadBtn.setOnAction(e -> showLoadModal());
 
-        Button atlasBtn = new Button("3D Tarihî Atlas");
-        atlasBtn.getStyleClass().add("toolbar-btn");
-        atlasBtn.setOnAction(e -> openAtlasMode());
-
-        Button flowBtn = new Button("Karar Akış Şeması");
+        Button flowBtn = new Button(UiI18n.t("Akış Şeması", "Flowchart"));
         flowBtn.getStyleClass().add("toolbar-btn");
         flowBtn.setOnAction(e -> openFlowchartMode("ch1", null));
 
-        Button quizBtn = new Button("Tarihî Bilgi Sınavı (25)");
-        quizBtn.getStyleClass().add("toolbar-btn");
-        quizBtn.setOnAction(e -> showQuizModal());
+        Button atlasBtn = new Button(UiI18n.t("3D Tarihî Atlas", "3D Atlas"));
+        atlasBtn.getStyleClass().add("toolbar-btn");
+        atlasBtn.setOnAction(e -> openAtlasMode());
 
-        Button medalsBtn = new Button("Nişan & Madalyalar");
-        medalsBtn.getStyleClass().add("toolbar-btn");
-        medalsBtn.setOnAction(e -> showMedalsModal());
-
-        Button creditsBtn = new Button("Yapım Ekibi");
-        creditsBtn.getStyleClass().add("toolbar-btn");
-        creditsBtn.setOnAction(e -> showCreditsModal());
-
-        menuQualityBtn = new Button("Grafik: " + mapView.getGraphicsQuality().getLabel());
-        menuQualityBtn.getStyleClass().add("toolbar-btn");
-        menuQualityBtn.setOnAction(e -> {
-            GraphicsQuality next = mapView.getGraphicsQuality().next();
-            applyGraphicsQuality(next);
+        Button quizMedalsBtn = new Button(UiI18n.t("Sınav & Nişanlar", "Quiz & Medals"));
+        quizMedalsBtn.getStyleClass().add("toolbar-btn");
+        quizMedalsBtn.setOnAction(e -> {
+            VBox box = new VBox(12);
+            Label h = new Label(UiI18n.t("Müze & Başarımlar", "Archive & Achievements"));
+            h.getStyleClass().add("event-title");
+            Button qb = new Button(UiI18n.t("Tarihî Bilgi Sınavı (25 Soru)", "Historical Quiz (25 Questions)"));
+            qb.getStyleClass().add("choice-card");
+            qb.setMaxWidth(Double.MAX_VALUE);
+            qb.setOnAction(ev -> { closeModal(); showQuizModal(); });
+            Button mb = new Button(UiI18n.t("Nişan & Madalyalar", "Medals & Achievements"));
+            mb.getStyleClass().add("choice-card");
+            mb.setMaxWidth(Double.MAX_VALUE);
+            mb.setOnAction(ev -> { closeModal(); showMedalsModal(); });
+            Button cb = new Button(UiI18n.t("Yapım Ekibi", "Credits"));
+            cb.getStyleClass().add("choice-card");
+            cb.setMaxWidth(Double.MAX_VALUE);
+            cb.setOnAction(ev -> { closeModal(); showCreditsModal(); });
+            Button cl = new Button(UiI18n.t("Kapat", "Close"));
+            cl.getStyleClass().add("toolbar-btn");
+            cl.setOnAction(ev -> closeModal());
+            box.getChildren().addAll(h, qb, mb, cb, cl);
+            showModal(box, 480, 320);
         });
 
-        Button settingsBtn = new Button("Ayarlar");
+        Button settingsBtn = new Button(UiI18n.t("Ayarlar", "Settings"));
         settingsBtn.getStyleClass().add("toolbar-btn");
         settingsBtn.setOnAction(e -> showSettingsModal());
 
-        Button toggleAudio = new Button(MuzikKutusu.isSesEtkin() ? "Ses: Açık" : "Ses: Kapalı");
-        toggleAudio.getStyleClass().add("toolbar-btn");
-        toggleAudio.setOnAction(e -> {
-            MuzikKutusu.setSesEtkin(!MuzikKutusu.isSesEtkin());
-            toggleAudio.setText(MuzikKutusu.isSesEtkin() ? "Ses: Açık" : "Ses: Kapalı");
-            syncAudioButtonText();
-        });
-
-        Button exitBtn = new Button("Çıkış");
+        Button exitBtn = new Button(UiI18n.t("Çıkış", "Exit"));
         exitBtn.getStyleClass().add("toolbar-btn");
         exitBtn.setOnAction(e -> {
             stopActiveGame();
@@ -590,53 +705,127 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             Platform.exit();
         });
 
-        actionRow.getChildren().addAll(loadBtn, flowBtn, atlasBtn, quizBtn, medalsBtn, settingsBtn, creditsBtn, menuQualityBtn, toggleAudio, exitBtn);
-        content.getChildren().addAll(versionTag, brand, subtitle, cards, actionRow);
+        actionRow.getChildren().addAll(loadBtn, flowBtn, atlasBtn, quizMedalsBtn, settingsBtn, exitBtn);
+        content.getChildren().addAll(heroRow, cards, actionRow);
         ScrollPane menuScroll = new ScrollPane(content);
         menuScroll.setFitToWidth(true);
         menuScroll.setFitToHeight(true);
         menuScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         menuScroll.getStyleClass().add("transparent-scroll");
-        overlay.getChildren().add(menuScroll);
+        shell.setCenter(menuScroll);
+        overlay.getChildren().add(shell);
         return overlay;
     }
 
+    private String findLatestSaveSlot() {
+        for (String slot : List.of("autosave", "slot1", "slot2", "slot3")) {
+            if (java.nio.file.Files.exists(saveManager.slotPath(slot))) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
     private VBox createChapterCard(String chapterId, String era, String title, String desc, String badge, EraTheme theme) {
-        VBox card = new VBox(5);
-        card.getStyleClass().add("chapter-card");
-        card.setPrefWidth(346);
-        card.setPrefHeight(138);
+        VBox card = new VBox(0);
+        card.getStyleClass().add("chapter-card-v5");
+        card.setPrefWidth(360);
+        card.setPrefHeight(198);
+
+        StackPane bannerPane = new StackPane();
+        bannerPane.setPrefHeight(96);
+        bannerPane.setMinHeight(96);
+        bannerPane.setMaxHeight(96);
+        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(358, 96);
+        clip.setArcWidth(14);
+        clip.setArcHeight(14);
+        bannerPane.setClip(clip);
+
+        javafx.scene.image.Image banner = PortraitLibrary.loadChapterBanner(chapterId);
+        if (banner != null) {
+            javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(banner);
+            iv.setFitWidth(360);
+            iv.setFitHeight(98);
+            iv.setPreserveRatio(false);
+            bannerPane.getChildren().add(iv);
+        }
+        Pane grad = new Pane();
+        grad.setStyle("-fx-background-color: linear-gradient(to bottom, rgba(0,0,0,0.08) 0%, rgba(18,14,11,0.90) 100%);");
+        bannerPane.getChildren().add(grad);
+
+        boolean lockedDemo = demoMode && !"ch1".equals(chapterId);
+        if (lockedDemo) {
+            Label lockPill = new Label(UiI18n.t("TAM SÜRÜM", "FULL GAME"));
+            lockPill.setStyle("-fx-background-color: rgba(18,14,11,0.86); -fx-border-color: #d4a843; -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #f6dc93; -fx-font-size: 9.5px; -fx-font-weight: bold; -fx-padding: 2 7 2 7;");
+            StackPane.setAlignment(lockPill, Pos.TOP_RIGHT);
+            StackPane.setMargin(lockPill, new Insets(8, 8, 0, 0));
+            bannerPane.getChildren().add(lockPill);
+        }
 
         Label eraLbl = new Label(era);
         eraLbl.getStyleClass().add("chapter-card-num");
+        eraLbl.setStyle("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.9), 6, 0.5, 0, 1);");
+        StackPane.setAlignment(eraLbl, Pos.BOTTOM_LEFT);
+        StackPane.setMargin(eraLbl, new Insets(0, 0, 6, 12));
+        bannerPane.getChildren().add(eraLbl);
+
+        VBox body = new VBox(4);
+        body.setPadding(new Insets(8, 12, 10, 12));
         Label titleLbl = new Label(title);
         titleLbl.getStyleClass().add("chapter-card-title");
         Label descLbl = new Label(desc);
         descLbl.getStyleClass().add("chapter-card-desc");
         descLbl.setWrapText(true);
+        descLbl.setMinHeight(34);
 
         boolean done = profileManager.load().getCompletedChapters().contains(chapterId);
         Label badgeLbl = new Label(done ? badge + "  ✓" : badge);
         badgeLbl.getStyleClass().add("era-badge");
+        badgeLbl.setStyle("-fx-font-size: 10px; -fx-padding: 2 7 2 7;");
         chapterBadgeLabels.put(chapterId, badgeLbl);
         chapterBadgeDefaults.put(chapterId, badge);
 
         Label discLbl = new Label(discoveryBadgeText(chapterId));
-        discLbl.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 10.5px; -fx-font-weight: bold;");
+        discLbl.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 10px; -fx-font-weight: bold;");
         chapterDiscoveryLabels.put(chapterId, discLbl);
         HBox badgeRow = new HBox(8, badgeLbl, discLbl);
         badgeRow.setAlignment(Pos.CENTER_LEFT);
+        body.getChildren().addAll(titleLbl, descLbl, badgeRow);
 
-        card.getChildren().addAll(eraLbl, titleLbl, descLbl, badgeRow);
+        card.getChildren().addAll(bannerPane, body);
         card.setOnMouseEntered(e -> {
             mapView.setIdleOrbit(false);
             mapView.previewChapter(chapterId, theme);
         });
         card.setOnMouseClicked(e -> {
             UiSoundEffects.playSealClick();
+            if (demoMode && !"ch1".equals(chapterId)) {
+                showDemoLockedModal(title);
+                return;
+            }
             startChapter(chapterId, null);
         });
         return card;
+    }
+
+    private void showDemoLockedModal(String title) {
+        VBox card = new VBox(12);
+        card.setAlignment(Pos.CENTER);
+        Label h = new Label(UiI18n.t("Tam Sürüm İçeriği", "Full Edition Chapter"));
+        h.getStyleClass().add("event-title");
+        Label txt = new Label(UiI18n.t(
+                title + " bölümü VATAN tam sürümünde açılır. Bu ücretsiz demo sürümünde Chapter 1: Şehzade Mustafa'nın tamamını (15 olay, 4 son), 3D Tarihî Atlas'ı ve Karar Akış Şeması'nı oynayabilirsiniz.",
+                title + " is available in the full edition of VATAN. This demo includes the full Chapter 1: Şehzade Mustafa campaign (15 events, 4 endings), 3D Atlas, and Decision Flowchart."));
+        txt.getStyleClass().add("event-text");
+        txt.setWrapText(true);
+        Button ok = new Button(UiI18n.t("Chapter 1'i Oyna", "Play Chapter 1"));
+        ok.getStyleClass().add("continue-btn");
+        ok.setOnAction(ev -> { closeModal(); startChapter("ch1", null); });
+        Button close = new Button(UiI18n.t("Kapat", "Close"));
+        close.getStyleClass().add("toolbar-btn");
+        close.setOnAction(ev -> closeModal());
+        card.getChildren().addAll(h, txt, new HBox(10, ok, close));
+        showModal(card, 560, 290);
     }
 
     private BorderPane buildAtlasPane() {
@@ -813,29 +1002,48 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         audioBtn = new Button(MuzikKutusu.isSesEtkin() ? "Ses: Açık" : "Ses: Kapalı");
         audioBtn.getStyleClass().add("toolbar-btn");
+        audioBtn.setTooltip(new Tooltip(UiI18n.t("Ses Aç / Kapat", "Toggle Audio")));
         audioBtn.setOnAction(e -> {
             MuzikKutusu.setSesEtkin(!MuzikKutusu.isSesEtkin());
             syncAudioButtonText();
         });
 
-        Button cheatBtn = new Button("Osman");
-        cheatBtn.getStyleClass().add("toolbar-btn");
-        cheatBtn.setOnAction(e -> {
+        MenuButton karargahBtn = new MenuButton(UiI18n.t("Karargâh ▾", "HQ ▾"));
+        karargahBtn.getStyleClass().add("hud-menu-btn");
+        MenuItem miHistory = new MenuItem(UiI18n.t("Vekayiname (Karar Geçmişi)", "Chronicle (History)"));
+        miHistory.setOnAction(e -> showHistoryModal());
+        MenuItem miArchive = new MenuItem(UiI18n.t("Tarihî Arşiv", "Historical Archive"));
+        miArchive.setOnAction(e -> showArchiveModal());
+        MenuItem miFocus = new MenuItem(UiI18n.t("Cepheye Odaklan (F)", "Focus Active Front (F)"));
+        miFocus.setOnAction(e -> mapView.flyToActiveFocus());
+        MenuItem miMap = new MenuItem(UiI18n.t("Haritayı Sıfırla (R)", "Reset Map Camera (R)"));
+        miMap.setOnAction(e -> mapView.resetCamera());
+        MenuItem miTimer = new MenuItem(UiI18n.t("Kriz Süresi (25 sn) Aç/Kapat", "Toggle Crisis Timer"));
+        miTimer.setOnAction(e -> {
+            tensionTimerEnabled = !tensionTimerEnabled;
+            if (!tensionTimerEnabled) stopTensionTimer();
+            showToast(tensionTimerEnabled ? UiI18n.t("Kriz süresi açıldı", "Crisis timer enabled") : UiI18n.t("Kriz süresi kapatıldı", "Crisis timer disabled"));
+        });
+        MenuItem miCheat = new MenuItem("Osman (Komut Konsolu)");
+        miCheat.setOnAction(e -> {
             if (activeCheatAction != null) activeCheatAction.run();
         });
+        MenuItem miSettings = new MenuItem(UiI18n.t("Ayarlar (F10)", "Settings (F10)"));
+        miSettings.setOnAction(e -> showSettingsModal());
+        MenuItem miCredits = new MenuItem(UiI18n.t("Yapım Ekibi", "Credits"));
+        miCredits.setOnAction(e -> showCreditsModal());
+        MenuItem miMenu = new MenuItem(UiI18n.t("Ana Menüye Dön", "Return to Menu"));
+        miMenu.setOnAction(e -> returnToMainMenu());
+        karargahBtn.getItems().addAll(miHistory, miArchive, new SeparatorMenuItem(),
+                miFocus, miMap, miTimer, new SeparatorMenuItem(),
+                miCheat, miSettings, miCredits, new SeparatorMenuItem(), miMenu);
 
-        Button menuBtn = new Button("Menü");
-        menuBtn.getStyleClass().add("toolbar-btn");
-        menuBtn.setOnAction(e -> returnToMainMenu());
-
-        Button[] hudButtons = { commandBtn, councilBtn, flowHudBtn, saveBtn, historyBtn, archiveBtn, focusBtn, resetCamBtn, timerToggleBtn, audioBtn, cheatBtn, settingsHudBtn(), menuBtn };
-        for (Button b : hudButtons) {
+        HBox toolbarPane = new HBox(7, commandBtn, councilBtn, flowHudBtn, saveBtn, karargahBtn, audioBtn);
+        toolbarPane.setAlignment(Pos.CENTER_RIGHT);
+        for (Button b : new Button[]{ commandBtn, councilBtn, flowHudBtn, saveBtn, audioBtn }) {
             b.setMinWidth(Region.USE_PREF_SIZE);
         }
-        FlowPane toolbarPane = new FlowPane(5, 4);
-        toolbarPane.setAlignment(Pos.CENTER_RIGHT);
-        toolbarPane.setPrefWrapLength(980);
-        toolbarPane.getChildren().addAll(hudButtons);
+        karargahBtn.setMinWidth(Region.USE_PREF_SIZE);
         HBox.setHgrow(toolbarPane, Priority.ALWAYS);
 
         topRow.getChildren().addAll(titleBox, eraBadge, toolbarPane);
@@ -922,15 +1130,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         HBox headerRow = new HBox(12);
         headerRow.setAlignment(Pos.CENTER_LEFT);
         heraldryCanvas = new HeraldryCanvas(34);
-        portraitCanvas = new CharacterPortraitCanvas(48);
-        VBox titleMetaBox = new VBox(2);
+        portraitCanvas = new CharacterPortraitCanvas(78);
+        VBox titleMetaBox = new VBox(3);
         HBox titleLine = new HBox(10);
         titleLine.setAlignment(Pos.BASELINE_LEFT);
         eventTitleLabel = new Label("Hazırlanıyor...");
         eventTitleLabel.getStyleClass().add("event-title");
         eventSpeakerLabel = new Label("");
         eventSpeakerLabel.getStyleClass().add("event-speaker");
-        titleLine.getChildren().addAll(eventTitleLabel, eventSpeakerLabel);
+        speakerTrustPill = new Label("");
+        speakerTrustPill.getStyleClass().add("trust-pill");
+        speakerTrustPill.setVisible(false);
+        speakerTrustPill.setManaged(false);
+        titleLine.getChildren().addAll(eventTitleLabel, eventSpeakerLabel, speakerTrustPill);
 
         HBox metaLine = new HBox(8);
         metaLine.setAlignment(Pos.CENTER_LEFT);
@@ -943,10 +1155,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         eventGeoBadge.setStyle("-fx-text-fill: #9ecae1; -fx-font-size: 10.5px;");
         metaLine.getChildren().addAll(eventDateBadge, eventGeoBadge);
 
-        titleMetaBox.getChildren().addAll(titleLine, metaLine);
+        subtitleStrip = new Label("");
+        subtitleStrip.getStyleClass().add("subtitle-strip");
+        subtitleStrip.setVisible(false);
+        subtitleStrip.setManaged(false);
+        titleMetaBox.getChildren().addAll(titleLine, metaLine, subtitleStrip);
         Region hdrSpacer = new Region();
         HBox.setHgrow(hdrSpacer, Priority.ALWAYS);
-        replayVoiceBtn = new Button("🔊 Tekrar");
+        replayVoiceBtn = new Button("Tekrar Dinle");
         replayVoiceBtn.getStyleClass().add("toolbar-btn");
         replayVoiceBtn.setVisible(false);
         replayVoiceBtn.setManaged(false);
@@ -993,6 +1209,127 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (audioBtn != null) {
             audioBtn.setText(MuzikKutusu.isSesEtkin() ? "Ses: Açık" : "Ses: Kapalı");
         }
+    }
+
+    private void applyReadingPreferences() {
+        if (eventTextLabel == null) return;
+        eventTextLabel.setFontSizePx(15.0 + profileManager.getFontSizeOffset());
+        eventTextLabel.setTextSpeed(profileManager.getTextSpeed());
+        eventTextLabel.setReducedMotion(profileManager.isReducedMotion());
+    }
+
+    private void showChapterIntroOverlay(String chapterId, Runnable onDone) {
+        if (skipIntroFlag || introOverlay == null || profileManager.isReducedMotion()) {
+            mapView.playChapterIntroSwoop(WarMapLayout.primaryHqFor(chapterId));
+            onDone.run();
+            return;
+        }
+        String[] meta = switch (chapterId) {
+            case "ch1" -> new String[]{"CHAPTER 1  •  1541–1553", "Şehzade Mustafa", "Amasya Sancağı • Altın Çağın Gölgesinde", "Tahta en yakın sancaktan koparıldınız. Mühürler, fısıltılar ve babanıza sadakat arasında kaderiniz yazılıyor."};
+            case "ch2" -> new String[]{"CHAPTER 2  •  1876–1908", "Sultan II. Abdülhamid", "Yıldız Sarayı • İnce Denge Siyaseti", "Büyük devletlerin fırtınasında bir imparatorluğu 32 yıl ayakta tutma mücadelesi başlıyor."};
+            case "ch3" -> new String[]{"CHAPTER 3  •  1912–1922", "Enver Paşa", "Harbiye Nezareti • Fırtına Yılları", "Balkan Harbi'nin acısıyla başlayan on yıllık ateş çemberi: tek bir karar imparatorluğun rotasını değiştirir."};
+            case "ch4" -> new String[]{"CHAPTER 4  •  1919–1921", "Kazım Karabekir", "Erzurum & Kars • Şark Fatihi", "Dağıtılmayan 15. Kolordu, binlerce yetim ve Doğu'da yakılan ilk kurtuluş meşalesi."};
+            case "ch5" -> new String[]{"CHAPTER 5  •  1993–1995", "Osman Pamukoğlu", "Hakkari Dağ ve Komando Tugayı", "Cilo ve İkiyaka'nın karlı geçitlerinde zorlu görev ve sarsılmaz komuta iradesi."};
+            default -> new String[]{"VATAN", chapterId, "", ""};
+        };
+        introOverlay.getChildren().clear();
+        javafx.scene.image.Image banner = PortraitLibrary.loadChapterBanner(chapterId);
+        if (banner != null) {
+            javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(banner);
+            iv.setPreserveRatio(true);
+            iv.fitWidthProperty().bind(introOverlay.widthProperty().multiply(1.06));
+            iv.setOpacity(0.86);
+            introOverlay.getChildren().add(iv);
+            // Ken Burns yavaş yaklaşma
+            javafx.animation.ScaleTransition zoom = new javafx.animation.ScaleTransition(Duration.millis(4200), iv);
+            zoom.setFromX(1.0); zoom.setFromY(1.0); zoom.setToX(1.08); zoom.setToY(1.08);
+            zoom.play();
+        }
+        Pane darkScrim = new Pane();
+        darkScrim.setStyle("-fx-background-color: linear-gradient(to top, rgba(6,5,4,0.94) 0%, rgba(6,5,4,0.45) 55%, rgba(6,5,4,0.72) 100%);");
+        VBox textBox = new VBox(10);
+        textBox.setAlignment(Pos.CENTER);
+        textBox.setMaxWidth(760);
+        textBox.setPadding(new Insets(0, 32, 0, 32));
+        Label era = new Label(meta[0]);
+        era.getStyleClass().add("era-badge");
+        Label t = new Label(meta[1]);
+        t.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 42px; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, black, 18, 0.5, 0, 3);");
+        Label sub = new Label(meta[2]);
+        sub.setStyle("-fx-text-fill: #e7d4b3; -fx-font-size: 16px; -fx-font-style: italic;");
+        Label line = new Label(meta[3]);
+        line.setStyle("-fx-text-fill: #d8ccb4; -fx-font-size: 14px; -fx-text-alignment: CENTER;");
+        line.setWrapText(true);
+        Button skip = new Button(UiI18n.t("Başla / Geç (Enter)", "Begin / Skip (Enter)"));
+        skip.getStyleClass().add("continue-btn");
+        textBox.getChildren().addAll(era, t, sub, line, skip);
+        introOverlay.getChildren().addAll(darkScrim, textBox);
+        introOverlay.setOpacity(1.0);
+        introOverlay.setVisible(true);
+
+        java.util.concurrent.atomic.AtomicBoolean finished = new java.util.concurrent.atomic.AtomicBoolean(false);
+        Runnable finish = () -> {
+            if (!finished.compareAndSet(false, true)) return;
+            if (introTimeline != null) introTimeline.stop();
+            FadeTransition fade = new FadeTransition(Duration.millis(420), introOverlay);
+            fade.setToValue(0.0);
+            fade.setOnFinished(ev -> {
+                introOverlay.setVisible(false);
+                introOverlay.getChildren().clear();
+            });
+            fade.play();
+            mapView.playChapterIntroSwoop(WarMapLayout.primaryHqFor(chapterId));
+            onDone.run();
+        };
+        skip.setOnAction(e -> finish.run());
+        introOverlay.setOnMouseClicked(e -> finish.run());
+        introTimeline = new javafx.animation.Timeline(new javafx.animation.KeyFrame(Duration.millis(3600), e -> finish.run()));
+        introTimeline.play();
+    }
+
+    private void showTutorialIfNeeded() {
+        if (skipIntroFlag || profileManager.isTutorialCompleted() || tutorialOverlay == null) {
+            return;
+        }
+        showTutorialStep(0);
+    }
+
+    private void showTutorialStep(int step) {
+        String[][] steps = {
+                {"1 / 3  •  3D Harekat Masası", "Haritayı fareyle döndürüp yakınlaştırabilir veya WASD / Ok tuşlarıyla gezinebilirsiniz. Kalelere tıklayarak gerçek rakım ve WGS84 bilgisini görün; 'Tahkim Et' ile cepheyi güçlendirin."},
+                {"2 / 3  •  Kararlar, İlişkiler ve Yankılar", "Seçimleriniz yalnızca sayıları değil; karakter güvenini ve ileride doğacak gecikmeli sonuçları ('Geçmişin Yankısı') da etkiler. Divan düğmesiyle 3 tarihî danışmandan tavsiye alabilirsiniz."},
+                {"3 / 3  •  Akış Şeması ve Yeniden Oynama", "Üstteki 'Akış' ekranında keşfettiğiniz dalları inceleyebilir ve kayıtlı kritik karar noktalarından ('Checkpoint') bölümü baştan oynamadan farklı finallere yönelebilirsiniz."}
+        };
+        if (step >= steps.length) {
+            tutorialOverlay.setVisible(false);
+            tutorialOverlay.getChildren().clear();
+            profileManager.setTutorialCompleted(true);
+            return;
+        }
+        tutorialOverlay.getChildren().clear();
+        VBox box = new VBox(12);
+        box.getStyleClass().add("modal-card");
+        box.setMaxWidth(520);
+        box.setAlignment(Pos.CENTER);
+        Label badge = new Label(steps[step][0]);
+        badge.getStyleClass().add("era-badge");
+        Label body = new Label(steps[step][1]);
+        body.getStyleClass().add("event-text");
+        body.setWrapText(true);
+        body.setTextAlignment(TextAlignment.CENTER);
+        Button next = new Button(step == steps.length - 1 ? "Anladım, Başlayalım" : "Sonraki İpucu");
+        next.getStyleClass().add("continue-btn");
+        next.setOnAction(e -> showTutorialStep(step + 1));
+        Button skip = new Button("Rehberi Atla");
+        skip.getStyleClass().add("toolbar-btn");
+        skip.setOnAction(e -> {
+            tutorialOverlay.setVisible(false);
+            tutorialOverlay.getChildren().clear();
+            profileManager.setTutorialCompleted(true);
+        });
+        box.getChildren().addAll(badge, body, new HBox(10, next, skip));
+        tutorialOverlay.getChildren().add(box);
+        tutorialOverlay.setVisible(true);
     }
 
     private void syncCommandButton() {
@@ -1073,33 +1410,43 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         atlasPane.setVisible(false);
         hudPane.setVisible(true);
         mapView.setIdleOrbit(false);
+        applyReadingPreferences();
 
-        FxGameUI fxUI = new FxGameUI(this);
-        activeFxUI = fxUI;
-        GameUI.setActive(fxUI);
+        Runnable launchThread = () -> {
+            FxGameUI fxUI = new FxGameUI(this);
+            activeFxUI = fxUI;
+            GameUI.setActive(fxUI);
 
-        gameThread = new Thread(() -> {
-            try {
-                if ("ch3".equals(chapterId)) {
-                    runChapter3Fx(fxUI, save);
-                } else if ("ch5".equals(chapterId)) {
-                    runChapter5Fx(fxUI, save);
-                } else {
-                    runScenarioFx(chapterId, fxUI, save);
+            gameThread = new Thread(() -> {
+                try {
+                    if ("ch3".equals(chapterId)) {
+                        runChapter3Fx(fxUI, save);
+                    } else if ("ch5".equals(chapterId)) {
+                        runChapter5Fx(fxUI, save);
+                    } else {
+                        runScenarioFx(chapterId, fxUI, save);
+                    }
+                } catch (FxGameUI.GameAbortedException ignored) {
+                } catch (Throwable t) {
+                    t.printStackTrace();
+                    fxUI.showError("Beklenmeyen hata: " + t.getMessage());
+                } finally {
+                    if (activeFxUI == fxUI) {
+                        MuzikKutusu.herseyiSustur();
+                    }
+                    GameUI.resetIfActive(fxUI);
                 }
-            } catch (FxGameUI.GameAbortedException ignored) {
-            } catch (Throwable t) {
-                t.printStackTrace();
-                fxUI.showError("Beklenmeyen hata: " + t.getMessage());
-            } finally {
-                if (activeFxUI == fxUI) {
-                    MuzikKutusu.herseyiSustur();
-                }
-                GameUI.resetIfActive(fxUI);
-            }
-        }, "vatan-game-engine");
-        gameThread.setDaemon(true);
-        gameThread.start();
+            }, "vatan-game-engine");
+            gameThread.setDaemon(true);
+            gameThread.start();
+            Platform.runLater(this::showTutorialIfNeeded);
+        };
+
+        if (save == null) {
+            showChapterIntroOverlay(chapterId, launchThread);
+        } else {
+            launchThread.run();
+        }
     }
 
     private void runScenarioFx(String chapterId, FxGameUI fxUI, SaveData save) {
@@ -1673,9 +2020,37 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 resolvedText = parts[1].trim();
             }
         }
+        // Eski terminal sınıflarındaki "Cevap 1 için 1'e..." satırlarını kaynak kodu değiştirmeden temizle
+        resolvedText = resolvedText.replaceAll("(?im)^\\s*Cevap\\s+\\d+\\s+i[çc]in[^\\r\\n]*\\R?", "").strip();
         eventTitleLabel.setText(resolvedTitle);
         eventSpeakerLabel.setText(resolvedSpeaker);
-        eventTextLabel.setText(resolvedText.strip());
+        eventTextLabel.setText(resolvedText);
+
+        if (subtitleStrip != null) {
+            boolean showSub = profileManager.isSubtitlesEnabled() && activeVoiceAudio != null && !activeVoiceAudio.isBlank() && !resolvedSpeaker.isBlank();
+            subtitleStrip.setVisible(showSub);
+            subtitleStrip.setManaged(showSub);
+            if (showSub) {
+                String preview = resolvedText.length() > 110 ? resolvedText.substring(0, 107) + "…" : resolvedText;
+                subtitleStrip.setText("“" + preview.replaceAll("\\s+", " ") + "”");
+            }
+        }
+        if (speakerTrustPill != null) {
+            Integer matchedTrust = null;
+            String spNorm = WarMapLayout.normalize(resolvedSpeaker);
+            for (Map.Entry<String, Integer> e : activeRelationships.entrySet()) {
+                String kNorm = WarMapLayout.normalize(e.getKey());
+                if (!kNorm.isBlank() && (spNorm.contains(kNorm) || kNorm.contains(spNorm))) {
+                    matchedTrust = e.getValue();
+                    break;
+                }
+            }
+            speakerTrustPill.setVisible(matchedTrust != null);
+            speakerTrustPill.setManaged(matchedTrust != null);
+            if (matchedTrust != null) {
+                speakerTrustPill.setText("Güven: " + UiI18n.trustTier(matchedTrust) + " (" + (matchedTrust > 0 ? "+" : "") + matchedTrust + ")");
+            }
+        }
 
         if (portraitCanvas != null && lastSnapshot != null) {
             portraitCanvas.draw(resolvedSpeaker, lastSnapshot.chapterId(), lastSnapshot.theme(), lastSnapshot.crisisLevel());
