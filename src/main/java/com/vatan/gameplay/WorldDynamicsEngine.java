@@ -27,8 +27,22 @@ public final class WorldDynamicsEngine {
             double diplomacyRatio,
             double regionAvgRatio,
             double avgTrustRatio,
+            double socialTensionRatio,
             String seasonLabel
-    ) {}
+    ) {
+        public WorldPulse(double economyRatio, double publicRatio, double institutionRatio,
+                          double legitimacyRatio, double diplomacyRatio, double regionAvgRatio,
+                          double avgTrustRatio, String seasonLabel) {
+            this(economyRatio, publicRatio, institutionRatio, legitimacyRatio, diplomacyRatio,
+                    regionAvgRatio, avgTrustRatio, Math.max(0.0, Math.min(1.0, 1.0 - (publicRatio * 0.5 + legitimacyRatio * 0.5))),
+                    seasonLabel);
+        }
+    }
+
+    public static String abstractionDisclosure() {
+        return "Oyun içi göstergeler (0–25 / 0–100) tarihsel eğilimleri anlaşılır kılmak için kullanılan soyutlama birimleridir; "
+                + "doğrudan arşiv muhasebe rakamları değildir.";
+    }
 
     public record AffordabilityCheck(boolean allowed, String reason) {}
 
@@ -39,7 +53,7 @@ public final class WorldDynamicsEngine {
 
     public static WorldPulse computePulse(ScenarioDefinition def, ScenarioState state, String historicalDate) {
         if (def == null || state == null || def.getStats() == null) {
-            return new WorldPulse(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, seasonFromDate(historicalDate));
+            return new WorldPulse(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, seasonFromDate(historicalDate));
         }
         double econSum = 0; int econCnt = 0;
         double pubSum = 0; int pubCnt = 0;
@@ -71,14 +85,19 @@ public final class WorldDynamicsEngine {
             for (int v : state.getRelationships().values()) ts += (Math.max(-100, Math.min(100, v)) + 100.0) / 200.0;
             trustAvg = ts / state.getRelationships().size();
         }
+        double pub = pubCnt > 0 ? pubSum / pubCnt : 0.5;
+        double leg = legCnt > 0 ? legSum / legCnt : 0.5;
+        double econ = econCnt > 0 ? econSum / econCnt : 0.5;
+        double socialTension = Math.max(0.0, Math.min(1.0, 1.0 - (pub * 0.45 + leg * 0.30 + econ * 0.25)));
         return new WorldPulse(
-                econCnt > 0 ? econSum / econCnt : 0.5,
-                pubCnt > 0 ? pubSum / pubCnt : 0.5,
+                econ,
+                pub,
                 instCnt > 0 ? instSum / instCnt : 0.5,
-                legCnt > 0 ? legSum / legCnt : 0.5,
+                leg,
                 dipCnt > 0 ? dipSum / dipCnt : 0.5,
                 regAvg,
                 trustAvg,
+                socialTension,
                 seasonFromDate(historicalDate)
         );
     }

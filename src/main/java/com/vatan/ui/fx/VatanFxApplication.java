@@ -878,26 +878,26 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cards.setVgap(14);
         cards.setAlignment(Pos.CENTER);
 
-        cards.add(createChapterCard("ch1", "CHAPTER 1  •  1541–1553", "Şehzade Mustafa",
+        cards.add(createChapterCard("ch1", "CHAPTER 1  •  1541–1553", UiI18n.t("Şehzade Mustafa", "Prince Mustafa"),
                 UiI18n.t("Amasya Sancağı, Yeniçeri Ocağı ve tahtın gölgesi. Altın Çağda sadakat ile kader.",
                         "Amasya Sanjak, the Janissary Corps, and the shadow of the throne."),
-                "15 Olay • 4 Son", EraTheme.OTTOMAN_GOLDEN), 0, 0);
+                UiI18n.t("15 Olay • 4 Son", "15 Events • 4 Endings"), EraTheme.OTTOMAN_GOLDEN), 0, 0);
         cards.add(createChapterCard("ch2", "CHAPTER 2  •  1876–1908", "Sultan II. Abdülhamid",
                 UiI18n.t("Yıldız Sarayı, Hicaz ve Bağdat Demiryolları. 32 yıllık ince denge siyaseti.",
                         "Yıldız Palace, Hejaz & Baghdad railways. 32 years of delicate balance."),
-                "15 Olay • 4 Son", EraTheme.YILDIZ_PALACE), 1, 0);
-        cards.add(createChapterCard("ch3", "CHAPTER 3  •  1912–1922", "Enver Paşa",
+                UiI18n.t("15 Olay • 4 Son", "15 Events • 4 Endings"), EraTheme.YILDIZ_PALACE), 1, 0);
+        cards.add(createChapterCard("ch3", "CHAPTER 3  •  1912–1922", UiI18n.t("Enver Paşa", "Enver Pasha"),
                 UiI18n.t("Balkan Harbi, Cihan Harbi ve 6 farklı rota. Pamir'den İstanbul'a kader kararları.",
                         "Balkan War, Great War, and 6 distinct routes from Istanbul to the Pamirs."),
-                "65 Olay • 6 Rota", EraTheme.ENVER_WAR), 2, 0);
+                UiI18n.t("65 Olay • 6 Rota", "65 Events • 6 Routes"), EraTheme.ENVER_WAR), 2, 0);
         cards.add(createChapterCard("ch4", "CHAPTER 4  •  1919–1921", "Kazım Karabekir",
                 UiI18n.t("15. Kolordu, Yetim Babası, Sarıkamış, Kars Kalesi ve Doğu'da kurtuluş.",
                         "15th Corps, Father of Orphans, Sarıkamış, Kars Fortress, and eastern liberation."),
-                "15 Olay • 4 Son", EraTheme.INDEPENDENCE_EAST), 0, 1);
+                UiI18n.t("15 Olay • 4 Son", "15 Events • 4 Endings"), EraTheme.INDEPENDENCE_EAST), 0, 1);
         cards.add(createChapterCard("ch5", "CHAPTER 5  •  1993–1995", "Osman Pamukoğlu",
                 UiI18n.t("Hakkari Dağ ve Komando Tugayı; Cilo, İkiyaka ve Balkaya'da zorlu gece.",
                         "Hakkari Mountain Commando Brigade across Cilo, İkiyaka, and Balkaya peaks."),
-                "17 Olay • 7 Son", EraTheme.HAKKARI_NIGHT), 1, 1);
+                UiI18n.t("17 Olay • 7 Son", "17 Events • 7 Endings"), EraTheme.HAKKARI_NIGHT), 1, 1);
 
         VBox infoCard = new VBox(8);
         infoCard.getStyleClass().add("chapter-card");
@@ -2572,6 +2572,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         // Eski terminal sınıflarındaki "Cevap 1 için 1'e..." satırlarını kaynak kodu değiştirmeden temizle
         resolvedText = resolvedText.replaceAll("(?im)^\\s*Cevap\\s+\\d+\\s+i[çc]in[^\\r\\n]*\\R?", "").strip();
+        // v6.0.0: Ch3 & Ch5 klasik bölümlerde İngilizce dil aktifken edebi EN brifingi uygula (legacy sınıflara dokunmadan)
+        if (UiI18n.isEnglish() && ("ch3".equalsIgnoreCase(activeChapterId) || "ch5".equalsIgnoreCase(activeChapterId))) {
+            int turnIdx = lastSnapshot != null ? lastSnapshot.turn() : Math.max(1, activeTurnTracked);
+            StoryLocalization.EventTranslation enEv = StoryLocalization.translateClassicEvent(activeChapterId, turnIdx);
+            if (enEv != null) {
+                if (!enEv.title().isBlank()) resolvedTitle = enEv.title();
+                if (!enEv.speaker().isBlank()) resolvedSpeaker = enEv.speaker();
+                if (!enEv.historicalDate().isBlank()) activeHistoricalDate = enEv.historicalDate();
+                if (!enEv.text().isBlank()) {
+                    resolvedText = enEv.text() + "\n\n[" + UiI18n.t("", "Original Turkish v3.0 choice text below preserves exact mechanics") + "]";
+                }
+            }
+        }
         lastEventTitle = resolvedTitle;
         lastEventSpeaker = resolvedSpeaker;
         lastEventText = resolvedText;
@@ -2786,7 +2799,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 profileManager.discoveredNodesFor(chapterId),
                 profileManager.discoveredEndingsFor(chapterId),
                 Set.of());
-        return "Keşif: %" + g.completionPercent();
+        return UiI18n.t("Keşif: %", "Discovery: ") + g.completionPercent() + (UiI18n.isEnglish() ? "%" : "");
     }
 
     private void startTensionTimerIfEnabled(int min, int max) {
@@ -3594,11 +3607,63 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         negBtn.getStyleClass().add("action-btn");
         negBtn.setDisable(negotiationUsedThisRun);
         negBtn.setOnAction(e -> { closeModal(); showNegotiationModal(); });
+        Button dispatchBtn = new Button(UiI18n.t("Özel Görev", "Era Dispatch"));
+        dispatchBtn.getStyleClass().add("toolbar-btn");
+        dispatchBtn.setOnAction(e -> { closeModal(); showDispatchChallengeModal(); });
         Button dossierBtn = new Button(UiI18n.t("Karakter Dosyaları", "Character Dossiers"));
         dossierBtn.getStyleClass().add("toolbar-btn");
         dossierBtn.setOnAction(e -> showCharacterDossierModal(activeChapterId == null ? "ch1" : activeChapterId, null));
-        card.getChildren().add(new HBox(10, negBtn, dossierBtn, close));
-        showModal(card, 740, 560);
+        card.getChildren().add(new HBox(10, negBtn, dispatchBtn, dossierBtn, close));
+        showModal(card, 780, 580);
+    }
+
+    private final Set<String> dispatchCompletedChapters = Collections.synchronizedSet(new HashSet<>());
+
+    private void showDispatchChallengeModal() {
+        String chId = activeChapterId == null ? "ch1" : activeChapterId;
+        EraDispatchChallengeEngine.Challenge chg = EraDispatchChallengeEngine.forChapter(chId);
+        VBox card = new VBox(12);
+        Label hdr = new Label(UiI18n.t("DÖNEM ÖZEL GÖREVİ  •  ", "ERA DISPATCH CHALLENGE  •  ") + chg.title());
+        hdr.getStyleClass().add("event-title");
+        Label body = new Label(chg.briefing());
+        body.getStyleClass().add("event-text");
+        body.setWrapText(true);
+        card.getChildren().addAll(hdr, body);
+        boolean alreadyDone = dispatchCompletedChapters.contains(chId);
+        if (alreadyDone) {
+            Label done = new Label(UiI18n.t("Bu bölümün özel görevi zaten tamamlandı.", "This chapter's dispatch challenge has already been resolved."));
+            done.setStyle("-fx-text-fill: #8ecae6; -fx-font-style: italic;");
+            card.getChildren().add(done);
+        } else {
+            for (EraDispatchChallengeEngine.Option opt : chg.options()) {
+                Button b = new Button(opt.label() + "  —  " + opt.detail());
+                b.getStyleClass().add("choice-btn");
+                b.setMaxWidth(Double.MAX_VALUE);
+                b.setWrapText(true);
+                b.setOnAction(ev -> {
+                    dispatchCompletedChapters.add(chId);
+                    if (opt.cpDelta() != 0) {
+                        commandPoints.updateAndGet(v -> Math.max(0, Math.min(3, v + opt.cpDelta())));
+                        syncCommandButton();
+                    }
+                    if (opt.regionDelta() != 0 && !activeFocusRegionName.isBlank()) {
+                        ScenarioState st = activeScenarioStateRef.get();
+                        if (st != null && st.getRegions().containsKey(activeFocusRegionName)) {
+                            st.bolgeDegistir(activeFocusRegionName, opt.regionDelta(), true);
+                        }
+                    }
+                    showToast(opt.resultText());
+                    onOutcome(chg.title(), opt.resultText());
+                    closeModal();
+                });
+                card.getChildren().add(b);
+            }
+        }
+        Button close = new Button(UiI18n.t("Kapat", "Close"));
+        close.getStyleClass().add("continue-btn");
+        close.setOnAction(e -> closeModal());
+        card.getChildren().add(close);
+        showModal(card, 740, 500);
     }
 
     private void showMemoryToast(String memoryNote) {
@@ -4339,6 +4404,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         yTxt.getStyleClass().add("event-text");
         yTxt.setWrapText(true);
         yours.getChildren().addAll(yHdr, yTxt);
+        if (activeChapterId != null) {
+            EndingEpilogueCatalog.EpilogueEntry epi = EndingEpilogueCatalog.forEnding(activeChapterId, rank + " " + endingTitle);
+            Label epiLbl = new Label(UiI18n.t("Kişisel Son: ", "Personal Fate: ") + epi.personalFate()
+                    + "\n" + UiI18n.t("Toplumsal Etki: ", "Societal Impact: ") + epi.societalImpact()
+                    + "\n[" + epi.historicalDistinction() + "]");
+            epiLbl.setStyle("-fx-text-fill: #94d2bd; -fx-font-size: 10.8px;");
+            epiLbl.setWrapText(true);
+            yours.getChildren().add(epiLbl);
+        }
         if (profileManager.isExtendedStoryMode() && activeChapterId != null) {
             String epilogue = ClassicNarrativeOverlay.epilogueFor(activeChapterId, activeRelationships);
             if (!epilogue.isBlank()) {

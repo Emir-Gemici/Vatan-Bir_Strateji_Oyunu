@@ -9,9 +9,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * JSON senaryolar (Ch1, Ch2, Ch4) ve arayüz/anlatı katmanları için eksiksiz
- * İngilizce (EN) canlı yerelleştirme yükleyicisi.
- * Dil Türkçe iken sıfır dönüşüm maliyetiyle kaynak metinleri aynen döndürür.
+ * Beş bölümün tamamı için (Ch1, Ch2, Ch4 JSON + Ch3, Ch5 klasik miras)
+ * canlı İngilizce (EN) yerelleştirme yükleyicisi.
+ * Dil Türkçe iken sıfır dönüşüm maliyetiyle orijinal kaynak metinleri aynen döndürür.
  */
 public final class StoryLocalization {
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -55,6 +55,13 @@ public final class StoryLocalization {
     public static EventTranslation translateEvent(String chapterId, String eventId) {
         if (!UiI18n.isEnglish() || chapterId == null || eventId == null) return null;
         return translateEventForced(chapterId, eventId);
+    }
+
+    public static EventTranslation translateClassicEvent(String chapterId, int turnOneBased) {
+        if (!UiI18n.isEnglish() || chapterId == null || turnOneBased < 1) return null;
+        String ch = chapterId.trim().toLowerCase(Locale.ROOT);
+        String evId = ch + "_" + String.format(Locale.ROOT, "%02d", turnOneBased);
+        return translateEventForced(ch, evId);
     }
 
     public static EventTranslation translateEventForced(String chapterId, String eventId) {
@@ -110,6 +117,6 @@ public final class StoryLocalization {
     }
 
     public static String classicEnglishBannerNote() {
-        return UiI18n.t("", "Original hand-crafted Turkish chronicle (v3.0 heritage) — HUD, stats, map, negotiation & endings are localized in English.");
+        return UiI18n.t("", "Full English briefing & summary active (original Turkish v3.0 choice text kept verbatim to preserve heritage mechanics).");
     }
 }
