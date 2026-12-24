@@ -89,6 +89,25 @@
           "regionChanges": {
             "Istanbul": 2,
             "Balkanlar": 1
+          },
+          "relationshipChanges": {
+            "Sadrazam Said Paşa": 10,
+            "Avrupa Elçilikleri": 12,
+            "Mâbeyn Kitâbeti": -6
+          },
+          "memoryNote": "Avrupa elçileri, Kanun-ı Esasi'nin ilanını ilk hafta telgraflarla başkentlerine bildirdi.",
+          "delayedEffect": {
+            "id": "ch2_echo_anayasa",
+            "afterTurns": 3,
+            "speaker": "Hariciye Nazırı Safvet Paşa",
+            "title": "Başkentlerdeki Yankı",
+            "text": "İlk meşrutiyet adımı Londra ve Paris'te geçici bir yumuşama yaratsa da mali baskılar sürüyor.",
+            "statChanges": {
+              "diplomasiDengesi": 1
+            },
+            "relationshipChanges": {
+              "Avrupa Elçilikleri": 6
+            }
           }
         },
         {
@@ -124,7 +143,8 @@
             "Selanik": -2
           }
         }
-      ]
+      ],
+      "criticalEvent": true
     },
     {
       "id": "ch2_02_93_harbi",
@@ -150,7 +170,12 @@
           "regionChanges": {
             "Balkanlar": 2,
             "Kafkas": 1
-          }
+          },
+          "relationshipChanges": {
+            "Gazi Osman Paşa": 20,
+            "Mâbeyn Kitâbeti": 10
+          },
+          "memoryNote": "Gazi Osman Paşa: Plevne günlerindeki güveninizi sarayın en karanlık gecelerinde de hatırlayacak."
         },
         {
           "text": "Payitaht savunma hattını tahkim et ve İngiltere-Avusturya dengesini devreye sok.",
@@ -167,7 +192,8 @@
             "Balkanlar": -2
           }
         }
-      ]
+      ],
+      "criticalEvent": true
     },
     {
       "id": "ch2_03_berlin_kibris",
@@ -316,7 +342,25 @@
           },
           "setFlags": [
             "modern_telgraf"
-          ]
+          ],
+          "relationshipChanges": {
+            "Mâbeyn Kitâbeti": 14,
+            "Sadrazam Said Paşa": 8
+          },
+          "memoryNote": "Maarif ve telgraf ağı, Yıldız'ın hafızasını imparatorluğun dört ucuna bağladı.",
+          "delayedEffect": {
+            "id": "ch2_echo_telgraf",
+            "afterTurns": 4,
+            "speaker": "Yıldız Mabeyn Kâtibi",
+            "title": "Hat Boyunca Gelen İlk Haber",
+            "text": "Uzak vilayetlere ulaşan telgraf hatları sayesinde kriz haberleri artık haftalar değil saatler içinde Yıldız'a düşüyor.",
+            "statChanges": {
+              "istihbaratGucu": 1
+            },
+            "relationshipChanges": {
+              "Mâbeyn Kitâbeti": 8
+            }
+          }
         },
         {
           "text": "Bütçenin çoğunu yalnızca ordu modernizasyonu ve tersaneye aktar.",
@@ -331,6 +375,12 @@
           "regionChanges": {
             "Balkanlar": 2
           }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "guclu_meclis",
+          "extraText": "Maarif Nazırı ekler: \"Meclis müzakerelerinde açılan mektep ve telgraf layihaları taşradaki aydınların desteğini canlı tutuyor.\""
         }
       ]
     },
@@ -500,7 +550,26 @@
           },
           "setFlags": [
             "alman_yakinlasma"
-          ]
+          ],
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Avrupa Elçilikleri": 10,
+            "Sadrazam Said Paşa": 6
+          },
+          "memoryNote": "Bağdat Demiryolu imtiyazı, Büyük Güçler arasındaki dengeyi on yıllığına değiştirdi.",
+          "delayedEffect": {
+            "id": "ch2_echo_bagdat",
+            "afterTurns": 3,
+            "speaker": "Maliye Nazırı",
+            "title": "Demiryolu Gümrük Gelirleri",
+            "text": "Anadolu içlerinden geçen ilk lokomotiflerle birlikte hububat nakli ve gümrük akışı belirgin biçimde canlandı.",
+            "statChanges": {
+              "hazineDurumu": 1
+            },
+            "relationshipChanges": {
+              "Sadrazam Said Paşa": 6
+            }
+          }
         },
         {
           "text": "İhaleyi paylaştırarak hem Almanya'yı hem Fransa ve İngiltere'yi masada tut.",
@@ -514,6 +583,12 @@
           "regionChanges": {
             "Bagdat": 2
           }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "modern_telgraf",
+          "extraText": "Mabeyn Kâtibi dosya kapağını aralar: \"Kurduğunuz telgraf ağı boyunca güzergâh etütleri diğer devletlerden önce tamamlandı.\""
         }
       ]
     },
@@ -612,7 +687,13 @@
           },
           "setFlags": [
             "filistin_ret"
-          ]
+          ],
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Mâbeyn Kitâbeti": 18,
+            "Avrupa Elçilikleri": -12
+          },
+          "memoryNote": "Başkâtip Tahsin Paşa: Yıldız'daki bu tarihi reddi devlet defterine kelimesi kelimesine kaydetti."
         },
         {
           "text": "Teklifi doğrudan reddetmeden diplomatik olarak oyala ve Avrupa bankalarından vakit kazan.",
@@ -624,6 +705,13 @@
             "hazineDurumu": 1,
             "icHuzursuzluk": 1
           }
+        }
+      ],
+      "criticalEvent": true,
+      "dialogueVariants": [
+        {
+          "requiredFlag": "hicaz_tamam",
+          "extraText": "Başkâtip Tahsin Paşa saygıyla eğilir: \"Hicaz Hattı'nın sağladığı manevi ve idari otorite bugün cevabınıza ayrı bir ağırlık veriyor Hünkarım.\""
         }
       ]
     },
@@ -651,7 +739,21 @@
             "Istanbul": 2,
             "Selanik": -4
           },
-          "setRoute": "DEMIR_YUMRUK"
+          "setRoute": "DEMIR_YUMRUK",
+          "relationshipChanges": {
+            "Mâbeyn Kitâbeti": 12
+          },
+          "delayedEffect": {
+            "id": "ch2_echo_suikast",
+            "afterTurns": 2,
+            "speaker": "Hariciye Müsteşarı",
+            "title": "Bomba Sonrası Avrupa Basını",
+            "text": "Soğukkanlı tavrınız payitahtta panik çıkmasını önledi; ancak dış basındaki baskı dalgası dinmedi.",
+            "statChanges": {
+              "diplomasiDengesi": 1,
+              "icHuzursuzluk": -1
+            }
+          }
         },
         {
           "text": "Genç subay ve aydınlarla uzlaş; aşamalı Meşrutiyet reformuna kapı arala.",
@@ -707,7 +809,8 @@
           },
           "setRoute": "DENGE_SIYASETI"
         }
-      ]
+      ],
+      "criticalEvent": true
     },
     {
       "id": "ch2_11_reval_gorusmesi",
@@ -810,6 +913,16 @@
             "Balkanlar": 2
           }
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "alman_yakinlasma",
+          "extraText": "Hariciye Müsteşarı notu gösterir: \"Berlin elçiliği, Reval yakınlaşmasına karşı dikkatli bir denge mesajı yolladı.\""
+        },
+        {
+          "requiredFlag": "filistin_ret",
+          "extraText": "Müsteşar kısık sesle ekler: \"Toprak tavizi vermemeniz halkta itibar kazandırdı fakat dış çevrelerde soğukluk sürüyor.\""
+        }
       ]
     },
     {
@@ -892,5 +1005,11 @@
     }
   ],
   "closingTribute": "Sultan II. Abdülhamid Han ve devletin bekası için verilen tüm emeklere saygıyla.",
-  "realHistorySummary": "Gerçek tarihte Sultan II. Abdülhamid bu bölümün kapsadığı 1876–1908 döneminde 32 yıl boyunca denge siyaseti izleyerek imparatorluğu büyük bir savaştan uzak tuttu (toplam saltanatı 1876–1909 arasında yaklaşık 33 yıldır). Telgraf, eğitim, sağlık, Darülaceze (31 Ocak 1896) ve Hicaz Demiryolu yatırımlarını gerçekleştirdi; 23 Temmuz 1908'de Kanun-ı Esasi'yi yeniden ilan etti."
+  "realHistorySummary": "Gerçek tarihte Sultan II. Abdülhamid bu bölümün kapsadığı 1876–1908 döneminde 32 yıl boyunca denge siyaseti izleyerek imparatorluğu büyük bir savaştan uzak tuttu (toplam saltanatı 1876–1909 arasında yaklaşık 33 yıldır). Telgraf, eğitim, sağlık, Darülaceze (31 Ocak 1896) ve Hicaz Demiryolu yatırımlarını gerçekleştirdi; 23 Temmuz 1908'de Kanun-ı Esasi'yi yeniden ilan etti.",
+  "initialRelationships": {
+    "Mâbeyn Kitâbeti": 35,
+    "Gazi Osman Paşa": 40,
+    "Sadrazam Said Paşa": 25,
+    "Avrupa Elçilikleri": 0
+  }
 }

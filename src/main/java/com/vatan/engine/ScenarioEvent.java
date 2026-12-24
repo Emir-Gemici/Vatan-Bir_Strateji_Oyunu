@@ -13,6 +13,8 @@ public class ScenarioEvent {
     private String text;
     private String audio;
     private ScenarioCondition condition;
+    private boolean criticalEvent;
+    private List<DialogueVariant> dialogueVariants = new ArrayList<>();
     private List<ScenarioChoice> choices = new ArrayList<>();
 
     public ScenarioEvent() {
@@ -36,6 +38,10 @@ public class ScenarioEvent {
     public void setAudio(String audio) { this.audio = audio; }
     public ScenarioCondition getCondition() { return condition; }
     public void setCondition(ScenarioCondition condition) { this.condition = condition; }
+    public boolean isCriticalEvent() { return criticalEvent; }
+    public void setCriticalEvent(boolean criticalEvent) { this.criticalEvent = criticalEvent; }
+    public List<DialogueVariant> getDialogueVariants() { return dialogueVariants; }
+    public void setDialogueVariants(List<DialogueVariant> dialogueVariants) { this.dialogueVariants = dialogueVariants == null ? new ArrayList<>() : dialogueVariants; }
     public List<ScenarioChoice> getChoices() { return choices; }
     public void setChoices(List<ScenarioChoice> choices) { this.choices = choices == null ? new ArrayList<>() : choices; }
 }

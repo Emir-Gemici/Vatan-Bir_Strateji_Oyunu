@@ -56,6 +56,12 @@ public class ScenarioEngine implements RenkliYazici {
                     continue;
                 }
 
+                List<DelayedConsequence> echoes = processDueConsequences(def, state, i + 1);
+                for (DelayedConsequence echo : echoes) {
+                    sariYaz("\n  [Geçmişin Yankısı] " + echo.getTitle());
+                    System.out.println("  " + echo.getText() + "\n");
+                }
+
                 List<ScenarioChoice> availableChoices = filterChoices(ev, state);
                 if (availableChoices.isEmpty()) {
                     continue;
@@ -108,12 +114,12 @@ public class ScenarioEngine implements RenkliYazici {
                     choiceTexts[c] = availableChoices.get(c).getText();
                 }
 
-                GameUI.getActive().showEvent(ev.getTitle(), ev.getSpeaker(), ev.getText(), choiceTexts);
+                GameUI.getActive().showEvent(ev.getTitle(), ev.getSpeaker(), resolveEventText(ev, state), choiceTexts);
                 int picked = GameUI.getActive().awaitChoice(1, availableChoices.size());
                 eventMusic.durdur();
 
                 ScenarioChoice choice = availableChoices.get(picked - 1);
-                applyChoice(def, state, choice, false);
+                applyChoice(def, state, choice, i + 1, false);
 
                 if (kararGecmisi != null) {
                     kararGecmisi.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute()));
@@ -142,6 +148,10 @@ public class ScenarioEngine implements RenkliYazici {
     }
 
     public void applyChoice(ScenarioDefinition def, ScenarioState state, ScenarioChoice choice, boolean sessiz) {
+        applyChoice(def, state, choice, 0, sessiz);
+    }
+
+    public void applyChoice(ScenarioDefinition def, ScenarioState state, ScenarioChoice choice, int currentTurn, boolean sessiz) {
         if (!sessiz) {
             GameUI.getActive().showOutcome(choice.getResultTitle(), choice.getResultText());
         }
@@ -157,6 +167,17 @@ public class ScenarioEngine implements RenkliYazici {
             for (Map.Entry<String, Integer> e : choice.getRegionChanges().entrySet()) {
                 state.bolgeDegistir(e.getKey(), e.getValue(), sessiz);
             }
+        }
+        if (choice.getRelationshipChanges() != null) {
+            for (Map.Entry<String, Integer> e : choice.getRelationshipChanges().entrySet()) {
+                state.changeRelationship(e.getKey(), e.getValue());
+            }
+        }
+        if (choice.getMemoryNote() != null && !choice.getMemoryNote().isBlank()) {
+            state.recordMemory(choice.getMemoryNote());
+        }
+        if (choice.getDelayedEffect() != null && currentTurn > 0) {
+            state.scheduleConsequence(choice.getDelayedEffect(), currentTurn);
         }
         if (choice.getSetFlags() != null) {
             for (String f : choice.getSetFlags()) {
@@ -180,6 +201,61 @@ public class ScenarioEngine implements RenkliYazici {
         if (choice.isEndGame()) {
             state.setEnded(true);
         }
+    }
+
+    /** Belirli tura ulaşmış gecikmeli sonuçları ("Geçmişin Yankısı") uygular ve döndürür. */
+    public List<DelayedConsequence> processDueConsequences(ScenarioDefinition def, ScenarioState state, int currentTurn) {
+        List<DelayedConsequence> triggered = new ArrayList<>();
+        if (state == null || state.getPendingConsequences().isEmpty()) {
+            return triggered;
+        }
+        List<DelayedConsequence> remaining = new ArrayList<>();
+        for (DelayedConsequence d : state.getPendingConsequences()) {
+            if (d.getTriggerTurn() <= currentTurn) {
+                triggered.add(d);
+                if (d.getStatChanges() != null) {
+                    for (Map.Entry<String, Integer> e : d.getStatChanges().entrySet()) {
+                        StatDefinition sd = def.findStat(e.getKey());
+                        if (sd != null) state.statDegistir(sd, e.getValue(), true);
+                    }
+                }
+                if (d.getRegionChanges() != null) {
+                    for (Map.Entry<String, Integer> e : d.getRegionChanges().entrySet()) {
+                        state.bolgeDegistir(e.getKey(), e.getValue(), true);
+                    }
+                }
+                if (d.getRelationshipChanges() != null) {
+                    for (Map.Entry<String, Integer> e : d.getRelationshipChanges().entrySet()) {
+                        state.changeRelationship(e.getKey(), e.getValue());
+                    }
+                }
+                if (d.getSetFlags() != null) {
+                    for (String f : d.getSetFlags()) {
+                        state.addFlag(f);
+                    }
+                }
+            } else {
+                remaining.add(d);
+            }
+        }
+        state.setPendingConsequences(remaining);
+        return triggered;
+    }
+
+    /** Olay metnine oyuncunun geçmişine ve karakter güvenine göre değişen diyalog satırlarını ekler. */
+    public String resolveEventText(ScenarioEvent ev, ScenarioState state) {
+        if (ev == null) return "";
+        String base = ev.getText() == null ? "" : ev.getText();
+        if (state == null || ev.getDialogueVariants() == null || ev.getDialogueVariants().isEmpty()) {
+            return base;
+        }
+        StringBuilder sb = new StringBuilder(base);
+        for (DialogueVariant v : ev.getDialogueVariants()) {
+            if (v != null && v.matches(state)) {
+                sb.append("\n\n").append(v.getExtraText().strip());
+            }
+        }
+        return sb.toString();
     }
 
     public ScenarioEnding resolveEnding(ScenarioDefinition def, ScenarioState state) {

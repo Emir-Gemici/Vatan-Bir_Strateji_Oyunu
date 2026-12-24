@@ -88,6 +88,26 @@
           "regionChanges": {
             "Amasya": 3,
             "Istanbul": 1
+          },
+          "relationshipChanges": {
+            "Sultan Süleyman": 18,
+            "Lala Cafer Paşa": 12,
+            "Yeniçeri Ocağı": -5
+          },
+          "memoryNote": "Lala Cafer Paşa: Amasya fermanına vakur itaatinizi ömrü boyunca anacak.",
+          "delayedEffect": {
+            "id": "ch1_echo_vakar",
+            "afterTurns": 3,
+            "speaker": "Lala Cafer Paşa",
+            "title": "Amasya Yolunun Yankısı",
+            "text": "Manisa'dan çıkarken gösterdiğiniz edep, Divan'daki yaşlı vezirlerin dilinde hâlâ övgüyle anılıyor.",
+            "statChanges": {
+              "kanuniGuveni": 1,
+              "halkSevgisi": 1
+            },
+            "relationshipChanges": {
+              "Sultan Süleyman": 8
+            }
           }
         },
         {
@@ -102,7 +122,12 @@
           },
           "regionChanges": {
             "Istanbul": 2
-          }
+          },
+          "relationshipChanges": {
+            "Sultan Süleyman": 5,
+            "Lala Cafer Paşa": 8
+          },
+          "memoryNote": "Divan kâtipleri açık arzuhalinizin üslubunu unutmadı."
         },
         {
           "text": "Sancak beylerini toplayıp yolda ocak ağalarıyla görkemli bir geçit yaptıralım.",
@@ -118,9 +143,29 @@
           "regionChanges": {
             "Manisa": 3,
             "Amasya": 1
+          },
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Yeniçeri Ocağı": 22,
+            "Sultan Süleyman": -18
+          },
+          "memoryNote": "Sultan Süleyman, yolda düzenlenen görkemli geçidin haberini unutmadı.",
+          "delayedEffect": {
+            "id": "ch1_echo_gecit",
+            "afterTurns": 3,
+            "speaker": "Sır Kâtibi",
+            "title": "Payitaht'taki Fısıltılar",
+            "text": "Amasya yolundaki alkışların abartılı raporu hâlâ saray koridorlarında dolaşıyor.",
+            "statChanges": {
+              "fitneTehlikesi": 1
+            },
+            "relationshipChanges": {
+              "Sultan Süleyman": -8
+            }
           }
         }
-      ]
+      ],
+      "criticalEvent": true
     },
     {
       "id": "ch1_02_yeniceri_mektup",
@@ -148,7 +193,28 @@
           },
           "setFlags": [
             "ocak_sadakat_emri"
-          ]
+          ],
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Sultan Süleyman": 18,
+            "Yeniçeri Ocağı": -10,
+            "Lala Cafer Paşa": 12
+          },
+          "memoryNote": "Ocak Çorbacısı: Nameyi ateşe attığınız geceyi ocağın ihtiyarları hiç unutmadı.",
+          "delayedEffect": {
+            "id": "ch1_echo_ocak_sadakat",
+            "afterTurns": 4,
+            "speaker": "Ordugâh Defterdarı",
+            "title": "Ocağın Disiplini",
+            "text": "Ateşe atılan o mühürsüz name, ordudaki fesat odaklarını aylarca sessizliğe gömdü.",
+            "statChanges": {
+              "kanuniGuveni": 1,
+              "fitneTehlikesi": -1
+            },
+            "relationshipChanges": {
+              "Lala Cafer Paşa": 6
+            }
+          }
         },
         {
           "text": "Nameyi sandıkta tut; ne ümit ver ne de ocağın gönlünü kır.",
@@ -162,6 +228,10 @@
           },
           "regionChanges": {
             "Istanbul": 1
+          },
+          "relationshipChanges": {
+            "Lala Cafer Paşa": 8,
+            "Yeniçeri Ocağı": -4
           }
         },
         {
@@ -179,9 +249,16 @@
           },
           "setFlags": [
             "gizli_ocak_agi"
-          ]
+          ],
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Yeniçeri Ocağı": 24,
+            "Sultan Süleyman": -20
+          },
+          "memoryNote": "Yeniçeri Ocağı, sırrı saklamanızı sadakat yemini gibi belledi."
         }
-      ]
+      ],
+      "criticalEvent": true
     },
     {
       "id": "ch1_02b_estergon_seferi",
@@ -303,7 +380,12 @@
           "regionChanges": {
             "Amasya": 4,
             "Anadolu": 2
-          }
+          },
+          "relationshipChanges": {
+            "Taşlıcalı Yahya Bey": 15,
+            "Yeniçeri Ocağı": 8
+          },
+          "memoryNote": "Amasya ahalisi kıtlıkta açılan has ambarı nesiller boyu anacak."
         },
         {
           "text": "Loncalarla makul narh belirle ve çevre sancaklardan tahıl kervanlarını teşvik et.",
@@ -318,6 +400,16 @@
             "Amasya": 2,
             "Konya": 1
           }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "ocak_sadakat_emri",
+          "extraText": "Amasya Kadısı sözlerini kısık sesle ekler: \"Payitaht'tan gelen ulaklar, ocağa verdiğiniz kesin emrin şehre huzur getirdiğini söylüyor.\""
+        },
+        {
+          "requiredFlag": "gizli_ocak_agi",
+          "extraText": "Kadı tedirginlikle pencereye bakar: \"Şehzadem, hanlarda dolaşan yeniçeriler adınıza fısıltılarla dua ediyor; bu kalabalık hem umut hem risktir.\""
         }
       ]
     },
@@ -481,7 +573,26 @@
           },
           "setFlags": [
             "sahte_mektup_bozuldu"
-          ]
+          ],
+          "relationshipChanges": {
+            "Lala Cafer Paşa": 12,
+            "Sultan Süleyman": 10
+          },
+          "memoryNote": "Sır Kâtibi: Sahte mührün izini titizlikle sürmeniz saraydaki entrikacıları sarstı.",
+          "delayedEffect": {
+            "id": "ch1_echo_muhur",
+            "afterTurns": 3,
+            "speaker": "Baş Nedim",
+            "title": "Bozulan Mühür Oyunu",
+            "text": "Sahte mektup tertibini ortaya çıkarmanız, Amasya'dan Payitaht'a giden haberlerin yeniden tartılmasına yol açtı.",
+            "statChanges": {
+              "kanuniGuveni": 1,
+              "fitneTehlikesi": -1
+            },
+            "relationshipChanges": {
+              "Sultan Süleyman": 6
+            }
+          }
         },
         {
           "text": "Ulağı sessizce bertaraf et; meseleyi dallandırmadan ört.",
@@ -509,6 +620,13 @@
           "regionChanges": {
             "Istanbul": -3
           }
+        }
+      ],
+      "criticalEvent": true,
+      "dialogueVariants": [
+        {
+          "requiredFlag": "divan_ittifaki",
+          "extraText": "Sır Kâtibi fısıldar: \"Divan'da kazandığınız dostlar, bu sahte belgenin aslından saptığını gizlice haber verdi.\""
         }
       ]
     },
@@ -621,7 +739,11 @@
             "Amasya": 2,
             "Konya": 2,
             "Anadolu": 2
-          }
+          },
+          "relationshipChanges": {
+            "Taşlıcalı Yahya Bey": 20
+          },
+          "memoryNote": "Taşlıcalı Yahya Bey, ona duyduğunuz vefayı meşhur mersiyesine dek taşıyacak."
         },
         {
           "text": "Gazâ ruhunu yücelt ve yeniçerinin bilek gücünü öven ateşli bir nutuk ver.",
@@ -636,6 +758,13 @@
           "regionChanges": {
             "Anadolu": 2
           }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredRelationshipId": "Taşlıcalı Yahya Bey",
+          "minTrust": 45,
+          "extraText": "Taşlıcalı Yahya Bey gözleri dolarak gülümser: \"Kalemim sizin adaletinizle bileniyor Şehzadem; yazdığım beyitler yarınların vicdanı olacaktır.\""
         }
       ]
     },
@@ -708,7 +837,14 @@
             "Konya": 2,
             "Istanbul": 1
           },
-          "setRoute": "SADAKAT"
+          "setRoute": "SADAKAT",
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Sultan Süleyman": 15,
+            "Lala Cafer Paşa": 10,
+            "Yeniçeri Ocağı": -10
+          },
+          "memoryNote": "Tarihin dönüm noktası: Kılıçsız ve vakur şekilde otağa yürüme kararını aldınız."
         },
         {
           "text": "Kardeş kanı dökülmeden Şeyhülislam ve Divan paşaları önünde açık muhakeme talep edeceğim.",
@@ -740,7 +876,20 @@
             "Konya": 4,
             "Istanbul": -3
           },
-          "setRoute": "TAHT_YURUYUSU"
+          "setRoute": "TAHT_YURUYUSU",
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Yeniçeri Ocağı": 20,
+            "Sultan Süleyman": -28
+          },
+          "memoryNote": "Bu geri dönüşsüz hamle Osmanlı taht dengesini bütünüyle alternatif tarihe çevirdi."
+        }
+      ],
+      "criticalEvent": true,
+      "dialogueVariants": [
+        {
+          "requiredFlag": "cihangir_sahit",
+          "extraText": "Sipahi Ağası alçak sesle uyarır: \"Şehzade Cihangir'in gönderdiği ulağın sözleri hâlâ kulaklarımızda; otağdaki nöbet değişimleri olağan dışı.\""
         }
       ]
     },
@@ -772,6 +921,10 @@
           "regionChanges": {
             "Istanbul": 4,
             "Konya": 2
+          },
+          "relationshipChanges": {
+            "Lala Cafer Paşa": 12,
+            "Taşlıcalı Yahya Bey": 10
           }
         },
         {
@@ -863,6 +1016,12 @@
             "halkSevgisi": 2,
             "fitneTehlikesi": 1
           }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "sahte_mektup_bozuldu",
+          "extraText": "Baş Nedim umutla ekler: \"Sahte mührü bozmanızı hatırlayan sadık beyler otağın çevresinde lehinize şehadet için bekliyor.\""
         }
       ]
     },
@@ -959,5 +1118,11 @@
     }
   ],
   "closingTribute": "Şehzade Mustafa ve Osmanlı irfan geleneğinin aziz hatırasına saygıyla.",
-  "realHistorySummary": "Gerçek tarihte Şehzade Mustafa 1533–1541 arasında Manisa'da, 1541–1553 arasında Amasya'da sancakbeyliği yaptı. 6 Ekim 1553'te Konya Ereğlisi yakınlarındaki Aköyük Ovası'nda Otağ-ı Hümayun'da hayatını kaybetti ve Bursa Muradiye Külliyesi'ne defnedildi."
+  "realHistorySummary": "Gerçek tarihte Şehzade Mustafa 1533–1541 arasında Manisa'da, 1541–1553 arasında Amasya'da sancakbeyliği yaptı. 6 Ekim 1553'te Konya Ereğlisi yakınlarındaki Aköyük Ovası'nda Otağ-ı Hümayun'da hayatını kaybetti ve Bursa Muradiye Külliyesi'ne defnedildi.",
+  "initialRelationships": {
+    "Lala Cafer Paşa": 40,
+    "Yeniçeri Ocağı": 30,
+    "Sultan Süleyman": 25,
+    "Taşlıcalı Yahya Bey": 35
+  }
 }

@@ -5,10 +5,12 @@ import com.vatan.ui.model.HudSnapshot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 5 dönem için 3'er gerçek tarihî danışmandan oluşan, dönem anakronizmi korumalı Divan / Kurmay İstişare motoru.
- * Tavsiyeler canlı statlara, kriz seviyesine ve mevcut seçenek posture etiketlerine göre bağlama duyarlı üretilir.
+ * Tavsiyeler canlı statlara, kriz seviyesine, karakter güvenine ve önceki karar bayraklarına göre üretilir.
  */
 public final class AdvisorCouncil {
     public record AdvisorOpinion(String name, String role, String stance, String advice) {
@@ -21,10 +23,15 @@ public final class AdvisorCouncil {
     }
 
     public static List<AdvisorOpinion> consult(HudSnapshot snapshot, String eventTitle, String[] choices) {
-        return consult(snapshot, eventTitle, choices, List.of());
+        return consult(snapshot, eventTitle, choices, List.of(), Map.of(), Set.of());
     }
 
     public static List<AdvisorOpinion> consult(HudSnapshot snapshot, String eventTitle, String[] choices, List<String> postures) {
+        return consult(snapshot, eventTitle, choices, postures, Map.of(), Set.of());
+    }
+
+    public static List<AdvisorOpinion> consult(HudSnapshot snapshot, String eventTitle, String[] choices, List<String> postures,
+                                                 Map<String, Integer> relationships, Set<String> flags) {
         String chapterId = (snapshot == null || snapshot.chapterId() == null) ? "ch1" : snapshot.chapterId().toLowerCase(Locale.ROOT);
         int turn = snapshot == null ? 1 : snapshot.turn();
         List<AdvisorDef> defs = advisorsFor(chapterId, turn);
@@ -44,6 +51,19 @@ public final class AdvisorCouncil {
                 default -> "Devlet Aklı";
             };
             String advice = buildAdvice(d, weakest, crisis, eventTitle, suggested);
+            if (relationships != null && !relationships.isEmpty()) {
+                for (Map.Entry<String, Integer> e : relationships.entrySet()) {
+                    if (e.getKey() != null && d.name.toLowerCase(Locale.ROOT).contains(e.getKey().split(" ")[0].toLowerCase(Locale.ROOT))) {
+                        int trust = e.getValue();
+                        String tone = trust >= 40 ? "Size duyduğu güven tam: " : (trust < 0 ? "Temkinli mesafeyle ekliyor: " : "");
+                        advice = tone + advice;
+                        break;
+                    }
+                }
+            }
+            if (flags != null && !flags.isEmpty() && i == 0) {
+                advice += " (Geçmiş kararlarınız masadaki ağırlığınızı şekillendiriyor.)";
+            }
             opinions.add(new AdvisorOpinion(d.name, d.role, stance, advice));
         }
         return opinions;

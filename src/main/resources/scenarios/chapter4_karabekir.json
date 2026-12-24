@@ -92,7 +92,27 @@
           },
           "setFlags": [
             "silahlar_kurtarildi"
-          ]
+          ],
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 20,
+            "Müdafaa-i Hukuk Heyeti": 14
+          },
+          "memoryNote": "Albay Rüştü Bey: 15. Kolordu'nun tüfeklerini vermeme kararınızı hayat boyu taşıyacak.",
+          "delayedEffect": {
+            "id": "ch4_echo_silah",
+            "afterTurns": 4,
+            "speaker": "Lojistik Subayı",
+            "title": "Saklanan Sandıkların Bereketi",
+            "text": "Erzurum depolarında korunan silah ve mühimmat, doğudaki birliklerin en kritik anında imdada yetişti.",
+            "statChanges": {
+              "kolorduGucu": 1,
+              "cepheIkmal": 1
+            },
+            "relationshipChanges": {
+              "Albay Rüştü Bey": 8
+            }
+          }
         },
         {
           "text": "Talebi açıkça reddet ve bölge halkıyla topyekûn seferberlik ilan et.",
@@ -109,7 +129,8 @@
             "Van": 2
           }
         }
-      ]
+      ],
+      "criticalEvent": true
     },
     {
       "id": "ch4_02_emrinizdeyiz_pasam",
@@ -138,7 +159,13 @@
           },
           "setFlags": [
             "emrinizdeyiz"
-          ]
+          ],
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 20,
+            "Albay Rüştü Bey": 15
+          },
+          "memoryNote": "Tarihin belleği: \"Ben ve kolordum emrinizdeyiz Paşam!\" sözü Millî Mücadele'nin kaderini değiştirdi."
         },
         {
           "text": "Komuta sende kalsın; kongrenin güvenliğini sağlayacağını ama bağımsız kalacağını bildir.",
@@ -153,6 +180,13 @@
           "regionChanges": {
             "Erzurum": 2
           }
+        }
+      ],
+      "criticalEvent": true,
+      "dialogueVariants": [
+        {
+          "requiredFlag": "silahlar_kurtarildi",
+          "extraText": "Yaver Bey gururla fısıldar: \"Tümenlerimizin ayakta ve silahlı olması, bugün o tarihi sözü söyleyecek kudreti verdi Paşam.\""
         }
       ]
     },
@@ -260,7 +294,26 @@
           },
           "setFlags": [
             "gurbuz_cocuklar"
-          ]
+          ],
+          "relationshipChanges": {
+            "Yetimhane Eğitimcileri": 25,
+            "Dr. İbrahim Tali Bey": 15
+          },
+          "memoryNote": "Yetimhane Başöğretmeni: Savaş ortasında bile okul açan bu vefayı evlatlar unutmayacak.",
+          "delayedEffect": {
+            "id": "ch4_echo_yetimler",
+            "afterTurns": 4,
+            "speaker": "Yetimhane Başöğretmeni",
+            "title": "Gürbüz Çocukların İlk Mezunları",
+            "text": "Atölye ve okullardan yetişen gençler haberleşme, sıhhiye ve ikmal kollarında cepheye umut taşıdı.",
+            "statChanges": {
+              "halkVeYetimler": 1,
+              "cepheIkmal": 1
+            },
+            "relationshipChanges": {
+              "Yetimhane Eğitimcileri": 10
+            }
+          }
         },
         {
           "text": "Önce cephe ikmalini tamamla; yetimlerin bakımını yerel cemiyetlere bırak.",
@@ -271,6 +324,12 @@
             "cepheIkmal": 2,
             "halkVeYetimler": -2
           }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "emrinizdeyiz",
+          "extraText": "Başöğretmen gülümseyerek ekler: \"Ankara ile kurduğunuz güven bağı sayesinde Erzurum halkı yetimhaneler için erzak seferberliği başlattı.\""
         }
       ]
     },
@@ -297,6 +356,10 @@
           },
           "regionChanges": {
             "Trabzon": 3
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 10,
+            "Müdafaa-i Hukuk Heyeti": 10
           }
         },
         {
@@ -333,6 +396,12 @@
             "Erzurum": 1,
             "Batum": 1
           }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "gurbuz_cocuklar",
+          "extraText": "Tercüman kulağınıza fısıldar: \"Rawlinson, şehirdeki yetimhane atölyelerini ve düzenli birlikleri görüp şaşkınlığını gizleyemedi.\""
         }
       ]
     },
@@ -511,7 +580,27 @@
           },
           "setFlags": [
             "kars_kurtuldu"
-          ]
+          ],
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 18,
+            "Müdafaa-i Hukuk Heyeti": 16
+          },
+          "memoryNote": "Kars Kalesi'ne çekilen bayrak, 42 yıllık ayrılığın sonunu mühürledi.",
+          "delayedEffect": {
+            "id": "ch4_echo_kars",
+            "afterTurns": 3,
+            "speaker": "Ateşkes Heyeti Başkanı",
+            "title": "Kars Zaferinin Diplomatik Ağırlığı",
+            "text": "Kars'ın kurtuluşu, müzakere masasında Doğu Cephesi'nin elini tartışmasız biçimde güçlendirdi.",
+            "statChanges": {
+              "ankaraBirligi": 1,
+              "isgalTehdidi": -1
+            },
+            "relationshipChanges": {
+              "Müdafaa-i Hukuk Heyeti": 8
+            }
+          }
         },
         {
           "text": "Düşman toparlanmadan süratle Arpaçay hattına kadar kovala.",
@@ -528,7 +617,8 @@
             "Batum": 2
           }
         }
-      ]
+      ],
+      "criticalEvent": true
     },
     {
       "id": "ch4_09b_igdir_nahcivan",
@@ -699,7 +789,26 @@
           },
           "setFlags": [
             "batiya_yardim_gitti"
-          ]
+          ],
+          "criticalDecision": true,
+          "relationshipChanges": {
+            "Dr. İbrahim Tali Bey": 14,
+            "Albay Rüştü Bey": 12
+          },
+          "memoryNote": "Doğu'dan Batı'ya yollanan zafer kervanları Sakarya'nın mühür taşlarından biri oldu.",
+          "delayedEffect": {
+            "id": "ch4_echo_sevkiyat",
+            "afterTurns": 1,
+            "speaker": "Meclis Özel Ulağı",
+            "title": "Batı Cephesi'nden Teşekkür Telgrafı",
+            "text": "İnebolu ve Ankara üzerinden cepheye ulaşan doğu mühimmatı, TBMM'de büyük sevinç ve güvenle karşılandı.",
+            "statChanges": {
+              "ankaraBirligi": 1
+            },
+            "relationshipChanges": {
+              "Müdafaa-i Hukuk Heyeti": 10
+            }
+          }
         },
         {
           "text": "Kars Kalesi'nde ele geçirilen topları ve tüfekleri düzenli kafilelerle Batı'ya aktar.",
@@ -738,6 +847,13 @@
             "Kars": 2,
             "Batum": 2
           }
+        }
+      ],
+      "criticalEvent": true,
+      "dialogueVariants": [
+        {
+          "requiredFlag": "kars_kurtuldu",
+          "extraText": "Lojistik Subayı heyecanla bildirir: \"Kars'ta ele geçen temiz mühimmat sandıkları ilk trenlerle Batı'ya sevk edilmek üzere hazır Paşam.\""
         }
       ]
     },
@@ -848,5 +964,11 @@
     }
   ],
   "closingTribute": "Şark Fatihi Kazım Karabekir Paşa ve tüm İstiklal Harbi şehitlerimize minnetle.",
-  "realHistorySummary": "Gerçek tarihte Kazım Karabekir Paşa 15. Kolordu'yu dağıtmayarak Erzurum Kongresi'ni korudu, binlerce yetime sahip çıktı, Sarıkamış ve Kars'ı kurtardı; Gümrü (1920) ve Kars (1921) antlaşmalarıyla doğu sınırını kesinleştirip Batı Cephesi'ne hayati silah ve tümen desteği gönderdi."
+  "realHistorySummary": "Gerçek tarihte Kazım Karabekir Paşa 15. Kolordu'yu dağıtmayarak Erzurum Kongresi'ni korudu, binlerce yetime sahip çıktı, Sarıkamış ve Kars'ı kurtardı; Gümrü (1920) ve Kars (1921) antlaşmalarıyla doğu sınırını kesinleştirip Batı Cephesi'ne hayati silah ve tümen desteği gönderdi.",
+  "initialRelationships": {
+    "Albay Rüştü Bey": 42,
+    "Dr. İbrahim Tali Bey": 38,
+    "Müdafaa-i Hukuk Heyeti": 32,
+    "Yetimhane Eğitimcileri": 45
+  }
 }

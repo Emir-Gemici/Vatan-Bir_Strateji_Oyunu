@@ -18,6 +18,7 @@ public class ScenarioDefinition {
     private Map<String, String> routeMusic = new HashMap<>();
     private List<StatDefinition> stats = new ArrayList<>();
     private Map<String, Integer> initialRegions = new LinkedHashMap<>();
+    private Map<String, Integer> initialRelationships = new LinkedHashMap<>();
     private String initialRoute = "TARIHSEL";
     private List<ScenarioEvent> events = new ArrayList<>();
     private List<ScenarioEnding> endings = new ArrayList<>();
@@ -73,6 +74,8 @@ public class ScenarioDefinition {
     public void setStats(List<StatDefinition> stats) { this.stats = stats == null ? new ArrayList<>() : stats; }
     public Map<String, Integer> getInitialRegions() { return initialRegions; }
     public void setInitialRegions(Map<String, Integer> initialRegions) { this.initialRegions = initialRegions == null ? new LinkedHashMap<>() : initialRegions; }
+    public Map<String, Integer> getInitialRelationships() { return initialRelationships; }
+    public void setInitialRelationships(Map<String, Integer> initialRelationships) { this.initialRelationships = initialRelationships == null ? new LinkedHashMap<>() : new LinkedHashMap<>(initialRelationships); }
     public String getInitialRoute() { return initialRoute; }
     public void setInitialRoute(String initialRoute) { this.initialRoute = initialRoute; }
     public List<ScenarioEvent> getEvents() { return events; }
