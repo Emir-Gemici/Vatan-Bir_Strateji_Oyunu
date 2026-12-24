@@ -266,7 +266,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         flowchartPane = new DecisionFlowchartView(
                 profileManager,
                 () -> {
-                    flowchartPane.setVisible(false);
+                    flowchartPane.setDemoMode(demoMode);
+        flowchartPane.setVisible(false);
                     mapView.setRenderingPaused(false);
                     if (tensionTimeline != null) tensionTimeline.play();
                     Runnable ret = pendingModalReturn;
@@ -285,7 +286,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         onError("Bu düğüm için kayıtlı bir yeniden oynama noktası bulunamadı.");
                         return;
                     }
-                    flowchartPane.setVisible(false);
+                    flowchartPane.setDemoMode(demoMode);
+        flowchartPane.setVisible(false);
                     mapView.setRenderingPaused(false);
                     if (profileManager.unlockAchievement(Achievement.CHECKPOINT_REPLAY)) {
                         showToast("Nişan Kazanıldı: " + Achievement.CHECKPOINT_REPLAY.getTitle());
@@ -293,6 +295,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     startChapter(chId, ckpt.get());
                 }
         );
+        flowchartPane.setDemoMode(demoMode);
         flowchartPane.setVisible(false);
 
         menuOverlay = buildMainMenuOverlay();
@@ -564,30 +567,95 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String autoClose = getParameters().getNamed().get("auto-close-ms");
         String perfProbePath = getParameters().getNamed().get("perf-probe");
         String perfProbeV6Path = getParameters().getNamed().get("perf-probe-v6");
+        String soakMinutesParam = getParameters().getNamed().get("soak-minutes");
+        String soakOutPath = getParameters().getNamed().get("soak-out");
+        String fpsLimitParam = getParameters().getNamed().get("fps-limit");
         String gpuProbeOut = getParameters().getNamed().get("gpu-probe-out");
+        int fpsLimitOverride = -1;
+        if (fpsLimitParam != null && !fpsLimitParam.isBlank()) {
+            try { fpsLimitOverride = Integer.parseInt(fpsLimitParam.trim()); } catch (NumberFormatException ignored) { }
+        }
+        VatanCliProbeRunner.ProbeHost probeHost = new VatanCliProbeRunner.ProbeHost() {
+            @Override public WarMap3DView mapView() { return mapView; }
+            @Override public void prepareProbeViewport(int w, int h, GraphicsSettings settings, String chapterId) {
+                stage.setWidth(w);
+                stage.setHeight(h);
+                mapView.setRightOverlayInset(0.0, 0.0);
+                mapView.setRenderingPaused(false);
+                mapView.configureGraphics(settings);
+                mapView.loadAtlasEra(chapterId);
+                mapView.setIdleOrbit(true);
+                menuOverlay.setVisible(false);
+                hudPane.setVisible(false);
+                atlasPane.setVisible(false);
+                mapView.resetPerfStats();
+            }
+            @Override public void cycleSoakScenario(int stepIndex) {
+                String[] chs = {"ch1", "ch2", "ch3", "ch4", "ch5"};
+                GraphicsQuality[] qs = {GraphicsQuality.MEDIUM, GraphicsQuality.HIGH, GraphicsQuality.ULTRA, GraphicsQuality.CINEMATIC};
+                String ch = chs[stepIndex % chs.length];
+                GraphicsQuality q = qs[stepIndex % qs.length];
+                if (stepIndex % 5 == 4) {
+                    UiI18n.setLanguage(UiI18n.isEnglish() ? "tr" : "en");
+                }
+                if (stepIndex % 4 == 2) {
+                    // Save/Load round-trip check inside soak
+                    try {
+                        SaveData tmp = new SaveData();
+                        tmp.setChapterId(ch);
+                        tmp.setCurrentQuestionIndex(1);
+                        saveManager.saveCheckpoint(ch, "SOAK_TEST", tmp);
+                        saveManager.loadCheckpoint(ch, "SOAK_TEST");
+                    } catch (Exception ignored) { }
+                }
+                if (stepIndex % 6 == 3) {
+                    stage.setFullScreen(true);
+                } else if (stage.isFullScreen()) {
+                    stage.setFullScreen(false);
+                }
+                if (stepIndex % 7 == 6) {
+                    mapView.setRenderingPaused(true);
+                    menuOverlay.setVisible(true);
+                    hudPane.setVisible(false);
+                } else {
+                    menuOverlay.setVisible(false);
+                    GraphicsSettings base = GraphicsSettings.fromProfile(q, RendererBackendType.LWJGL_OPENGL, GpuPreference.AUTO_DGPU, "");
+                    GraphicsSettings capped = new GraphicsSettings(base.rendererBackend(), base.quality(), base.gpuPreference(), base.manualGpuId(),
+                            base.renderScale(), base.shadowResolution(), base.textureQuality(), base.reflectionQuality(),
+                            base.terrainLod(), base.foliageDensity(), base.particleQuality(), base.antiAliasing(),
+                            60, true);
+                    mapView.setRenderingPaused(false);
+                    mapView.configureGraphics(capped);
+                    mapView.loadAtlasEra(ch);
+                    mapView.resetPerfStats();
+                }
+            }
+            @Override public void finishAndExit() {
+                stopActiveGame();
+                MuzikKutusu.shutdown();
+                OriginalAmbientAudio.shutdown();
+                mapView.dispose();
+                stage.close();
+                Platform.exit();
+            }
+        };
+        if (soakMinutesParam != null && !soakMinutesParam.isBlank()) {
+            int mins = 30;
+            try { mins = Integer.parseInt(soakMinutesParam.trim()); } catch (NumberFormatException ignored) { }
+            String out = (soakOutPath != null && !soakOutPath.isBlank()) ? soakOutPath : "target/v6_rc_soak30m.json";
+            VatanCliProbeRunner.startExtendedSoak(out, mins, fpsLimitOverride > 0 ? fpsLimitOverride : 60, probeHost);
+            return;
+        }
         if (perfProbeV6Path != null && !perfProbeV6Path.isBlank()) {
             boolean runSoak = rawArgs.contains("--soak-60s") || "true".equalsIgnoreCase(getParameters().getNamed().get("soak-60s"));
-            startPerfProbeV6(perfProbeV6Path, stage, runSoak);
+            VatanCliProbeRunner.startPerfProbeV6(perfProbeV6Path, stage, probeHost, runSoak, fpsLimitOverride);
             return;
         }
         if (getParameters().getRaw().contains("--show-intro")) {
             skipIntroFlag = false;
         }
         if (gpuProbeOut != null && !gpuProbeOut.isBlank()) {
-            Thread gpThread = new Thread(() -> {
-                try {
-                    Thread.sleep(1600);
-                    ActiveGpuContextReport rep = mapView.getActiveGpuContextReport();
-                    File out = new File(gpuProbeOut);
-                    if (out.getParentFile() != null) out.getParentFile().mkdirs();
-                    java.nio.file.Files.writeString(out.toPath(), rep.toJson(), StandardCharsets.UTF_8);
-                    System.err.println("GPU_PROBE_SAVED:" + out.getAbsolutePath());
-                } catch (Exception ex) {
-                    ex.printStackTrace(System.err);
-                }
-            }, "vatan-gpu-probe-out");
-            gpThread.setDaemon(true);
-            gpThread.start();
+            VatanCliProbeRunner.writeGpuProbeAsync(mapView, gpuProbeOut, 1600L);
         }
 
         if (perfProbePath != null && !perfProbePath.isBlank()) {
@@ -632,6 +700,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             });
         } else if (autoStart != null && !autoStart.isBlank()) {
             Platform.runLater(() -> startChapter(autoStart.trim().toLowerCase(Locale.ROOT), null));
+        } else {
+            // Ana menü opak key art ile kaplıyken ilk GL context raporundan sonra 3D çizimi duraklat
+            PauseTransition menuPause = new PauseTransition(Duration.millis(1400));
+            menuPause.setOnFinished(ev -> {
+                if (menuOverlay.isVisible() && !hudPane.isVisible() && !atlasPane.isVisible()) {
+                    mapView.setRenderingPaused(true);
+                }
+            });
+            menuPause.play();
         }
 
         if (screenshotPath != null && !screenshotPath.isBlank()) {
@@ -722,122 +799,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         } catch (Exception e) {
             e.printStackTrace(System.err);
         }
-    }
-
-    private void startPerfProbeV6(String outputPath, Stage stage, boolean runSoak60s) {
-        Thread probe = new Thread(() -> {
-            try {
-                com.sun.management.OperatingSystemMXBean osBean =
-                        (java.lang.management.ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean b) ? b : null;
-
-                // Warmup
-                Thread.sleep(1600);
-                List<String> entries = new ArrayList<>();
-
-                // Same resolution, same scene, same GPU comparison: LWJGL_OPENGL vs JAVAFX_COMPAT!
-                String[][] matrix = {
-                        {"LWJGL_OPENGL", "ch1", "HIGH", "2560", "1600"},
-                        {"LWJGL_OPENGL", "ch1", "ULTRA", "2560", "1600"},
-                        {"LWJGL_OPENGL", "ch1", "CINEMATIC", "2560", "1600"},
-                        {"LWJGL_OPENGL", "ch5", "HIGH", "2560", "1600"},
-                        {"LWJGL_OPENGL", "ch5", "ULTRA", "2560", "1600"},
-                        {"LWJGL_OPENGL", "ch1", "ULTRA", "1920", "1080"},
-                        {"JAVAFX_COMPAT", "ch1", "HIGH", "2560", "1600"},
-                        {"JAVAFX_COMPAT", "ch1", "ULTRA", "2560", "1600"},
-                        {"JAVAFX_COMPAT", "ch5", "HIGH", "2560", "1600"},
-                        {"JAVAFX_COMPAT", "ch5", "ULTRA", "2560", "1600"},
-                        {"JAVAFX_COMPAT", "ch1", "HIGH", "1920", "1080"}
-                };
-                for (String[] row : matrix) {
-                    RendererBackendType bt = RendererBackendType.fromString(row[0]);
-                    String ch = row[1];
-                    GraphicsQuality q = GraphicsQuality.fromString(row[2]);
-                    int rw = Integer.parseInt(row[3]);
-                    int rh = Integer.parseInt(row[4]);
-
-                    long cpuBefore = osBean == null ? 0 : osBean.getProcessCpuTime();
-                    Platform.runLater(() -> {
-                        stage.setWidth(rw);
-                        stage.setHeight(rh);
-                        mapView.configureGraphics(GraphicsSettings.fromProfile(q, bt, GpuPreference.AUTO_DGPU, ""));
-                        mapView.loadAtlasEra(ch);
-                        mapView.setIdleOrbit(true);
-                        menuOverlay.setVisible(false);
-                        hudPane.setVisible(false);
-                        atlasPane.setVisible(false);
-                        mapView.resetPerfStats();
-                    });
-                    Thread.sleep(2600);
-                    CompletableFuture<String> fut = new CompletableFuture<>();
-                    Platform.runLater(() -> {
-                        RenderStats rs = mapView.getActiveRenderStats();
-                        ActiveGpuContextReport gpu = mapView.getActiveGpuContextReport();
-                        Runtime rt = Runtime.getRuntime();
-                        double heapMb = (rt.totalMemory() - rt.freeMemory()) / (1024.0 * 1024.0);
-                        long cpuMs = osBean == null ? -1 : (osBean.getProcessCpuTime() - cpuBefore) / 1_000_000L;
-                        String safeRenderer = (gpu.actualRenderer() == null ? "" : gpu.actualRenderer())
-                                .replace("\\", "\\\\").replace("\"", "\\\"");
-                        String safeApi = (gpu.graphicsApi() == null ? "" : gpu.graphicsApi())
-                                .replace("\\", "\\\\").replace("\"", "\\\"");
-                        fut.complete(String.format(Locale.US,
-                                "    {\"backend\":\"%s\",\"actualRenderer\":\"%s\",\"api\":\"%s\",\"chapter\":\"%s\",\"quality\":\"%s\",\"res\":\"%dx%d\",\"stageW\":%.0f,\"stageH\":%.0f,\"frames\":%d,\"fps\":%.2f,\"low1Fps\":%.2f,\"avgMs\":%.2f,\"p95Ms\":%.2f,\"p99Ms\":%.2f,\"loadMs\":%.1f,\"tris\":%d,\"culledChunks\":%d,\"trees\":%d,\"heapMb\":%.2f,\"cpuMs\":%d,\"gpuUtilPct\":%d,\"vramUsedMb\":%d,\"vramTotalMb\":%d,\"powerW\":%.2f}",
-                                rs.backendName(), safeRenderer, safeApi, ch, q.name(), rw, rh,
-                                stage.getWidth(), stage.getHeight(),
-                                rs.frames(), rs.fps(), rs.onePercentLowFps(), rs.avgFrameMs(), rs.p95FrameMs(), rs.p99FrameMs(),
-                                rs.loadTimeMs(), rs.triangles(), rs.culledChunks(), rs.activeTrees(), heapMb, cpuMs,
-                                gpu.gpuUtilPct(), gpu.vramUsedMb(), gpu.vramTotalMb(), gpu.powerWatts()));
-                    });
-                    entries.add(fut.get());
-                }
-
-                String soakJson = "null";
-                if (runSoak60s) {
-                    Platform.runLater(() -> {
-                        stage.setWidth(2560);
-                        stage.setHeight(1600);
-                        mapView.configureGraphics(GraphicsSettings.fromProfile(GraphicsQuality.ULTRA, RendererBackendType.LWJGL_OPENGL, GpuPreference.AUTO_DGPU, ""));
-                        mapView.loadAtlasEra("ch1");
-                        mapView.resetPerfStats();
-                    });
-                    double heapStart = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024.0 * 1024.0);
-                    Thread.sleep(60000);
-                    double heapEnd = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024.0 * 1024.0);
-                    CompletableFuture<String> sf = new CompletableFuture<>();
-                    Platform.runLater(() -> {
-                        RenderStats rs = mapView.getActiveRenderStats();
-                        ActiveGpuContextReport gpu = mapView.getActiveGpuContextReport();
-                        sf.complete(String.format(Locale.US,
-                                "{\"durationSec\":60,\"fps\":%.2f,\"low1Fps\":%.2f,\"avgMs\":%.2f,\"p99Ms\":%.2f,\"heapStartMb\":%.2f,\"heapEndMb\":%.2f,\"activeGpuResources\":%d,\"gpuUtilPct\":%d,\"vramUsedMb\":%d,\"powerW\":%.2f}",
-                                rs.fps(), rs.onePercentLowFps(), rs.avgFrameMs(), rs.p99FrameMs(),
-                                heapStart, heapEnd, rs.activeGpuResources(),
-                                gpu.gpuUtilPct(), gpu.vramUsedMb(), gpu.powerWatts()));
-                    });
-                    soakJson = sf.get();
-                }
-
-                String json = "{\n  \"version\": \"" + GameVersion.VERSION + "\",\n"
-                        + "  \"javaVersion\": \"" + System.getProperty("java.version") + "\",\n"
-                        + "  \"os\": \"" + System.getProperty("os.name") + "\",\n"
-                        + "  \"results\": [\n" + String.join(",\n", entries) + "\n  ],\n"
-                        + "  \"soak60s\": " + soakJson + "\n}\n";
-                File out = new File(outputPath);
-                if (out.getParentFile() != null) out.getParentFile().mkdirs();
-                java.nio.file.Files.writeString(out.toPath(), json, StandardCharsets.UTF_8);
-                System.err.println("PERF_PROBE_V6_SAVED:" + out.getAbsolutePath());
-            } catch (Exception e) {
-                e.printStackTrace(System.err);
-            } finally {
-                Platform.runLater(() -> {
-                    stopActiveGame();
-                    MuzikKutusu.herseyiSustur();
-                    mapView.dispose();
-                    stage.close();
-                    Platform.exit();
-                });
-            }
-        }, "vatan-perf-probe-v6");
-        probe.setDaemon(true);
-        probe.start();
     }
 
     private void startPerfProbe(String outputPath, Stage stage) {
@@ -1058,7 +1019,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 "• Akış Şeması: Kayıtlı noktalardan yeniden oyna",
                 "• Mouse: Left orbit | Right pan | Wheel zoom\n" +
                 "• Keys: WASD/Arrows pan | R reset | F focus\n" +
-                "• Choice: 1–9 select | Enter continue\n" +
+                "• Choice: 1–9 select | Enter continue | PageUp/Down read\n" +
                 "• Shortcuts: F10 Settings | F3 Telemetry\n" +
                 "• Flowchart: Replay directly from checkpoints"));
         icDesc.getStyleClass().add("chapter-card-desc");
@@ -1437,7 +1398,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             mapView.resetCamera();
         });
 
-        audioBtn = new Button(MuzikKutusu.isSesEtkin() ? "Ses: Açık" : "Ses: Kapalı");
+        audioBtn = new Button(MuzikKutusu.isSesEtkin() ? UiI18n.t("Ses: Açık", "Audio: On") : UiI18n.t("Ses: Kapalı", "Audio: Off"));
         audioBtn.getStyleClass().add("toolbar-btn");
         audioBtn.setTooltip(new Tooltip(UiI18n.t("Ses Aç / Kapat", "Toggle Audio")));
         audioBtn.setOnAction(e -> {
@@ -1607,7 +1568,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         titleMetaBox.getChildren().addAll(titleLine, metaLine, subtitleStrip);
         Region hdrSpacer = new Region();
         HBox.setHgrow(hdrSpacer, Priority.ALWAYS);
-        replayVoiceBtn = new Button("Tekrar Dinle");
+        replayVoiceBtn = new Button(UiI18n.t("Tekrar Dinle", "Replay Voice"));
         replayVoiceBtn.getStyleClass().add("toolbar-btn");
         replayVoiceBtn.setVisible(false);
         replayVoiceBtn.setManaged(false);
@@ -1652,7 +1613,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
     private void syncAudioButtonText() {
         if (audioBtn != null) {
-            audioBtn.setText(MuzikKutusu.isSesEtkin() ? "Ses: Açık" : "Ses: Kapalı");
+            audioBtn.setText(MuzikKutusu.isSesEtkin() ? UiI18n.t("Ses: Açık", "Audio: On") : UiI18n.t("Ses: Kapalı", "Audio: Off"));
         }
     }
 
@@ -1789,7 +1750,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Platform.runLater(() -> {
             int cp = commandPoints.get();
             if (commandBtn != null) {
-                commandBtn.setText("Emir (" + cp + "/2)");
+                commandBtn.setText(UiI18n.t("Emir (" + cp + "/2)", "Order (" + cp + "/2)"));
                 commandBtn.setDisable(cp <= 0);
             }
             if (fortifyIntelBtn != null) {
@@ -1854,6 +1815,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void startChapter(String chapterId, SaveData save) {
+        if (demoMode && chapterId != null && !"ch1".equalsIgnoreCase(chapterId.trim())) {
+            showToast(UiI18n.t("Ücretsiz demoda yalnızca Chapter 1 oynanabilir.", "Only Chapter 1 is playable in the free demo."));
+            return;
+        }
         stopActiveGame();
         MuzikKutusu.herseyiSustur();
         activeChapterId = chapterId;
@@ -1885,6 +1850,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         menuOverlay.setVisible(false);
         atlasPane.setVisible(false);
         hudPane.setVisible(true);
+        mapView.setRightOverlayInset(234.0, 410.0);
+        mapView.setRenderingPaused(false);
         mapView.setIdleOrbit(false);
         applyReadingPreferences();
         if (MuzikKutusu.isCleanAudioOnly()) {
@@ -2090,7 +2057,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
                 activeVoiceAudio = (ev.getAudio() == null) ? "" : ev.getAudio();
                 updateReplayVoiceButton();
-                if (!activeVoiceAudio.isBlank()) evMusic.oynatTekSefer(activeVoiceAudio, 0.0f);
+                if (!activeVoiceAudio.isBlank()) evMusic.oynatTekSeferAsync(activeVoiceAudio, 0.0f);
 
                 DifficultyMode curDiff = DifficultyMode.fromString(profileManager.getDifficultyMode());
                 WorldDynamicsEngine.SpilloverReport spReport = WorldDynamicsEngine.evaluateCrossDomainSpillover(
@@ -2328,7 +2295,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     String endOutput = output;
                     if (i < 5) {
                         sarki.durdur();
-                        sarki.oynatOpsiyonel("yenilgi.mp3", -8.0f);
+                        sarki.oynatOpsiyonelAsync("yenilgi.mp3", -8.0f);
                     } else if (displayTurn == 23) {
                         endOutput = "TESLİMİYET — 23. turda erken sona ulaşıldı.\n\n" + output;
                     } else if (i < storyTotal) {
@@ -2393,7 +2360,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             return r;
         };
 
-        sarki.oynatOpsiyonel("music5.mp3", -14.0f);
+        sarki.oynatOpsiyonelAsync("music5.mp3", -14.0f);
         try {
             String lastOutput = "";
             for (int i = startIndex; i < events.size(); i++) {
@@ -2526,55 +2493,74 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private HudSnapshot buildCh3Snapshot(IndikatorlerCh3 ind, int turn, int total, String focus) {
+        boolean en = UiI18n.isEnglish();
         List<HudSnapshot.StatSnapshot> stats = List.of(
-                new HudSnapshot.StatSnapshot("ordu", "Ordu", ind.getOrduGucu(), 0, 30, false),
-                new HudSnapshot.StatSnapshot("ikmal", "İkmal", ind.getIkmalDurumu(), 0, 30, false),
-                new HudSnapshot.StatSnapshot("moral", "Moral", ind.getAskerMorali(), 0, 30, false),
-                new HudSnapshot.StatSnapshot("padisah", "Padişah", ind.getPadisahDestegi(), 0, 30, false),
-                new HudSnapshot.StatSnapshot("halk", "Halk", ind.getHalkDestegi(), 0, 30, false),
-                new HudSnapshot.StatSnapshot("subay", "Subay", ind.getSubayDestegi(), 0, 30, false),
-                new HudSnapshot.StatSnapshot("savas", "Savaş Riski", ind.getSavasTehlikesi(), 0, 5, true),
-                new HudSnapshot.StatSnapshot("balkan", "Balkan Gücü", ind.getBalkanGucu(), 0, 25, true),
-                new HudSnapshot.StatSnapshot("itilafIliski", "İtilaf İlişki", ind.getItilafIliskisi(), 0, 25, false),
-                new HudSnapshot.StatSnapshot("ittifakIliski", "İttifak İlişki", ind.getIttifakIliskisi(), 0, 25, false),
-                new HudSnapshot.StatSnapshot("itilafGuc", "İtilaf Gücü", ind.getItilafGucu(), 0, 30, false),
-                new HudSnapshot.StatSnapshot("ittifakGuc", "İttifak Gücü", ind.getIttifakGucu(), 0, 30, false)
+                new HudSnapshot.StatSnapshot("ordu", en ? "Army" : "Ordu", ind.getOrduGucu(), 0, 30, false),
+                new HudSnapshot.StatSnapshot("ikmal", en ? "Supply" : "İkmal", ind.getIkmalDurumu(), 0, 30, false),
+                new HudSnapshot.StatSnapshot("moral", en ? "Morale" : "Moral", ind.getAskerMorali(), 0, 30, false),
+                new HudSnapshot.StatSnapshot("padisah", en ? "Sultan" : "Padişah", ind.getPadisahDestegi(), 0, 30, false),
+                new HudSnapshot.StatSnapshot("halk", en ? "Public" : "Halk", ind.getHalkDestegi(), 0, 30, false),
+                new HudSnapshot.StatSnapshot("subay", en ? "Officers" : "Subay", ind.getSubayDestegi(), 0, 30, false),
+                new HudSnapshot.StatSnapshot("savas", en ? "War Risk" : "Savaş Riski", ind.getSavasTehlikesi(), 0, 5, true),
+                new HudSnapshot.StatSnapshot("balkan", en ? "Balkan Power" : "Balkan Gücü", ind.getBalkanGucu(), 0, 25, true),
+                new HudSnapshot.StatSnapshot("itilafIliski", en ? "Entente Rel." : "İtilaf İlişki", ind.getItilafIliskisi(), 0, 25, false),
+                new HudSnapshot.StatSnapshot("ittifakIliski", en ? "Central Rel." : "İttifak İlişki", ind.getIttifakIliskisi(), 0, 25, false),
+                new HudSnapshot.StatSnapshot("itilafGuc", en ? "Entente Power" : "İtilaf Gücü", ind.getItilafGucu(), 0, 30, false),
+                new HudSnapshot.StatSnapshot("ittifakGuc", en ? "Central Power" : "İttifak Gücü", ind.getIttifakGucu(), 0, 30, false)
         );
         Map<String, HudSnapshot.RegionSnapshot> regions = new LinkedHashMap<>();
         for (Map.Entry<String, Integer> e : ind.getBolgeler().entrySet()) {
             regions.put(e.getKey(), new HudSnapshot.RegionSnapshot(e.getKey(), e.getValue(), 25));
         }
-        return new HudSnapshot("ch3", "Chapter 3: Enver Paşa", "1912 – 1922 • Harbiye Nezareti",
+        return new HudSnapshot("ch3", en ? "Chapter 3: Enver Pasha" : "Chapter 3: Enver Paşa",
+                en ? "1912 – 1922 • Ministry of War" : "1912 – 1922 • Harbiye Nezareti",
                 formatCh3Route(ind), turn, total, EraTheme.ENVER_WAR, WarMapLayout.MapProfile.OTTOMAN_GRAND,
                 focus, Math.max(ind.getSavasTehlikesi() / 5.0, ind.getBalkanGucu() / 40.0), stats, regions);
     }
 
     private String formatCh3Route(IndikatorlerCh3 ind) {
+        boolean en = UiI18n.isEnglish();
         Set<String> path = activeRunNodesByChapter.get("ch3");
         if (path != null && path.stream().noneMatch(id -> id.startsWith("22:"))) {
             return switch (ind.getonBirinciSorudaSecilenSik()) {
-                case 1 -> "İTİLAF";
-                case 2 -> "İTTİFAK";
-                case 3 -> "TARAFSIZ";
-                default -> "ORTAK YOL";
+                case 1 -> en ? "ENTENTE" : "İTİLAF";
+                case 2 -> en ? "CENTRAL" : "İTTİFAK";
+                case 3 -> en ? "NEUTRAL" : "TARAFSIZ";
+                default -> en ? "SHARED PATH" : "ORTAK YOL";
             };
         }
         String r = ind.getOyunYolu();
-        String base = (r == null || r.isBlank() || "UNLEYEN".equalsIgnoreCase(r)) ? "TARİHSEL AKIŞ" : r;
+        String base = (r == null || r.isBlank() || "UNLEYEN".equalsIgnoreCase(r))
+                ? (en ? "HISTORICAL PATH" : "TARİHSEL AKIŞ") : formatRouteBadge(r);
         if (ind.isTuran() && !base.contains("TURAN")) base += " • TURAN";
-        if (ind.isMuhbirBasarisi()) base += " • MUHBİR";
+        if (ind.isMuhbirBasarisi()) base += en ? " • INFORMANT" : " • MUHBİR";
         return base;
     }
 
+    private static String formatRouteBadge(String raw) {
+        if (raw == null || raw.isBlank()) return UiI18n.t("TARİHSEL", "HISTORICAL");
+        boolean en = UiI18n.isEnglish();
+        return switch (raw.trim().toUpperCase(Locale.ROOT)) {
+            case "GUMRU_ZAFERI" -> en ? "Gümrü Victory" : "Gümrü Zaferi";
+            case "BATIYA_DESTEK" -> en ? "Western Front Support" : "Batıya Destek";
+            case "KAFKAS_ILERLEYISI" -> en ? "Caucasus Advance" : "Kafkas İlerleyişi";
+            case "HAKKARI" -> "Hakkâri";
+            case "SADAKAT" -> en ? "Loyalty" : "Sadakat";
+            case "ISYAN", "İSYAN" -> en ? "Rebellion" : "İsyan";
+            default -> raw.replace('_', ' ');
+        };
+    }
+
     private HudSnapshot buildCh5Snapshot(IndikatorlerCh5 ind, int turn, int total, String focus) {
+        boolean en = UiI18n.isEnglish();
         List<HudSnapshot.StatSnapshot> stats = List.of(
-                new HudSnapshot.StatSnapshot("tsk", "TSK Gücü", ind.getTskGucu(), 0, 20, false),
-                new HudSnapshot.StatSnapshot("moral", "Moral", ind.getAskerMorali(), 0, 20, false),
-                new HudSnapshot.StatSnapshot("pkk", "PKK Gücü", ind.getPkkGucu(), 0, 20, true),
-                new HudSnapshot.StatSnapshot("halk", "Halk", ind.getHalkDestegi(), 0, 20, false),
+                new HudSnapshot.StatSnapshot("tsk", en ? "TSK Strength" : "TSK Gücü", ind.getTskGucu(), 0, 20, false),
+                new HudSnapshot.StatSnapshot("moral", en ? "Morale" : "Moral", ind.getAskerMorali(), 0, 20, false),
+                new HudSnapshot.StatSnapshot("pkk", en ? "PKK Strength" : "PKK Gücü", ind.getPkkGucu(), 0, 20, true),
+                new HudSnapshot.StatSnapshot("halk", en ? "Public" : "Halk", ind.getHalkDestegi(), 0, 20, false),
                 new HudSnapshot.StatSnapshot("ankara", "Ankara", ind.getAnkaraDestegi(), 0, 25, false),
-                new HudSnapshot.StatSnapshot("kurmay", "Kurmay", ind.getKurmayDestegi(), 0, 25, false),
-                new HudSnapshot.StatSnapshot("hakimiyet", "Hakimiyet", ind.getBolgeHakimiyeti(), 0, 50, false)
+                new HudSnapshot.StatSnapshot("kurmay", en ? "Staff" : "Kurmay", ind.getKurmayDestegi(), 0, 25, false),
+                new HudSnapshot.StatSnapshot("hakimiyet", en ? "Control" : "Hakimiyet", ind.getBolgeHakimiyeti(), 0, 50, false)
         );
         int h = ind.getBolgeHakimiyeti();
         int p = ind.getPkkGucu();
@@ -2588,8 +2574,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         regions.put("KuzeyIrak", new HudSnapshot.RegionSnapshot("KuzeyIrak", clamp25(6 + h / 4 - p / 2), 25));
         regions.put("Yuksekova", new HudSnapshot.RegionSnapshot("Yuksekova", clamp25(10 + h / 3 - p / 4), 25));
         regions.put("Cukurca", new HudSnapshot.RegionSnapshot("Cukurca", clamp25(7 + h / 3 - p / 3), 25));
-        return new HudSnapshot("ch5", "Chapter 5: Osman Pamukoğlu", "1993 – 1995 • Hakkari Tugayı",
-                "HAKKARI", turn, total, EraTheme.HAKKARI_NIGHT, WarMapLayout.MapProfile.HAKKARI_MOUNTAINS,
+        return new HudSnapshot("ch5", en ? "Chapter 5: Osman Pamukoğlu" : "Chapter 5: Osman Pamukoğlu",
+                en ? "1993 – 1995 • Hakkâri Brigade" : "1993 – 1995 • Hakkari Tugayı",
+                "Hakkâri", turn, total, EraTheme.HAKKARI_NIGHT, WarMapLayout.MapProfile.HAKKARI_MOUNTAINS,
                 focus, p / 20.0, stats, regions);
     }
 
@@ -2610,8 +2597,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             activeTurnStartMs = now;
         }
         hudTitle.setText(snapshot.chapterTitle());
-        hudSubtitle.setText(snapshot.eraLabel() + "  •  Tur " + snapshot.turn() + "/" + snapshot.totalTurns());
-        eraBadge.setText(snapshot.route() == null ? "TARİHSEL" : snapshot.route());
+        hudSubtitle.setText(snapshot.eraLabel() + "  •  " + UiI18n.t("Tur ", "Turn ") + snapshot.turn() + "/" + snapshot.totalTurns());
+        eraBadge.setText(snapshot.route() == null ? UiI18n.t("TARİHSEL", "HISTORICAL") : formatRouteBadge(snapshot.route()));
         tickerLabel.setText(HistoricalTicker.buildLine(snapshot, lastOutcomeTitle));
 
         if (heraldryCanvas != null) heraldryCanvas.draw(snapshot.chapterId(), snapshot.theme());
@@ -2658,7 +2645,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
 
         frontStripBox.getChildren().clear();
-        Label fh = new Label("BÖLGE HAKİMİYETİ (0–25)");
+        Label fh = new Label(UiI18n.t("BÖLGE HAKİMİYETİ (0–25)", "REGIONAL CONTROL (0–25)"));
         fh.setStyle("-fx-text-fill: #d4a843; -fx-font-size: 9.8px; -fx-font-weight: bold;");
         frontStripBox.getChildren().add(fh);
         for (HudSnapshot.RegionSnapshot r : snapshot.regions().values()) {
@@ -2683,7 +2670,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         Separator legSep = new Separator();
         legSep.setStyle("-fx-padding: 3 0 2 0;");
-        Label legHdr = new Label("HARİTA LEJANTI");
+        Label legHdr = new Label(UiI18n.t("HARİTA LEJANTI", "MAP LEGEND"));
         legHdr.setStyle("-fx-text-fill: #d4a843; -fx-font-size: 9px; -fx-font-weight: bold;");
         Label legBody = new Label(legendTextForChapter(snapshot.chapterId()));
         legBody.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 9px;");
@@ -2723,7 +2710,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 if (!enEv.speaker().isBlank()) resolvedSpeaker = enEv.speaker();
                 if (!enEv.historicalDate().isBlank()) activeHistoricalDate = enEv.historicalDate();
                 if (!enEv.text().isBlank()) {
-                    resolvedText = enEv.text() + "\n\n[" + UiI18n.t("", "Original Turkish v3.0 choice text below preserves exact mechanics") + "]";
+                    resolvedText = enEv.text();
                 }
             }
         }
@@ -3153,7 +3140,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private void showSettingsModal() {
         boolean en = UiI18n.isEnglish();
         VBox root = new VBox(10);
-        Label h = new Label(UiI18n.t("Ayarlar — VATAN v6.0.0 Definitive Edition", "Settings — VATAN v6.0.0 Definitive Edition"));
+        Label h = new Label(UiI18n.t("Ayarlar — ", "Settings — ") + GameVersion.bannerTitle());
         h.getStyleClass().add("event-title");
         if (MuzikKutusu.isCommercialCleanBuild()) {
             Label cleanBadge = new Label("✓ " + UiI18n.commercialCleanBadge());
@@ -3196,9 +3183,29 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         ComboBox<DisplayPreset.WindowMode> winModeBox = new ComboBox<>();
         winModeBox.getItems().addAll(DisplayPreset.WindowMode.values());
         winModeBox.setValue(DisplayPreset.WindowMode.fromString(profileManager.getWindowMode()));
+        winModeBox.setCellFactory(lv -> new ListCell<>() {
+            @Override protected void updateItem(DisplayPreset.WindowMode item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) setText("");
+                else setText(switch (item) {
+                    case WINDOWED -> UiI18n.t("Pencereli", "Windowed");
+                    case BORDERLESS -> UiI18n.t("Çerçevesiz Tam Ekran", "Borderless");
+                    case FULLSCREEN -> UiI18n.t("Tam Ekran", "Fullscreen");
+                });
+            }
+        });
+        winModeBox.setButtonCell(winModeBox.getCellFactory().call(null));
         ComboBox<String> scaleBox = new ComboBox<>();
         scaleBox.getItems().addAll(DisplayPreset.UI_SCALE_MODES);
         scaleBox.setValue(profileManager.getUiScaleMode());
+        scaleBox.setCellFactory(lv -> new ListCell<>() {
+            @Override protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) setText("");
+                else setText("AUTO".equalsIgnoreCase(item) ? UiI18n.t("Otomatik", "Auto") : item);
+            }
+        });
+        scaleBox.setButtonCell(scaleBox.getCellFactory().call(null));
 
         Button applyDispBtn = new Button(UiI18n.t("Ekran Ayarlarını Uygula", "Apply Display"));
         applyDispBtn.getStyleClass().add("action-btn");
@@ -3314,7 +3321,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         qBox.setCellFactory(lv -> new ListCell<>() {
             @Override protected void updateItem(GraphicsQuality item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty || item == null ? "" : item.getLabel(en) + " (" + item.getTargetFps() + " FPS • " + item.getShadowResolution() + "px • " + item.getFoliageTrees() + " ağaç)");
+                setText(empty || item == null ? "" : item.getLabel(en) + " (" + item.getTargetFps() + " FPS • " + item.getShadowResolution() + "px • " + item.getFoliageTrees() + UiI18n.t(" ağaç)", " trees)"));
             }
         });
         qBox.setButtonCell(qBox.getCellFactory().call(null));
@@ -4003,8 +4010,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     }
                     if (opt.regionDelta() != 0 && !activeFocusRegionName.isBlank()) {
                         ScenarioState st = activeScenarioStateRef.get();
-                        if (st != null && st.getRegions().containsKey(activeFocusRegionName)) {
-                            st.bolgeDegistir(activeFocusRegionName, opt.regionDelta(), true);
+                        synchronized (stateLock) {
+                            if (st != null && st.getRegions().containsKey(activeFocusRegionName)) {
+                                st.bolgeDegistir(activeFocusRegionName, opt.regionDelta(), true);
+                            }
                         }
                     }
                     showToast(opt.resultText());
@@ -4504,17 +4513,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Button apply = new Button("Uygula");
         apply.getStyleClass().add("continue-btn");
         apply.setOnAction(e -> {
-            for (StatDefinition s : def.getStats()) {
-                Spinner<Integer> sp = spinners.get(s.getId());
-                commitSpinner(sp);
-                state.setStat(s, sp.getValue());
-            }
-            for (Map.Entry<String, Spinner<Integer>> re : regSpinners.entrySet()) {
-                commitSpinner(re.getValue());
-                state.getRegions().put(re.getKey(), re.getValue().getValue());
-            }
-            if (routeField.getText() != null && !routeField.getText().isBlank()) {
-                state.setRoute(HileKonsolu.normalizeRoute(routeField.getText()));
+            synchronized (stateLock) {
+                for (StatDefinition s : def.getStats()) {
+                    Spinner<Integer> sp = spinners.get(s.getId());
+                    commitSpinner(sp);
+                    state.setStat(s, sp.getValue());
+                }
+                for (Map.Entry<String, Spinner<Integer>> re : regSpinners.entrySet()) {
+                    commitSpinner(re.getValue());
+                    state.getRegions().put(re.getKey(), re.getValue().getValue());
+                }
+                if (routeField.getText() != null && !routeField.getText().isBlank()) {
+                    state.setRoute(HileKonsolu.normalizeRoute(routeField.getText()));
+                }
             }
             if (activeFxUI != null) {
                 activeFxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, currentTurn, def.getEvents().size(),
@@ -4981,7 +4992,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         hudPane.setVisible(false);
         atlasPane.setVisible(false);
         if (flowchartPane != null) flowchartPane.setVisible(false);
-        mapView.setRenderingPaused(false);
+        mapView.setRightOverlayInset(0.0, 0.0);
+        mapView.setRenderingPaused(true);
         menuOverlay.setVisible(true);
         mapView.setIdleOrbit(true);
         mapView.resetCamera();
@@ -5010,6 +5022,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cinematicModeOpen = true;
         directorReactionShowing = false;
         cinematicOpensThisRun.incrementAndGet();
+        mapView.setRenderingPaused(true);
         String chId = lastSnapshot.chapterId();
         activeDirectorScene = SceneDirectorEngine.directEvent(
                 chId, activeEventId, lastEventTitle, lastEventSpeaker, lastEventText,
@@ -5390,17 +5403,31 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (hudPane != null) {
             hudPane.setOpacity(1.0);
         }
+        if (hudPane != null && hudPane.isVisible()) {
+            mapView.setRenderingPaused(false);
+        }
     }
 
     private String legendTextForChapter(String chapterId) {
         String ch = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
-        String scale = "● 17+ İyi   ● 9–16 Denge   ● 0–8 Risk";
+        boolean en = UiI18n.isEnglish();
+        String scale = en ? "● 17+ Strong   ● 9–16 Balanced   ● 0–8 Risk" : "● 17+ İyi   ● 9–16 Denge   ● 0–8 Risk";
         return switch (ch) {
-            case "ch2" -> "Kubbeli Saray: Yıldız / İstanbul\nGeç Osmanlı Konağı: Vilayet Merkezi\nBurçlu Kule: Serhat & Garnizon\nAltın Işık: Aktif Olay Odağı\n" + scale;
-            case "ch3" -> "Kubbeli Saray: Payitaht (İstanbul)\nAlçak Tabya: Cephe Mevzisi\nHareketli Alay: Sefer Hattı\nAltın Işık: Aktif Olay Odağı\n" + scale;
-            case "ch4" -> "Bazalt Kale: Erzurum / Kars\nKolordu Karargâhı: Doğu Cephesi\nKarlı Tabya: Serhat Hattı\nAltın Işık: Aktif Olay Odağı\n" + scale;
-            case "ch5" -> "Tugay Karargâhı: Hakkari (1.720 m)\nBeton Dağ Karakolu & Helipad: Üs Bölgesi\nRadar & Zirve: Kritik Hat\nAltın Işık: Aktif Olay Odağı\n" + scale;
-            default -> "Kubbeli Saray: Payitaht (İstanbul)\nTaş Konak/Üs: Sancak / Karargâh\nBurçlu Kule: Cephe Kalesi\nAltın Işık: Aktif Olay Odağı\n" + scale;
+            case "ch2" -> (en
+                    ? "Domed Palace: Yıldız / Istanbul\nLate Ottoman Mansion: Provincial Hub\nTower: Frontier Garrison\nGolden Glow: Active Event\n"
+                    : "Kubbeli Saray: Yıldız / İstanbul\nGeç Osmanlı Konağı: Vilayet Merkezi\nBurçlu Kule: Serhat & Garnizon\nAltın Işık: Aktif Olay Odağı\n") + scale;
+            case "ch3" -> (en
+                    ? "Domed Palace: Imperial Capital\nEarthwork Bastion: Front Line\nMoving Column: Campaign Route\nGolden Glow: Active Event\n"
+                    : "Kubbeli Saray: Payitaht (İstanbul)\nAlçak Tabya: Cephe Mevzisi\nHareketli Alay: Sefer Hattı\nAltın Işık: Aktif Olay Odağı\n") + scale;
+            case "ch4" -> (en
+                    ? "Basalt Fortress: Erzurum / Kars\nCorps HQ: Eastern Front\nSnow Bastion: Border Line\nGolden Glow: Active Event\n"
+                    : "Bazalt Kale: Erzurum / Kars\nKolordu Karargâhı: Doğu Cephesi\nKarlı Tabya: Serhat Hattı\nAltın Işık: Aktif Olay Odağı\n") + scale;
+            case "ch5" -> (en
+                    ? "Brigade HQ: Hakkâri (1,720 m)\nConcrete Outpost & Helipad: Base\nRadar & Peak: Critical Line\nGolden Glow: Active Event\n"
+                    : "Tugay Karargâhı: Hakkari (1.720 m)\nBeton Dağ Karakolu & Helipad: Üs Bölgesi\nRadar & Zirve: Kritik Hat\nAltın Işık: Aktif Olay Odağı\n") + scale;
+            default -> (en
+                    ? "Domed Palace: Imperial Capital\nStone Mansion: Sanjak / HQ\nTower: Frontier Fortress\nGolden Glow: Active Event\n"
+                    : "Kubbeli Saray: Payitaht (İstanbul)\nTaş Konak/Üs: Sancak / Karargâh\nBurçlu Kule: Cephe Kalesi\nAltın Işık: Aktif Olay Odağı\n") + scale;
         };
     }
 
@@ -5467,7 +5494,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             desired = def.getRouteMusic().get(state.getRoute());
         }
         if (desired == null || desired.isBlank() || Objects.equals(desired, current)) return current;
-        music.oynatOpsiyonel(desired, -22.0f);
+        music.oynatOpsiyonelAsync(desired, -22.0f);
         return desired;
     }
 
@@ -5484,7 +5511,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         };
         if (desired == null || Objects.equals(desired, activeTrack)) return activeTrack;
         sarki.durdur();
-        sarki.oynatOpsiyonel(desired, -26.0f);
+        sarki.oynatOpsiyonelAsync(desired, -26.0f);
         ind.setEskiOyunYolu(yeniYol);
         return desired;
     }

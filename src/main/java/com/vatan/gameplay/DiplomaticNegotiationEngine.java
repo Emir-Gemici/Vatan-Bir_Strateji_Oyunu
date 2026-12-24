@@ -189,8 +189,8 @@ public final class DiplomaticNegotiationEngine {
             } else {
                 repeatCount = 0;
                 if (round != null && round.preferredHint().toUpperCase(Locale.ROOT).equals(stance.name())) {
-                    baseLev += 12;
-                    baseTen -= 6;
+                    baseLev += 7;
+                    baseTen -= 3;
                     lastFeedback = "İsabetli hamle! " + def.counterpartName() + " bu argümana karşı hazırlıksız yakalandı.";
                 } else {
                     lastFeedback = switch (stance) {

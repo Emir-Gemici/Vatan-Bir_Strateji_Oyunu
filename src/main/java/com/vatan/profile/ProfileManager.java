@@ -51,7 +51,13 @@ public class ProfileManager {
                     return cached;
                 }
             } catch (Exception e) {
-                System.err.println("Profil okunamadı, yeni profil başlatılıyor: " + e.getMessage());
+                try {
+                    Path backup = profilePath.resolveSibling("profile.corrupt-" + System.currentTimeMillis() + ".json");
+                    Files.copy(profilePath, backup, StandardCopyOption.REPLACE_EXISTING);
+                    System.err.println("Profil okunamadı (yedeklendi: " + backup.getFileName() + "): " + e.getMessage());
+                } catch (IOException ignored) {
+                    System.err.println("Profil okunamadı, yeni profil başlatılıyor: " + e.getMessage());
+                }
             }
         }
         cached = new PlayerProfile();
@@ -329,7 +335,7 @@ public class ProfileManager {
         return new com.vatan.ui.model.GraphicsSettings(
                 backend, q, gp, p.getManualGpuId(),
                 p.getRenderScale() > 0 ? p.getRenderScale() : base.renderScale(),
-                p.getShadowResolution() > 0 || q == GraphicsQuality.POTATO ? (p.getShadowResolution() > 0 ? p.getShadowResolution() : base.shadowResolution()) : base.shadowResolution(),
+                p.getShadowResolution() >= 0 ? p.getShadowResolution() : base.shadowResolution(),
                 p.getTextureQuality().isBlank() ? base.textureQuality() : p.getTextureQuality(),
                 p.getReflectionQuality().isBlank() ? base.reflectionQuality() : p.getReflectionQuality(),
                 p.getTerrainLod().isBlank() ? base.terrainLod() : p.getTerrainLod(),

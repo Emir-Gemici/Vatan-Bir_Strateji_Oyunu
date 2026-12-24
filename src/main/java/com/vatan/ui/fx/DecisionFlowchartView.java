@@ -1,5 +1,7 @@
 package com.vatan.ui.fx;
 
+import com.vatan.ui.UiI18n;
+
 import com.vatan.gameplay.FlowchartModel;
 import com.vatan.profile.ProfileManager;
 import javafx.geometry.Insets;
@@ -49,6 +51,19 @@ public class DecisionFlowchartView extends BorderPane {
     private String inspectedNodeId;
     private String activeChapterId = "ch1";
     private Map<String, Set<String>> runNodesByChapter = Map.of();
+    private boolean demoMode = false;
+    private final List<Button> chapterTabs = new ArrayList<>();
+
+    public void setDemoMode(boolean demo) {
+        this.demoMode = demo;
+        for (Button b : chapterTabs) {
+            boolean locked = demo && !"Ch1".equals(b.getText());
+            b.setDisable(locked);
+            if (locked) {
+                b.setTooltip(new Tooltip(UiI18n.t("Tam sürümde açılır (Demo: yalnızca Chapter 1)", "Available in full version (Demo: Chapter 1 only)")));
+            }
+        }
+    }
 
     public DecisionFlowchartView(ProfileManager profileManager, Runnable onClose) {
         this(profileManager, onClose, (ch, node) -> false, null);
@@ -78,9 +93,11 @@ public class DecisionFlowchartView extends BorderPane {
             Button b = new Button(c[1]);
             b.getStyleClass().add("toolbar-btn");
             b.setOnAction(e -> {
+                if (demoMode && !"ch1".equals(c[0])) return;
                 UiSoundEffects.playSealClick();
                 loadChapter(c[0], runNodesByChapter);
             });
+            chapterTabs.add(b);
             top.getChildren().add(b);
         }
 

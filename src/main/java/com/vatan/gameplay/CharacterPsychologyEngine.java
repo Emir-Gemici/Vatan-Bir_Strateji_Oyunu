@@ -150,7 +150,7 @@ public final class CharacterPsychologyEngine {
                 "Merkezî hazine, mühürlü yazışma ve azil önerisi", 28, 78,
                 Map.of("Sultan Süleyman", "Mutlak bürokratik bağlılık; Sultan'ın kuşkularını dikkatle tartar.",
                         "Lala Cafer Paşa", "Amasya'nın ölçülü tutumunu yakından izleyen soğuk rakip."),
-                Set.of("ch1_03_rustem_pasa", "ch1_06_sahte_muhur", "ch1_11_eregli_istisare"),
+                Set.of("ch1_03_rustem_pasa", "ch1_06_sahte_muhur"),
                 Set.of("hafiye_agi", "sahte_mektup_bozuldu")
         ));
 

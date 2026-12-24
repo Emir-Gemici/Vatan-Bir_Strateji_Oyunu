@@ -12,7 +12,7 @@ public enum GraphicsQuality {
     LOW("Düşük", "Low", 3, 512, 250, 120, 30, 0.85, 0, false, false),
     MEDIUM("Orta", "Medium", 2, 1024, 600, 300, 60, 1.00, 2, true, false),
     HIGH("Yüksek", "High", 1, 2048, 1200, 600, 60, 1.00, 2, true, false),
-    ULTRA("Ultra", "Ultra", 1, 2048, 2400, 1200, 120, 1.00, 4, true, false),
+    ULTRA("Ultra", "Ultra", 1, 2048, 2400, 1200, 144, 1.00, 4, true, false),
     CINEMATIC("Sinematik", "Cinematic", 1, 4096, 3200, 2000, 60, 1.00, 4, true, true);
 
     private final String labelTr;

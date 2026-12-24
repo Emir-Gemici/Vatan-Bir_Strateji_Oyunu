@@ -78,11 +78,26 @@ public class HeraldryCanvas extends Canvas {
     }
 
     private void drawCrossedSabers(GraphicsContext g, double cx, double cy, double r, Color crimson, Color gold) {
+        // Kavisli Osmanlı kılıçları (pala/yatağan silüeti) + balçak ve kabza
         g.setStroke(gold);
-        g.setLineWidth(2.6);
-        g.strokeLine(cx - r * 0.75, cy + r * 0.65, cx + r * 0.75, cy - r * 0.65);
-        g.strokeLine(cx + r * 0.75, cy + r * 0.65, cx - r * 0.75, cy - r * 0.65);
-        drawStar(g, cx, cy - r * 0.12, r * 0.32, 5, crimson);
+        g.setLineWidth(2.4);
+        g.setLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+        // Sol-aşağıdan sağ-yukarıya kavisli kılıç
+        g.beginPath();
+        g.moveTo(cx - r * 0.68, cy + r * 0.56);
+        g.quadraticCurveTo(cx - r * 0.08, cy + r * 0.14, cx + r * 0.72, cy - r * 0.54);
+        g.stroke();
+        // Sağ-aşağıdan sol-yukarıya kavisli kılıç
+        g.beginPath();
+        g.moveTo(cx + r * 0.68, cy + r * 0.56);
+        g.quadraticCurveTo(cx + r * 0.08, cy + r * 0.14, cx - r * 0.72, cy - r * 0.54);
+        g.stroke();
+        // Balçaklar (cross-guards)
+        g.setLineWidth(2.0);
+        g.strokeLine(cx - r * 0.62, cy + r * 0.30, cx - r * 0.36, cy + r * 0.62);
+        g.strokeLine(cx + r * 0.62, cy + r * 0.30, cx + r * 0.36, cy + r * 0.62);
+        // Üstte hilal-benzeri küçük yıldız
+        drawStar(g, cx, cy - r * 0.44, r * 0.24, 5, crimson);
     }
 
     private void drawShieldAndStar(GraphicsContext g, double cx, double cy, double r, Color ice) {

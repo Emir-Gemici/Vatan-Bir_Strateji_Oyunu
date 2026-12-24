@@ -56,8 +56,8 @@
       "historicalNote": "British forces occupied Egypt in 1882 to secure the Suez Canal, weakening Ottoman sovereignty in North Africa.",
       "text": "Your Majesty, British warships have shelled Alexandria and seized the Suez corridor. Shall we risk confrontation or hold the diplomatic line?",
       "choices": [
-        { "text": "Issue a formal protest asserting Ottoman sovereignty without launching a doomed war.", "resultTitle": "DIPLOMATIC PROTEST", "resultText": "Legal claims remained preserved on paper while the empire spared its exhausted army." },
-        { "text": "Leverage German and French jealousy to demand a firm withdrawal timetable.", "resultTitle": "RIVALRY OF EMPIRES", "resultText": "Europe fractured briefly over Suez, giving Yıldız modest breathing room." }
+        { "text": "Issue a formal protest asserting Ottoman sovereignty without launching a doomed war.", "resultTitle": "DIPLOMATIC SHIFT", "resultText": "The empire avoided a ruinous naval war while Yıldız's diplomatic compass slowly shifted from London toward Berlin." },
+        { "text": "Quietly support intelligence networks and local resistance cells inside Egypt.", "resultTitle": "SHADOW STRUGGLE", "resultText": "The Caliph's name echoed in secret councils along the Nile, keeping British authorities on constant alert." }
       ]
     },
     "ch2_05_maarif_telgraf": {

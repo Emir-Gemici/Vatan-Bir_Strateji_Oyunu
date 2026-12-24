@@ -61,7 +61,35 @@ public class MuzikKutusu {
         sesEtkin = etkin;
         if (!etkin) {
             herseyiSustur();
+            OriginalAmbientAudio.pauseForMute(true);
+        } else {
+            OriginalAmbientAudio.pauseForMute(false);
         }
+    }
+
+    public static boolean isVoicePlaying() {
+        synchronized (acikKlipler) {
+            for (Clip c : acikKlipler) {
+                ClipEntry meta = clipMeta.get(c);
+                if (c != null && meta != null && meta.channel == AudioChannel.VOICE && c.isRunning()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void safeCloseAsync(Clip c) {
+        if (c == null) return;
+        if (!CLOSE_EXECUTOR.isShutdown()) {
+            try {
+                CLOSE_EXECUTOR.submit(() -> {
+                    try { c.close(); } catch (Exception ignored) { }
+                });
+                return;
+            } catch (java.util.concurrent.RejectedExecutionException ignored) { }
+        }
+        try { c.close(); } catch (Exception ignored) { }
     }
 
     public static boolean isSesEtkin() {
@@ -90,9 +118,7 @@ public class MuzikKutusu {
                     fadingKlipler.remove(c);
                     clipMeta.remove(c);
                     try { c.stop(); } catch (Exception ignored) { }
-                    CLOSE_EXECUTOR.submit(() -> {
-                        try { c.close(); } catch (Exception ignored) { }
-                    });
+                    safeCloseAsync(c);
                 }
             }
         }
@@ -142,7 +168,8 @@ public class MuzikKutusu {
                 try {
                     if (c.isOpen() && c.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
                         FloatControl gc = (FloatControl) c.getControl(FloatControl.Type.MASTER_GAIN);
-                        double chVol = targetChannel == AudioChannel.VOICE ? voiceVolume : musicVolume;
+                        double chVol = targetChannel == AudioChannel.VOICE ? voiceVolume
+                                : (musicVolume * (isVoicePlaying() ? 0.38 : 1.0));
                         float db = volumeToDecibel(meta.baseDb, chVol);
                         gc.setValue(Math.max(gc.getMinimum(), Math.min(gc.getMaximum(), db)));
                     }
@@ -302,7 +329,8 @@ public class MuzikKutusu {
                     AudioChannel channel = loop ? AudioChannel.MUSIC : AudioChannel.VOICE;
                     if (newClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
                         FloatControl gainControl = (FloatControl) newClip.getControl(FloatControl.Type.MASTER_GAIN);
-                        double chVol = channel == AudioChannel.VOICE ? voiceVolume : musicVolume;
+                        double chVol = channel == AudioChannel.VOICE ? voiceVolume
+                                : (musicVolume * (isVoicePlaying() ? 0.38 : 1.0));
                         float targetDb = volumeToDecibel(desibel, chVol);
                         float clamped = Math.max(gainControl.getMinimum(), Math.min(gainControl.getMaximum(), targetDb));
                         gainControl.setValue(clamped);
@@ -318,9 +346,8 @@ public class MuzikKutusu {
                                         clip = null;
                                     }
                                 }
-                                CLOSE_EXECUTOR.submit(() -> {
-                                    try { newClip.close(); } catch (Exception ignored) { }
-                                });
+                                applyVolumeToActiveClips(AudioChannel.MUSIC);
+                                safeCloseAsync(newClip);
                             }
                         });
                     }
@@ -336,6 +363,9 @@ public class MuzikKutusu {
                             newClip.loop(Clip.LOOP_CONTINUOUSLY);
                         }
                         registered = true;
+                    }
+                    if (channel == AudioChannel.VOICE) {
+                        applyVolumeToActiveClips(AudioChannel.MUSIC);
                     }
                 } finally {
                     if (!registered) {
@@ -383,31 +413,49 @@ public class MuzikKutusu {
     }
 
     private static void fadeOutAndCloseAsync(Clip c, long expectedGen) {
-        CLOSE_EXECUTOR.submit(() -> {
+        if (CLOSE_EXECUTOR.isShutdown()) {
             try {
-                if (sesEtkin && expectedGen == GLOBAL_GEN.get() && c.isOpen() && c.isRunning()
-                        && c.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                    FloatControl gc = (FloatControl) c.getControl(FloatControl.Type.MASTER_GAIN);
-                    float startDb = gc.getValue();
-                    float endDb = Math.max(gc.getMinimum(), -48.0f);
-                    for (int step = 1; step <= 6; step++) {
-                        if (!sesEtkin || expectedGen != GLOBAL_GEN.get()) break;
-                        float t = step / 6.0f;
-                        gc.setValue(startDb + (endDb - startDb) * t);
-                        Thread.sleep(40);
-                    }
-                }
-            } catch (Exception ignored) {
-            } finally {
-                synchronized (acikKlipler) {
-                    fadingKlipler.remove(c);
-                }
+                if (c.isRunning()) c.stop();
+                if (c.isOpen()) c.close();
+            } catch (Exception ignored) { }
+            return;
+        }
+        try {
+            CLOSE_EXECUTOR.submit(() -> {
                 try {
-                    if (c.isRunning()) c.stop();
-                    if (c.isOpen()) c.close();
-                } catch (Exception ignored) { }
+                    if (sesEtkin && expectedGen == GLOBAL_GEN.get() && c.isOpen() && c.isRunning()
+                            && c.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+                        FloatControl gc = (FloatControl) c.getControl(FloatControl.Type.MASTER_GAIN);
+                        float startDb = gc.getValue();
+                        float endDb = Math.max(gc.getMinimum(), -48.0f);
+                        for (int step = 1; step <= 6; step++) {
+                            if (!sesEtkin || expectedGen != GLOBAL_GEN.get()) break;
+                            float t = step / 6.0f;
+                            gc.setValue(startDb + (endDb - startDb) * t);
+                            Thread.sleep(40);
+                        }
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    synchronized (acikKlipler) {
+                        fadingKlipler.remove(c);
+                    }
+                    try {
+                        if (c.isRunning()) c.stop();
+                        if (c.isOpen()) c.close();
+                    } catch (Exception ignored2) { }
+                    applyVolumeToActiveClips(AudioChannel.MUSIC);
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            synchronized (acikKlipler) {
+                fadingKlipler.remove(c);
             }
-        });
+            try {
+                if (c.isRunning()) c.stop();
+                if (c.isOpen()) c.close();
+            } catch (Exception ignored3) { }
+        }
     }
 
     public static void herseyiSustur() {

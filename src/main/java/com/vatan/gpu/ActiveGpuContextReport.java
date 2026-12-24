@@ -21,13 +21,24 @@ public record ActiveGpuContextReport(
         long vramUsedMb,
         long vramTotalMb,
         double powerWatts,
-        String selectionMethod
+        String selectionMethod,
+        int tempCelsius
 ) {
+    public ActiveGpuContextReport(String rendererBackend, String actualVendor, String actualRenderer,
+                                  String graphicsApi, String driverVersion, String requestedAdapterName,
+                                  String requestedPreference, boolean actualMatchesRequested, String fallbackReason,
+                                  int gpuUtilPct, long vramUsedMb, long vramTotalMb, double powerWatts,
+                                  String selectionMethod) {
+        this(rendererBackend, actualVendor, actualRenderer, graphicsApi, driverVersion,
+                requestedAdapterName, requestedPreference, actualMatchesRequested, fallbackReason,
+                gpuUtilPct, vramUsedMb, vramTotalMb, powerWatts, selectionMethod, -1);
+    }
+
     public static ActiveGpuContextReport empty() {
         return new ActiveGpuContextReport(
                 "Initializing", "Unknown", "Unknown", "Unknown", "Unknown",
                 "Auto", GpuPreference.AUTO_DGPU.name(), true, "",
-                -1, -1, -1, -1.0, "Pending"
+                -1, -1, -1, -1.0, "Pending", -1
         );
     }
 
@@ -74,12 +85,13 @@ public record ActiveGpuContextReport(
                         + "  \"vramUsedMb\": %d,\n"
                         + "  \"vramTotalMb\": %d,\n"
                         + "  \"powerWatts\": %.2f,\n"
+                        + "  \"tempCelsius\": %d,\n"
                         + "  \"selectionMethod\": \"%s\"\n"
                         + "}",
                 esc(rendererBackend), esc(actualVendor), esc(actualRenderer), esc(graphicsApi),
                 esc(driverVersion), esc(requestedAdapterName), esc(requestedPreference),
                 actualMatchesRequested, esc(fallbackReason),
-                gpuUtilPct, vramUsedMb, vramTotalMb, powerWatts, esc(selectionMethod));
+                gpuUtilPct, vramUsedMb, vramTotalMb, powerWatts, tempCelsius, esc(selectionMethod));
     }
 
     private static String esc(String s) {

@@ -33,7 +33,8 @@ public final class HistoricalGazetteer {
         }
 
         public String formattedCoords() {
-            return String.format(Locale.US, "%.2f°K, %.2f°D • %d m", lat, lon, elevationMeters);
+            boolean en = com.vatan.ui.UiI18n.isEnglish();
+            return String.format(Locale.US, en ? "%.2f°N, %.2f°E • %d m" : "%.2f°K, %.2f°D • %d m", lat, lon, elevationMeters);
         }
     }
 

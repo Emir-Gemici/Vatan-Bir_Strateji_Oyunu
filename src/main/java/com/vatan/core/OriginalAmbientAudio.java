@@ -18,8 +18,23 @@ public final class OriginalAmbientAudio {
     private static final AtomicInteger SESSION_GEN = new AtomicInteger(0);
     private static volatile String activeChapter = null;
     private static volatile boolean running = false;
+    private static volatile boolean mutedByUser = false;
     private static volatile SourceDataLine activeLine = null;
     private static Thread workerThread = null;
+    private static final Object MUTE_LOCK = new Object();
+
+    public static void pauseForMute(boolean muted) {
+        mutedByUser = muted;
+        synchronized (MUTE_LOCK) {
+            MUTE_LOCK.notifyAll();
+        }
+    }
+
+    public static double computeEffectiveGain(boolean soundEnabled, double musicVolume, boolean voicePlaying) {
+        if (!soundEnabled || mutedByUser) return 0.0;
+        double base = Math.max(0.0, Math.min(1.0, musicVolume)) * 0.28;
+        return voicePlaying ? base * 0.38 : base;
+    }
 
     private OriginalAmbientAudio() {
     }
@@ -161,18 +176,35 @@ public final class OriginalAmbientAudio {
         AudioFormat fmt = new AudioFormat(loopRate, 16, 1, true, false);
         SourceDataLine line = null;
         try {
+            if (!running || SESSION_GEN.get() != myGen || Thread.currentThread().isInterrupted()) {
+                return;
+            }
             line = AudioSystem.getSourceDataLine(fmt);
             activeLine = line;
+            if (!running || SESSION_GEN.get() != myGen) {
+                return;
+            }
             line.open(fmt, CHUNK_SAMPLES * 4);
             line.start();
             byte[] buf = new byte[CHUNK_SAMPLES * 2];
             int cursor = 0;
             double fadeIn = 0.0;
+            double smoothGain = 0.0;
             while (running && SESSION_GEN.get() == myGen && !Thread.currentThread().isInterrupted()) {
-                double vol = (MuzikKutusu.isSesEtkin() ? MuzikKutusu.getMusicVolume() : 0.0) * 0.28;
+                double targetVol = computeEffectiveGain(MuzikKutusu.isSesEtkin(), MuzikKutusu.getMusicVolume(), MuzikKutusu.isVoicePlaying());
+                if (targetVol <= 0.0001 && smoothGain <= 0.0005) {
+                    smoothGain = 0.0;
+                    synchronized (MUTE_LOCK) {
+                        if (running && SESSION_GEN.get() == myGen && (!MuzikKutusu.isSesEtkin() || mutedByUser || MuzikKutusu.getMusicVolume() <= 0.001)) {
+                            try { MUTE_LOCK.wait(60); } catch (InterruptedException ie) { break; }
+                        }
+                    }
+                    continue;
+                }
                 for (int i = 0; i < CHUNK_SAMPLES; i++) {
                     if (fadeIn < 1.0) fadeIn = Math.min(1.0, fadeIn + 0.00009);
-                    short pcm = vol <= 0.0001 ? 0 : (short) (prebaked[cursor] * vol * fadeIn);
+                    smoothGain += (targetVol - smoothGain) * 0.0015;
+                    short pcm = smoothGain <= 0.0001 ? 0 : (short) (prebaked[cursor] * smoothGain * fadeIn);
                     if (++cursor >= loopSamples) cursor = 0;
                     buf[i * 2] = (byte) (pcm & 0xFF);
                     buf[i * 2 + 1] = (byte) ((pcm >> 8) & 0xFF);

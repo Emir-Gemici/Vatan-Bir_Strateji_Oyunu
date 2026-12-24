@@ -5,14 +5,16 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWGamepadState;
 
 import java.util.Arrays;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Güvenli GLFW oyun kolu (Gamepad / Xbox / DualSense / Steam Input) köprüsü.
- * Yalnızca GLFW yaşam döngüsü aktifken yoklama yapar; kapanışta güvenli biçimde durur.
+ *
+ * <p>Thread-safety (FAZ 1 KRİTİK düzeltmesi): GLFW joystick API'leri yalnızca GLFW
+ * bağlamına sahip iş parçacığından ({@code LwjglOffscreenRenderer.glLoop})
+ * {@link #pollOnGlThread()} aracılığıyla çağrılır. Arka plan thread'i açılmaz ve
+ * {@code glfwTerminate()} ile yarış (SIGSEGV) riski sıfırlanır.</p>
  */
 public final class GamepadBridge {
 
@@ -28,11 +30,14 @@ public final class GamepadBridge {
     }
 
     private static final AtomicBoolean GLFW_READY = new AtomicBoolean(false);
+    private static final CopyOnWriteArrayList<GamepadBridge> ACTIVE_BRIDGES = new CopyOnWriteArrayList<>();
+    private static long lastPollNs = 0L;
+    private static final long POLL_INTERVAL_NS = 40_000_000L; // 25 Hz
+
     private final Listener listener;
     private final AtomicBoolean active = new AtomicBoolean(false);
     private volatile boolean connected = false;
     private volatile String controllerName = "";
-    private volatile ScheduledExecutorService poller;
     private final byte[] prevButtons = new byte[15];
 
     public GamepadBridge(Listener listener) {
@@ -41,6 +46,28 @@ public final class GamepadBridge {
 
     public static void setGlfwActive(boolean ready) {
         GLFW_READY.set(ready);
+        if (!ready) {
+            for (GamepadBridge b : ACTIVE_BRIDGES) {
+                b.connected = false;
+                b.controllerName = "";
+                synchronized (b.prevButtons) {
+                    Arrays.fill(b.prevButtons, (byte) 0);
+                }
+            }
+        }
+    }
+
+    /**
+     * Yalnızca GLFW ana/render iş parçacığından ({@code glLoop}) çağrılmalıdır.
+     */
+    public static void pollOnGlThread() {
+        if (!GLFW_READY.get() || ACTIVE_BRIDGES.isEmpty()) return;
+        long now = System.nanoTime();
+        if (now - lastPollNs < POLL_INTERVAL_NS) return;
+        lastPollNs = now;
+        for (GamepadBridge bridge : ACTIVE_BRIDGES) {
+            bridge.pollOnceInternal();
+        }
     }
 
     public boolean isConnected() {
@@ -53,16 +80,10 @@ public final class GamepadBridge {
 
     public synchronized void start() {
         if (!active.compareAndSet(false, true)) return;
-        ScheduledExecutorService exec = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "vatan-gamepad-poller");
-            t.setDaemon(true);
-            return t;
-        });
-        poller = exec;
-        exec.scheduleAtFixedRate(this::pollOnce, 600, 40, TimeUnit.MILLISECONDS);
+        ACTIVE_BRIDGES.addIfAbsent(this);
     }
 
-    private void pollOnce() {
+    private void pollOnceInternal() {
         if (!active.get() || !GLFW_READY.get()) {
             connected = false;
             return;
@@ -72,6 +93,9 @@ public final class GamepadBridge {
             if (!GLFW.glfwJoystickPresent(jid) || !GLFW.glfwJoystickIsGamepad(jid)) {
                 connected = false;
                 controllerName = "";
+                synchronized (prevButtons) {
+                    Arrays.fill(prevButtons, (byte) 0);
+                }
                 return;
             }
             if (!connected) {
@@ -101,27 +125,23 @@ public final class GamepadBridge {
     private void checkBtn(GLFWGamepadState state, int btn, GamepadEvent ev) {
         if (btn < 0 || btn >= prevButtons.length) return;
         byte now = state.buttons(btn);
-        if (now == GLFW.GLFW_PRESS && prevButtons[btn] != GLFW.GLFW_PRESS) {
-            if (listener != null) {
-                Platform.runLater(() -> listener.onGamepadEvent(ev));
-            }
+        boolean pressed;
+        synchronized (prevButtons) {
+            pressed = now == GLFW.GLFW_PRESS && prevButtons[btn] != GLFW.GLFW_PRESS;
+            prevButtons[btn] = now;
         }
-        prevButtons[btn] = now;
+        if (pressed && listener != null) {
+            Platform.runLater(() -> listener.onGamepadEvent(ev));
+        }
     }
 
     public synchronized void stop() {
         active.set(false);
+        ACTIVE_BRIDGES.remove(this);
         connected = false;
-        Arrays.fill(prevButtons, (byte) 0);
-        ScheduledExecutorService exec = poller;
-        poller = null;
-        if (exec != null) {
-            exec.shutdownNow();
-            try {
-                exec.awaitTermination(300, TimeUnit.MILLISECONDS);
-            } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
-            }
+        controllerName = "";
+        synchronized (prevButtons) {
+            Arrays.fill(prevButtons, (byte) 0);
         }
     }
 }

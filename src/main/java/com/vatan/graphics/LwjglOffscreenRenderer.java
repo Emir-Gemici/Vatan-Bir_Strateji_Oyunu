@@ -76,7 +76,22 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private final FloatBuffer vpBuf = BufferUtils.createFloatBuffer(16);
     private final FloatBuffer lsBuf = BufferUtils.createFloatBuffer(16);
     private final FloatBuffer idBuf = BufferUtils.createFloatBuffer(16);
-    private int[] pboRowBuf = new int[0];
+    private final double[] sortedFrameBuf = new double[MAX_SAMPLES];
+    private final float[] curCamEye = new float[3];
+    private final float[] curCamTarget = new float[3];
+    private final float[] curUpVec = new float[]{0f, 1f, 0f};
+    private final float[] curLightPos = new float[3];
+    private final float[] curLightTarget = new float[]{0f, 2f, 0f};
+    private final float[] curProj = new float[16];
+    private final float[] curView = new float[16];
+    private final float[] curVp = new float[16];
+    private final float[] curLightProj = new float[16];
+    private final float[] curLightView = new float[16];
+    private final float[] curLightSpace = new float[16];
+    private float smoothPivotX = 0f, smoothPivotY = 0f, smoothPivotZ = 0f;
+    private float smoothYawDeg = 0f, smoothPitchDeg = -44f, smoothDist = 76f;
+    private boolean camSnapped = false;
+    private boolean pboAlreadyFlipped = false;
 
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicBoolean initialized = new AtomicBoolean(false);
@@ -117,6 +132,20 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private Thread glThread;
     private long window;
     private int skyProg, shadowProg, shadowInstProg, pbrProg, pbrInstProg, waterProg, particleProg;
+    private SkyLocs skyLocs;
+    private int uShadowLs, uShadowModel, uShadowInstLs;
+    private PbrLocs pbrLocs, pbrInstLocs;
+    private WaterLocs waterLocs;
+    private ParticleLocs particleLocs;
+    private record SkyLocs(int top, int mid, int hor, int sunColor, int exposure) {}
+    private record PbrLocs(int vp, int model, int lightSpace, int camPos, int sunDir, int sunColor,
+                           int ambientSky, int ambientGround, int fogColor, int fogDensity, int fogHeightFalloff,
+                           int exposure, int bloom, int shadowEnabled, int pointLightCount, int pointLightPos,
+                           int pointLightCol, int useTex, int useNormalMap, int roughness, int metallic,
+                           int albedoTex, int shadowMap, int normalMap, int roughMap, int time, int isInstanced) {}
+    private record WaterLocs(int vp, int camPos, int sunDir, int sunColor, int deep, int shallow,
+                             int fogColor, int fogDensity, int time, int exposure, int terrainMap) {}
+    private record ParticleLocs(int vp, int camRight, int camUp, int time, int kind) {}
     private int shadowFbo, shadowTex, activeShadowSize = 0;
     private int colorFbo, colorTex, depthRbo;
     private int msaaFbo, msaaColorRbo, msaaDepthRbo, activeMsaaSamples = 0;
@@ -392,6 +421,37 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             waterProg = shaderCache.getOrCompile("water", WATER_VS, WATER_FS, loadedRendererHint, globalRegistry);
             particleProg = shaderCache.getOrCompile("particle", PARTICLE_VS, PARTICLE_FS, loadedRendererHint, globalRegistry);
 
+            // Cache ALL uniform locations once (zero glGetUniformLocation calls in render loop!)
+            skyLocs = new SkyLocs(
+                    glGetUniformLocation(skyProg, "uTop"),
+                    glGetUniformLocation(skyProg, "uMid"),
+                    glGetUniformLocation(skyProg, "uHor"),
+                    glGetUniformLocation(skyProg, "uSunColor"),
+                    glGetUniformLocation(skyProg, "uExposure"));
+            uShadowLs = glGetUniformLocation(shadowProg, "uLightSpace");
+            uShadowModel = glGetUniformLocation(shadowProg, "uModel");
+            uShadowInstLs = glGetUniformLocation(shadowInstProg, "uLightSpace");
+            pbrLocs = cachePbrLocs(pbrProg);
+            pbrInstLocs = cachePbrLocs(pbrInstProg);
+            waterLocs = new WaterLocs(
+                    glGetUniformLocation(waterProg, "uVP"),
+                    glGetUniformLocation(waterProg, "uCamPos"),
+                    glGetUniformLocation(waterProg, "uSunDir"),
+                    glGetUniformLocation(waterProg, "uSunColor"),
+                    glGetUniformLocation(waterProg, "uDeep"),
+                    glGetUniformLocation(waterProg, "uShallow"),
+                    glGetUniformLocation(waterProg, "uFogColor"),
+                    glGetUniformLocation(waterProg, "uFogDensity"),
+                    glGetUniformLocation(waterProg, "uTime"),
+                    glGetUniformLocation(waterProg, "uExposure"),
+                    glGetUniformLocation(waterProg, "uTerrainMap"));
+            particleLocs = new ParticleLocs(
+                    glGetUniformLocation(particleProg, "uVP"),
+                    glGetUniformLocation(particleProg, "uCamRight"),
+                    glGetUniformLocation(particleProg, "uCamUp"),
+                    glGetUniformLocation(particleProg, "uTime"),
+                    glGetUniformLocation(particleProg, "uKind"));
+
             skyVao = globalRegistry.trackVao(glGenVertexArrays());
             particleVao = globalRegistry.trackVao(glGenVertexArrays());
             waterMesh = buildWaterGpu();
@@ -408,32 +468,42 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             double[] frameTimes = new double[MAX_SAMPLES];
             int sampleIdx = 0;
             int sampleCount = 0;
-            long windowStartNs = System.nanoTime();
+            long animStartNs = System.nanoTime();
+            long windowStartNs = animStartNs;
             long framesInWindow = 0;
             long lastTelemetryNs = 0L;
-            long lastFrameNs = System.nanoTime();
+            long lastFrameNs = animStartNs;
+            long nextFrameDeadlineNs = animStartNs;
             PendingEra currentLoadedEra = null;
             GraphicsQuality lastForestQuality = null;
             double lastForestDensity = -1.0;
 
             while (running.get()) {
+                // Poll GLFW gamepads strictly on the owning GL thread!
+                com.vatan.ui.fx.GamepadBridge.pollOnGlThread();
+
                 if (paused.get() && pendingEraRef.get() == null) {
                     synchronized (pauseLock) {
                         if (paused.get() && running.get() && pendingEraRef.get() == null) {
-                            try { pauseLock.wait(250); } catch (InterruptedException ignored) { }
+                            try { pauseLock.wait(120); } catch (InterruptedException ignored) { }
                         }
                     }
-                    lastFrameNs = System.nanoTime();
+                    long wakeNs = System.nanoTime();
+                    lastFrameNs = wakeNs;
+                    nextFrameDeadlineNs = wakeNs;
                     continue;
                 }
 
                 long frameStartNs = System.nanoTime();
+                double dtSec = Math.min(0.1, Math.max(0.0005, (frameStartNs - lastFrameNs) / 1_000_000_000.0));
                 if (resetStatsFlag) {
                     resetStatsFlag = false;
                     sampleIdx = 0;
                     sampleCount = 0;
                     framesInWindow = 0;
                     windowStartNs = frameStartNs;
+                    nextFrameDeadlineNs = frameStartNs;
+                    camSnapped = false;
                 }
 
                 GraphicsSettings gs = settingsRef.get();
@@ -453,6 +523,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     lastForestQuality = gs.quality();
                     lastForestDensity = gs.foliageDensity();
                     lastLoadTimeMs = Math.round((System.nanoTime() - load0) / 1_000_000.0);
+                    camSnapped = false;
                 } else if (currentLoadedEra != null
                         && (lastForestQuality != gs.quality() || Math.abs(lastForestDensity - gs.foliageDensity()) > 0.05)) {
                     rebuildForestOnly(currentLoadedEra, gs);
@@ -472,33 +543,54 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 int tris = 0;
                 int culledChunks = 0;
 
-                float timeSec = (frameStartNs - windowStartNs) / 1_000_000_000.0f;
+                // Smooth monotonic animation clock (never jumps on resetStats!)
+                float timeSec = (frameStartNs - animStartNs) / 1_000_000_000.0f;
                 EraWorldBuilder.EraLighting lit = EraWorldBuilder.lightingFor(
                         activeChapterId, activeTheme, crisisLevel, seasonOverride, timeOfDay);
 
-                // Compute camera eye & VP matrix
-                double yawRad = Math.toRadians(camYawDeg);
-                double pitchRad = Math.toRadians(Math.max(-80f, Math.min(-12f, camPitchDeg)));
-                float horiz = (float) (Math.cos(pitchRad) * camDist);
-                float eyeX = camPivotX + (float) (Math.sin(yawRad) * horiz);
-                float eyeY = camPivotY + (float) (Math.sin(-pitchRad) * camDist);
-                float eyeZ = camPivotZ + (float) (Math.cos(yawRad) * horiz);
-                float[] eye = new float[]{eyeX, Math.max(4.5f, eyeY), eyeZ};
-                float[] target = new float[]{camPivotX, camPivotY, camPivotZ};
-                float[] proj = perspective((float) Math.toRadians(42.0), (float) pboWidth / Math.max(1, pboHeight), 0.5f, 450.0f);
-                float[] view = lookAt(eye, target, new float[]{0f, 1f, 0f});
-                float[] vp = multiply(proj, view);
-                lastVpMatrix = vp;
-                lastEye = eye;
-                frustum.extractFromColumnMajorVp(vp);
+                // Smooth exponential camera damping (snaps on era load/reset)
+                if (!camSnapped) {
+                    smoothPivotX = camPivotX; smoothPivotY = camPivotY; smoothPivotZ = camPivotZ;
+                    smoothYawDeg = camYawDeg; smoothPitchDeg = camPitchDeg; smoothDist = camDist;
+                    camSnapped = true;
+                } else {
+                    float alpha = (float) (1.0 - Math.exp(-dtSec * 16.0));
+                    smoothPivotX += (camPivotX - smoothPivotX) * alpha;
+                    smoothPivotY += (camPivotY - smoothPivotY) * alpha;
+                    smoothPivotZ += (camPivotZ - smoothPivotZ) * alpha;
+                    smoothYawDeg += (camYawDeg - smoothYawDeg) * alpha;
+                    smoothPitchDeg += (camPitchDeg - smoothPitchDeg) * alpha;
+                    smoothDist += (camDist - smoothDist) * alpha;
+                }
 
-                float[] lightPos = new float[]{lit.sunDir()[0] * 108f, lit.sunDir()[1] * 108f, lit.sunDir()[2] * 108f};
-                float[] lightProj = ortho(-82f, 82f, -66f, 66f, 15f, 220f);
-                float[] lightView = lookAt(lightPos, new float[]{0f, 2f, 0f}, new float[]{0f, 1f, 0f});
-                float[] lightSpace = multiply(lightProj, lightView);
+                // Compute camera eye & VP matrix (zero heap alloc!)
+                double yawRad = Math.toRadians(smoothYawDeg);
+                double pitchRad = Math.toRadians(Math.max(-80f, Math.min(-12f, smoothPitchDeg)));
+                float horiz = (float) (Math.cos(pitchRad) * smoothDist);
+                curCamEye[0] = smoothPivotX + (float) (Math.sin(yawRad) * horiz);
+                curCamEye[1] = Math.max(4.5f, smoothPivotY + (float) (Math.sin(-pitchRad) * smoothDist));
+                curCamEye[2] = smoothPivotZ + (float) (Math.cos(yawRad) * horiz);
+                curCamTarget[0] = smoothPivotX; curCamTarget[1] = smoothPivotY; curCamTarget[2] = smoothPivotZ;
+                perspectiveInto(curProj, (float) Math.toRadians(42.0), (float) pboWidth / Math.max(1, pboHeight), 0.5f, 450.0f);
+                lookAtInto(curView, curCamEye, curCamTarget, curUpVec);
+                multiplyInto(curVp, curProj, curView);
+                System.arraycopy(curVp, 0, lastVpMatrix, 0, 16);
+                System.arraycopy(curCamEye, 0, lastEye, 0, 3);
+                frustum.extractFromColumnMajorVp(curVp);
 
-                vpBuf.clear(); vpBuf.put(vp).flip();
-                lsBuf.clear(); lsBuf.put(lightSpace).flip();
+                curLightPos[0] = lit.sunDir()[0] * 108f;
+                curLightPos[1] = lit.sunDir()[1] * 108f;
+                curLightPos[2] = lit.sunDir()[2] * 108f;
+                orthoInto(curLightProj, -82f, 82f, -66f, 66f, 15f, 220f);
+                lookAtInto(curLightView, curLightPos, curLightTarget, curUpVec);
+                multiplyInto(curLightSpace, curLightProj, curLightView);
+
+                vpBuf.clear(); vpBuf.put(curVp).flip();
+                lsBuf.clear(); lsBuf.put(curLightSpace).flip();
+
+                // Camera basis right/up vectors for true billboard particles (from view matrix rows 0 & 1)
+                float camRightX = curView[0], camRightY = curView[4], camRightZ = curView[8];
+                float camUpX = curView[1], camUpY = curView[5], camUpZ = curView[9];
 
                 // PASS 1: Shadow Map
                 if (activeShadowSize > 0 && !terrainChunks.isEmpty()) {
@@ -508,8 +600,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glCullFace(GL_FRONT);
 
                     glUseProgram(shadowProg);
-                    glUniformMatrix4fv(glGetUniformLocation(shadowProg, "uLightSpace"), false, lsBuf);
-                    glUniformMatrix4fv(glGetUniformLocation(shadowProg, "uModel"), false, idBuf);
+                    glUniformMatrix4fv(uShadowLs, false, lsBuf);
+                    glUniformMatrix4fv(uShadowModel, false, idBuf);
                     for (TerrainChunkGpu ch : terrainChunks) {
                         glBindVertexArray(ch.vao);
                         glDrawElements(GL_TRIANGLES, ch.lodCounts[1], GL_UNSIGNED_INT, ch.lodOffsets[1] * 4L);
@@ -522,7 +614,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     }
                     if (forestMesh != null && forestMesh.instanceCount > 0) {
                         glUseProgram(shadowInstProg);
-                        glUniformMatrix4fv(glGetUniformLocation(shadowInstProg, "uLightSpace"), false, lsBuf);
+                        glUniformMatrix4fv(uShadowInstLs, false, lsBuf);
                         glBindVertexArray(forestMesh.vao);
                         glDrawElementsInstanced(GL_TRIANGLES, forestMesh.indexCount, GL_UNSIGNED_INT, 0, forestMesh.instanceCount);
                         drawCalls++;
@@ -530,19 +622,20 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glCullFace(GL_BACK);
                 }
 
-                // PASS 2: Main Offscreen HDR + PBR + Fresnel Water + GPU Particles (with optional hardware MSAA)
+                // PASS 2: Main Offscreen HDR + PBR + Fresnel Water + Soft Billboard Particles
                 glBindFramebuffer(GL_FRAMEBUFFER, msaaFbo != 0 ? msaaFbo : colorFbo);
                 glViewport(0, 0, pboWidth, pboHeight);
                 glClearColor(lit.fogColor()[0], lit.fogColor()[1], lit.fogColor()[2], 1.0f);
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-                // Sky dome
+                // Sky dome (with matching ACES tone-map & gamma)
                 glDisable(GL_DEPTH_TEST);
                 glUseProgram(skyProg);
-                glUniform3f(glGetUniformLocation(skyProg, "uTop"), lit.skyTop()[0], lit.skyTop()[1], lit.skyTop()[2]);
-                glUniform3f(glGetUniformLocation(skyProg, "uMid"), lit.skyMid()[0], lit.skyMid()[1], lit.skyMid()[2]);
-                glUniform3f(glGetUniformLocation(skyProg, "uHor"), lit.skyHorizon()[0], lit.skyHorizon()[1], lit.skyHorizon()[2]);
-                glUniform3f(glGetUniformLocation(skyProg, "uSunColor"), lit.sunColor()[0], lit.sunColor()[1], lit.sunColor()[2]);
+                glUniform3f(skyLocs.top, lit.skyTop()[0], lit.skyTop()[1], lit.skyTop()[2]);
+                glUniform3f(skyLocs.mid, lit.skyMid()[0], lit.skyMid()[1], lit.skyMid()[2]);
+                glUniform3f(skyLocs.hor, lit.skyHorizon()[0], lit.skyHorizon()[1], lit.skyHorizon()[2]);
+                glUniform3f(skyLocs.sunColor, lit.sunColor()[0], lit.sunColor()[1], lit.sunColor()[2]);
+                glUniform1f(skyLocs.exposure, lit.exposure());
                 glBindVertexArray(skyVao);
                 glDrawArrays(GL_TRIANGLES, 0, 3);
                 drawCalls++;
@@ -551,30 +644,30 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 // Terrain chunks with frustum culling & distance LOD
                 if (!terrainChunks.isEmpty()) {
                     glUseProgram(pbrProg);
-                    uploadCommonPbrUniforms(pbrProg, vpBuf, idBuf, lsBuf, eye, lit, gs);
-                    glUniform1i(glGetUniformLocation(pbrProg, "uUseTex"), terrainTex > 0 ? 1 : 0);
-                    glUniform1i(glGetUniformLocation(pbrProg, "uUseNormalMap"), terrainNormalTex > 0 ? 1 : 0);
-                    glUniform1f(glGetUniformLocation(pbrProg, "uRoughness"), 0.80f);
-                    glUniform1f(glGetUniformLocation(pbrProg, "uMetallic"), 0.04f);
+                    uploadCommonPbrUniforms(pbrLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, gs, timeSec, 0);
+                    glUniform1i(pbrLocs.useTex, terrainTex > 0 ? 1 : 0);
+                    glUniform1i(pbrLocs.useNormalMap, terrainNormalTex > 0 ? 1 : 0);
+                    glUniform1f(pbrLocs.roughness, 0.80f);
+                    glUniform1f(pbrLocs.metallic, 0.04f);
                     glActiveTexture(GL_TEXTURE0);
                     glBindTexture(GL_TEXTURE_2D, terrainTex);
-                    glUniform1i(glGetUniformLocation(pbrProg, "uAlbedoTex"), 0);
+                    glUniform1i(pbrLocs.albedoTex, 0);
                     glActiveTexture(GL_TEXTURE1);
                     glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0);
-                    glUniform1i(glGetUniformLocation(pbrProg, "uShadowMap"), 1);
+                    glUniform1i(pbrLocs.shadowMap, 1);
                     glActiveTexture(GL_TEXTURE2);
                     glBindTexture(GL_TEXTURE_2D, terrainNormalTex);
-                    glUniform1i(glGetUniformLocation(pbrProg, "uNormalMap"), 2);
+                    glUniform1i(pbrLocs.normalMap, 2);
                     glActiveTexture(GL_TEXTURE3);
                     glBindTexture(GL_TEXTURE_2D, terrainRoughTex);
-                    glUniform1i(glGetUniformLocation(pbrProg, "uRoughMap"), 3);
+                    glUniform1i(pbrLocs.roughMap, 3);
 
                     for (TerrainChunkGpu ch : terrainChunks) {
                         if (!frustum.intersectsAabb(ch.minX, ch.minY, ch.minZ, ch.maxX, ch.maxY, ch.maxZ)) {
                             culledChunks++;
                             continue;
                         }
-                        float dx = eye[0] - ch.centerX, dz = eye[2] - ch.centerZ;
+                        float dx = curCamEye[0] - ch.centerX, dz = curCamEye[2] - ch.centerZ;
                         float dist = (float) Math.sqrt(dx * dx + dz * dz);
                         int lod = "COARSE".equals(gs.terrainLod()) ? 2
                                 : (dist < 82f ? 0 : (dist < 130f ? 1 : 2));
@@ -588,32 +681,32 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 // Era architecture & roads
                 if (archMesh != null) {
                     glUseProgram(pbrProg);
-                    uploadCommonPbrUniforms(pbrProg, vpBuf, idBuf, lsBuf, eye, lit, gs);
-                    glUniform1i(glGetUniformLocation(pbrProg, "uUseTex"), 0);
-                    glUniform1i(glGetUniformLocation(pbrProg, "uUseNormalMap"), 0);
-                    glUniform1f(glGetUniformLocation(pbrProg, "uRoughness"), 0.44f);
-                    glUniform1f(glGetUniformLocation(pbrProg, "uMetallic"), 0.24f);
+                    uploadCommonPbrUniforms(pbrLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, gs, timeSec, 0);
+                    glUniform1i(pbrLocs.useTex, 0);
+                    glUniform1i(pbrLocs.useNormalMap, 0);
+                    glUniform1f(pbrLocs.roughness, 0.44f);
+                    glUniform1f(pbrLocs.metallic, 0.24f);
                     glActiveTexture(GL_TEXTURE1);
                     glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0);
-                    glUniform1i(glGetUniformLocation(pbrProg, "uShadowMap"), 1);
+                    glUniform1i(pbrLocs.shadowMap, 1);
                     glBindVertexArray(archMesh.vao);
                     glDrawElements(GL_TRIANGLES, archMesh.indexCount, GL_UNSIGNED_INT, 0);
                     tris += archMesh.indexCount / 3;
                     drawCalls++;
                 }
 
-                // GPU-instanced forest
+                // GPU-instanced 3-tier organic forest (per-instance yaw, wind sway, tint & base AO)
                 int activeTrees = 0;
                 if (forestMesh != null && forestMesh.instanceCount > 0) {
                     glUseProgram(pbrInstProg);
-                    uploadCommonPbrUniforms(pbrInstProg, vpBuf, idBuf, lsBuf, eye, lit, gs);
-                    glUniform1i(glGetUniformLocation(pbrInstProg, "uUseTex"), 0);
-                    glUniform1i(glGetUniformLocation(pbrInstProg, "uUseNormalMap"), 0);
-                    glUniform1f(glGetUniformLocation(pbrInstProg, "uRoughness"), 0.78f);
-                    glUniform1f(glGetUniformLocation(pbrInstProg, "uMetallic"), 0.0f);
+                    uploadCommonPbrUniforms(pbrInstLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, gs, timeSec, 1);
+                    glUniform1i(pbrInstLocs.useTex, 0);
+                    glUniform1i(pbrInstLocs.useNormalMap, 0);
+                    glUniform1f(pbrInstLocs.roughness, 0.78f);
+                    glUniform1f(pbrInstLocs.metallic, 0.0f);
                     glActiveTexture(GL_TEXTURE1);
                     glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0);
-                    glUniform1i(glGetUniformLocation(pbrInstProg, "uShadowMap"), 1);
+                    glUniform1i(pbrInstLocs.shadowMap, 1);
                     glBindVertexArray(forestMesh.vao);
                     glDrawElementsInstanced(GL_TRIANGLES, forestMesh.indexCount, GL_UNSIGNED_INT, 0, forestMesh.instanceCount);
                     activeTrees = forestMesh.instanceCount;
@@ -621,23 +714,24 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     drawCalls++;
                 }
 
-                // Animated Fresnel water
+                // Animated Fresnel water (separate alpha preserves destination alpha=1.0 for IntArgbPre!)
                 if (waterMesh != null && !"OFF".equals(gs.reflectionQuality())) {
                     glEnable(GL_BLEND);
-                    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
                     glUseProgram(waterProg);
-                    glUniformMatrix4fv(glGetUniformLocation(waterProg, "uVP"), false, vpBuf);
-                    glUniform3f(glGetUniformLocation(waterProg, "uCamPos"), eye[0], eye[1], eye[2]);
-                    glUniform3f(glGetUniformLocation(waterProg, "uSunDir"), lit.sunDir()[0], lit.sunDir()[1], lit.sunDir()[2]);
-                    glUniform3f(glGetUniformLocation(waterProg, "uSunColor"), lit.sunColor()[0], lit.sunColor()[1], lit.sunColor()[2]);
-                    glUniform3f(glGetUniformLocation(waterProg, "uDeep"), lit.waterDeep()[0], lit.waterDeep()[1], lit.waterDeep()[2]);
-                    glUniform3f(glGetUniformLocation(waterProg, "uShallow"), lit.waterShallow()[0], lit.waterShallow()[1], lit.waterShallow()[2]);
-                    glUniform3f(glGetUniformLocation(waterProg, "uFogColor"), lit.fogColor()[0], lit.fogColor()[1], lit.fogColor()[2]);
-                    glUniform1f(glGetUniformLocation(waterProg, "uTime"), timeSec);
-                    glUniform1f(glGetUniformLocation(waterProg, "uExposure"), lit.exposure());
+                    glUniformMatrix4fv(waterLocs.vp, false, vpBuf);
+                    glUniform3f(waterLocs.camPos, curCamEye[0], curCamEye[1], curCamEye[2]);
+                    glUniform3f(waterLocs.sunDir, lit.sunDir()[0], lit.sunDir()[1], lit.sunDir()[2]);
+                    glUniform3f(waterLocs.sunColor, lit.sunColor()[0], lit.sunColor()[1], lit.sunColor()[2]);
+                    glUniform3f(waterLocs.deep, lit.waterDeep()[0], lit.waterDeep()[1], lit.waterDeep()[2]);
+                    glUniform3f(waterLocs.shallow, lit.waterShallow()[0], lit.waterShallow()[1], lit.waterShallow()[2]);
+                    glUniform3f(waterLocs.fogColor, lit.fogColor()[0], lit.fogColor()[1], lit.fogColor()[2]);
+                    glUniform1f(waterLocs.fogDensity, lit.fogDensity());
+                    glUniform1f(waterLocs.time, timeSec);
+                    glUniform1f(waterLocs.exposure, lit.exposure());
                     glActiveTexture(GL_TEXTURE0);
                     glBindTexture(GL_TEXTURE_2D, terrainTex);
-                    glUniform1i(glGetUniformLocation(waterProg, "uTerrainMap"), 0);
+                    glUniform1i(waterLocs.terrainMap, 0);
                     glBindVertexArray(waterMesh.vao);
                     glDrawElements(GL_TRIANGLES, waterMesh.indexCount, GL_UNSIGNED_INT, 0);
                     tris += waterMesh.indexCount / 3;
@@ -645,16 +739,18 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glDisable(GL_BLEND);
                 }
 
-                // GPU-driven particles (zero CPU per-particle loop!)
+                // Soft camera-aligned billboard GPU particles (preserves destination alpha=1.0!)
                 int activeParticles = gs.effectiveParticleCount();
                 if (activeParticles > 0) {
                     glEnable(GL_BLEND);
-                    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+                    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE, GL_ZERO, GL_ONE);
                     glDepthMask(false);
                     glUseProgram(particleProg);
-                    glUniformMatrix4fv(glGetUniformLocation(particleProg, "uVP"), false, vpBuf);
-                    glUniform1f(glGetUniformLocation(particleProg, "uTime"), timeSec);
-                    glUniform1i(glGetUniformLocation(particleProg, "uKind"), lit.particleKind());
+                    glUniformMatrix4fv(particleLocs.vp, false, vpBuf);
+                    glUniform3f(particleLocs.camRight, camRightX, camRightY, camRightZ);
+                    glUniform3f(particleLocs.camUp, camUpX, camUpY, camUpZ);
+                    glUniform1f(particleLocs.time, timeSec);
+                    glUniform1i(particleLocs.kind, lit.particleKind());
                     glBindVertexArray(particleVao);
                     glDrawArraysInstanced(GL_TRIANGLES, 0, 6, activeParticles);
                     glDepthMask(true);
@@ -662,29 +758,41 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     drawCalls++;
                 }
 
-                // Resolve MSAA -> colorFbo before PBO readback
+                // Resolve MSAA -> colorFbo (hardware Y-flip for zero-cost upright PBO readback!)
+                pboAlreadyFlipped = false;
                 if (msaaFbo != 0) {
                     glBindFramebuffer(GL_READ_FRAMEBUFFER, msaaFbo);
                     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, colorFbo);
-                    glBlitFramebuffer(0, 0, pboWidth, pboHeight, 0, 0, pboWidth, pboHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                    glBlitFramebuffer(0, pboHeight, pboWidth, 0, 0, 0, pboWidth, pboHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                    pboAlreadyFlipped = true;
                 }
 
-                // Double-buffered async PBO readback -> JavaFX PixelBuffer
+                // Double-buffered async PBO readback -> JavaFX PixelBuffer (native memCopy)
                 performAsyncPboReadback();
 
                 long frameEndNs = System.nanoTime();
                 double frameMs = (frameEndNs - lastFrameNs) / 1_000_000.0;
                 lastFrameNs = frameEndNs;
 
-                // FPS limiter (controlled GPU/CPU utilization, avoids unnecessary pegging)
+                // Precision hybrid frame pacer (sleep bulk + spin final ~1.8 ms for rock-steady 60/144 FPS)
                 int limit = gs.fpsLimit();
                 if (limit > 0) {
                     long targetNs = 1_000_000_000L / limit;
-                    long spentNs = System.nanoTime() - frameStartNs;
-                    long remNs = targetNs - spentNs;
-                    if (remNs > 1_500_000L) {
-                        try { Thread.sleep(remNs / 1_000_000L, (int) (remNs % 1_000_000L)); } catch (InterruptedException ignored) { }
+                    nextFrameDeadlineNs += targetNs;
+                    long nowNs = System.nanoTime();
+                    if (nextFrameDeadlineNs < nowNs - targetNs) {
+                        nextFrameDeadlineNs = nowNs;
                     }
+                    long remNs = nextFrameDeadlineNs - nowNs;
+                    if (remNs > 2_500_000L) {
+                        long sleepNs = remNs - 2_000_000L;
+                        try { Thread.sleep(sleepNs / 1_000_000L, (int) (sleepNs % 1_000_000L)); } catch (InterruptedException ignored) { }
+                    }
+                    while (System.nanoTime() < nextFrameDeadlineNs) {
+                        Thread.onSpinWait();
+                    }
+                } else {
+                    nextFrameDeadlineNs = frameEndNs;
                 }
 
                 framesInWindow++;
@@ -700,12 +808,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     double fps = framesInWindow / elapsedS;
                     double avg = 0, p95 = 0, p99 = 0, low1 = 0;
                     if (sampleCount > 0) {
-                        double[] sorted = Arrays.copyOf(frameTimes, sampleCount);
-                        Arrays.sort(sorted);
-                        for (double v : sorted) avg += v;
+                        System.arraycopy(frameTimes, 0, sortedFrameBuf, 0, sampleCount);
+                        Arrays.sort(sortedFrameBuf, 0, sampleCount);
+                        for (int i = 0; i < sampleCount; i++) avg += sortedFrameBuf[i];
                         avg /= sampleCount;
-                        p95 = sorted[Math.min(sampleCount - 1, (int) Math.floor(sampleCount * 0.95))];
-                        p99 = sorted[Math.min(sampleCount - 1, (int) Math.floor(sampleCount * 0.99))];
+                        p95 = sortedFrameBuf[Math.min(sampleCount - 1, (int) Math.floor(sampleCount * 0.95))];
+                        p99 = sortedFrameBuf[Math.min(sampleCount - 1, (int) Math.floor(sampleCount * 0.99))];
                         low1 = p99 > 0.01 ? (1000.0 / p99) : fps;
                     }
                     int activeHandles = globalRegistry.activeResourceCount()
@@ -748,26 +856,60 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         }
     }
 
-    private void uploadCommonPbrUniforms(int prog, FloatBuffer vpBuf, FloatBuffer modelBuf, FloatBuffer lsBuf,
-                                         float[] eye, EraWorldBuilder.EraLighting lit, GraphicsSettings gs) {
-        glUniformMatrix4fv(glGetUniformLocation(prog, "uVP"), false, vpBuf);
-        glUniformMatrix4fv(glGetUniformLocation(prog, "uModel"), false, modelBuf);
-        glUniformMatrix4fv(glGetUniformLocation(prog, "uLightSpace"), false, lsBuf);
-        glUniform3f(glGetUniformLocation(prog, "uCamPos"), eye[0], eye[1], eye[2]);
-        glUniform3f(glGetUniformLocation(prog, "uSunDir"), lit.sunDir()[0], lit.sunDir()[1], lit.sunDir()[2]);
-        glUniform3f(glGetUniformLocation(prog, "uSunColor"), lit.sunColor()[0], lit.sunColor()[1], lit.sunColor()[2]);
-        glUniform3f(glGetUniformLocation(prog, "uAmbientSky"), lit.ambientSky()[0], lit.ambientSky()[1], lit.ambientSky()[2]);
-        glUniform3f(glGetUniformLocation(prog, "uAmbientGround"), lit.ambientGround()[0], lit.ambientGround()[1], lit.ambientGround()[2]);
-        glUniform3f(glGetUniformLocation(prog, "uFogColor"), lit.fogColor()[0], lit.fogColor()[1], lit.fogColor()[2]);
-        glUniform1f(glGetUniformLocation(prog, "uFogDensity"), lit.fogDensity());
-        glUniform1f(glGetUniformLocation(prog, "uFogHeightFalloff"), lit.fogHeightFalloff());
-        glUniform1f(glGetUniformLocation(prog, "uExposure"), lit.exposure());
-        glUniform1i(glGetUniformLocation(prog, "uBloom"), gs.quality().isBloomEnabled() ? 1 : 0);
-        glUniform1i(glGetUniformLocation(prog, "uShadowEnabled"), activeShadowSize > 0 ? 1 : 0);
-        glUniform1i(glGetUniformLocation(prog, "uPointLightCount"), activePointLightCount);
+    private PbrLocs cachePbrLocs(int prog) {
+        return new PbrLocs(
+                glGetUniformLocation(prog, "uVP"),
+                glGetUniformLocation(prog, "uModel"),
+                glGetUniformLocation(prog, "uLightSpace"),
+                glGetUniformLocation(prog, "uCamPos"),
+                glGetUniformLocation(prog, "uSunDir"),
+                glGetUniformLocation(prog, "uSunColor"),
+                glGetUniformLocation(prog, "uAmbientSky"),
+                glGetUniformLocation(prog, "uAmbientGround"),
+                glGetUniformLocation(prog, "uFogColor"),
+                glGetUniformLocation(prog, "uFogDensity"),
+                glGetUniformLocation(prog, "uFogHeightFalloff"),
+                glGetUniformLocation(prog, "uExposure"),
+                glGetUniformLocation(prog, "uBloom"),
+                glGetUniformLocation(prog, "uShadowEnabled"),
+                glGetUniformLocation(prog, "uPointLightCount"),
+                glGetUniformLocation(prog, "uPointLightPos"),
+                glGetUniformLocation(prog, "uPointLightCol"),
+                glGetUniformLocation(prog, "uUseTex"),
+                glGetUniformLocation(prog, "uUseNormalMap"),
+                glGetUniformLocation(prog, "uRoughness"),
+                glGetUniformLocation(prog, "uMetallic"),
+                glGetUniformLocation(prog, "uAlbedoTex"),
+                glGetUniformLocation(prog, "uShadowMap"),
+                glGetUniformLocation(prog, "uNormalMap"),
+                glGetUniformLocation(prog, "uRoughMap"),
+                glGetUniformLocation(prog, "uTime"),
+                glGetUniformLocation(prog, "uIsInstanced"));
+    }
+
+    private void uploadCommonPbrUniforms(PbrLocs loc, FloatBuffer vpBuf, FloatBuffer modelBuf, FloatBuffer lsBuf,
+                                         float[] eye, EraWorldBuilder.EraLighting lit, GraphicsSettings gs,
+                                         float timeSec, int isInstanced) {
+        glUniformMatrix4fv(loc.vp, false, vpBuf);
+        glUniformMatrix4fv(loc.model, false, modelBuf);
+        glUniformMatrix4fv(loc.lightSpace, false, lsBuf);
+        glUniform3f(loc.camPos, eye[0], eye[1], eye[2]);
+        glUniform3f(loc.sunDir, lit.sunDir()[0], lit.sunDir()[1], lit.sunDir()[2]);
+        glUniform3f(loc.sunColor, lit.sunColor()[0], lit.sunColor()[1], lit.sunColor()[2]);
+        glUniform3f(loc.ambientSky, lit.ambientSky()[0], lit.ambientSky()[1], lit.ambientSky()[2]);
+        glUniform3f(loc.ambientGround, lit.ambientGround()[0], lit.ambientGround()[1], lit.ambientGround()[2]);
+        glUniform3f(loc.fogColor, lit.fogColor()[0], lit.fogColor()[1], lit.fogColor()[2]);
+        glUniform1f(loc.fogDensity, lit.fogDensity());
+        glUniform1f(loc.fogHeightFalloff, lit.fogHeightFalloff());
+        glUniform1f(loc.exposure, lit.exposure());
+        glUniform1i(loc.bloom, gs.quality().isBloomEnabled() ? 1 : 0);
+        glUniform1i(loc.shadowEnabled, activeShadowSize > 0 ? 1 : 0);
+        glUniform1f(loc.time, timeSec);
+        glUniform1i(loc.isInstanced, isInstanced);
+        glUniform1i(loc.pointLightCount, activePointLightCount);
         if (activePointLightCount > 0) {
-            glUniform3fv(glGetUniformLocation(prog, "uPointLightPos"), pointLightsPos);
-            glUniform3fv(glGetUniformLocation(prog, "uPointLightCol"), pointLightsCol);
+            glUniform3fv(loc.pointLightPos, pointLightsPos);
+            glUniform3fv(loc.pointLightCol, pointLightsCol);
         }
     }
 
@@ -777,9 +919,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             WarMapLayout.RegionCoord rc = WarMapLayout.coordFor(activeProfile, focusRegion);
             if (rc != null) {
                 pointLightsPos[0] = EraWorldBuilder.worldXFromNx(rc.nx());
-                pointLightsPos[1] = 4.2f;
+                pointLightsPos[1] = 4.4f;
                 pointLightsPos[2] = EraWorldBuilder.worldZFromNz(rc.nz());
-                pointLightsCol[0] = 2.6f; pointLightsCol[1] = 1.9f; pointLightsCol[2] = 0.7f;
+                // Dengeli altın odak ışığı (minyatürleri patlatmaz)
+                pointLightsCol[0] = 1.75f; pointLightsCol[1] = 1.32f; pointLightsCol[2] = 0.56f;
                 count = 1;
             }
         }
@@ -790,12 +933,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 WarMapLayout.RegionCoord rc = WarMapLayout.coordFor(activeProfile, e.getKey());
                 if (rc == null) continue;
                 pointLightsPos[count * 3] = EraWorldBuilder.worldXFromNx(rc.nx());
-                pointLightsPos[count * 3 + 1] = 3.6f;
+                pointLightsPos[count * 3 + 1] = 3.8f;
                 pointLightsPos[count * 3 + 2] = EraWorldBuilder.worldZFromNz(rc.nz());
                 if ("ch5".equals(activeChapterId)) {
-                    pointLightsCol[count * 3] = 0.6f; pointLightsCol[count * 3 + 1] = 2.2f; pointLightsCol[count * 3 + 2] = 1.6f;
+                    pointLightsCol[count * 3] = 0.55f; pointLightsCol[count * 3 + 1] = 1.85f; pointLightsCol[count * 3 + 2] = 1.45f;
                 } else {
-                    pointLightsCol[count * 3] = 2.4f; pointLightsCol[count * 3 + 1] = 0.55f; pointLightsCol[count * 3 + 2] = 0.35f;
+                    pointLightsCol[count * 3] = 1.65f; pointLightsCol[count * 3 + 1] = 0.48f; pointLightsCol[count * 3 + 2] = 0.30f;
                 }
                 count++;
             }
@@ -878,9 +1021,6 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
         pboIndex = 0;
         pboPrimed = false;
-        if (pboRowBuf.length != pboWidth) {
-            pboRowBuf = new int[pboWidth];
-        }
 
         final IntBuffer fxBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
         final IntBuffer glBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
@@ -941,14 +1081,18 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 int expected = w * h;
                 boolean copied = false;
                 try {
-                    IntBuffer src = mapped.asIntBuffer();
-                    int[] row = pboRowBuf;
+                    long srcAddr = MemoryUtil.memAddress(mapped);
+                    long dstAddr = MemoryUtil.memAddress(ft.glBuf());
+                    long byteLen = (long) expected * 4L;
                     synchronized (pixelCopyLock) {
-                        for (int y = 0; y < h; y++) {
-                            src.position((h - 1 - y) * w);
-                            src.get(row, 0, w);
-                            ft.glBuf().position(y * w);
-                            ft.glBuf().put(row, 0, w);
+                        if (pboAlreadyFlipped) {
+                            // Single native memcpy when MSAA hardware blit already flipped Y!
+                            MemoryUtil.memCopy(srcAddr, dstAddr, byteLen);
+                        } else {
+                            long rowBytes = (long) w * 4L;
+                            for (int y = 0; y < h; y++) {
+                                MemoryUtil.memCopy(srcAddr + (long) (h - 1 - y) * rowBytes, dstAddr + (long) y * rowBytes, rowBytes);
+                            }
                         }
                         ft.glBuf().position(0).limit(expected);
                     }
@@ -962,9 +1106,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                             if (!disposed.get() && frameTargetRef.get() == ft) {
                                 ft.pb().updateBuffer(b -> {
                                     synchronized (pixelCopyLock) {
-                                        ft.glBuf().position(0).limit(expected);
-                                        ft.fxBuf().position(0).limit(expected);
-                                        ft.fxBuf().put(ft.glBuf());
+                                        MemoryUtil.memCopy(MemoryUtil.memAddress(ft.glBuf()), MemoryUtil.memAddress(ft.fxBuf()), (long) expected * 4L);
                                         ft.fxBuf().position(0).limit(expected);
                                         ft.glBuf().position(0).limit(expected);
                                     }
@@ -1279,7 +1421,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 nvml != null ? nvml.vramUsedMb() : -1,
                 nvml != null ? nvml.vramTotalMb() : -1,
                 nvml != null ? nvml.powerWatts() : -1.0,
-                "PE .vgpu export + GLFW 3.3 Core"
+                "PE .vgpu export + GLFW 3.3 Core",
+                nvml != null ? nvml.tempCelsius() : -1
         ));
     }
 
@@ -1293,44 +1436,46 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
     // ---------- Matrix helpers ----------
     private static float[] identity() { return new float[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}; }
-    private static float[] normalize(float[] v) {
-        float l = (float) Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-        return l < 1e-6f ? new float[]{0, 1, 0} : new float[]{v[0] / l, v[1] / l, v[2] / l};
+    private static void lookAtInto(float[] m, float[] eye, float[] center, float[] up) {
+        float fx = center[0] - eye[0], fy = center[1] - eye[1], fz = center[2] - eye[2];
+        float fl = (float) Math.sqrt(fx * fx + fy * fy + fz * fz);
+        if (fl > 1e-6f) { fx /= fl; fy /= fl; fz /= fl; }
+        float sx = fy * up[2] - fz * up[1];
+        float sy = fz * up[0] - fx * up[2];
+        float sz = fx * up[1] - fy * up[0];
+        float sl = (float) Math.sqrt(sx * sx + sy * sy + sz * sz);
+        if (sl > 1e-6f) { sx /= sl; sy /= sl; sz /= sl; }
+        float ux = sy * fz - sz * fy;
+        float uy = sz * fx - sx * fz;
+        float uz = sx * fy - sy * fx;
+        m[0] = sx; m[1] = ux; m[2] = -fx; m[3] = 0;
+        m[4] = sy; m[5] = uy; m[6] = -fy; m[7] = 0;
+        m[8] = sz; m[9] = uz; m[10] = -fz; m[11] = 0;
+        m[12] = -(sx * eye[0] + sy * eye[1] + sz * eye[2]);
+        m[13] = -(ux * eye[0] + uy * eye[1] + uz * eye[2]);
+        m[14] = (fx * eye[0] + fy * eye[1] + fz * eye[2]);
+        m[15] = 1;
     }
-    private static float[] cross(float[] a, float[] b) {
-        return new float[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
-    }
-    private static float dot(float[] a, float[] b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
-    private static float[] lookAt(float[] eye, float[] center, float[] up) {
-        float[] f = normalize(new float[]{center[0] - eye[0], center[1] - eye[1], center[2] - eye[2]});
-        float[] s = normalize(cross(f, up));
-        float[] u = cross(s, f);
-        return new float[]{
-                s[0], u[0], -f[0], 0,
-                s[1], u[1], -f[1], 0,
-                s[2], u[2], -f[2], 0,
-                -dot(s, eye), -dot(u, eye), dot(f, eye), 1
-        };
-    }
-    private static float[] perspective(float fov, float aspect, float n, float f) {
+    private static void perspectiveInto(float[] m, float fov, float aspect, float n, float f) {
         float t = (float) Math.tan(fov * 0.5f);
-        return new float[]{
-                1f / (aspect * t), 0, 0, 0,
-                0, 1f / t, 0, 0,
-                0, 0, -(f + n) / (f - n), -1f,
-                0, 0, -(2f * f * n) / (f - n), 0
-        };
+        Arrays.fill(m, 0f);
+        m[0] = 1f / (aspect * t);
+        m[5] = 1f / t;
+        m[10] = -(f + n) / (f - n);
+        m[11] = -1f;
+        m[14] = -(2f * f * n) / (f - n);
     }
-    private static float[] ortho(float l, float r, float b, float t, float n, float f) {
-        return new float[]{
-                2f / (r - l), 0, 0, 0,
-                0, 2f / (t - b), 0, 0,
-                0, 0, -2f / (f - n), 0,
-                -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1
-        };
+    private static void orthoInto(float[] m, float l, float r, float b, float t, float n, float f) {
+        Arrays.fill(m, 0f);
+        m[0] = 2f / (r - l);
+        m[5] = 2f / (t - b);
+        m[10] = -2f / (f - n);
+        m[12] = -(r + l) / (r - l);
+        m[13] = -(t + b) / (t - b);
+        m[14] = -(f + n) / (f - n);
+        m[15] = 1f;
     }
-    private static float[] multiply(float[] a, float[] b) {
-        float[] m = new float[16];
+    private static void multiplyInto(float[] m, float[] a, float[] b) {
         for (int c = 0; c < 4; c++) {
             for (int r = 0; r < 4; r++) {
                 float sum = 0;
@@ -1338,7 +1483,6 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 m[c * 4 + r] = sum;
             }
         }
-        return m;
     }
 
     // ---------- GLSL 3.30 Core Shaders ----------
@@ -1356,12 +1500,17 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             in vec2 vUv;
             out vec4 FragColor;
             uniform vec3 uTop, uMid, uHor, uSunColor;
+            uniform float uExposure;
+            vec3 aces(vec3 x) {
+                return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+            }
             void main() {
                 float h = clamp(vUv.y, 0.0, 1.0);
                 vec3 col = mix(uHor, uMid, smoothstep(0.0, 0.45, h));
                 col = mix(col, uTop, smoothstep(0.35, 1.0, h));
                 float sunGlow = pow(max(0.0, 1.0 - distance(vUv, vec2(0.76, 0.62)) * 2.2), 4.0);
                 col += uSunColor * sunGlow * 0.42;
+                col = pow(aces(pow(max(col, 0.0001), vec3(2.2)) * uExposure), vec3(1.0 / 2.2));
                 FragColor = vec4(col, 1.0);
             }
             """;
@@ -1376,7 +1525,13 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             layout(location=0) in vec3 aPos;
             layout(location=4) in vec4 aInst;
             uniform mat4 uLightSpace;
-            void main() { gl_Position = uLightSpace * vec4(aPos * aInst.w + aInst.xyz, 1.0); }
+            float hash12(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            void main() {
+                float ang = hash12(aInst.xz) * 6.2831853;
+                float c = cos(ang), s = sin(ang);
+                vec3 rp = vec3(aPos.x * c - aPos.z * s, aPos.y, aPos.x * s + aPos.z * c);
+                gl_Position = uLightSpace * vec4(rp * aInst.w + aInst.xyz, 1.0);
+            }
             """;
     private static final String SHADOW_FS = "#version 330 core\nvoid main() {}\n";
 
@@ -1390,11 +1545,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             out vec3 vWorldPos, vNrm, vCol;
             out vec2 vUv;
             out vec4 vLightPos;
+            out float vInstAo;
             void main() {
                 vec4 wp = uModel * vec4(aPos, 1.0);
                 vWorldPos = wp.xyz;
                 vNrm = normalize(mat3(uModel) * aNrm);
-                vUv = aUv; vCol = aCol;
+                vUv = aUv; vCol = aCol; vInstAo = 1.0;
                 vLightPos = uLightSpace * wp;
                 gl_Position = uVP * wp;
             }
@@ -1407,14 +1563,27 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             layout(location=3) in vec3 aCol;
             layout(location=4) in vec4 aInst;
             uniform mat4 uVP, uLightSpace;
+            uniform float uTime;
             out vec3 vWorldPos, vNrm, vCol;
             out vec2 vUv;
             out vec4 vLightPos;
+            out float vInstAo;
+            float hash12(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
             void main() {
-                vec3 wp = aPos * aInst.w + aInst.xyz;
+                float h = hash12(aInst.xz);
+                float ang = h * 6.2831853;
+                float c = cos(ang), s = sin(ang);
+                vec3 rp = vec3(aPos.x * c - aPos.z * s, aPos.y, aPos.x * s + aPos.z * c);
+                vec3 rn = vec3(aNrm.x * c - aNrm.z * s, aNrm.y, aNrm.x * s + aNrm.z * c);
+                float sway = sin(uTime * 1.15 + aInst.x * 0.37 + h * 6.28) * max(0.0, aPos.y - 0.28) * 0.035;
+                rp.x += sway;
+                vec3 wp = rp * aInst.w + aInst.xyz;
                 vWorldPos = wp;
-                vNrm = normalize(aNrm);
-                vUv = aUv; vCol = aCol;
+                vNrm = normalize(rn);
+                vUv = aUv;
+                float tint = 0.89 + h * 0.22;
+                vCol = clamp(aCol * vec3(tint * 0.96, tint, tint * 0.92), 0.0, 1.0);
+                vInstAo = mix(0.74, 1.0, clamp(aPos.y / 1.05, 0.0, 1.0));
                 vLightPos = uLightSpace * vec4(wp, 1.0);
                 gl_Position = uVP * vec4(wp, 1.0);
             }
@@ -1424,29 +1593,52 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             in vec3 vWorldPos, vNrm, vCol;
             in vec2 vUv;
             in vec4 vLightPos;
+            in float vInstAo;
             out vec4 FragColor;
 
             uniform sampler2D uAlbedoTex, uNormalMap, uRoughMap;
             uniform sampler2DShadow uShadowMap;
-            uniform int uUseTex, uUseNormalMap, uShadowEnabled, uBloom, uPointLightCount;
+            uniform int uUseTex, uUseNormalMap, uShadowEnabled, uBloom, uPointLightCount, uIsInstanced;
             uniform vec3 uCamPos, uSunDir, uSunColor, uAmbientSky, uAmbientGround, uFogColor;
             uniform float uRoughness, uMetallic, uFogDensity, uFogHeightFalloff, uExposure;
             uniform vec3 uPointLightPos[4];
             uniform vec3 uPointLightCol[4];
 
+            float ign(vec2 p) {
+                return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+            }
+            float hash21(vec2 p) {
+                return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+            }
+            float vnoise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                vec2 u = f * f * (3.0 - 2.0 * f);
+                return mix(mix(hash21(i), hash21(i + vec2(1, 0)), u.x),
+                           mix(hash21(i + vec2(0, 1)), hash21(i + vec2(1, 1)), u.x), u.y);
+            }
             float computeShadow(vec4 lp, vec3 N, vec3 L) {
                 if (uShadowEnabled == 0) return 1.0;
                 vec3 proj = lp.xyz / lp.w * 0.5 + 0.5;
                 if (proj.z > 1.0 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 1.0;
-                float bias = max(0.0022 * (1.0 - dot(N, L)), 0.00055);
                 vec2 texel = 1.0 / vec2(textureSize(uShadowMap, 0));
+                float bias = max(0.0026 * (1.0 - max(dot(N, L), 0.0)), max(texel.x * 1.4, 0.00065));
+                float angle = ign(gl_FragCoord.xy) * 6.2831853;
+                float ca = cos(angle), sa = sin(angle);
+                mat2 rot = mat2(ca, -sa, sa, ca);
+                const vec2 poisson[12] = vec2[](
+                    vec2(-0.326, -0.406), vec2(-0.840, -0.074), vec2(-0.696,  0.457),
+                    vec2(-0.203,  0.621), vec2( 0.962, -0.195), vec2( 0.473, -0.480),
+                    vec2( 0.519,  0.767), vec2( 0.185, -0.893), vec2( 0.507,  0.064),
+                    vec2( 0.896,  0.412), vec2(-0.322, -0.933), vec2(-0.792, -0.598)
+                );
                 float sum = 0.0;
-                for (int x = -1; x <= 1; x++) {
-                    for (int y = -1; y <= 1; y++) {
-                        sum += texture(uShadowMap, vec3(proj.xy + vec2(x, y) * texel, proj.z - bias));
-                    }
+                float rad = 1.65;
+                for (int i = 0; i < 12; i++) {
+                    vec2 ofs = (rot * poisson[i]) * texel * rad;
+                    sum += texture(uShadowMap, vec3(proj.xy + ofs, proj.z - bias));
                 }
-                return sum / 9.0;
+                return sum / 12.0;
             }
             float ggx(float NdH, float r) {
                 float a = r * r; float a2 = a * a;
@@ -1458,11 +1650,21 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             }
             void main() {
                 vec3 base = uUseTex == 1 ? texture(uAlbedoTex, vUv).rgb : vCol;
-                base = pow(max(base, 0.0001), vec3(2.2));
+                float dist = length(uCamPos - vWorldPos);
+                // Close-up micro-detail breaks texture repetition without shimmering far away
+                if (uUseTex == 1) {
+                    float detail = (vnoise(vWorldPos.xz * 1.15) * 0.65 + vnoise(vWorldPos.xz * 3.1) * 0.35) - 0.5;
+                    float detailFade = 1.0 - smoothstep(18.0, 62.0, dist);
+                    base = clamp(base * (1.0 + detail * 0.095 * detailFade), 0.0, 1.0);
+                }
+                base = pow(max(base, 0.0001), vec3(2.2)) * vInstAo;
                 vec3 N = normalize(vNrm);
                 if (uUseNormalMap == 1) {
                     vec3 mn = texture(uNormalMap, vUv).rgb * 2.0 - 1.0;
-                    N = normalize(mix(N, normalize(vec3(mn.x, 1.0, mn.y)), 0.62));
+                    // Proper Z/Y axis mapping retaining normal-map B (height slope) component
+                    vec3 mapped = normalize(vec3(mn.x, max(0.15, mn.z), mn.y));
+                    float nrmWeight = mix(0.62, 0.24, smoothstep(65.0, 155.0, dist));
+                    N = normalize(mix(N, mapped, nrmWeight));
                 }
                 float rough = uUseNormalMap == 1 ? mix(uRoughness, texture(uRoughMap, vUv).r, 0.65) : uRoughness;
                 vec3 V = normalize(uCamPos - vWorldPos);
@@ -1479,30 +1681,32 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 vec3 diff = (1.0 - F) * (1.0 - uMetallic) * base / 3.14159265;
                 float shadow = computeShadow(vLightPos, N, L);
 
-                vec3 col = (diff + spec * 0.48) * uSunColor * NdL * (0.20 + 0.80 * shadow);
+                vec3 col = (diff + spec * 0.44) * uSunColor * NdL * (0.22 + 0.78 * shadow);
                 float hemi = N.y * 0.5 + 0.5;
-                col += base * mix(uAmbientGround, uAmbientSky, hemi) * 0.82;
+                col += base * mix(uAmbientGround, uAmbientSky, hemi) * 0.85;
 
-                // Dynamic crisis & tactical beacon point lights
+                // Balanced dynamic crisis & tactical beacon point lights
                 for (int i = 0; i < 4; i++) {
                     if (i >= uPointLightCount) break;
                     vec3 toL = uPointLightPos[i] - vWorldPos;
-                    float dist2 = dot(toL, toL) + 4.0;
+                    float dist2 = dot(toL, toL) + 5.5;
                     vec3 pl = normalize(toL);
-                    float atten = 1.0 / (1.0 + 0.018 * dist2);
-                    float pNdL = max(dot(N, pl), 0.12);
+                    float atten = 1.0 / (1.0 + 0.022 * dist2);
+                    float pNdL = max(dot(N, pl), 0.14);
                     col += base * uPointLightCol[i] * pNdL * atten;
                 }
 
-                // Exponential distance + height atmospheric fog
-                float dist = length(uCamPos - vWorldPos);
+                // Linear-space distance + height fog + perimeter horizon fade (no hard map edge!)
+                vec3 fogLin = pow(max(uFogColor, 0.0001), vec3(2.2));
                 float hFactor = exp(-max(0.0, vWorldPos.y) * uFogHeightFalloff);
                 float fog = clamp(1.0 - exp(-dist * uFogDensity * (0.45 + 0.55 * hFactor)), 0.0, 0.84);
-                col = mix(col, uFogColor, fog);
+                float edgeCoord = max(abs(vWorldPos.x) / 140.0, abs(vWorldPos.z) / 88.0);
+                float edgeFade = smoothstep(0.455, 0.505, edgeCoord);
+                col = mix(col, fogLin, max(fog, edgeFade * 0.90));
 
                 if (uBloom == 1) {
                     float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-                    if (lum > 0.78) col += (col - 0.78) * 0.35;
+                    if (lum > 0.78) col += (col - 0.78) * 0.30;
                 }
                 col = aces(col * uExposure);
                 col = pow(col, vec3(1.0 / 2.2));
@@ -1529,58 +1733,82 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             out vec4 FragColor;
             uniform sampler2D uTerrainMap;
             uniform vec3 uCamPos, uSunDir, uSunColor, uDeep, uShallow, uFogColor;
-            uniform float uTime, uExposure;
+            uniform float uFogDensity, uTime, uExposure;
+            vec3 aces(vec3 x) {
+                return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+            }
             void main() {
-                float w1 = sin(vWorldPos.x * 0.42 + uTime * 1.15) * cos(vWorldPos.z * 0.38 + uTime * 0.85);
-                float w2 = sin(vWorldPos.x * 0.85 - vWorldPos.z * 0.62 - uTime * 1.5);
-                vec3 N = normalize(vec3((w1 + w2) * 0.045, 1.0, (w1 - w2) * 0.045));
+                float w1 = sin(vWorldPos.x * 0.38 + uTime * 1.10) * cos(vWorldPos.z * 0.34 + uTime * 0.80);
+                float w2 = sin(vWorldPos.x * 0.82 - vWorldPos.z * 0.61 - uTime * 1.45);
+                float w3 = cos(vWorldPos.x * 1.65 + vWorldPos.z * 1.25 + uTime * 1.95) * 0.35;
+                vec3 N = normalize(vec3((w1 + w2 + w3) * 0.038, 1.0, (w1 - w2 + w3) * 0.038));
                 vec3 V = normalize(uCamPos - vWorldPos);
                 vec3 L = normalize(uSunDir);
                 vec3 H = normalize(V + L);
-                float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.0);
-                float spec = pow(max(dot(N, H), 0.0), 96.0);
+                float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.2);
+                float spec = pow(max(dot(N, H), 0.0), 112.0);
                 vec3 tCol = texture(uTerrainMap, vUv).rgb;
-                float coastal = smoothstep(0.08, 0.25, tCol.r + tCol.g * 0.5);
-                vec3 col = mix(uDeep, uShallow, coastal * 0.45 + fresnel * 0.55);
-                col += uSunColor * spec * 1.35;
+                float landProx = tCol.r + tCol.g * 0.55;
+                float coastal = smoothstep(0.08, 0.28, landProx);
+                float foam = smoothstep(0.24, 0.34, landProx) * (0.45 + 0.55 * sin(uTime * 2.2 + vWorldPos.x * 1.8));
+                vec3 deepLin = pow(max(uDeep, 0.0001), vec3(2.2));
+                vec3 shLin = pow(max(uShallow, 0.0001), vec3(2.2));
+                vec3 fogLin = pow(max(uFogColor, 0.0001), vec3(2.2));
+                vec3 col = mix(deepLin, shLin, coastal * 0.50 + fresnel * 0.52);
+                col = mix(col, vec3(0.76, 0.84, 0.88), foam * 0.22);
+                col += pow(max(uSunColor, 0.0001), vec3(2.2)) * spec * 1.15;
                 float dist = length(uCamPos - vWorldPos);
-                float fog = clamp(1.0 - exp(-dist * 0.0042), 0.0, 0.72);
-                col = mix(col, uFogColor, fog);
-                col = clamp(col * uExposure, 0.0, 1.0);
-                FragColor = vec4(col, 0.82);
+                float fog = clamp(1.0 - exp(-dist * uFogDensity), 0.0, 0.82);
+                float edgeCoord = max(abs(vWorldPos.x) / 140.0, abs(vWorldPos.z) / 88.0);
+                float edgeFade = smoothstep(0.455, 0.505, edgeCoord);
+                col = mix(col, fogLin, max(fog, edgeFade * 0.90));
+                col = pow(aces(col * uExposure), vec3(1.0 / 2.2));
+                float alpha = mix(0.86, 0.96, fresnel * 0.65);
+                FragColor = vec4(col, alpha);
             }
             """;
     private static final String PARTICLE_VS = """
             #version 330 core
             uniform mat4 uVP;
+            uniform vec3 uCamRight, uCamUp;
             uniform float uTime;
             uniform int uKind;
             out float vAlpha;
+            out vec2 vQuadUv;
             float hash(float n) { return fract(sin(n) * 43758.5453123); }
             void main() {
                 float id = float(gl_InstanceID);
-                float rx = hash(id * 12.9898) * 140.0 - 70.0;
-                float rz = hash(id * 78.233) * 88.0 - 44.0;
-                float speed = (uKind == 1 ? 3.2 : (uKind == 3 ? 6.4 : 2.1)) * (0.6 + hash(id * 45.164));
-                float ry = mod(hash(id * 93.989) * 32.0 + (uKind == 1 ? uTime * speed : -uTime * speed), 32.0) + 1.5;
-                float sway = sin(uTime * 0.9 + id) * (uKind == 3 ? 2.4 : 1.1);
-                vec3 center = vec3(rx + sway, ry, rz + cos(uTime * 0.7 + id) * 0.8);
+                float rx = hash(id * 12.9898) * 136.0 - 68.0;
+                float rz = hash(id * 78.233) * 84.0 - 42.0;
+                float speed = (uKind == 1 ? 2.6 : (uKind == 3 ? 4.8 : 1.7)) * (0.6 + hash(id * 45.164));
+                float ry = mod(hash(id * 93.989) * 28.0 + (uKind == 1 ? uTime * speed : -uTime * speed), 28.0) + 1.4;
+                float sway = sin(uTime * 0.85 + id) * (uKind == 3 ? 2.0 : 0.9);
+                vec3 center = vec3(rx + sway, ry, rz + cos(uTime * 0.65 + id) * 0.7);
                 vec2 quad[6] = vec2[](vec2(-1,-1), vec2(1,-1), vec2(1,1), vec2(-1,-1), vec2(1,1), vec2(-1,1));
-                float sz = (uKind == 2 || uKind == 3) ? 0.22 : 0.16;
-                vec2 q = quad[gl_VertexID] * sz;
-                vAlpha = 0.45 + 0.35 * sin(uTime * 2.0 + id * 1.7);
-                gl_Position = uVP * vec4(center + vec3(q.x, q.y, 0.0), 1.0);
+                vec2 uv = quad[gl_VertexID];
+                vQuadUv = uv;
+                float sz = (uKind == 3) ? 0.145 : (uKind == 2 ? 0.16 : 0.125);
+                sz *= (0.72 + hash(id * 19.31) * 0.56);
+                vec3 worldPt = center + uCamRight * (uv.x * sz) + uCamUp * (uv.y * sz);
+                float hFade = smoothstep(1.4, 4.0, ry) * (1.0 - smoothstep(24.0, 29.4, ry));
+                vAlpha = (0.42 + 0.30 * sin(uTime * 1.9 + id * 1.7)) * hFade;
+                gl_Position = uVP * vec4(worldPt, 1.0);
             }
             """;
     private static final String PARTICLE_FS = """
             #version 330 core
             in float vAlpha;
+            in vec2 vQuadUv;
             uniform int uKind;
             out vec4 FragColor;
             void main() {
-                vec3 col = uKind == 1 ? vec3(1.0, 0.48, 0.16)
-                         : (uKind == 2 || uKind == 3 ? vec3(0.86, 0.93, 1.0) : vec3(0.97, 0.84, 0.46));
-                FragColor = vec4(col, vAlpha * 0.62);
+                float r2 = dot(vQuadUv, vQuadUv);
+                if (r2 > 1.0) discard;
+                float soft = exp(-r2 * (uKind == 1 ? 4.2 : 3.2)) * (1.0 - r2);
+                vec3 col = uKind == 1 ? vec3(1.0, 0.54, 0.20)
+                         : (uKind == 2 || uKind == 3 ? vec3(0.84, 0.92, 1.0) : vec3(0.98, 0.85, 0.48));
+                float gain = uKind == 3 ? 0.38 : (uKind == 2 ? 0.46 : 0.55);
+                FragColor = vec4(col, vAlpha * soft * gain);
             }
             """;
 }

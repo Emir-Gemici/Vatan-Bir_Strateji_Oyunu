@@ -104,7 +104,9 @@ public final class AdvisorCouncil {
                     // Tahsin Paşa 26 Kasım 1894'te Mâbeyn Başkâtibi oldu; erken dönemde Süreyya Paşa görevdeydi.
                     turn >= 9
                             ? new AdvisorDef("Başkâtip Tahsin Paşa", "Mâbeyn Başkâtibi (1894–1908)", "INTELLIGENCE")
-                            : new AdvisorDef("Mâbeyn Başkâtibi", "Süreyya Paşa Dönemi • Saray Kitâbeti", "INTELLIGENCE"),
+                            : (turn >= 4
+                                ? new AdvisorDef("Mâbeyn Başkâtibi", "Süreyya Paşa Dönemi (1884–1893)", "INTELLIGENCE")
+                                : new AdvisorDef("Mâbeyn Kitâbeti", "Erken Dönem (1876–1883)", "INTELLIGENCE")),
                     // Gazi Osman Paşa 5 Nisan 1900'de vefat etti; 1900 sonrası (turn >= 10) Serasker Mehmed Rıza Paşa!
                     turn >= 10
                             ? new AdvisorDef("Serasker Mehmed Rıza Paşa", "Serasker (1891–1908)", "MILITARY")

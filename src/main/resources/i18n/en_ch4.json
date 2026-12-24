@@ -79,19 +79,19 @@
       "text": "Pasha, the Grand National Assembly has opened in Ankara and entrusts you with full command of the Eastern Front. What shall be your opening priority?",
       "choices": [
         { "text": "Coordinate closely with Ankara and prepare a disciplined autumn offensive.", "resultTitle": "UNITED STRATEGY", "resultText": "Ankara and Erzurum moved as one fist toward the liberation of Kars." },
-        { "text": "Focus first on securing ammunition routes and winter uniforms.", "resultTitle": "LOGISTICS FIRST", "resultText": "Supply lines grew rock-solid ahead of the mountain campaign." },
-        { "text": "Launch swift reconnaissance patrols to map forward border ridges.", "resultTitle": "EYES ON THE HEIGHTS", "resultText": "Your scouts charted every pass between Sarıkamış and Kars." }
+        { "text": "Unite the Eastern and Ankara headquarters under one command via the July 1919 'At Your Command' pledge.", "resultTitle": "ERZURUM PLEDGE SEALED", "resultText": "Last summer's historic oath in the mansion became the iron will of the Assembly, forging unshakable trust between both fronts." },
+        { "text": "Insist on filling local supply and munition depots completely before launching the offensive.", "resultTitle": "ROCK-SOLID LOGISTICS", "resultText": "Granaries filled before winter; the advance waited briefly yet the front grew unbreakable." }
       ]
     },
     "ch4_07_sevr_tasnak": {
       "title": "The Treaty of Sèvres and Eastern Border Attacks",
       "speaker": "Border Outpost Commander",
-      "historicalDate": "Summer 1920",
+      "historicalDate": "10 August – September 1920",
       "historicalNote": "Following the signing of the Treaty of Sèvres, armed clashes intensified along the eastern frontier, prompting TBMM authorization for counteroffensive.",
-      "text": "Pasha, border villages face escalating raids following the Sèvres terms. Villagers flee toward Erzurum. Shall we strike now or await Ankara's formal signal?",
+      "text": "Pasha, border villages face escalating raids following the Sèvres terms. Villagers flee toward Erzurum. Shall we strike now or preserve our main regiments?",
       "choices": [
-        { "text": "Launch an authorized counter-advance to safeguard endangered villages.", "resultTitle": "SHIELD OF THE EAST", "resultText": "Civilian suffering subsided and morale surged across the eastern provinces." },
-        { "text": "Hold defensive ridges firmly until Ankara gives the unified offensive order.", "resultTitle": "DISCIPLINED PATIENCE", "resultText": "Discipline won Ankara's deep praise, keeping diplomatic legitimacy spotless." }
+        { "text": "Launch an authorized lightning counter-advance with regular divisions as soon as Assembly approval arrives!", "resultTitle": "STEEL COUNTEROFFENSIVE", "resultText": "The 15th Corps marched with iron discipline, driving raiding units swiftly back from the Bardiz line." },
+        { "text": "Delay along the border with militia units and hold main divisions and ammunition back near Sarıkamış.", "resultTitle": "FORCE CONSERVATION", "resultText": "Ammunition was spared, yet border villages suffered harsh losses and public trust took a painful blow." }
       ]
     },
     "ch4_08_sarikamis_harekati": {
@@ -158,8 +158,8 @@
       "text": "Pasha, the Western Front fights for survival along the Sakarya River. How much of our eastern strength and munitions shall we dispatch west?",
       "choices": [
         { "text": "Send maximum rifles, shells, and veteran divisions to save the west!", "resultTitle": "BRIDGE OF VICTORY", "resultText": "Trains roared west carrying Anatolia's salvation; the Sakarya line held unbroken." },
-        { "text": "Send a strong balanced detachment while keeping Kars firmly manned.", "resultTitle": "BALANCED REINFORCEMENT", "resultText": "Both western defense and eastern deterrence remained dependable." },
-        { "text": "Prioritize eastern security until all Caucasian treaties bear final signatures.", "resultTitle": "EASTERN GUARD", "resultText": "Kars stayed impregnable, though the Western Front endured heavier strain." }
+        { "text": "Ship the artillery and rifles inventoried at Kars Fortress westward in disciplined convoys.", "resultTitle": "KARS ARSENAL AT THE WEST", "resultText": "The guns recorded one by one on Kars's bastions in October now stand ready to roar along the Sakarya ridges!" },
+        { "text": "Dispatch limited shipments and keep strong reserves in the East against Caucasian risks.", "resultTitle": "CAUTIOUS DISPATCH", "resultText": "Kars stayed secure, though the Western Front endured heavier strain." }
       ]
     },
     "ch4_12_kars_antlasmasi_final": {

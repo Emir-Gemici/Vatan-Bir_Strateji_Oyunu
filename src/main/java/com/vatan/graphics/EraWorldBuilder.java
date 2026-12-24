@@ -64,6 +64,19 @@ public final class EraWorldBuilder {
         return (float) (-nz * (MAP_D * 0.5));
     }
 
+    public static double nxFromWorldX(float wx) {
+        return wx / (MAP_W * 0.5);
+    }
+
+    public static double nzFromWorldZ(float wz) {
+        return -wz / (MAP_D * 0.5);
+    }
+
+    private static float sampleWorldY(TerrainGrid grid, WarMapLayout.MapProfile profile, float wx, float wz, float fallbackY) {
+        if (grid == null) return fallbackY;
+        return worldYAt(grid, profile, nxFromWorldX(wx), nzFromWorldZ(wz));
+    }
+
     public static float worldYAt(TerrainGrid grid, WarMapLayout.MapProfile profile, double nx, double nz) {
         if (grid == null) return 0f;
         double hNorm = grid.sampleHeightNormalized(nx, nz);
@@ -98,50 +111,50 @@ public final class EraWorldBuilder {
                     winter ? new float[]{0.62f, 0.69f, 0.72f} : new float[]{0.18f, 0.32f, 0.15f},
                     winter ? 2 : 0, 1.06f);
             case "ch3" -> new EraLighting(
-                    norm(new float[]{0.54f, 0.32f, 0.62f}),
-                    new float[]{1.00f, 0.66f - c * 0.18f, 0.44f - c * 0.12f},
-                    new float[]{0.08f, 0.07f, 0.10f},
-                    new float[]{0.26f + c * 0.08f, 0.16f, 0.13f},
-                    new float[]{0.68f + c * 0.10f, 0.38f, 0.22f},
-                    new float[]{0.22f + c * 0.06f, 0.16f, 0.14f},
-                    0.0058f + c * 0.0014f, 0.16f,
-                    new float[]{0.25f, 0.22f, 0.24f},
-                    new float[]{0.16f, 0.11f, 0.09f},
-                    new float[]{0.04f, 0.10f, 0.15f},
-                    new float[]{0.10f, 0.22f, 0.28f},
-                    new float[]{0.15f, 0.22f, 0.12f},
-                    new float[]{0.24f, 0.28f, 0.16f},
-                    winter ? 2 : 1, 1.04f);
+                    norm(new float[]{0.54f, 0.36f + (0.35f - tod) * 0.14f, 0.62f}),
+                    new float[]{1.00f, 0.72f - c * 0.16f, 0.50f - c * 0.10f},
+                    new float[]{0.08f, 0.08f, 0.13f},
+                    new float[]{0.28f + c * 0.07f, 0.19f, 0.16f},
+                    new float[]{0.72f + c * 0.08f, 0.44f, 0.27f},
+                    new float[]{0.24f + c * 0.05f, 0.19f, 0.17f},
+                    0.0040f + c * 0.0011f, 0.17f,
+                    new float[]{0.29f, 0.27f, 0.31f},
+                    new float[]{0.17f, 0.13f, 0.10f},
+                    new float[]{0.04f, 0.10f, 0.16f},
+                    new float[]{0.11f, 0.24f, 0.31f},
+                    new float[]{0.14f, 0.23f, 0.12f},
+                    new float[]{0.23f, 0.30f, 0.16f},
+                    winter ? 2 : 1, 1.07f);
             case "ch4" -> new EraLighting(
-                    norm(new float[]{0.66f, 0.40f, 0.52f}),
+                    norm(new float[]{0.66f, 0.42f + (0.35f - tod) * 0.12f, 0.52f}),
                     new float[]{0.92f, 0.95f, 1.02f},
                     new float[]{0.10f, 0.18f, 0.30f},
                     new float[]{0.32f, 0.41f, 0.50f},
                     new float[]{0.76f, 0.80f, 0.84f},
                     new float[]{0.44f, 0.50f, 0.56f},
-                    0.0054f, 0.15f,
-                    new float[]{0.38f, 0.44f, 0.54f},
+                    0.0048f, 0.16f,
+                    new float[]{0.39f, 0.45f, 0.55f},
                     new float[]{0.22f, 0.24f, 0.28f},
                     new float[]{0.04f, 0.14f, 0.24f},
                     new float[]{0.14f, 0.33f, 0.44f},
                     new float[]{0.11f, 0.22f, 0.19f},
-                    new float[]{0.80f, 0.87f, 0.92f}, // Karlı çam uçları!
-                    2, 0.98f);
+                    new float[]{0.82f, 0.88f, 0.93f}, // Karlı çam uçları!
+                    2, 0.99f);
             case "ch5" -> new EraLighting(
-                    norm(new float[]{-0.45f, 0.46f, 0.72f}),
-                    new float[]{0.56f, 0.74f, 0.98f},
-                    new float[]{0.03f, 0.06f, 0.13f},
-                    new float[]{0.08f, 0.15f, 0.22f},
-                    new float[]{0.19f, 0.33f, 0.38f},
-                    new float[]{0.08f, 0.15f, 0.20f},
-                    0.0050f, 0.13f,
-                    new float[]{0.18f, 0.28f, 0.36f},
-                    new float[]{0.08f, 0.11f, 0.12f},
-                    new float[]{0.03f, 0.09f, 0.13f},
-                    new float[]{0.08f, 0.21f, 0.25f},
-                    new float[]{0.11f, 0.20f, 0.16f},
-                    new float[]{0.52f, 0.64f, 0.68f},
-                    3, 1.24f);
+                    norm(new float[]{-0.45f, 0.48f + (0.35f - tod) * 0.12f, 0.72f}),
+                    new float[]{0.68f, 0.82f, 1.02f},
+                    new float[]{0.04f, 0.08f, 0.16f},
+                    new float[]{0.11f, 0.19f, 0.27f},
+                    new float[]{0.24f, 0.38f, 0.45f},
+                    new float[]{0.10f, 0.18f, 0.24f},
+                    0.0042f, 0.14f,
+                    new float[]{0.25f, 0.36f, 0.46f},
+                    new float[]{0.12f, 0.15f, 0.16f},
+                    new float[]{0.03f, 0.10f, 0.15f},
+                    new float[]{0.09f, 0.23f, 0.28f},
+                    new float[]{0.11f, 0.21f, 0.16f},
+                    new float[]{0.56f, 0.68f, 0.72f},
+                    3, 1.30f);
             default -> new EraLighting(
                     norm(new float[]{0.70f, 0.34f + (0.35f - tod) * 0.12f, 0.44f}),
                     new float[]{1.05f, 0.86f, 0.58f},
@@ -194,17 +207,17 @@ public final class EraWorldBuilder {
             boolean isHq = !isCapital && rc.commandHq() && WarMapLayout.isChapterHq(ch, place.key());
 
             if ("ch5".equals(ch)) {
-                buildHakkariOutpost(p, n, u, c, idx, wx, wy, wz, isHq, place.key(), rnd);
+                buildHakkariOutpost(p, n, u, c, idx, wx, wy, wz, isHq, place.key(), rnd, grid, profile);
             } else if (isCapital) {
-                buildImperialCapital(p, n, u, c, idx, wx, wy, wz, ch);
+                buildImperialCapital(p, n, u, c, idx, wx, wy, wz, ch, grid, profile);
             } else if ("ch4".equals(ch) && easternSnowHubs.contains(place.key())) {
-                buildEasternBasaltFortress(p, n, u, c, idx, wx, wy, wz, isHq, rnd);
+                buildEasternBasaltFortress(p, n, u, c, idx, wx, wy, wz, isHq, rnd, grid, profile);
             } else if ("ch3".equals(ch)) {
-                buildWarfrontTabya(p, n, u, c, idx, wx, wy, wz, isHq, rnd);
+                buildWarfrontTabya(p, n, u, c, idx, wx, wy, wz, isHq, rnd, grid, profile);
             } else if ("ch2".equals(ch)) {
-                buildLateOttomanKonak(p, n, u, c, idx, wx, wy, wz, isHq, rnd);
+                buildLateOttomanKonak(p, n, u, c, idx, wx, wy, wz, isHq, rnd, grid, profile);
             } else {
-                buildClassicalOttomanCitadel(p, n, u, c, idx, wx, wy, wz, isHq, rnd);
+                buildClassicalOttomanCitadel(p, n, u, c, idx, wx, wy, wz, isHq, rnd, grid, profile);
             }
         }
 
@@ -270,7 +283,9 @@ public final class EraWorldBuilder {
     }
 
     private static void buildImperialCapital(List<Float> p, List<Float> n, List<Float> u, List<Float> c, List<Integer> idx,
-                                             float x, float y, float z, String ch) {
+                                             float x, float y, float z, String ch, TerrainGrid grid, WarMapLayout.MapProfile profile) {
+        // Derin taş temel eteği (yamaçlarda havada kalmayı engeller)
+        addBox(p, n, u, c, idx, x, y - 0.45f, z, 5.15f, 1.05f, 5.15f, 0.42f, 0.37f, 0.30f);
         // Surlu Topkapı / Yıldız avlu kaidesi
         addBox(p, n, u, c, idx, x, y + 0.40f, z, 4.9f, 0.80f, 4.9f, 0.68f, 0.60f, 0.47f);
         // Ana kubbeli cami / saray kütlesi
@@ -289,20 +304,26 @@ public final class EraWorldBuilder {
             addCone(p, n, u, c, idx, x + off[0], y + 4.15f, z + off[1], 0.23f, 1.05f, 8, 0.26f, 0.32f, 0.39f);
         }
         if ("ch2".equals(ch)) {
-            // Yıldız Saat Kulesi
-            addBox(p, n, u, c, idx, x + 2.65f, y + 1.4f, z - 0.9f, 0.52f, 2.8f, 0.52f, 0.86f, 0.82f, 0.74f);
-            addCone(p, n, u, c, idx, x + 2.65f, y + 2.8f, z - 0.9f, 0.38f, 0.65f, 8, 0.35f, 0.38f, 0.42f);
+            float tx = x + 2.65f, tz = z - 0.9f, ty = sampleWorldY(grid, profile, tx, tz, y);
+            addBox(p, n, u, c, idx, tx, ty - 0.35f, tz, 0.64f, 0.80f, 0.64f, 0.52f, 0.48f, 0.42f);
+            addBox(p, n, u, c, idx, tx, ty + 1.4f, tz, 0.52f, 2.8f, 0.52f, 0.86f, 0.82f, 0.74f);
+            addCone(p, n, u, c, idx, tx, ty + 2.8f, tz, 0.38f, 0.65f, 8, 0.35f, 0.38f, 0.42f);
         }
-        // Çevre şehir konakları
+        // Çevre şehir konakları (her konak kendi arazi yüksekliğine oturur)
         for (float[] v : new float[][]{{-2.9f, 0.5f}, {2.9f, 1.1f}, {-1.2f, 3.0f}, {1.5f, -2.9f}, {-2.8f, -1.8f}}) {
-            addBox(p, n, u, c, idx, x + v[0], y + 0.34f, z + v[1], 0.82f, 0.68f, 0.72f, 0.76f, 0.68f, 0.54f);
-            addCone(p, n, u, c, idx, x + v[0], y + 0.68f, z + v[1], 0.62f, 0.36f, 4, 0.58f, 0.28f, 0.21f);
+            float hx = x + v[0], hz = z + v[1], hy = sampleWorldY(grid, profile, hx, hz, y);
+            addBox(p, n, u, c, idx, hx, hy - 0.25f, hz, 0.88f, 0.58f, 0.78f, 0.46f, 0.41f, 0.33f);
+            addBox(p, n, u, c, idx, hx, hy + 0.34f, hz, 0.82f, 0.68f, 0.72f, 0.76f, 0.68f, 0.54f);
+            addCone(p, n, u, c, idx, hx, hy + 0.68f, hz, 0.62f, 0.36f, 4, 0.58f, 0.28f, 0.21f);
         }
     }
 
     private static void buildClassicalOttomanCitadel(List<Float> p, List<Float> n, List<Float> u, List<Float> c, List<Integer> idx,
-                                                     float x, float y, float z, boolean isHq, Random rnd) {
+                                                     float x, float y, float z, boolean isHq, Random rnd,
+                                                     TerrainGrid grid, WarMapLayout.MapProfile profile) {
         float s = isHq ? 1.25f : 0.86f;
+        // Taş temel eteği
+        addBox(p, n, u, c, idx, x, y - 0.42f, z, 2.40f * s, 0.96f, 2.40f * s, 0.40f, 0.34f, 0.26f);
         // Taş surlar & köşe burçları
         addBox(p, n, u, c, idx, x, y + 0.42f * s, z, 2.2f * s, 0.84f * s, 2.2f * s, 0.66f, 0.56f, 0.42f);
         addBox(p, n, u, c, idx, x, y + 1.15f * s, z, 1.15f * s, 1.1f * s, 1.15f * s, 0.78f, 0.67f, 0.51f);
@@ -310,33 +331,44 @@ public final class EraWorldBuilder {
         for (float[] b : new float[][]{{-1.05f, -1.05f}, {1.05f, -1.05f}, {-1.05f, 1.05f}, {1.05f, 1.05f}}) {
             addBox(p, n, u, c, idx, x + b[0] * s, y + 0.78f * s, z + b[1] * s, 0.42f * s, 1.56f * s, 0.42f * s, 0.70f, 0.59f, 0.44f);
         }
-        // Yakın plan ahşap-taş mahalle evleri
+        // Yakın plan ahşap-taş mahalle evleri (araziye tam oturur)
         int houses = isHq ? 5 : 2;
         for (int i = 0; i < houses; i++) {
             float hx = x + (rnd.nextFloat() - 0.5f) * 3.8f * s;
             float hz = z + (rnd.nextFloat() - 0.5f) * 3.8f * s;
-            if (Math.abs(hx - x) < 1.2f * s && Math.abs(hz - z) < 1.2f * s) hx += 1.6f * s;
-            addBox(p, n, u, c, idx, hx, y + 0.24f, hz, 0.56f, 0.48f, 0.48f, 0.80f, 0.73f, 0.60f);
-            addCone(p, n, u, c, idx, hx, y + 0.48f, hz, 0.44f, 0.28f, 4, 0.58f, 0.27f, 0.20f);
+            if (Math.abs(hx - x) < 1.25f * s && Math.abs(hz - z) < 1.25f * s) hx += 1.65f * s;
+            float hy = sampleWorldY(grid, profile, hx, hz, y);
+            if (hy < 0.10f) continue;
+            addBox(p, n, u, c, idx, hx, hy - 0.24f, hz, 0.60f, 0.52f, 0.52f, 0.48f, 0.42f, 0.34f);
+            addBox(p, n, u, c, idx, hx, hy + 0.24f, hz, 0.56f, 0.48f, 0.48f, 0.80f, 0.73f, 0.60f);
+            addCone(p, n, u, c, idx, hx, hy + 0.48f, hz, 0.44f, 0.28f, 4, 0.58f, 0.27f, 0.20f);
         }
     }
 
     private static void buildLateOttomanKonak(List<Float> p, List<Float> n, List<Float> u, List<Float> c, List<Integer> idx,
-                                              float x, float y, float z, boolean isHq, Random rnd) {
+                                              float x, float y, float z, boolean isHq, Random rnd,
+                                              TerrainGrid grid, WarMapLayout.MapProfile profile) {
         float s = isHq ? 1.20f : 0.85f;
+        addBox(p, n, u, c, idx, x, y - 0.40f, z, 2.50f * s, 0.92f, 1.80f * s, 0.46f, 0.42f, 0.36f);
         addBox(p, n, u, c, idx, x, y + 0.55f * s, z, 2.3f * s, 1.10f * s, 1.6f * s, 0.84f, 0.78f, 0.66f);
         addCone(p, n, u, c, idx, x, y + 1.10f * s, z, 1.15f * s, 0.52f * s, 4, 0.52f, 0.26f, 0.22f);
         // Telgraf / saat kulesi
         addBox(p, n, u, c, idx, x + 1.25f * s, y + 1.0f * s, z, 0.36f * s, 2.0f * s, 0.36f * s, 0.78f, 0.74f, 0.68f);
-        addBox(p, n, u, c, idx, x - 1.1f * s, y + 0.30f, z + 1.2f * s, 0.72f, 0.56f, 0.62f, 0.72f, 0.67f, 0.58f);
+        float ax = x - 1.1f * s, az = z + 1.2f * s, ay = sampleWorldY(grid, profile, ax, az, y);
+        addBox(p, n, u, c, idx, ax, ay - 0.24f, az, 0.76f, 0.52f, 0.66f, 0.46f, 0.42f, 0.36f);
+        addBox(p, n, u, c, idx, ax, ay + 0.30f, az, 0.72f, 0.56f, 0.62f, 0.72f, 0.67f, 0.58f);
         if (isHq) {
-            addBox(p, n, u, c, idx, x, y + 0.35f, z - 1.7f, 1.2f, 0.62f, 0.78f, 0.65f, 0.62f, 0.56f);
+            float bx = x, bz = z - 1.7f, by = sampleWorldY(grid, profile, bx, bz, y);
+            addBox(p, n, u, c, idx, bx, by - 0.24f, bz, 1.26f, 0.52f, 0.84f, 0.42f, 0.40f, 0.36f);
+            addBox(p, n, u, c, idx, bx, by + 0.35f, bz, 1.2f, 0.62f, 0.78f, 0.65f, 0.62f, 0.56f);
         }
     }
 
     private static void buildWarfrontTabya(List<Float> p, List<Float> n, List<Float> u, List<Float> c, List<Integer> idx,
-                                           float x, float y, float z, boolean isHq, Random rnd) {
+                                           float x, float y, float z, boolean isHq, Random rnd,
+                                           TerrainGrid grid, WarMapLayout.MapProfile profile) {
         float s = isHq ? 1.22f : 0.88f;
+        addBox(p, n, u, c, idx, x, y - 0.42f, z, 2.70f * s, 0.94f, 2.30f * s, 0.31f, 0.27f, 0.21f);
         // Alçak toprak/taş tabya siperleri
         addBox(p, n, u, c, idx, x, y + 0.32f * s, z, 2.5f * s, 0.64f * s, 2.1f * s, 0.44f, 0.39f, 0.30f);
         addBox(p, n, u, c, idx, x, y + 0.72f * s, z, 1.2f * s, 0.55f * s, 1.1f * s, 0.54f, 0.46f, 0.35f);
@@ -344,13 +376,18 @@ public final class EraWorldBuilder {
         addBox(p, n, u, c, idx, x + 0.72f * s, y + 1.35f * s, z - 0.55f * s, 0.12f, 1.9f * s, 0.12f, 0.25f, 0.22f, 0.20f);
         addBox(p, n, u, c, idx, x + 0.98f * s, y + 2.05f * s, z - 0.55f * s, 0.52f, 0.34f, 0.06f, 0.72f, 0.16f, 0.16f);
         if (isHq || rnd.nextBoolean()) {
-            addBox(p, n, u, c, idx, x - 1.5f * s, y + 0.26f, z + 0.8f, 0.85f, 0.46f, 0.55f, 0.60f, 0.52f, 0.40f);
+            float ax = x - 1.5f * s, az = z + 0.8f, ay = sampleWorldY(grid, profile, ax, az, y);
+            addBox(p, n, u, c, idx, ax, ay - 0.24f, az, 0.90f, 0.52f, 0.60f, 0.34f, 0.30f, 0.24f);
+            addBox(p, n, u, c, idx, ax, ay + 0.26f, az, 0.85f, 0.46f, 0.55f, 0.60f, 0.52f, 0.40f);
         }
     }
 
     private static void buildEasternBasaltFortress(List<Float> p, List<Float> n, List<Float> u, List<Float> c, List<Integer> idx,
-                                                   float x, float y, float z, boolean isHq, Random rnd) {
+                                                   float x, float y, float z, boolean isHq, Random rnd,
+                                                   TerrainGrid grid, WarMapLayout.MapProfile profile) {
         float s = isHq ? 1.30f : 0.92f;
+        // Koyu bazalt kaya temel eteği
+        addBox(p, n, u, c, idx, x, y - 0.48f, z, 2.82f * s, 1.08f, 2.52f * s, 0.20f, 0.22f, 0.26f);
         // Koyu bazalt Erzurum/Kars kalesi
         addBox(p, n, u, c, idx, x, y + 0.55f * s, z, 2.6f * s, 1.1f * s, 2.3f * s, 0.32f, 0.34f, 0.38f);
         // Kar örtülü burç üstleri
@@ -362,21 +399,28 @@ public final class EraWorldBuilder {
             addBox(p, n, u, c, idx, x + b[0] * s, y + 0.88f * s, z + b[1] * s, 0.46f * s, 1.76f * s, 0.46f * s, 0.28f, 0.30f, 0.34f);
         }
         if (isHq) {
-            addBox(p, n, u, c, idx, x + 2.1f, y + 0.32f, z + 0.7f, 0.92f, 0.56f, 0.72f, 0.70f, 0.73f, 0.76f);
+            float ax = x + 2.1f, az = z + 0.7f, ay = sampleWorldY(grid, profile, ax, az, y);
+            addBox(p, n, u, c, idx, ax, ay - 0.26f, az, 0.96f, 0.56f, 0.76f, 0.28f, 0.30f, 0.34f);
+            addBox(p, n, u, c, idx, ax, ay + 0.32f, az, 0.92f, 0.56f, 0.72f, 0.70f, 0.73f, 0.76f);
         }
     }
 
     private static void buildHakkariOutpost(List<Float> p, List<Float> n, List<Float> u, List<Float> c, List<Integer> idx,
-                                            float x, float y, float z, boolean isHq, String key, Random rnd) {
+                                            float x, float y, float z, boolean isHq, String key, Random rnd,
+                                            TerrainGrid grid, WarMapLayout.MapProfile profile) {
         float s = isHq ? 1.32f : 0.96f;
+        // Beton istinat duvarı / dağ temeli
+        addBox(p, n, u, c, idx, x, y - 0.52f, z, 2.52f * s, 1.16f, 2.02f * s, 0.32f, 0.35f, 0.34f);
         // Beton dağ karakolu / tugay binası
         addBox(p, n, u, c, idx, x, y + 0.45f * s, z, 2.3f * s, 0.90f * s, 1.8f * s, 0.52f, 0.55f, 0.54f);
         addBox(p, n, u, c, idx, x, y + 0.96f * s, z, 1.6f * s, 0.32f * s, 1.3f * s, 0.40f, 0.43f, 0.42f);
         // Beyaz radar radomu
         addDome(p, n, u, c, idx, x + 0.85f * s, y + 0.95f * s, z - 0.55f * s, 0.48f * s, 0.62f * s, 12, 0.90f, 0.93f, 0.95f);
-        // Helipad platformu (H)
-        addBox(p, n, u, c, idx, x - 1.65f * s, y + 0.14f, z + 0.45f * s, 1.45f * s, 0.22f, 1.45f * s, 0.25f, 0.28f, 0.30f);
-        addBox(p, n, u, c, idx, x - 1.65f * s, y + 0.27f, z + 0.45f * s, 0.65f * s, 0.04f, 0.16f * s, 0.95f, 0.80f, 0.22f);
+        // Helipad platformu (H) — kendi yüksekliğine ve derin beton ayağına oturur
+        float hpx = x - 1.65f * s, hpz = z + 0.45f * s, hpy = sampleWorldY(grid, profile, hpx, hpz, y);
+        addBox(p, n, u, c, idx, hpx, hpy - 0.42f, hpz, 1.50f * s, 0.96f, 1.50f * s, 0.28f, 0.30f, 0.32f);
+        addBox(p, n, u, c, idx, hpx, hpy + 0.14f, hpz, 1.45f * s, 0.22f, 1.45f * s, 0.25f, 0.28f, 0.30f);
+        addBox(p, n, u, c, idx, hpx, hpy + 0.27f, hpz, 0.65f * s, 0.04f, 0.16f * s, 0.95f, 0.80f, 0.22f);
         // Gözetleme kulesi
         addBox(p, n, u, c, idx, x + 1.45f * s, y + 0.95f * s, z + 0.85f * s, 0.32f, 1.9f * s, 0.32f, 0.34f, 0.38f, 0.36f);
         if (isHq || key.toLowerCase(Locale.ROOT).contains("cilo")) {
@@ -428,13 +472,20 @@ public final class EraWorldBuilder {
         if (grid == null || targetCount <= 0) return new float[0];
         String ch = chapterId == null ? "ch1" : chapterId.trim().toLowerCase(Locale.ROOT);
         float maxH = maxHeightFor(profile);
+        List<float[]> hubs = new ArrayList<>();
+        for (HistoricalGazetteer.GeoPlace place : HistoricalGazetteer.placesFor(profile).values()) {
+            WarMapLayout.RegionCoord rc = WarMapLayout.coordFor(profile, place.key());
+            if (rc == null) continue;
+            float r = rc.capital() ? 4.3f : (rc.commandHq() ? 3.2f : 2.5f);
+            hubs.add(new float[]{worldXFromNx(rc.nx()), worldZFromNz(rc.nz()), r * r});
+        }
         Random rnd = new Random(1541L + ch.hashCode());
         float[] inst = new float[targetCount * 4];
         int placed = 0;
         int tries = 0;
         float minH = "ch5".equals(ch) ? 0.14f : 0.07f;
         float maxTreeH = "ch5".equals(ch) ? 0.48f : ("ch4".equals(ch) ? 0.56f : 0.64f);
-        while (placed < targetCount && tries < targetCount * 22) {
+        while (placed < targetCount && tries < targetCount * 28) {
             tries++;
             double nx = (rnd.nextDouble() * 1.88) - 0.94;
             double nz = (rnd.nextDouble() * 1.86) - 0.93;
@@ -442,7 +493,13 @@ public final class EraWorldBuilder {
             if (h < minH || h > maxTreeH) continue;
             float wx = worldXFromNx(nx);
             float wz = worldZFromNz(nz);
-            float wy = (float) (Math.pow(h, 0.90) * maxH) - 0.04f;
+            boolean tooClose = false;
+            for (float[] hub : hubs) {
+                float dx = wx - hub[0], dz = wz - hub[1];
+                if (dx * dx + dz * dz < hub[2]) { tooClose = true; break; }
+            }
+            if (tooClose) continue;
+            float wy = (float) (Math.pow(h, 0.90) * maxH) - 0.10f;
             float scale = ("ch5".equals(ch) ? 0.48f : 0.62f) + rnd.nextFloat() * 0.72f;
             inst[placed * 4] = wx;
             inst[placed * 4 + 1] = wy;
@@ -459,9 +516,17 @@ public final class EraWorldBuilder {
     public static MeshCpuData buildPineTreeMesh(float[] baseCol, float[] tipCol) {
         List<Float> p = new ArrayList<>(), n = new ArrayList<>(), u = new ArrayList<>(), c = new ArrayList<>();
         List<Integer> idx = new ArrayList<>();
-        addBox(p, n, u, c, idx, 0f, 0.22f, 0f, 0.14f, 0.44f, 0.14f, 0.30f, 0.20f, 0.12f);
-        addCone(p, n, u, c, idx, 0f, 0.36f, 0f, 0.54f, 0.86f, 7, baseCol[0], baseCol[1], baseCol[2]);
-        addCone(p, n, u, c, idx, 0f, 0.82f, 0f, 0.39f, 0.74f, 7, tipCol[0], tipCol[1], tipCol[2]);
+        // Köke gömülü gövde (yamaçlarda havada duran ağaçları önler)
+        addBox(p, n, u, c, idx, 0f, 0.14f, 0f, 0.14f, 0.64f, 0.14f, 0.28f, 0.19f, 0.11f);
+        // 3 katmanlı organik çam tacı
+        float[] midCol = {
+                baseCol[0] * 0.55f + tipCol[0] * 0.45f,
+                baseCol[1] * 0.55f + tipCol[1] * 0.45f,
+                baseCol[2] * 0.55f + tipCol[2] * 0.45f
+        };
+        addCone(p, n, u, c, idx, 0f, 0.30f, 0f, 0.56f, 0.68f, 7, baseCol[0], baseCol[1], baseCol[2]);
+        addCone(p, n, u, c, idx, 0f, 0.66f, 0f, 0.44f, 0.62f, 7, midCol[0], midCol[1], midCol[2]);
+        addCone(p, n, u, c, idx, 0f, 1.00f, 0f, 0.30f, 0.56f, 7, tipCol[0], tipCol[1], tipCol[2]);
         return new MeshCpuData(toF(p), toF(n), toF(u), toF(c), toI(idx));
     }
 

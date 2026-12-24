@@ -1,5 +1,7 @@
 package com.vatan.ui.fx;
 
+import com.vatan.ui.UiI18n;
+
 import com.vatan.gpu.ActiveGpuContextReport;
 import com.vatan.gpu.GpuAdapterInfo;
 import com.vatan.gpu.GpuDiscoveryService;
@@ -150,6 +152,22 @@ public class WarMap3DView extends StackPane {
     private double lastMouseX;
     private double lastMouseY;
     private Timeline cameraFlight;
+    private volatile double rightOverlayWidth = 0.0;
+    private volatile double rightOverlayHeight = 0.0;
+
+    public void setRightOverlayInset(double width, double height) {
+        this.rightOverlayWidth = Math.max(0.0, width);
+        this.rightOverlayHeight = Math.max(0.0, height);
+        this.labelsDirty = true;
+    }
+
+    public static double clampLabelXForRightOverlay(double desiredX, double labelW, double viewW,
+                                                    double y, double rightInsetW, double rightInsetH) {
+        double maxSafeX = (rightInsetW > 0 && y < rightInsetH)
+                ? (viewW - rightInsetW - labelW - 12.0)
+                : (viewW - labelW - 8.0);
+        return Math.max(8.0, Math.min(Math.max(8.0, maxSafeX), desiredX));
+    }
 
     public record PerformanceSnapshot(
             String chapterId,
@@ -792,7 +810,7 @@ public class WarMap3DView extends StackPane {
 
     private void rebuildEnvironmentalProps(String chapterId, WarMapLayout.MapProfile profile) {
         propGroup.getChildren().clear();
-        if (currentGrid == null || quality == GraphicsQuality.LOW) return;
+        if (glActive || currentGrid == null || quality == GraphicsQuality.LOW || quality == GraphicsQuality.POTATO) return;
         int maxTrees = quality == GraphicsQuality.HIGH ? 75 : 32;
         boolean snowy = "ch4".equalsIgnoreCase(chapterId) || "ch5".equalsIgnoreCase(chapterId) || "WINTER".equals(seasonOverride);
         String cacheKey = "trees:" + profile.name() + ":" + quality.name() + ":" + snowy;
@@ -861,7 +879,7 @@ public class WarMap3DView extends StackPane {
 
     private void rebuildHistoricalRoads(String chapterId, WarMapLayout.MapProfile profile) {
         roadGroup.getChildren().clear();
-        if (currentGrid == null || quality == GraphicsQuality.LOW) return;
+        if (glActive || currentGrid == null || quality == GraphicsQuality.LOW || quality == GraphicsQuality.POTATO) return;
         boolean railEra = "ch2".equalsIgnoreCase(chapterId) || "ch3".equalsIgnoreCase(chapterId) || "ch4".equalsIgnoreCase(chapterId);
         // Tarihsel doğruluk: Ankara–Erzurum–Kars demiryolu 1939'da ulaştığından Ch2-Ch4'te doğu hattı taş/ikmal yoludur.
         String[][] railPairs = profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
@@ -1415,15 +1433,19 @@ public class WarMap3DView extends StackPane {
             String roleTitle = roleTitleFor(currentChapterId, isImperialCapital, isActiveHq);
             String tip;
             String labelText;
+            boolean en = UiI18n.isEnglish();
             if (atlasMode && place != null) {
-                String elevStr = String.format(Locale.forLanguageTag("tr-TR"), "%,d m", place.elevationMeters());
+                String elevStr = String.format(en ? Locale.US : Locale.forLanguageTag("tr-TR"), "%,d m", place.elevationMeters());
                 labelText = roleBadge + coord.displayName() + " • " + elevStr;
-                tip = place.displayName() + " — " + roleTitle + "\nGerçek Rakım: " + elevStr + "\n" + place.formattedCoords();
+                tip = place.displayName() + " — " + roleTitle
+                        + (en ? "\nReal Elevation: " : "\nGerçek Rakım: ") + elevStr + "\n" + place.formattedCoords();
             } else {
                 labelText = roleBadge + coord.displayName() + " • " + snap.value() + "/" + snap.max();
                 tip = place != null
-                        ? place.displayName() + " — " + roleTitle + "\nBölge Hakimiyeti: " + snap.value() + "/" + snap.max() + "\n" + place.formattedCoords()
-                        : coord.displayName() + " — " + roleTitle + "\nBölge Hakimiyeti: " + snap.value() + "/" + snap.max();
+                        ? place.displayName() + " — " + roleTitle
+                        + (en ? "\nRegional Control: " : "\nBölge Hakimiyeti: ") + snap.value() + "/" + snap.max() + "\n" + place.formattedCoords()
+                        : coord.displayName() + " — " + roleTitle
+                        + (en ? "\nRegional Control: " : "\nBölge Hakimiyeti: ") + snap.value() + "/" + snap.max();
             }
             Tooltip.install(marker, new Tooltip(tip));
 
@@ -1451,23 +1473,25 @@ public class WarMap3DView extends StackPane {
     }
 
     private String roleBadgeFor(String chapterId, boolean isImperialCapital, boolean isActiveHq) {
-        if (isImperialCapital) return "[PAYİTAHT] ";
+        boolean en = UiI18n.isEnglish();
+        if (isImperialCapital) return en ? "[CAPITAL] " : "[PAYİTAHT] ";
         if (isActiveHq) {
-            if ("ch1".equalsIgnoreCase(chapterId)) return "[SANCAK] ";
-            if ("ch5".equalsIgnoreCase(chapterId)) return "[TUGAY] ";
-            return "[KARARGÂH] ";
+            if ("ch1".equalsIgnoreCase(chapterId)) return en ? "[SANJAK] " : "[SANCAK] ";
+            if ("ch5".equalsIgnoreCase(chapterId)) return en ? "[BRIGADE] " : "[TUGAY] ";
+            return en ? "[HQ] " : "[KARARGÂH] ";
         }
         return "";
     }
 
     private String roleTitleFor(String chapterId, boolean isImperialCapital, boolean isActiveHq) {
-        if (isImperialCapital) return "Osmanlı Payitahtı (Başkent)";
+        boolean en = UiI18n.isEnglish();
+        if (isImperialCapital) return en ? "Ottoman Imperial Capital" : "Osmanlı Payitahtı (Başkent)";
         if (isActiveHq) {
-            if ("ch1".equalsIgnoreCase(chapterId)) return "Şehzade Sancağı (1541–1553)";
-            if ("ch5".equalsIgnoreCase(chapterId)) return "Tugay Karargâhı";
-            return "Askerî Karargâh";
+            if ("ch1".equalsIgnoreCase(chapterId)) return en ? "Princely Sanjak (1541–1553)" : "Şehzade Sancağı (1541–1553)";
+            if ("ch5".equalsIgnoreCase(chapterId)) return en ? "Brigade Headquarters" : "Tugay Karargâhı";
+            return en ? "Military Headquarters" : "Askerî Karargâh";
         }
-        return "Cephe / Sancak Kalesi";
+        return en ? "Frontier / Fortress" : "Cephe / Sancak Kalesi";
     }
 
     private void rebuildCampaignArc(String fromRegion, String toRegion) {
@@ -1647,9 +1671,13 @@ public class WarMap3DView extends StackPane {
                 if (rootPt != null) localPt = labelOverlay.sceneToLocal(rootPt.getX(), rootPt.getY());
             }
             if (localPt == null) {
+                pin.rawValid = false;
                 pin.label.setVisible(false);
                 continue;
             }
+            pin.rawScreenX = localPt.getX();
+            pin.rawScreenY = localPt.getY();
+            pin.rawValid = true;
             double w = pin.label.getWidth() > 10 ? pin.label.getWidth() : Math.max(72, pin.label.getText().length() * 6.3);
             double h = 20.0;
             double x = localPt.getX() - w * 0.5;
@@ -1676,7 +1704,7 @@ public class WarMap3DView extends StackPane {
                     if (!collides) break;
                 }
                 y = Math.max(12, Math.min(getHeight() - 28, y));
-                x = Math.max(8, Math.min(getWidth() - w - 8, x));
+                x = clampLabelXForRightOverlay(x, w, getWidth(), y, rightOverlayWidth, rightOverlayHeight);
                 pin.label.setLayoutX(x);
                 pin.label.setLayoutY(y);
                 if (placedCount < maxBuf) {
@@ -1725,13 +1753,13 @@ public class WarMap3DView extends StackPane {
             if (ev.getClickCount() == 2 && ev.getButton() == MouseButton.PRIMARY) {
                 resetCamera();
             } else if (glActive && glBackend != null && ev.getClickCount() == 1 && ev.getButton() == MouseButton.PRIMARY) {
-                // Click picking against projected GL pin coordinates
+                // Click picking against unshifted raw GL projection (falls back to label center)
                 String hit = null;
                 double bestD = 38.0;
                 for (RegionPin3D pin : orderedPins) {
                     if (!pin.label.isVisible()) continue;
-                    double cx = pin.label.getLayoutX() + pin.label.getWidth() * 0.5;
-                    double cy = pin.label.getLayoutY() + 14.0;
+                    double cx = pin.rawValid ? pin.rawScreenX : (pin.label.getLayoutX() + pin.label.getWidth() * 0.5);
+                    double cy = pin.rawValid ? pin.rawScreenY : (pin.label.getLayoutY() + 14.0);
                     double d = Math.hypot(ev.getX() - cx, ev.getY() - cy);
                     if (d < bestD) { bestD = d; hit = pin.name; }
                 }
@@ -1755,6 +1783,9 @@ public class WarMap3DView extends StackPane {
         final Sphere beacon;
         final Label label;
         boolean animatedLastFrame = true;
+        double rawScreenX = 0.0;
+        double rawScreenY = 0.0;
+        boolean rawValid = false;
 
         RegionPin3D(String name, double labelLocalY, Group marker, Cylinder ring, Cylinder siegeRing, Sphere beacon, Label label) {
             this.name = name;

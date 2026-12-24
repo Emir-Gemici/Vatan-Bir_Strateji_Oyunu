@@ -169,17 +169,24 @@ public final class SceneDirectorEngine {
                 || ("ch4".equals(ch) && eventId != null && (eventId.contains("sarikamis") || eventId.contains("kars_kalesi")))
                 || ("ch2".equals(ch) && eventId != null && (eventId.contains("berlin") || eventId.contains("yildiz_suikasti")))) {
             String second = switch (ch) {
-                case "ch2" -> turn == 1 ? "Gazi Osman Paşa" : "Mehmed Said Paşa";
-                case "ch3" -> "Talat Paşa";
-                case "ch4" -> "Yetimhane Başöğretmeni";
+                case "ch2" -> turn == 1 ? "Mehmed Said Paşa" : (turn >= 10 ? "Serasker Mehmed Rıza Paşa" : "Başkâtip Tahsin Paşa");
+                case "ch3" -> turn == 1 ? "Mustafa Kemal Bey (Trablusgarp)" : "Talat Paşa";
+                case "ch4" -> (eventId != null && (eventId.contains("sarikamis") || eventId.contains("kars_kalesi")))
+                        ? "Kurmay Albay" : "Yetimhane Başöğretmeni";
                 case "ch5" -> "Komando Bölük Komutanı";
                 default -> "Lala Cafer Paşa";
             };
             String lead = (speaker == null || speaker.isBlank()) ? "Baş Müşavir" : speaker;
             String sceneIntro = switch (ch) {
-                case "ch2" -> "Yıldız Köşkü'nün camlarında yağmur izleri; telgraf odasında şerit durmadan tıklıyor.";
-                case "ch3" -> "Harbiye Nezareti harita masasında gaz lambası titriyor; cephelerden gelen raporlar ağır.";
-                case "ch4" -> "Erzurum'da ilk güz ayazı çökerken 15. Kolordu karargâhında sobanın başında sessiz bir istişare var.";
+                case "ch2" -> turn == 1
+                        ? "Kanun-ı Esasi'nin ilanı öncesi Yıldız'da soğuk Aralık gecesi; kâtipler son maddeyi gözden geçiriyor."
+                        : "Yıldız Köşkü'nün camlarında yağmur izleri; telgraf odasında şerit durmadan tıklıyor.";
+                case "ch3" -> turn == 1
+                        ? "Derne ve Tobruk arasındaki çöl çadırında rüzgâr dinmiyor; İstanbul'dan gelen acil çağrı Balkan harbini bildiriyor."
+                        : "Harbiye Nezareti harita masasında gaz lambası titriyor; cephelerden gelen raporlar ağır.";
+                case "ch4" -> (eventId != null && (eventId.contains("sarikamis") || eventId.contains("kars_kalesi")))
+                        ? "Güz sisinin örttüğü çamlık sırtlarda dürbünler ileri hatta kilitlenmiş; taarruz emri bekleniyor."
+                        : "Erzurum'da ilk güz ayazı çökerken 15. Kolordu karargâhında sobanın başında sessiz bir istişare var.";
                 case "ch5" -> "Hakkari'nin karanlık zirvelerinde telsiz cızırtısı; fırtına arasında harekât saati yaklaşıyor.";
                 default -> eventTitle == null ? "" : eventTitle;
             };

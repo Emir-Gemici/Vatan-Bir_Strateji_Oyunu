@@ -58,8 +58,8 @@
       "historicalNote": "Mustafa earned enduring popularity in Amasya through fair taxation, public works, and protection of commoners during harsh winters.",
       "text": "My Prince, severe frost has ruined the harvest along the Yeşilırmak valley. Flour prices soar and villagers gather outside the court gate. How shall we dispense relief?",
       "choices": [
-        { "text": "Open the princely granaries at once and regulate bread prices by decree.", "resultTitle": "JUSTICE OF AMASYA", "resultText": "Prayers rose from every neighborhood; the city survived the winter intact and scholars praised your mercy." },
-        { "text": "Petition the Imperial Treasury for relief and defer regional levies.", "resultTitle": "ORDERED RELIEF", "resultText": "Assistance arrived slowly yet preserved your local reserves; hardship lingered in outlying villages." }
+        { "text": "Open the princely granaries at once, distribute grain from personal stores, and try profiteers fairly.", "resultTitle": "PROSPERITY BORN OF JUSTICE", "resultText": "Hearths burned warm across Amasya and judges invoked your name in mercy, though your personal treasury ran notably lighter." },
+        { "text": "Set fair guild price ceilings and encourage grain caravans from neighboring sanjaks.", "resultTitle": "TRADE AND BALANCE", "resultText": "Markets steadied without draining reserves, though light penalties on hoarders saddened some struggling families." }
       ]
     },
     "ch1_04b_sivas_karsilama": {

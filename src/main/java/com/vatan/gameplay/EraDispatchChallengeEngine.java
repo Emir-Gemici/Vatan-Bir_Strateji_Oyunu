@@ -29,10 +29,10 @@ public final class EraDispatchChallengeEngine {
                        : "Amasya menzilhanesine taklit tuğra taşıyan şüpheli bir mektup ulaştı. Mührü ve mürekkebi nasıl denetlersiniz?",
                     List.of(
                             new Option(en ? "Call Master Calligrapher" : "Hattat & Nişancı Bilirkişi Çağır",
-                                    en ? "Slow, transparent verification (+trust, +1 CP if clean)" : "Şeffaf ve kesin teknik inceleme (+güven, +1 Emir Puanı)",
-                                    1, 8, 2, 0,
-                                    en ? "The master spots a forged ink blend immediately; your fairness calms the council."
-                                       : "Hattat, sahte mürekkep karışımını anında tespit etti; şeffaflığınız divanda güven uyandırdı."),
+                                    en ? "Slow, transparent verification (+trust, +1 CP, -1 resource cost)" : "Şeffaf teknik inceleme (+güven, +1 Emir, 1 kaynak maliyeti)",
+                                    1, 7, 1, 1,
+                                    en ? "The master spots a forged ink blend; your fairness calms the council despite delay costs."
+                                       : "Hattat, sahte mürekkep karışımını tespit etti; gecikme maliyetine rağmen divanda güven arttı."),
                             new Option(en ? "Detain Couriers Quietly" : "Ulakları Sessizce Sorguya Al",
                                     en ? "Fast intel (+region), slight trust strain" : "Hızlı istihbarat (+bölge), güven riski",
                                     0, -5, 4, 0,
@@ -50,10 +50,10 @@ public final class EraDispatchChallengeEngine {
                        : "Aynı anda Balkanlar, Yemen ve Londra sefaretinden üç şifreli telgraf geldi. Öncelik hangi hatta verilsin?",
                     List.of(
                             new Option(en ? "London Debt & Press Desk" : "Londra Sefareti & Maliye Hattı",
-                                    en ? "+trust, preserves treasury room" : "+güven, mali manevra alanını korur",
-                                    1, 7, 1, 0,
-                                    en ? "A timely rebuttal cools foreign bond pressure overnight."
-                                       : "Zamanında gönderilen telgraf dış mali baskıyı yatıştırdı."),
+                                    en ? "+trust, +1 CP (front alert delayed, -1 resource)" : "+güven, +1 Emir (cephe alarmı gecikir, 1 kaynak)",
+                                    1, 6, -1, 1,
+                                    en ? "A timely rebuttal cools foreign bond pressure overnight while border lines wait."
+                                       : "Zamanında gönderilen telgraf dış mali baskıyı yatıştırdı; serhat hattı kısa süre bekledi."),
                             new Option(en ? "Balkan Garrison Alert" : "Balkan Garnizon Alarmı",
                                     en ? "+region defense, slight treasury strain" : "+bölge savunması, sınırlı maliyet",
                                     0, 2, 4, 1,
@@ -76,10 +76,10 @@ public final class EraDispatchChallengeEngine {
                                     en ? "Front batteries regain firepower for the next engagement."
                                        : "Cephe bataryaları kritik ateş gücüne kavuştu."),
                             new Option(en ? "Grain & Medical Coats" : "Tahıl, Kaput & Sıhhiye",
-                                    en ? "+trust & morale, +1 CP" : "+güven ve moral, +1 Emir Puanı",
-                                    1, 9, 1, 0,
-                                    en ? "Sickbay supplies and bread lift morale across the line."
-                                       : "Sıhhiye ve ekmek ikmali cephede büyük bir moral yükseltti."),
+                                    en ? "+trust & morale, +1 CP (1 resource cost, delayed shells)" : "+güven ve moral, +1 Emir (1 kaynak, cephane gecikir)",
+                                    1, 8, -1, 1,
+                                    en ? "Sickbay supplies and bread lift morale across the line while guns ration shells."
+                                       : "Sıhhiye ve ekmek ikmali cephede moral yükseltti; bataryalar mermi tasarrufuna gitti."),
                             new Option(en ? "Mixed Reserve Convoy" : "Karma İhtiyat Katarı",
                                     en ? "Steady balanced supply" : "Dengeli karma dağıtım",
                                     0, 4, 2, 0,
@@ -92,10 +92,10 @@ public final class EraDispatchChallengeEngine {
                        : "Erzurum'da sıfırın altında ayaz başladı. Haftalık sınırlı kömürü demiryolu deposu ile yetimhane sobaları arasında paylaştırın.",
                     List.of(
                             new Option(en ? "Prioritize Orphanage Stoves" : "Yetimhane & Okul Sobalarına Öncelik",
-                                    en ? "+10 trust, +1 CP via civic volunteers" : "+10 güven, gönüllü halk desteğiyle +1 Emir",
-                                    1, 10, 1, 0,
-                                    en ? "Warm classrooms unite the city; volunteers help haul army timber."
-                                       : "Sıcak sınıflar şehri kenetledi; gönüllüler ordu nakliyatına destek verdi."),
+                                    en ? "+10 trust, +1 CP via volunteers (1 rail cost)" : "+10 güven, gönüllü halk desteğiyle +1 Emir (1 ikmal maliyeti)",
+                                    1, 10, -1, 1,
+                                    en ? "Warm classrooms unite the city; volunteers haul timber though rail departures slow briefly."
+                                       : "Sıcak sınıflar şehri kenetledi; gönüllüler destek verdi ancak tren kalkışları kısa süre yavaşladı."),
                             new Option(en ? "Prioritize Rail Locomotives" : "Tren Lokomotiflerine Öncelik",
                                     en ? "+4 region logistics, slight civic strain" : "+4 bölge lojistiği, sivil tepki riski",
                                     0, -5, 4, 0,
@@ -113,10 +113,10 @@ public final class EraDispatchChallengeEngine {
                        : "Cilo sırtlarında sis hızla çöküyor. İkmal ve tahliye helikopteri penceresine karar verin.",
                     List.of(
                             new Option(en ? "Hold for 45-Minute Clear Gap" : "45 Dakikalık Görüş Açıklığını Bekle",
-                                    en ? "Safe flight (+trust, +1 CP)" : "Emniyetli uçuş (+güven, +1 Emir)",
-                                    1, 8, 2, 0,
-                                    en ? "The ridge clears briefly; crew completes drop and medevac cleanly."
-                                       : "Sis kısa süreliğine dağıldı; ikmal ve tahliye emniyetle tamamlandı."),
+                                    en ? "Safe flight (+trust, +1 CP, -1 momentum/cost)" : "Emniyetli uçuş (+güven, +1 Emir, 1 kaynak/zaman bedeli)",
+                                    1, 7, -1, 1,
+                                    en ? "The ridge clears briefly; crew completes drop cleanly though forward tempo waits."
+                                       : "Sis kısa süreliğine dağıldı; ikmal emniyetle tamamlandı fakat ileri tempo kısa süre bekledi."),
                             new Option(en ? "Launch Immediate Night Sortie" : "Hemen Gece İntikalini Başlat",
                                     en ? "High tactical tempo (+region), high crew risk" : "Yüksek tempo (+bölge), yüksek risk",
                                     0, -6, 4, 0,

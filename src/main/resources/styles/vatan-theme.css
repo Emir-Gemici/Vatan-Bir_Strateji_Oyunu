@@ -762,3 +762,49 @@
 .cb-tritanopia .stat-bad    { -fx-text-fill: #ef4444; }
 .cb-high-contrast .event-text { -fx-text-fill: #ffffff; }
 .cb-high-contrast .choice-card { -fx-border-color: #ffe600; -fx-border-width: 1.8; }
+
+/* Dark-bronze ComboBox / Popup / Disabled styling (FAZ 9 readability fix) */
+.combo-box, .combo-box-base {
+    -fx-background-color: rgba(24, 18, 13, 0.96);
+    -fx-border-color: rgba(212, 168, 67, 0.52);
+    -fx-border-width: 1;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-text-fill: #f0e4ca;
+    -fx-mark-color: #d4a843;
+}
+.combo-box:hover, .combo-box:focused {
+    -fx-border-color: rgba(246, 220, 147, 0.88);
+}
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #f0e4ca;
+    -fx-font-size: 11.5px;
+    -fx-padding: 3 8 3 8;
+}
+.combo-box .arrow-button .arrow {
+    -fx-background-color: #d4a843;
+}
+.combo-box:disabled {
+    -fx-opacity: 0.72;
+    -fx-background-color: rgba(20, 16, 13, 0.82);
+    -fx-border-color: rgba(154, 128, 72, 0.38);
+}
+.combo-box:disabled .list-cell {
+    -fx-text-fill: #cbbca0;
+}
+.combo-box-popup .list-view {
+    -fx-background-color: rgba(18, 14, 10, 0.98);
+    -fx-border-color: rgba(212, 168, 67, 0.65);
+    -fx-border-width: 1;
+}
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: rgba(18, 14, 10, 0.98);
+    -fx-text-fill: #ece0c8;
+    -fx-padding: 5 10 5 10;
+}
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:filled:selected {
+    -fx-background-color: rgba(68, 49, 24, 0.96);
+    -fx-text-fill: #ffe699;
+}

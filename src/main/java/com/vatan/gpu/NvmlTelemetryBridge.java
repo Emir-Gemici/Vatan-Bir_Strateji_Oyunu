@@ -26,8 +26,14 @@ public final class NvmlTelemetryBridge {
             long vramTotalMb,
             int gpuUtilPct,
             int memUtilPct,
-            double powerWatts
-    ) {}
+            double powerWatts,
+            int tempCelsius
+    ) {
+        public NvmlSample(String name, String driverVersion, long vramUsedMb, long vramTotalMb,
+                          int gpuUtilPct, int memUtilPct, double powerWatts) {
+            this(name, driverVersion, vramUsedMb, vramTotalMb, gpuUtilPct, memUtilPct, powerWatts, -1);
+        }
+    }
 
     private static volatile SharedLibrary lib;
     private static volatile boolean initAttempted = false;
@@ -40,6 +46,9 @@ public final class NvmlTelemetryBridge {
     private static long fnGetMemInfo;
     private static long fnGetUtil;
     private static long fnGetPower;
+    private static long fnGetTemp;
+    private static volatile String cachedName = "NVIDIA GPU";
+    private static volatile String cachedDriver = "Unknown";
 
     private NvmlTelemetryBridge() {
     }
@@ -61,6 +70,7 @@ public final class NvmlTelemetryBridge {
             fnGetMemInfo = loaded.getFunctionAddress("nvmlDeviceGetMemoryInfo");
             fnGetUtil = loaded.getFunctionAddress("nvmlDeviceGetUtilizationRates");
             fnGetPower = loaded.getFunctionAddress("nvmlDeviceGetPowerUsage");
+            fnGetTemp = loaded.getFunctionAddress("nvmlDeviceGetTemperature");
 
             if (fnInit == 0 || fnCount == 0 || fnHandle == 0 || fnGetMemInfo == 0) {
                 loaded.free();
@@ -84,6 +94,21 @@ public final class NvmlTelemetryBridge {
                     return false;
                 }
                 deviceHandle = handleBuf.get(0);
+                // Cache static device name & driver version once (avoids redundant GL-thread calls)
+                if (fnGetName != 0) {
+                    ByteBuffer buf = stack.calloc(96);
+                    if (JNI.callPPI(deviceHandle, MemoryUtil.memAddress(buf), 96, fnGetName) == 0) {
+                        String s = MemoryUtil.memASCIISafe(MemoryUtil.memAddress(buf));
+                        if (s != null && !s.isBlank()) cachedName = s.trim();
+                    }
+                }
+                if (fnGetDriver != 0) {
+                    ByteBuffer buf = stack.calloc(80);
+                    if (JNI.callPI(MemoryUtil.memAddress(buf), 80, fnGetDriver) == 0) {
+                        String s = MemoryUtil.memASCIISafe(MemoryUtil.memAddress(buf));
+                        if (s != null && !s.isBlank()) cachedDriver = s.trim();
+                    }
+                }
             }
             lib = loaded;
             available = true;
@@ -103,22 +128,8 @@ public final class NvmlTelemetryBridge {
             return null;
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            String name = "NVIDIA GPU";
-            if (fnGetName != 0) {
-                ByteBuffer buf = stack.calloc(96);
-                if (JNI.callPPI(deviceHandle, MemoryUtil.memAddress(buf), 96, fnGetName) == 0) {
-                    String s = MemoryUtil.memASCIISafe(MemoryUtil.memAddress(buf));
-                    if (s != null && !s.isBlank()) name = s.trim();
-                }
-            }
-            String driver = "Unknown";
-            if (fnGetDriver != 0) {
-                ByteBuffer buf = stack.calloc(80);
-                if (JNI.callPI(MemoryUtil.memAddress(buf), 80, fnGetDriver) == 0) {
-                    String s = MemoryUtil.memASCIISafe(MemoryUtil.memAddress(buf));
-                    if (s != null && !s.isBlank()) driver = s.trim();
-                }
-            }
+            String name = cachedName;
+            String driver = cachedDriver;
             long totalMb = -1;
             long usedMb = -1;
             if (fnGetMemInfo != 0) {
@@ -146,7 +157,15 @@ public final class NvmlTelemetryBridge {
                     powerW = mw.get(0) / 1000.0;
                 }
             }
-            return new NvmlSample(name, driver, usedMb, totalMb, gpuUtil, memUtil, powerW);
+            int tempC = -1;
+            if (fnGetTemp != 0) {
+                // NVML_TEMPERATURE_GPU = 0
+                IntBuffer tb = stack.callocInt(1);
+                if (JNI.callPPI(deviceHandle, 0, MemoryUtil.memAddress(tb), fnGetTemp) == 0) {
+                    tempC = tb.get(0);
+                }
+            }
+            return new NvmlSample(name, driver, usedMb, totalMb, gpuUtil, memUtil, powerW, tempC);
         } catch (Throwable ignored) {
             return null;
         }
