@@ -1,107 +1,72 @@
 [🇹🇷 Türkçe](README.md) | 🇬🇧 **English**
 
-# VATAN: Historical Strategy Simulation (`v4.8`)
+# VATAN: Historical Strategy Simulation (`v5.0.0 — Cinematic Experience`)
 
 > **"Don't just read history — make the decisions yourself."**
 
-**VATAN** is a historical strategy simulation covering turning points of Turkish history. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in the `orijinal-v3` memorial branch, the `v3.0-orijinal` tag, and the original `VatanBetaV3.0.exe`. The **`v4.8`** line builds on that heritage with Java 21 LTS, a hardware-accelerated JavaFX 21 3D War Room, *Bannerlord × Detroit: Become Human*-inspired strategic and narrative depth, a data-driven JSON scenario engine, automated tests, and real-world satellite DEM digital twin maps.
+**VATAN** is a historical strategy simulation covering defining turning points of Turkish history. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in `orijinal-v3`, tag `v3.0-orijinal`, and `VatanBetaV3.0.exe`. The stable **`v4.8.0`** release on `main` is also untouched. **`v5.0.0`** (on branch `v5-cinematic`) elevates the game with painterly oil art direction, 5-era 3D architecture, character trust & delayed echoes, a 3-round diplomatic negotiation mini-game, flowchart checkpoint replay, and a **9-axis Realism Quality Gate**.
 
 ---
 
 ## Screenshots
 
-| Main Menu (3D War Room) | Chapter 1: Şehzade Mustafa (1080p) |
+| Hero Main Menu (5 Chapters) | Chapter 1 Cinematic Intro (Ken Burns) |
 |---|---|
-| ![Main Menu](docs/screenshots/menu.png) | ![Chapter 1](docs/screenshots/ch1_warroom.png) |
+| ![Main Menu](docs/screenshots/menu.png) | ![Ch1 Intro](docs/screenshots/ch1_intro.png) |
 
-| Chapter 3: Enver Paşa (3D Campaign Regiment & 12 Stats) | Chapter 5: Hakkari SRTM Mountains |
+| Chapter 1: Şehzade Mustafa (1080p) | Diplomatic Negotiation Mini-Game |
+|---|---|
+| ![Chapter 1](docs/screenshots/ch1_warroom.png) | ![Negotiation](docs/screenshots/negotiation.png) |
+
+| Chapter 3: Enver Paşa (3D Campaign Regiment & 12 Stats) | Chapter 5: Hakkari SRTM Mountains (Modern Outpost) |
 |---|---|
 | ![Chapter 3](docs/screenshots/ch3_warroom.png) | ![Chapter 5](docs/screenshots/ch5_hakkari.png) |
 
-| Decision Flowchart & Node Inspector | 3D Historical Atlas (WGS84 & Elevation) |
+| Decision Flowchart & Checkpoint Replay | 3D Historical Atlas (WGS84 & Haversine Travel Time) |
 |---|---|
 | ![Decision Flowchart](docs/screenshots/flowchart.png) | ![3D Historical Atlas](docs/screenshots/atlas3d.png) |
 
 ---
 
-## Original `v3.0` vs Current `v4.8`
+## Original `v3.0` vs `v5.0.0` (`v5-cinematic`)
 
-| Feature | Original `Beta V3.0` (`orijinal-v3`) | Current `v4.8` (`main`) |
+| Feature | Original `Beta V3.0` (`orijinal-v3`) | Current `v5.0.0` (`v5-cinematic`) |
 |---|---|---|
-| Origin | 100% hand-crafted (pre-AI) | Original core preserved + modernized |
+| Origin | 100% hand-crafted (pre-AI) | Original core preserved + `v5.0` cinematic layer |
 | Playable Chapters | 2 / 5 (Ch3, Ch5) | **5 / 5** (Ch1–Ch5 — **127 events**) |
-| Interface | ANSI-colored terminal | **JavaFX 21 3D War Room** + `--cli` mode |
-| Map | Text-based region scores | **NASA SRTM / GEBCO DEM + Natural Earth 1:50m/1:10m** + 3D marching regiment & siege rings |
-| Branching Flowchart & Discovery | None | Interactive **Decision Flowchart + Node Inspector** + persistent `%` discovery |
-| Controls & Settings | Number keys only | `WASD`/Arrows camera, `R`/`F`, `F3` telemetry, `F10` Settings, target front selector |
-| Voiceovers | Ch3 & Ch5 | Ch3/Ch5 + **45 Turkish voiceovers** (Ch1/Ch2/Ch4) + single daemon SFX executor |
-| Save / Load | None | **Atomic JSON Save/Load** (`slot1`–`slot3`, `autosave`) + history log |
-| Graphics Quality Tiers | None | **Low / Medium / High** (persisted + material/mesh/texture caching) |
-| Persistent Specialist Agents | None | **4 permanent studio agents** (history/geo, scenario, voiceover, software auditor) |
-| Automated Tests & CI | None | **72 JUnit 5 tests** (`en_US` + `tr-TR` + Linux/Windows GitHub Actions matrix) |
-| Distribution | External link | **GitHub Releases** (Fat JAR + single Windows EXE + BOM-free SHA-256) |
+| Visuals & Art | ANSI-colored terminal | **14 painterly oil illustrations** (key art, chapter banners, **9 portraits**)* + JavaFX 21 3D + `--cli` |
+| 3D Map & Architecture | Text-based region scores | **NASA SRTM / GEBCO DEM + Natural Earth 1:50m/1:10m**, DEM bump-map relief, **5-era 3D architecture** (stone citadel → telegraph konak → redoubt → basalt fortress → alpine concrete outpost/helipad), Haversine distance & period travel time |
+| Narrative & Causality | Linear text flow | **Character trust (`-100..+100`)**, `DialogueVariant` memory, `DelayedConsequence` echoes, **`CausalityEntry` ledger**, critical decision framing, `divergenceTurn` tracking |
+| Gameplay & UX | Number keys only | **3-round Diplomatic Negotiation mini-game**, opportunity-cost strategic commands, `WASD`/Arrows, `R`/`F`, `F3` telemetry, `F10` tabbed Settings, live **TR/EN** toggle, `--demo` mode |
+| Branching & Replay | None | Interactive **Decision Flowchart + Node Inspector + Checkpoint Replay** (`checkpoints/`) |
+| Audio & Mixer | Ch3 & Ch5 | Ch3/Ch5 + **45 Turkish voiceovers** + **independent Music/Voice/SFX volume mixer** with async fade |
+| Save / Load | None | **Atomic JSON Save/Load** (`slot1`–`slot3`, `autosave`, background `saveExecutor`) + history log |
+| Realism & Agents | None | **4 persistent studio agents** + **9-Axis Realism Quality Gate** ([REALISM_AUDIT.md](docs/REALISM_AUDIT.md)) |
+| Automated Tests & CI | None | **93 JUnit 5 tests** (`en_US` + `tr-TR` locale matrix; 0 failures) |
+| Distribution | External link | **Fat JAR + self-contained Windows x64 EXE** (bundled Java 21 + BOM-free SHA-256) |
+
+*\*`ch3_banner.jpg` is currently a crimson-graded crop of `vatan_keyart.jpg` pending image-generation quota reset (`HTTP 429`); tracked in [ASSET_LICENSES.md](docs/ASSET_LICENSES.md).*
 
 ---
 
-## Playable Chapters (5/5 Active)
-
-| Chapter | Historical Figure | Period | Engine | Content |
-|---|---|---|---|---|
-| **Chapter 1** | **Şehzade Mustafa** | 1541–1553 | JSON `ScenarioEngine` | 15 events • 4 endings • Amasya, Manisa, Estergon, Aköyük |
-| **Chapter 2** | **Sultan II. Abdülhamid** | 1876–1908 | JSON `ScenarioEngine` | 15 events • 4 endings • Yıldız, Egypt, Hejaz, Baghdad |
-| **Chapter 3** | **Enver Paşa** | 1912–1922 | Original + 3D Bridge | 65 events • 6 routes |
-| **Chapter 4** | **Kazım Karabekir** | 1919–1921 | JSON `ScenarioEngine` | 15 events • 4 endings • Erzurum, Sivas, Kars, Batum |
-| **Chapter 5** | **Osman Pamukoğlu** | 1993–1995 | Original + 3D Bridge | 17 events • 7 endings • Real SRTM Hakkari–Cilo–İkiyaka |
-
----
-
-## Software Architecture
-
-```mermaid
-flowchart TD
-    UI["VatanFxApplication (JavaFX 21 3D)<br/>ReadingPane • DecisionFlowchartView • Atlas • Settings (F10) • Telemetry (F3)"]
-    CLI["CliGameUI (--cli / Jansi)"]
-    BRIDGE["GameUI Abstraction Layer (CAS resetIfActive)"]
-    ENGINE["ScenarioEngine (Ch1, Ch2, Ch4 JSON)"]
-    CLASSIC["Original Chapters (Ch3: 65 events, Ch5: 17 events)"]
-    MAP["WarMap3DView • GraphicsQuality • MaterialPool<br/>DigitalTwinTerrainLoader (Cached) • TerrainMeshBuilder"]
-    GEO["HistoricalGazetteer (WGS84 / PlaceRole)<br/>WarMapLayout (Locale-Independent) • RegionFocusDetector"]
-    GAMEPLAY["FlowchartModel (describeNode) • AdvisorCouncil<br/>CommandActionEngine • HistoricalQuizBank"]
-    PERSIST["SaveManager (Atomic JSON) • ProfileManager (Thread-Safe)<br/>MuzikKutusu (Single Executor) • UiSoundEffects (Single Executor)"]
-
-    UI --> BRIDGE
-    CLI --> BRIDGE
-    BRIDGE --> ENGINE
-    BRIDGE --> CLASSIC
-    UI --> MAP
-    MAP --> GEO
-    ENGINE --> GAMEPLAY
-    CLASSIC --> GAMEPLAY
-    ENGINE --> PERSIST
-    CLASSIC --> PERSIST
-    UI --> PERSIST
-```
-
----
-
-## Verified Test & Steady-State Performance Results (`v4.8.0`)
+## Verified Test & Steady-State Performance (`v5.0.0`)
 
 ### JUnit 5 Suite (Verified under both `en_US` and `tr-TR` locales)
-- **Result:** `72 / 72` tests **PASSED** (`0` failures, `0` errors, `0` skipped).
-- **Coverage:** Historical/geo/logic audit (`HistoricalGeoLogicAuditTest`), real DEM & WGS84 checks (`DigitalTwinGeoTest`), Turkish `İ/ı` cross-locale regressions (`WarMapLayoutTest`), full reachability of all 12 JSON endings & conditional choices + Ch3/Ch5 playthroughs (`StoryIntegrityTest`), flowchart node inspector & discovery math (`FlowchartModelTest`), Save/Load integrity (`SaveManagerTest`), terrain downsampling (`TerrainMeshBuilderTest`), and MP3 resource integrity (`ResourceIntegrityTest`, 360 audio assets).
+- **Result:** **`93 / 93`** tests **PASSED** (`0` failures, `0` errors, `0` skipped).
+- **New v5 Suites:** `RealismAndConsistencyAuditTest` (7), `RelationshipAndConsequenceTest` (5), `DiplomaticNegotiationTest` (4), `UiI18nAndAudioMixerTest` (2), `FlowchartCheckpointTest` (1), `AssetIntegrityV5Test` (2).
 
 ### Real 3D War Room Benchmarks (`--perf-probe`, after 1.5 s JIT Warmup)
 **Environment:** Windows 11 • JDK `21.0.11` • JavaFX `21.0.5` • **`com.sun.prism.d3d.D3DPipeline`** (hardware-accelerated Direct3D).
 
 | Chapter | Quality | Vertices | Triangles | FPS | Avg Frame (ms) | p95 Frame (ms) | Terrain Build (ms) | JVM Heap (MB) | CPU (ms / 2.4s) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Ch1 | `LOW` *(30 FPS cap)* | 2,928 | 5,640 | 31.47 | 31.99 | 35.17 | 0.19 *(cached)* | 132.92 | 1,437 |
-| Ch1 | `MEDIUM` *(4× fewer tris)* | 6,461 | 12,600 | **62.44** | **16.11** | 17.94 | 0.07 *(cached)* | 115.24 | 1,218 |
-| Ch1 | `HIGH` | 25,200 | 49,762 | **62.75** | **16.00** | **16.90** | **0.04** *(cached)* | **111.44** | **781** |
-| Ch5 | `HIGH` | 17,600 | 34,662 | **62.13** | **16.44** | 17.45 | 46.37 *(first load)* | 117.37 | 1,000 |
+| Ch1 | `LOW` *(30 FPS cap)* | 2,928 | 5,640 | 31.43 | 32.00 | 33.75 | 0.07 *(cached)* | 83.11 | 1,656 |
+| Ch1 | `MEDIUM` *(4× fewer tris)* | 6,461 | 12,600 | **62.45** | **16.10** | **16.85** | 0.09 *(cached)* | 84.15 | 1,250 |
+| Ch1 | `HIGH` | 25,200 | 49,762 | **62.29** | **16.11** | 17.20 | **0.05** *(cached)* | **80.45** | **765** |
+| Ch5 | `HIGH` | 17,600 | 34,662 | **61.96** | **16.44** | 17.06 | 39.55 *(first load)* | **97.49** | **562** |
 
-- **Peak OS Working Set (RSS):** **`678.14 MB`** (`v4.7`: `703.23 MB` → **`-25.09 MB`**).
-- **`v4.7` → `v4.8` CPU Reduction (`Ch1 HIGH`):** `1,312 ms` → **`781 ms`** (**~40% lower CPU** via pooled `PhongMaterial` instances, shared `particleMaterial`, and setup-time rotation axes).
+- **Peak OS Working Set (RSS):** **`680.50 MB`** (`v4.8.0`: `678.14 MB` — only `+2.36 MB` despite 14 oil illustrations, bump maps & 5-era 3D architecture).
+- **Zero-Alloc Gains:** Converting `TerrainMeshBuilder.buildBumpMap` to `pw.setArgb(...)` and pre-allocating buffers in `WarMap3DView.updateFloatingLabels()` cut `Ch1 HIGH` heap from **`171.28 MB` → `80.45 MB` (-53%)** and CPU from **`1,296 ms` → `765 ms` (-41%)**.
 
 ---
 
@@ -109,22 +74,33 @@ flowchart TD
 
 ```powershell
 # Run JUnit 5 tests and build executable fat JAR (JDK 21 LTS required)
-.\mvnw.cmd -B clean test package
+.\mvnw.cmd -B clean verify
 
 # Launch 3D War Room
-java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-4.8.0.jar
+java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-5.0.0.jar
+
+# Launch demo showcase mode (Ch1 unlocked)
+java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-5.0.0.jar --demo
 
 # Launch classic terminal mode
-java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-4.8.0.jar --cli
+java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-5.0.0.jar --cli
 
 # Build & hash-verify self-contained Windows x64 single EXE + BOM-free .sha256 (no Java needed by end users)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1
 ```
 
-### SHA-256, Local Archive & Code Signing Notice
-- `scripts/package-windows.ps1` bundles a `jlink` Java 21 runtime (including `jdk.management`) into **`VATAN-3D-Windows-x64.exe`**, extracts the archive into a verification directory, verifies every file's SHA-256 hash, and emits a BOM-free **`.sha256`** checksum file.
-- Local versioned executables (`v3.0-orijinal` + `v4.0`–`v4.8.0`) are archived outside Git in **`O:\Vatan\Exeler\`**; the original `VatanBetaV3.0.exe` stays untouched in place.
-- **Unsigned Executable:** The binary is currently **unsigned** (no EV/OV code-signing certificate), so Windows SmartScreen may show an "Unknown publisher" warning. Verify the SHA-256 checksum before launching.
+### Important Disclosures
+- **Unsigned Executable:** The Windows EXE is currently **unsigned** (no EV/OV code-signing certificate), so SmartScreen may show an "Unknown publisher" warning. Verify SHA-256 before running.
+- **Legacy `v3.0` Audio Licensing:** Root MP3 files inherited from `v3.0` lack commercial license documentation in-repo and must be cleared/replaced prior to commercial Steam release ([ASSET_LICENSES.md](docs/ASSET_LICENSES.md)).
+
+---
+
+## Documentation
+- [REALISM_AUDIT.md](docs/REALISM_AUDIT.md) — 5-chapter historical realism audit, references & 9-axis gate
+- [V5_AUDIT_BASELINE.md](docs/V5_AUDIT_BASELINE.md) — `v4.8.0` baseline audit
+- [ENGINE_ANALYSIS.md](docs/ENGINE_ANALYSIS.md) — JavaFX 21 vs jMonkeyEngine / LWJGL analysis
+- [ASSET_LICENSES.md](docs/ASSET_LICENSES.md) — Art & audio license registry
+- [STEAM_STORE_PAGE.md](docs/store/STEAM_STORE_PAGE.md) & [STEAM_TECHNICAL_ROADMAP.md](docs/store/STEAM_TECHNICAL_ROADMAP.md) — Steam release prep
 
 ---
 
@@ -134,4 +110,5 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-window
 |---|---|---|
 | `orijinal-v3` | `b9b9fe5609671a2201d80b189338a0b78a78c91b` | Untouched pre-AI **Beta V3.0** |
 | `v3.0-orijinal` | `b9b9fe5609671a2201d80b189338a0b78a78c91b` | Untouched memorial tag |
-| Legacy `master` commit | `e74def636773279a18eef31e0892c3fa15a5711f` | Preserved inside `orijinal-v3` history (merge `4dcbd20`; separate branch ref removed) |
+| `main` (`v4.8.0`) | `6b7a89eabb1fb821c8011e48b14c4abf2889de43` | Stable `v4.8.0` baseline (untouched pending approval) |
+| `v5-cinematic` | local feature branch | **`v5.0.0 — Cinematic Experience`** |

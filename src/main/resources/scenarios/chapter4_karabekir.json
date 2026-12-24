@@ -272,7 +272,7 @@
       "speaker": "Yetimhane Başöğretmeni",
       "audio": "voice/ch4/ch4_04_gurbuz_cocuklar.mp3",
       "focusRegion": "Erzurum",
-      "historicalDate": "1919–1921",
+      "historicalDate": "1919 Sonbaharı",
       "historicalNote": "Kazım Karabekir Paşa, 1919–1921 döneminde (1922'ye kadar süren çalışmalarla) Doğu Anadolu'da 4.000'i aşkın (farklı kaynaklarda 6.000'e varan) savaş ve şehit yetimine sahip çıkarak okullar, sanat evleri ve 'Gürbüz Çocuklar Ordusu'nu kurdu.",
       "text": "Paşam, sokaklar yalınayak şehit yavrularıyla doldu. Kış kapıyı çalıyor, yüreklerimiz dağlanıyor. Bu çocuklara sıcak bir çatı, defter ve zanaat vermemize izin buyurun; kolordu ambarından pay ayırırsak hem bir nesli kurtarırız hem de Erzurum'un duasını kazanırız.",
       "choices": [
@@ -304,8 +304,8 @@
             "id": "ch4_echo_yetimler",
             "afterTurns": 4,
             "speaker": "Yetimhane Başöğretmeni",
-            "title": "Gürbüz Çocukların İlk Mezunları",
-            "text": "Atölye ve okullardan yetişen gençler haberleşme, sıhhiye ve ikmal kollarında cepheye umut taşıdı.",
+            "title": "Atölyelerden Cepheye Destek",
+            "text": "Sanayi mektebi ve atölyelerde yetişen çırak ve öğrenciler haberleşme, sıhhiye ve ikmal kollarında cepheye umut taşıdı.",
             "statChanges": {
               "halkVeYetimler": 1,
               "cepheIkmal": 1
@@ -716,6 +716,13 @@
             "Kars": 3
           },
           "setRoute": "KAFKAS_ILERLEYISI"
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredRelationshipId": "Albay Rüştü Bey",
+          "minTrust": 65,
+          "extraText": "Ateşkes Heyeti Başkanı not düşer: \"Albay Rüştü Bey ve 9. Kafkas Tümeni'nin size olan sarsılmaz güveni, masada elimizi çelik gibi tutuyor.\""
         }
       ]
     },

@@ -60,61 +60,67 @@ public final class UiSoundEffects {
     }
 
     private static void playAsync(double[] freqs, int[] durationsMs, double volume) {
-        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled || sfxVolume <= 0.001) return;
+        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled || sfxVolume <= 0.001 || SFX_EXECUTOR.isShutdown()) return;
         double scaled = volume * sfxVolume;
-        SFX_EXECUTOR.submit(() -> {
-            if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
-            try {
-                AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
-                try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
-                    line.open(fmt);
-                    line.start();
-                    for (int idx = 0; idx < freqs.length; idx++) {
-                        int samples = (int) (SAMPLE_RATE * durationsMs[idx] / 1000.0);
+        try {
+            SFX_EXECUTOR.submit(() -> {
+                if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
+                try {
+                    AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
+                    try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
+                        line.open(fmt);
+                        line.start();
+                        for (int idx = 0; idx < freqs.length; idx++) {
+                            int samples = (int) (SAMPLE_RATE * durationsMs[idx] / 1000.0);
+                            byte[] buf = new byte[samples * 2];
+                            for (int i = 0; i < samples; i++) {
+                                double env = Math.sin(Math.PI * i / samples);
+                                double val = Math.sin(2.0 * Math.PI * freqs[idx] * i / SAMPLE_RATE) * env * scaled;
+                                short s = (short) (val * Short.MAX_VALUE);
+                                buf[i * 2] = (byte) (s & 0xFF);
+                                buf[i * 2 + 1] = (byte) ((s >> 8) & 0xFF);
+                            }
+                            line.write(buf, 0, buf.length);
+                        }
+                        line.drain();
+                    }
+                } catch (Exception ignored) {
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+        }
+    }
+
+    private static void playChordAsync(double[] freqs, int durationMs, double volume) {
+        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled || sfxVolume <= 0.001 || SFX_EXECUTOR.isShutdown()) return;
+        double scaled = volume * sfxVolume;
+        try {
+            SFX_EXECUTOR.submit(() -> {
+                if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
+                try {
+                    AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
+                    try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
+                        line.open(fmt);
+                        line.start();
+                        int samples = (int) (SAMPLE_RATE * durationMs / 1000.0);
                         byte[] buf = new byte[samples * 2];
                         for (int i = 0; i < samples; i++) {
-                            double env = Math.sin(Math.PI * i / samples);
-                            double val = Math.sin(2.0 * Math.PI * freqs[idx] * i / SAMPLE_RATE) * env * scaled;
-                            short s = (short) (val * Short.MAX_VALUE);
+                            double env = Math.min(1.0, i / 900.0) * Math.pow(1.0 - (double) i / samples, 1.5);
+                            double sum = 0.0;
+                            for (double f : freqs) {
+                                sum += Math.sin(2.0 * Math.PI * f * i / SAMPLE_RATE);
+                            }
+                            short s = (short) ((sum / freqs.length) * env * scaled * Short.MAX_VALUE);
                             buf[i * 2] = (byte) (s & 0xFF);
                             buf[i * 2 + 1] = (byte) ((s >> 8) & 0xFF);
                         }
                         line.write(buf, 0, buf.length);
+                        line.drain();
                     }
-                    line.drain();
+                } catch (Exception ignored) {
                 }
-            } catch (Exception ignored) {
-            }
-        });
-    }
-
-    private static void playChordAsync(double[] freqs, int durationMs, double volume) {
-        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled || sfxVolume <= 0.001) return;
-        double scaled = volume * sfxVolume;
-        SFX_EXECUTOR.submit(() -> {
-            if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
-            try {
-                AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
-                try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
-                    line.open(fmt);
-                    line.start();
-                    int samples = (int) (SAMPLE_RATE * durationMs / 1000.0);
-                    byte[] buf = new byte[samples * 2];
-                    for (int i = 0; i < samples; i++) {
-                        double env = Math.min(1.0, i / 900.0) * Math.pow(1.0 - (double) i / samples, 1.5);
-                        double sum = 0.0;
-                        for (double f : freqs) {
-                            sum += Math.sin(2.0 * Math.PI * f * i / SAMPLE_RATE);
-                        }
-                        short s = (short) ((sum / freqs.length) * env * scaled * Short.MAX_VALUE);
-                        buf[i * 2] = (byte) (s & 0xFF);
-                        buf[i * 2 + 1] = (byte) ((s >> 8) & 0xFF);
-                    }
-                    line.write(buf, 0, buf.length);
-                    line.drain();
-                }
-            } catch (Exception ignored) {
-            }
-        });
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+        }
     }
 }

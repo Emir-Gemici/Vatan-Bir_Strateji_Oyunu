@@ -64,6 +64,6 @@ public class KararKaydi {
         if (cevapKisa.length() > 75) {
             cevapKisa = cevapKisa.substring(0, 72) + "...";
         }
-        return String.format("Tur %2d%s | %s -> [%d] %s", tur, yolEtiketi, olayOzeti, secilenSik, cevapKisa);
+        return String.format(java.util.Locale.ROOT, "Tur %2d%s | %s -> [%d] %s", tur, yolEtiketi, olayOzeti, secilenSik, cevapKisa);
     }
 }

@@ -128,6 +128,16 @@ public class ProfileManager {
         return unlocked;
     }
 
+    public synchronized boolean unlockAchievement(Achievement achievement) {
+        if (achievement == null) return false;
+        PlayerProfile p = load();
+        if (p.unlock(achievement)) {
+            save(p);
+            return true;
+        }
+        return false;
+    }
+
     public synchronized boolean recordCouncilConsult() {
         PlayerProfile p = load();
         p.setCouncilConsultations(p.getCouncilConsultations() + 1);

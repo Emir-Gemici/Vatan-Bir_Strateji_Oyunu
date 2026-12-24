@@ -107,8 +107,12 @@ public class WarMap3DView extends StackPane {
     private boolean idleOrbit = true;
     private boolean atlasMode = false;
     private boolean renderingPaused = false;
+    private boolean disposed = false;
+    private String seasonOverride = null;
     private GraphicsQuality quality = GraphicsQuality.HIGH;
     private Consumer<String> onRegionClicked;
+    private final List<RegionPin3D> orderedPins = new ArrayList<>();
+    private final double[] labelBoxBuf = new double[48 * 4];
 
     // Gerçek performans telemetrisi
     private long renderedFrames = 0;
@@ -180,7 +184,7 @@ public class WarMap3DView extends StackPane {
 
             @Override
             public void handle(long now) {
-                if (renderingPaused) {
+                if (disposed || renderingPaused) {
                     lastNs = now;
                     lastTickNs = now;
                     return;
@@ -228,7 +232,7 @@ public class WarMap3DView extends StackPane {
     }
 
     public void setRenderingPaused(boolean paused) {
-        if (this.renderingPaused == paused) {
+        if (disposed || this.renderingPaused == paused) {
             return;
         }
         this.renderingPaused = paused;
@@ -239,6 +243,21 @@ public class WarMap3DView extends StackPane {
             resetPerfStats();
             animTimer.start();
         }
+    }
+
+    public void applySeasonHint(String historicalDate) {
+        if (historicalDate == null || historicalDate.isBlank()) {
+            this.seasonOverride = null;
+        } else {
+            String low = WarMapLayout.normalize(historicalDate);
+            if (low.contains("aralik") || low.contains("ocak") || low.contains("subat")
+                    || low.contains("kasim") || low.contains("kis")) {
+                this.seasonOverride = "WINTER";
+            } else {
+                this.seasonOverride = null;
+            }
+        }
+        updateLighting(currentTheme, 0.25);
     }
 
     public void resetPerfStats() {
@@ -322,21 +341,41 @@ public class WarMap3DView extends StackPane {
     }
 
     public void dispose() {
+        disposed = true;
         animTimer.stop();
         if (cameraFlight != null) {
             cameraFlight.stop();
             cameraFlight = null;
         }
+        subScene.widthProperty().unbind();
+        subScene.heightProperty().unbind();
+        if (terrainView != null) {
+            terrainView.setMaterial(null);
+            terrainView.setMesh(null);
+            terrainView = null;
+        }
+        if (seaPlane != null) {
+            seaPlane.setMaterial(null);
+            seaPlane = null;
+        }
+        currentGrid = null;
+        onRegionClicked = null;
+        expeditionRegiment = null;
         textureCache.clear();
         bumpCache.clear();
         meshCache.clear();
         materialPool.clear();
         pins.clear();
+        orderedPins.clear();
         particles.clear();
         ships.clear();
         pinGroup.getChildren().clear();
         labelOverlay.getChildren().clear();
         routeArcGroup.getChildren().clear();
+        fleetGroup.getChildren().clear();
+        particleGroup.getChildren().clear();
+        compassRing.getChildren().clear();
+        compassGroup.getChildren().clear();
         mapGroup.getChildren().clear();
     }
 
@@ -726,11 +765,13 @@ public class WarMap3DView extends StackPane {
         keyLight.setColor(Color.web(theme.getLightHex()));
         crisisLight.setColor(Color.web("#ff3b30").interpolate(Color.web(theme.getAccentHex()), 1.0 - c * 0.78));
 
-        Color particleColor = switch (theme.getParticleKind()) {
-            case GOLD_DUST -> Color.web("#f5d77f", 0.68);
-            case EMBERS -> Color.web("#ff7a33", 0.80);
-            case SNOW -> Color.web("#eaf6ff", 0.76);
-        };
+        Color particleColor = "WINTER".equals(seasonOverride)
+                ? Color.web("#eaf6ff", 0.80)
+                : switch (theme.getParticleKind()) {
+                    case GOLD_DUST -> Color.web("#f5d77f", 0.68);
+                    case EMBERS -> Color.web("#ff7a33", 0.80);
+                    case SNOW -> Color.web("#eaf6ff", 0.76);
+                };
         particleMaterial.setDiffuseColor(particleColor);
     }
 
@@ -857,26 +898,55 @@ public class WarMap3DView extends StackPane {
                 beacon.setTranslateY(-31);
                 marker.getChildren().addAll(hqBody, roof, watchtower, watchCap, pole, flag, beacon);
                 topOffset = 46;
+            } else if ("ch5".equalsIgnoreCase(currentChapterId)) {
+                // 1993–1995 Modern alpin üs bölgesi (beton korugan + helipad + muhabere direği — ortaçağ kulesi YOK)
+                PhongMaterial concrete = pooledMaterial("ch5Concrete", Color.web("#5b665d"), Color.web("#2f3831"), 10);
+                PhongMaterial roofMat = pooledMaterial("ch5Pad", Color.web("#3a443c"), null, 0);
+                PhongMaterial mastMat = pooledMaterial("ch5Mast", Color.web("#b9c9be"), Color.WHITE, 30);
+                Box bunker = new Box(14, 7.5, 11);
+                bunker.setMaterial(concrete);
+                bunker.setTranslateY(-3.75);
+                Cylinder helipad = new Cylinder(6.2, 1.4);
+                helipad.setMaterial(roofMat);
+                helipad.setTranslateX(7.5);
+                helipad.setTranslateY(-0.7);
+                Cylinder mast = new Cylinder(0.7, 22);
+                mast.setMaterial(mastMat);
+                mast.setTranslateX(-3.5);
+                mast.setTranslateY(-14);
+                beacon = new Sphere(focused ? 4.0 : 2.8);
+                beacon.setMaterial(pooledMaterial("st:" + statusColor, statusColor, Color.WHITE, 42));
+                beacon.setTranslateX(-3.5);
+                beacon.setTranslateY(-26);
+                marker.getChildren().addAll(bunker, helipad, mast, beacon);
+                topOffset = 34;
             } else {
-                // Antik taş & bronz burçlu cephe kalesi (oyuncak neon silindir yerine gerçekçi doku!)
-                double towerHeight = 11.5 + snap.ratio() * 17.5;
-                PhongMaterial stoneMat = pooledMaterial("fortStone", Color.web("#a99a82"), Color.web("#4c4034"), 14);
-                PhongMaterial roofMat = pooledMaterial("fortSlate", Color.web("#3a322a"), null, 0);
+                // Döneme özgü mimari: Ch1 taş kale • Ch2 telgraf konağı • Ch3 tabya • Ch4 bazalt kış kalesi
+                boolean isCh2 = "ch2".equalsIgnoreCase(currentChapterId);
+                boolean isCh3 = "ch3".equalsIgnoreCase(currentChapterId);
+                boolean isCh4 = "ch4".equalsIgnoreCase(currentChapterId);
+                double towerHeight = (isCh3 ? 9.5 : 11.5) + snap.ratio() * (isCh3 ? 11.0 : 17.5);
+                String stoneKey = isCh4 ? "fortBasalt" : (isCh2 ? "fortYildiz" : (isCh3 ? "fortTabya" : "fortStone"));
+                Color stoneCol = isCh4 ? Color.web("#4c5157") : (isCh2 ? Color.web("#c8b89d") : (isCh3 ? Color.web("#8a7968") : Color.web("#a99a82")));
+                String roofKey = isCh4 ? "fortSnowCap" : (isCh2 ? "fortCopper" : "fortSlate");
+                Color roofCol = isCh4 ? Color.web("#d9e3eb") : (isCh2 ? Color.web("#3b4d49") : Color.web("#3a322a"));
+                PhongMaterial stoneMat = pooledMaterial(stoneKey, stoneCol, Color.web("#4c4034"), 14);
+                PhongMaterial roofMat = pooledMaterial(roofKey, roofCol, null, 0);
                 PhongMaterial bronzeMat = pooledMaterial("fortBronze", Color.web("#b9934c"), Color.WHITE, 42);
-                Cylinder tower = new Cylinder(4.5, towerHeight);
+                Cylinder tower = new Cylinder(isCh3 ? 6.2 : 4.5, towerHeight);
                 tower.setMaterial(stoneMat);
                 tower.setTranslateY(-towerHeight * 0.5);
-                Box crown = new Box(10.8, 3.4, 10.8);
+                Box crown = new Box(isCh3 ? 13.8 : 10.8, 3.2, isCh3 ? 13.8 : 10.8);
                 crown.setMaterial(roofMat);
                 crown.setTranslateY(-towerHeight - 1.1);
                 if (quality == GraphicsQuality.HIGH) {
-                    Box keep = new Box(7.8, 5.5, 7.8);
+                    Box keep = new Box(isCh2 ? 10.2 : 7.8, isCh2 ? 7.2 : 5.5, isCh2 ? 8.0 : 7.8);
                     keep.setMaterial(stoneMat);
                     keep.setTranslateX(4.4);
-                    keep.setTranslateY(-2.75);
+                    keep.setTranslateY(isCh2 ? -3.6 : -2.75);
                     marker.getChildren().add(keep);
                 }
-                double poleH = 12;
+                double poleH = isCh2 ? 15 : 12;
                 Cylinder pole = new Cylinder(0.75, poleH);
                 pole.setMaterial(bronzeMat);
                 pole.setTranslateY(-towerHeight - 3 - poleH * 0.5);
@@ -935,6 +1005,13 @@ public class WarMap3DView extends StackPane {
             labelOverlay.getChildren().add(tag);
             pins.put(name, new RegionPin3D(name, -topOffset, marker, baseRing, siegeRing, beacon, tag));
         }
+        orderedPins.clear();
+        orderedPins.addAll(pins.values());
+        orderedPins.sort((a, b) -> {
+            int pa = a.name.equalsIgnoreCase(focusRegion) ? 0 : (a.name.equalsIgnoreCase(currentCapital) ? 1 : 2);
+            int pb = b.name.equalsIgnoreCase(focusRegion) ? 0 : (b.name.equalsIgnoreCase(currentCapital) ? 1 : 2);
+            return Integer.compare(pa, pb);
+        });
     }
 
     private String roleBadgeFor(String chapterId, boolean isImperialCapital, boolean isActiveHq) {
@@ -1087,7 +1164,7 @@ public class WarMap3DView extends StackPane {
 
         if (particleGroup.isVisible()) {
             int limit = Math.min(particles.size(), quality.getParticleCount());
-            boolean fallDown = currentTheme.getParticleKind() == EraTheme.ParticleKind.SNOW;
+            boolean fallDown = "WINTER".equals(seasonOverride) || currentTheme.getParticleKind() == EraTheme.ParticleKind.SNOW;
             for (int i = 0; i < limit; i++) {
                 Particle3D p = particles.get(i);
                 double y = p.node.getTranslateY() + (fallDown ? p.speed * dt : -p.speed * dt * 0.5);
@@ -1100,18 +1177,11 @@ public class WarMap3DView extends StackPane {
         }
     }
 
-    private final List<double[]> placedLabelBoxes = new ArrayList<>();
-
     private void updateFloatingLabels() {
-        placedLabelBoxes.clear();
-        List<RegionPin3D> ordered = new ArrayList<>(pins.values());
-        // Önce odak / başkent etiketlerini yerleştir, sonra diğerlerini çakışmasız kademele
-        ordered.sort((a, b) -> {
-            int pa = a.name.equalsIgnoreCase(activeFocusRegion) ? 0 : (a.name.equalsIgnoreCase(currentCapital) ? 1 : 2);
-            int pb = b.name.equalsIgnoreCase(activeFocusRegion) ? 0 : (b.name.equalsIgnoreCase(currentCapital) ? 1 : 2);
-            return Integer.compare(pa, pb);
-        });
-        for (RegionPin3D pin : ordered) {
+        int placedCount = 0;
+        int maxBuf = labelBoxBuf.length / 4;
+        for (int idx = 0; idx < orderedPins.size(); idx++) {
+            RegionPin3D pin = orderedPins.get(idx);
             Point3D rootPt = pin.marker.localToScene(0, pin.labelLocalY, 0, true);
             if (rootPt == null) {
                 pin.label.setVisible(false);
@@ -1132,9 +1202,13 @@ public class WarMap3DView extends StackPane {
             if (inside) {
                 for (int attempt = 0; attempt < 12; attempt++) {
                     boolean collides = false;
-                    for (double[] box : placedLabelBoxes) {
-                        if (x < box[0] + box[2] + 6 && x + w + 6 > box[0]
-                                && y < box[1] + box[3] + 3 && y + h + 3 > box[1]) {
+                    for (int j = 0; j < placedCount; j++) {
+                        int off = j * 4;
+                        double bx = labelBoxBuf[off];
+                        double by = labelBoxBuf[off + 1];
+                        double bw = labelBoxBuf[off + 2];
+                        double bh = labelBoxBuf[off + 3];
+                        if (x < bx + bw + 6 && x + w + 6 > bx && y < by + bh + 3 && y + h + 3 > by) {
                             collides = true;
                             double step = 22.0 * (1 + attempt / 2);
                             y = (attempt % 2 == 0) ? (localPt.getY() - 10 - step) : (localPt.getY() - 10 + step);
@@ -1147,7 +1221,14 @@ public class WarMap3DView extends StackPane {
                 x = Math.max(8, Math.min(getWidth() - w - 8, x));
                 pin.label.setLayoutX(x);
                 pin.label.setLayoutY(y);
-                placedLabelBoxes.add(new double[]{x, y, w, h});
+                if (placedCount < maxBuf) {
+                    int off = placedCount * 4;
+                    labelBoxBuf[off] = x;
+                    labelBoxBuf[off + 1] = y;
+                    labelBoxBuf[off + 2] = w;
+                    labelBoxBuf[off + 3] = h;
+                    placedCount++;
+                }
             }
         }
     }

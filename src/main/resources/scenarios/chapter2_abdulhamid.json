@@ -91,7 +91,7 @@
             "Balkanlar": 1
           },
           "relationshipChanges": {
-            "Sadrazam Said Paşa": 10,
+            "Mehmed Said Paşa": 10,
             "Avrupa Elçilikleri": 12,
             "Mâbeyn Kitâbeti": -6
           },
@@ -99,7 +99,7 @@
           "delayedEffect": {
             "id": "ch2_echo_anayasa",
             "afterTurns": 3,
-            "speaker": "Hariciye Nazırı Safvet Paşa",
+            "speaker": "Hariciye Müsteşarı",
             "title": "Başkentlerdeki Yankı",
             "text": "İlk meşrutiyet adımı Londra ve Paris'te geçici bir yumuşama yaratsa da mali baskılar sürüyor.",
             "statChanges": {
@@ -172,7 +172,7 @@
             "Kafkas": 1
           },
           "relationshipChanges": {
-            "Gazi Osman Paşa": 20,
+            "Gazi Osman Paşa / Ordu": 20,
             "Mâbeyn Kitâbeti": 10
           },
           "memoryNote": "Gazi Osman Paşa: Plevne günlerindeki güveninizi sarayın en karanlık gecelerinde de hatırlayacak."
@@ -345,7 +345,7 @@
           ],
           "relationshipChanges": {
             "Mâbeyn Kitâbeti": 14,
-            "Sadrazam Said Paşa": 8
+            "Mehmed Said Paşa": 8
           },
           "memoryNote": "Maarif ve telgraf ağı, Yıldız'ın hafızasını imparatorluğun dört ucuna bağladı.",
           "delayedEffect": {
@@ -529,7 +529,7 @@
       "speaker": "Yıldız Mabeyn Kâtibi",
       "audio": "voice/ch2/ch2_06_bagdat_demiryolu.mp3",
       "focusRegion": "Bagdat",
-      "historicalDate": "1898–1903",
+      "historicalDate": "1899–1900 (Ön İmtiyaz)",
       "historicalNote": "Alman İmparatoru II. Wilhelm'in 1898 İstanbul ziyareti sonrasında Berlin–Bağdat Demiryolu imtiyazı 1903'te kesinleşti; hat, Orta Doğu ve Avrupa güç dengesini derinden etkiledi.",
       "text": "Hünkarım, Kayzer İkinci Wilhelm bizzat Yıldız'da misafirinizdir. Önünüze Anadolu'yu Mezopotamya'ya bağlayacak dev bir demiryolu teklifi koydu: Berlin–Bağdat hattı! Londra ve Petersburg ise bu çelik omurgadan ateş püskürüyor. İmtiyaz mührünü kime vuralım?",
       "choices": [
@@ -554,7 +554,7 @@
           "criticalDecision": true,
           "relationshipChanges": {
             "Avrupa Elçilikleri": 10,
-            "Sadrazam Said Paşa": 6
+            "Mehmed Said Paşa": 6
           },
           "memoryNote": "Bağdat Demiryolu imtiyazı, Büyük Güçler arasındaki dengeyi on yıllığına değiştirdi.",
           "delayedEffect": {
@@ -567,7 +567,7 @@
               "hazineDurumu": 1
             },
             "relationshipChanges": {
-              "Sadrazam Said Paşa": 6
+              "Mehmed Said Paşa": 6
             }
           }
         },
@@ -711,7 +711,7 @@
       "dialogueVariants": [
         {
           "requiredFlag": "hicaz_tamam",
-          "extraText": "Başkâtip Tahsin Paşa saygıyla eğilir: \"Hicaz Hattı'nın sağladığı manevi ve idari otorite bugün cevabınıza ayrı bir ağırlık veriyor Hünkarım.\""
+          "extraText": "Başkâtip Tahsin Paşa saygıyla eğilir: \"Hicaz Hattı girişiminin doğurduğu manevi coşku ve birlik ruhu bugün cevabınıza ayrı bir ağırlık veriyor Hünkarım.\""
         }
       ]
     },
@@ -748,10 +748,10 @@
             "afterTurns": 2,
             "speaker": "Hariciye Müsteşarı",
             "title": "Bomba Sonrası Avrupa Basını",
-            "text": "Soğukkanlı tavrınız payitahtta panik çıkmasını önledi; ancak dış basındaki baskı dalgası dinmedi.",
+            "text": "Sert jurnal ve sıkı denetim dalgasının dış basındaki ve taşradaki yankıları üç yıl sonra bile dinmedi.",
             "statChanges": {
-              "diplomasiDengesi": 1,
-              "icHuzursuzluk": -1
+              "diplomasiDengesi": -1,
+              "icHuzursuzluk": 1
             }
           }
         },
@@ -922,6 +922,11 @@
         {
           "requiredFlag": "filistin_ret",
           "extraText": "Müsteşar kısık sesle ekler: \"Toprak tavizi vermemeniz halkta itibar kazandırdı fakat dış çevrelerde soğukluk sürüyor.\""
+        },
+        {
+          "requiredRelationshipId": "Mâbeyn Kitâbeti",
+          "minTrust": 55,
+          "extraText": "Müsteşar güvenle ekler: \"Mâbeyn Kitâbeti ile kurduğunuz sıkı eşgüdüm sayesinde Reval şifreleri diğer başkentlerden önce masanıza ulaştı.\""
         }
       ]
     },
@@ -1008,8 +1013,8 @@
   "realHistorySummary": "Gerçek tarihte Sultan II. Abdülhamid bu bölümün kapsadığı 1876–1908 döneminde 32 yıl boyunca denge siyaseti izleyerek imparatorluğu büyük bir savaştan uzak tuttu (toplam saltanatı 1876–1909 arasında yaklaşık 33 yıldır). Telgraf, eğitim, sağlık, Darülaceze (31 Ocak 1896) ve Hicaz Demiryolu yatırımlarını gerçekleştirdi; 23 Temmuz 1908'de Kanun-ı Esasi'yi yeniden ilan etti.",
   "initialRelationships": {
     "Mâbeyn Kitâbeti": 35,
-    "Gazi Osman Paşa": 40,
-    "Sadrazam Said Paşa": 25,
+    "Gazi Osman Paşa / Ordu": 40,
+    "Mehmed Said Paşa": 25,
     "Avrupa Elçilikleri": 0
   }
 }

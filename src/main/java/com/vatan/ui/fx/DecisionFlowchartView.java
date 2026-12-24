@@ -91,7 +91,7 @@ public class DecisionFlowchartView extends BorderPane {
         Button closeBtn = new Button("Kapat");
         closeBtn.getStyleClass().add("continue-btn");
         closeBtn.setOnAction(e -> onClose.run());
-        top.getChildren().addAll(progressLbl, progressBar, closeBtn);
+        top.getChildren().addAll(sp, progressLbl, progressBar, closeBtn);
         setTop(top);
 
         // Center scrollable flowchart

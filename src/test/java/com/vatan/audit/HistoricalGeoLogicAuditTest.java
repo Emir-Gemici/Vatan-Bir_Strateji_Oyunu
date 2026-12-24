@@ -167,13 +167,15 @@ class HistoricalGeoLogicAuditTest {
         assertEquals("Istanbul", WarMapLayout.capitalFor("ch4"));
         assertEquals("Ankara", WarMapLayout.capitalFor("ch5"));
 
-        // CommandActionEngine: Ch2 PUBLIC_RELIEF hazineyi artırmaz & sınır değerde puan yakmaz
+        // CommandActionEngine: Ch2 PUBLIC_RELIEF hazineyi artırmaz (sınırlı fırsat maliyeti -1 uygular) & sınır değerde puan yakmaz
         ScenarioDefinition ch2 = ScenarioRegistry.load("ch2");
         ScenarioState st = ScenarioState.baslat(ch2);
         int hazineBefore = st.getStat("hazineDurumu");
         var rel = CommandActionEngine.applyToScenario(CommandActionEngine.ActionType.PUBLIC_RELIEF, ch2, st, "Istanbul");
         assertTrue(rel.applied());
-        assertEquals(hazineBefore, st.getStat("hazineDurumu"), "İaşe dağıtımı hazineyi artırmamalı");
+        int hazineAfter = st.getStat("hazineDurumu");
+        assertTrue(hazineAfter <= hazineBefore, "İaşe dağıtımı hazineyi artırmamalı");
+        assertEquals(1, hazineBefore - hazineAfter, "İaşe dağıtımı sınırlı -1 hazine/ikmal fırsat maliyeti uygulamalı");
 
         st.getRegions().put("Istanbul", ScenarioState.MAX_REGION);
         var wasted = CommandActionEngine.applyToScenario(CommandActionEngine.ActionType.FORTIFY_REGION, ch2, st, "Istanbul");

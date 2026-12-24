@@ -7,7 +7,7 @@
 - **Öne Çıkan Özellikler:**
   - **5 Dönem, 127 Karar:** Şehzade Mustafa (1541–1553), Sultan II. Abdülhamid (1876–1908), Enver Paşa (1912–1922), Kazım Karabekir (1919–1921) ve Osman Pamukoğlu (1993–1995).
   - **Gerçek Dijital İkiz 3D Harita:** NASA SRTM / GEBCO DEM & Natural Earth 1:10m kabartmaları, normal/bump haritalama ve dönem atmosferleri.
-  - **Karakter Hafızası & Geçmişin Yankısı:** Karakterler verdiğiniz kararları hatırlar, güven seviyeleri (`-100..+100`) diyalogları ve finalleri değiştirir.
+  - **Karakter Hafızası & Geçmişin Yankısı:** Karakterler verdiğiniz kararları hatırlar; güven seviyeleri (`-100..+100`) diyalogları, danışman tavsiyelerini ve final karakter kaderlerini değiştirir.
   - **Etkileşimli Akış Şeması & Checkpoint Replay:** Keşfedilmemiş dallar gizemini korur; kritik noktalardan anında yeniden oynayın.
   - **Diplomatik Müzakere Mini Oyunu:** Her döneme özgü 3 turlu `Koz` vs `Gerilim` masası.
   - **Ücretsiz Demo (`--demo`):** Chapter 1: Şehzade Mustafa tam oynanabilir (15 olay, 4 son), 3D Tarihî Atlas ve Akış Şeması dâhil.
@@ -17,7 +17,7 @@
 - **Title:** VATAN: Historical Strategy Simulation
 - **Short Description:**
   *“Don't just read history — make the decisions yourself.”* Lead across five pivotal eras of Ottoman & Turkish history — from 16th-century Amasya to the 1993 Hakkari peaks — with real-world DEM 3D war maps, character trust & memory, delayed consequences, diplomatic negotiations, and branching flowcharts.
-- **Kapak Görseli:** `docs/store/steam_capsule_main.png` (`1280×720`, metinsiz özgün *key art* — Steam mağaza yüklemesi öncesi başlık tipografisi eklenmelidir).
+- **Kapak Görseli:** `docs/store/steam_capsule_main.png` (`1280×720`, metinsiz 16:9 özgün *key art* — Steam mağaza yüklemesi öncesi başlık tipografisi ile `616×353` Main Capsule ve `460×215` Header Capsule boyutlarına uyarlanmalıdır).
 - **Yapay Zekâ İçerik Beyanı (Steam Policy):** `v5.0` özgün yağlıboya afiş/portreler ve Ch1/Ch2/Ch4 geliştirme seslendirmeleri yapay zekâ destekli araçlarla üretilmiştir; ticari çıkış öncesi Steam'in AI beyan formu eksiksiz doldurulmalı ve kök `v3.0` müzik dosyalarının lisansları temizlenmelidir (bkz. `docs/ASSET_LICENSES.md`).
 
 ## Minimum / Önerilen Sistem Gereksinimleri

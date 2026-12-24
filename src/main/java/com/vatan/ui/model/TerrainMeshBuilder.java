@@ -222,10 +222,10 @@ public final class TerrainMeshBuilder {
                 double dy = (hU - hD) * strength;
                 double dz = 1.0;
                 double invLen = 1.0 / Math.sqrt(dx * dx + dy * dy + dz * dz);
-                double r = Math.max(0.0, Math.min(1.0, dx * invLen * 0.5 + 0.5));
-                double g = Math.max(0.0, Math.min(1.0, dy * invLen * 0.5 + 0.5));
-                double b = Math.max(0.0, Math.min(1.0, dz * invLen * 0.5 + 0.5));
-                pw.setColor(x, y, new Color(r, g, b, 1.0));
+                int ri = Math.max(0, Math.min(255, (int) Math.round((dx * invLen * 0.5 + 0.5) * 255.0)));
+                int gi = Math.max(0, Math.min(255, (int) Math.round((dy * invLen * 0.5 + 0.5) * 255.0)));
+                int bi = Math.max(0, Math.min(255, (int) Math.round((dz * invLen * 0.5 + 0.5) * 255.0)));
+                pw.setArgb(x, y, 0xFF000000 | (ri << 16) | (gi << 8) | bi);
             }
         }
         return image;

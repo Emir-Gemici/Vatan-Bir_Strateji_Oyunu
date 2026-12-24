@@ -9,9 +9,9 @@ import java.util.Locale;
  */
 public final class DiplomaticNegotiationEngine {
     public enum Stance {
-        FIRM("Tavizsiz Duruş", "Yüksek koz (+24), ancak gerilim hızla artar (+22)."),
-        DIPLOMATIC("İnce Diplomasi", "Dengeli koz (+15) ve gerilimi yatıştırır (-10)."),
-        COVERT("Gizli Koz / İstihbarat", "Gizli belgelerle yüksek etki (+20) ve ölçülü gerilim (+8).");
+        FIRM("Tavizsiz Duruş", "Yüksek koz (+22), ancak gerilim hızla artar (+22)."),
+        DIPLOMATIC("İnce Diplomasi", "Ölçülü koz (+11) ve gerilimi yatıştırır (-10)."),
+        COVERT("Gizli Koz / İstihbarat", "Gizli belgelerle etki (+15) ve gerilim riski (+12).");
 
         private final String label;
         private final String description;
@@ -26,9 +26,9 @@ public final class DiplomaticNegotiationEngine {
     }
 
     public enum Outcome {
-        TRIUMPH("TARİHÎ ZAFER", "Müzakere masasında tam üstünlük sağladınız."),
-        COMPROMISE("ONURLU UZLAŞI", "Ağır taviz vermeden dengeyi korudunuz."),
-        BREAKDOWN("MASA DAĞILDI", "Gerilim tırmandı; karşı taraf geri adım atmadı.");
+        TRIUMPH("TARİHÎ ZAFER", "Müzakere masasında üstünlük sağladınız; sivil ve askerî kayıplar en aza indi."),
+        COMPROMISE("ONURLU UZLAŞI", "Ağır taviz vermeden dengeyi korudunuz; bazı talepler zamana yayıldı."),
+        BREAKDOWN("MASA DAĞILDI", "Gerilim tırmandı; karşı taraf geri adım atmadı ve sivil-ekonomik baskı arttı.");
 
         private final String title;
         private final String summary;
@@ -76,17 +76,17 @@ public final class DiplomaticNegotiationEngine {
             if (finished || stance == null) return;
             RoundDef round = currentRound();
             int baseLev = switch (stance) {
-                case FIRM -> 24;
-                case DIPLOMATIC -> 15;
-                case COVERT -> 20;
+                case FIRM -> 22;
+                case DIPLOMATIC -> 11;
+                case COVERT -> 15;
             };
             int baseTen = switch (stance) {
                 case FIRM -> 22;
                 case DIPLOMATIC -> -10;
-                case COVERT -> 8;
+                case COVERT -> 12;
             };
             if (round != null && round.preferredHint().equalsIgnoreCase(stance.name())) {
-                baseLev += 8;
+                baseLev += 12;
                 baseTen -= 6;
                 lastFeedback = "İsabetli hamle! " + def.counterpartName() + " bu argümana karşı hazırlıksız yakalandı.";
             } else {
@@ -105,9 +105,9 @@ public final class DiplomaticNegotiationEngine {
                 outcome = Outcome.BREAKDOWN;
             } else if (roundIndex >= def.rounds().size()) {
                 finished = true;
-                if (leverage >= 72 && tension < 80) {
+                if (leverage >= 84 && tension < 80) {
                     outcome = Outcome.TRIUMPH;
-                } else if (leverage >= 48 && tension < 90) {
+                } else if (leverage >= 56 && tension < 92) {
                     outcome = Outcome.COMPROMISE;
                 } else {
                     outcome = Outcome.BREAKDOWN;

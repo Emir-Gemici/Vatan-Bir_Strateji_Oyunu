@@ -99,6 +99,7 @@ final class ReadingPane extends VBox {
     }
 
     void setText(String value) {
+        stopAnimations();
         text = value == null ? "" : value;
         page = 0;
         lastW = -1;
@@ -145,6 +146,9 @@ final class ReadingPane extends VBox {
         int step = Math.max(1, pageText.length() > 260 ? 3 : 2);
         typeTimer = new Timeline(new KeyFrame(Duration.millis(textSpeed.msPerChar), ev -> {
             revealIndex = Math.min(pageText.length(), revealIndex + step);
+            if (revealIndex > 0 && revealIndex < pageText.length() && Character.isHighSurrogate(pageText.charAt(revealIndex - 1))) {
+                revealIndex++;
+            }
             body.setText(pageText.substring(0, revealIndex));
             if (revealIndex >= pageText.length()) {
                 stopAnimations();

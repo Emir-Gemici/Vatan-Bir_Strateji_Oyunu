@@ -147,4 +147,38 @@ public final class HistoricalGazetteer {
         }
         return null;
     }
+
+    /** İki WGS84 noktası arasındaki büyük daire (Haversine) mesafesini km cinsinden döndürür. */
+    public static double distanceKm(GeoPlace a, GeoPlace b) {
+        if (a == null || b == null) return 0.0;
+        double r = 6371.0;
+        double dLat = Math.toRadians(b.lat() - a.lat());
+        double dLon = Math.toRadians(b.lon() - a.lon());
+        double lat1 = Math.toRadians(a.lat());
+        double lat2 = Math.toRadians(b.lat());
+        double s = Math.sin(dLat / 2.0) * Math.sin(dLat / 2.0)
+                + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2.0) * Math.sin(dLon / 2.0);
+        return 2.0 * r * Math.atan2(Math.sqrt(s), Math.sqrt(Math.max(0.0, 1.0 - s)));
+    }
+
+    /** Dönemin ulaşım imkânlarına göre yaklaşık kuş uçuşu / intikal süresini biçimlendirir (oyun içi bilgi). */
+    public static String formatPeriodTravelTime(String chapterId, double km) {
+        if (km <= 1.0) return "Karargâh İçi";
+        String ch = chapterId == null ? "ch1" : chapterId.toLowerCase(java.util.Locale.ROOT);
+        if ("ch5".equals(ch)) {
+            double hours = km / 110.0;
+            return hours < 1.0 ? Math.max(10, Math.round(hours * 60)) + " dk (helikopter/intikal)"
+                    : String.format(java.util.Locale.ROOT, "%.1f saat (hava/konvoy)", hours);
+        }
+        double kmPerDay = switch (ch) {
+            case "ch1" -> 65.0;   // 16. yy ulak / atlı konak
+            case "ch2" -> 280.0;  // 19. yy sonu demiryolu / buharlı vapur
+            case "ch3" -> 140.0;  // 1914–1918 karma tren / cephe yürüyüşü
+            case "ch4" -> 35.0;   // 1919–1921 Doğu Anadolu kış kolu / kağnı
+            default -> 75.0;
+        };
+        double days = km / kmPerDay;
+        if (days < 1.0) return "≈1 günden az";
+        return String.format(java.util.Locale.ROOT, "≈%.1f gün", days);
+    }
 }

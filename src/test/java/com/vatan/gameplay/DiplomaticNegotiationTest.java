@@ -27,7 +27,18 @@ class DiplomaticNegotiationTest {
         s.playStance(DiplomaticNegotiationEngine.Stance.FIRM);
         assertTrue(s.isFinished());
         assertEquals(DiplomaticNegotiationEngine.Outcome.TRIUMPH, s.getOutcome());
-        assertTrue(s.getLeverage() >= 72);
+        assertTrue(s.getLeverage() >= 84);
+    }
+
+    @Test
+    void blindDiplomaticSpamDoesNotGuaranteeTriumph() {
+        DiplomaticNegotiationEngine.Session s = DiplomaticNegotiationEngine.startSession("ch1");
+        s.playStance(DiplomaticNegotiationEngine.Stance.DIPLOMATIC);
+        s.playStance(DiplomaticNegotiationEngine.Stance.DIPLOMATIC);
+        s.playStance(DiplomaticNegotiationEngine.Stance.DIPLOMATIC);
+        assertTrue(s.isFinished());
+        assertNotEquals(DiplomaticNegotiationEngine.Outcome.TRIUMPH, s.getOutcome(),
+                "Tek tip körü körüne DIPLOMATIC spam garantili zafer vermemeli");
     }
 
     @Test

@@ -19,11 +19,21 @@ Bu skill her CLI oturumunda aktiftir. Alt ajan (`define_subagent` + `invoke_suba
   3. **Coğrafyasal & Kartografik Dijital İkiz:** `HistoricalGazetteer` WGS84 enlem/boylam/rakım/`PlaceRole` (`IMPERIAL_CAPITAL` **yalnız İstanbul**, `COMMAND_HQ` Amasya/Erzurum/Ankara/Hakkari!) gerçek haritayla uyuşmalı (`Balkaya 2.487 m`, `Cilo/Uludoruk 4.135 m`, `Irak/Kut` ≠ `Bagdat`). `tools/bake_digital_twin_maps.py`, `DigitalTwinTerrainLoader`, `WarMapLayout`, `WarMap3DView` projeksiyon ve sınırları tutarlı olmalı (iç göller 0 m'ye oyulmamalı, Karadeniz üstünden düz çizgi olmamalı, ch2/ch3/ch4'te modern sınır olmamalı).
   4. **Mantıksal & Orijinal Parametre Paritesi:** `IndikatorlerCh3` (12 stat + 10 bölge + `oyunYolu`/`turan`/`muhbirBasarisi`/`onBirinciSorudaSecilenSik`/`atlanacakSoruIndex`) ve `IndikatorlerCh5` (7 stat + `UcuncuSorudaSecilenSik`/`atlanacakSoruIndex`) 3D HUD, Save/Load, `HileKonsolu` (`Locale.ROOT`), `CommandActionEngine` (sıfır değişimde emir puanı yakmama), `RegionFocusDetector` (Türkçe kelime sınırı!) katmanlarında eksiksiz olmalı.
   5. **JSON Senaryo Denetimi:** Tüm `posture` etiketleri metinle %100 uyumlu olmalı, >= 12 `historicalChoice` olmalı, sıfır ölü `setFlags` bayrağı, erişilebilir finaller ve kesin kronoloji.
-  6. **Çıktı Formatı:** `[KRİTİK|YÜKSEK|ORTA] Kategori — Dosya & Satır — Bulgu — Kesin Düzeltme`.
+  6. **9 Eksenli Gerçekçilik Kalite Kapısı (v5.0+):** Her yeni olay, görsel, karakter, diyalog ve oyun mekaniği şu dokuz eksenden geçmeden onaylanmaz:
+     - **Tarihsel:** Tarihler, unvanlar, görev yılları, kurumlar ve biyografiler güvenilir kaynaklara dayanır; kaynak uydurulmaz; tartışmalı konular kesin hüküm gibi sunulmaz.
+     - **Coğrafi:** WGS84 konum, rakım, `PlaceRole`, mevsim/iklim, dönem sınırları ve Haversine tabanlı dönem intikal süreleri tutarlıdır.
+     - **Ekonomik:** Hazine, vergi, borç, kıtlık, ikmal ve kararların fırsat maliyetleri sınırlı kaynaklarla yansıtılır.
+     - **Siyasi:** Meşruiyet, iç denge, ittifak güveni ve uluslararası baskılar tek bir kararla sihirli biçimde çözülmez.
+     - **Psikolojik:** Güven, sadakat, hayal kırıklığı ve önceki olayları hatırlayan karakter tepkileri kişilikle tutarlıdır.
+     - **Görsel:** Döneme özgü mimari (16. yy taş kale vs 19. yy telgraf konağı vs 1915 tabya vs 1920 bazalt kale vs 1993 beton dağ karakolu), kıyafet, arma ve ışık/mevsim uyumu denetlenir.
+     - **Kronolojik:** Olay tarihleri tekdüze artar; henüz gerçekleşmemiş olaylara veya kurulmamış kurumlara atıf yapılmaz.
+     - **Nedensel:** Her önemli kararın nedeni, kısa/orta/uzun vadeli sonucu ve gecikmeli yankısı (`DelayedConsequence`, `CausalityEntry`) izlenir; alternatif tarih sapmalarında (`divergenceTurn`) dünya durumu tutarlı güncellenir.
+     - **Yazılımsal:** Otomatik doğrulanabilen kurallar `RealismAndConsistencyAuditTest` / `HistoricalGeoLogicAuditTest` regresyon testlerine dönüştürülür; insan uzman yargısı gerektiren konular otomatik "geçti" işaretlenmez. Referans: `docs/REALISM_AUDIT.md`.
+  7. **Çıktı Formatı:** `[KRİTİK|YÜKSEK|ORTA|DÜŞÜK] Kategori — Dosya & Satır — Bulgu — Kesin Düzeltme`.
 
 ## Doğrulama Komutu
 ```powershell
 cd O:\Vatan\_diger_kaynaklar\GitHub_Clone
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
-.\mvnw.cmd -B test "-Dtest=HistoricalGeoLogicAuditTest,DigitalTwinGeoTest,WarMapLayoutTest,ScenarioLoaderTest,ScenarioEngineTest"
+.\mvnw.cmd -B test "-Dtest=HistoricalGeoLogicAuditTest,DigitalTwinGeoTest,WarMapLayoutTest,ScenarioLoaderTest,ScenarioEngineTest,RealismAndConsistencyAuditTest"
 ```

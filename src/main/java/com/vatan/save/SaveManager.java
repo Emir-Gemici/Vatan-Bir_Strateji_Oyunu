@@ -98,10 +98,34 @@ public class SaveManager {
     }
 
     public Path checkpointPath(String chapterId, String nodeId) {
-        Path base = saveDir.getParent() == null ? saveDir.resolve("checkpoints") : saveDir.getParent().resolve("checkpoints");
-        String safeCh = sanitizeSlotName(chapterId).toLowerCase(Locale.ROOT);
-        String safeNode = sanitizeSlotName(nodeId);
-        return base.resolve(safeCh).resolve(safeNode + ".json");
+        Path normSave = saveDir.toAbsolutePath().normalize();
+        Path parent = normSave.getParent();
+        Path base = (parent == null ? normSave.resolve("checkpoints") : parent.resolve("checkpoints")).normalize();
+        String safeCh = sanitizeUniqueId(chapterId).toLowerCase(Locale.ROOT);
+        String safeNode = sanitizeUniqueId(nodeId);
+        Path resolved = base.resolve(safeCh).resolve(safeNode + ".json").normalize();
+        if (!resolved.startsWith(base)) {
+            throw new IllegalArgumentException("Geçersiz checkpoint yolu: " + chapterId + "/" + nodeId);
+        }
+        return resolved;
+    }
+
+    private String sanitizeUniqueId(String raw) {
+        String cleaned = sanitizeSlotName(raw);
+        if (cleaned.equals(raw.trim())) {
+            return cleaned;
+        }
+        try {
+            byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(raw.trim().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder(6);
+            for (int i = 0; i < 3; i++) {
+                hex.append(String.format(Locale.ROOT, "%02x", hash[i]));
+            }
+            return cleaned + "_" + hex;
+        } catch (Exception e) {
+            return cleaned;
+        }
     }
 
     public boolean hasCheckpoint(String chapterId, String nodeId) {
@@ -114,10 +138,10 @@ public class SaveManager {
 
     public void saveCheckpoint(String chapterId, String nodeId, SaveData veri) {
         if (veri == null) return;
-        Path hedef = checkpointPath(chapterId, nodeId);
-        Path dir = hedef.getParent();
         Path gecici = null;
         try {
+            Path hedef = checkpointPath(chapterId, nodeId);
+            Path dir = hedef.getParent();
             if (dir != null) Files.createDirectories(dir);
             veri.stampNow();
             gecici = Files.createTempFile(dir == null ? Path.of(".") : dir, "ckpt.", ".tmp");
@@ -128,7 +152,7 @@ public class SaveManager {
                 Files.move(gecici, hedef, StandardCopyOption.REPLACE_EXISTING);
             }
             gecici = null;
-        } catch (IOException ex) {
+        } catch (IOException | IllegalArgumentException ex) {
             System.err.println("Checkpoint kaydedilemedi (" + chapterId + "/" + nodeId + "): " + ex.getMessage());
         } finally {
             if (gecici != null) {
@@ -138,9 +162,9 @@ public class SaveManager {
     }
 
     public Optional<SaveData> loadCheckpoint(String chapterId, String nodeId) {
-        Path dosya = checkpointPath(chapterId, nodeId);
-        if (!Files.exists(dosya)) return Optional.empty();
         try {
+            Path dosya = checkpointPath(chapterId, nodeId);
+            if (!Files.exists(dosya)) return Optional.empty();
             SaveData veri = mapper.readValue(dosya.toFile(), SaveData.class);
             if (veri == null || veri.getChapterId() == null || veri.getChapterId().isBlank()) {
                 return Optional.empty();

@@ -16,9 +16,9 @@ import java.util.Map;
 public final class CommandActionEngine {
     public enum ActionType {
         FORTIFY_REGION("Bölgeyi Tahkim Et", "Seçili bölgenin hakimiyetini +4 güçlendirir.", 1),
-        MOBILIZE("Seferberlik & İkmal", "Askerî güç ve ikmal göstergelerini +2 takviye eder.", 1),
+        MOBILIZE("Seferberlik & İkmal", "Askerî güç ve ikmali +2 takviye eder (sınırlı fırsat maliyeti: hazine/halk -1).", 1),
         COUNTER_INTELLIGENCE("Karşı İstihbarat & Huzur", "Kriz/risk göstergesini düşürür, güvenlik/istihbaratı güçlendirir.", 1),
-        PUBLIC_RELIEF("İaşe & Halk Desteği", "Halk desteği, moral veya iç huzuru iyileştirir.", 1);
+        PUBLIC_RELIEF("İaşe & Halk Desteği", "Halk desteği ve morali +2 iyileştirir (sınırlı fırsat maliyeti: hazine/ikmal -1).", 1);
 
         private final String label;
         private final String description;
@@ -75,7 +75,16 @@ public final class CommandActionEngine {
                 if (totalDelta == 0) {
                     yield new ActionResult(false, "Sınır Değerde", "Ordu ve ikmal göstergeleri zaten zirvede; Emir Puanı harcanmadı.");
                 }
-                yield new ActionResult(true, "Seferberlik Emri Verildi", "Ordu ve ikmal hatları +2 güçlendirildi.");
+                int costApplied = 0;
+                for (StatDefinition s : def.getStats()) {
+                    String id = s.getId().toLowerCase(Locale.ROOT);
+                    if (id.contains("hazine") && state.getStat(s.getId()) > s.getMin()) {
+                        costApplied += Math.abs(state.statDegistir(s, -1, true));
+                        break;
+                    }
+                }
+                yield new ActionResult(true, "Seferberlik Emri Verildi",
+                        "Ordu ve ikmal hatları +2 güçlendirildi" + (costApplied > 0 ? " (hazine maliyeti -1)." : "."));
             }
             case COUNTER_INTELLIGENCE -> {
                 int totalDelta = 0;
@@ -102,7 +111,7 @@ public final class CommandActionEngine {
                         matched++;
                     }
                 }
-                // Chapter 2 gibi halk/moral statı olmayan senaryolarda iç huzursuzluğu düşürür (hazineye dokunmaz!).
+                // Chapter 2 gibi halk/moral statı olmayan senaryolarda iç huzursuzluğu düşürür ve sınırlı kaynak maliyeti uygular.
                 if (matched == 0) {
                     for (StatDefinition s : def.getStats()) {
                         if (s.isInverted()) {
@@ -113,8 +122,17 @@ public final class CommandActionEngine {
                 if (totalDelta == 0) {
                     yield new ActionResult(false, "Sınır Değerde", "Halk ve iç huzur göstergeleri zaten en iyi durumda; Emir Puanı harcanmadı.");
                 }
+                int costApplied = 0;
+                for (StatDefinition s : def.getStats()) {
+                    String id = s.getId().toLowerCase(Locale.ROOT);
+                    if ((id.contains("hazine") || id.contains("ikmal")) && state.getStat(s.getId()) > s.getMin()) {
+                        costApplied += Math.abs(state.statDegistir(s, -1, true));
+                        break;
+                    }
+                }
                 yield new ActionResult(true, "İaşe ve Yardım Dağıtıldı",
-                        matched > 0 ? "Halk desteği ve moral +2 iyileşti." : "İç huzursuzluk -2 yatıştırıldı.");
+                        (matched > 0 ? "Halk desteği ve moral +2 iyileşti" : "İç huzursuzluk -2 yatıştırıldı")
+                                + (costApplied > 0 ? " (kaynak/ikmal maliyeti -1)." : "."));
             }
         };
     }

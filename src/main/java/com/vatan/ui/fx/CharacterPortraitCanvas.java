@@ -59,10 +59,12 @@ public class CharacterPortraitCanvas extends Canvas {
             g.clip();
             double iw = portrait.getWidth();
             double ih = portrait.getHeight();
-            double side = Math.min(iw, ih);
-            double sx = (iw - side) * 0.5;
-            double sy = (ih - side) * 0.22;
-            g.drawImage(portrait, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
+            if (iw > 0 && ih > 0) {
+                double side = Math.min(iw, ih);
+                double sx = (iw - side) * 0.5;
+                double sy = (ih - side) * 0.22;
+                g.drawImage(portrait, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
+            }
             // Alt chiaroscuro vinyeti
             g.setFill(new RadialGradient(0, 0, cx, cy - r * 0.08, r * 1.05, false, CycleMethod.NO_CYCLE,
                     new Stop(0.55, Color.TRANSPARENT),

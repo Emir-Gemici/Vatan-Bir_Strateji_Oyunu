@@ -1,6 +1,7 @@
 package com.vatan.gameplay;
 
 import com.vatan.ui.model.HudSnapshot;
+import com.vatan.ui.model.WarMapLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,8 +53,18 @@ public final class AdvisorCouncil {
             };
             String advice = buildAdvice(d, weakest, crisis, eventTitle, suggested);
             if (relationships != null && !relationships.isEmpty()) {
+                String advisorHaystack = WarMapLayout.normalize(d.name + " " + d.role);
                 for (Map.Entry<String, Integer> e : relationships.entrySet()) {
-                    if (e.getKey() != null && d.name.toLowerCase(Locale.ROOT).contains(e.getKey().split(" ")[0].toLowerCase(Locale.ROOT))) {
+                    if (e.getKey() == null) continue;
+                    String keyNorm = WarMapLayout.normalize(e.getKey());
+                    boolean matched = false;
+                    for (String token : keyNorm.split("[^a-z0-9]+")) {
+                        if (token.length() >= 4 && advisorHaystack.contains(token)) {
+                            matched = true;
+                            break;
+                        }
+                    }
+                    if (matched) {
                         int trust = e.getValue();
                         String tone = trust >= 40 ? "Size duyduğu güven tam: " : (trust < 0 ? "Temkinli mesafeyle ekliyor: " : "");
                         advice = tone + advice;
@@ -98,7 +109,9 @@ public final class AdvisorCouncil {
                     turn >= 10
                             ? new AdvisorDef("Serasker Mehmed Rıza Paşa", "Serasker (1891–1908)", "MILITARY")
                             : new AdvisorDef("Gazi Osman Paşa", "Plevne Kahramanı • Mâbeyn Müşiri", "MILITARY"),
-                    new AdvisorDef("Sadrazam Said Paşa", "Sadaret & Denge Müşaviri", "DIPLOMACY")
+                    turn <= 3
+                            ? new AdvisorDef("Mehmed Said Paşa", "Mâbeyn Başkâtibi / Saray Müşaviri", "DIPLOMACY")
+                            : new AdvisorDef("Mehmed Said Paşa", "Sadrazam / Denge Müşaviri", "DIPLOMACY")
             );
             case "ch3" -> turn >= 49
                     // 1918 sonrası sürgün & Türkistan safhasında Talat (ö. 1921) ve Cemal Paşa (ö. 1922) yerine cephe kurmayları!
@@ -114,7 +127,7 @@ public final class AdvisorCouncil {
                     );
             case "ch4" -> List.of(
                     new AdvisorDef("Albay Rüştü Bey", "9. Kafkas Tümeni Komutanı", "MILITARY"),
-                    new AdvisorDef("Dr. İbrahim Tali Bey", "3. Ordu Sıhhiye Müfettişi & Siyasi Müşavir", "PEOPLE"),
+                    new AdvisorDef("Dr. İbrahim Tali Bey", "9./3. Ordu Sıhhiye Müfettişi & Siyasi Müşavir", "PEOPLE"),
                     new AdvisorDef("Müdafaa-i Hukuk Heyeti", "Erzurum Delegasyonu", "DIPLOMACY")
             );
             case "ch5" -> List.of(

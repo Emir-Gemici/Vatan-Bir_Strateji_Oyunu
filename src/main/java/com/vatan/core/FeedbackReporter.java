@@ -27,7 +27,7 @@ public final class FeedbackReporter {
     ) throws IOException {
         Path dir = Paths.get(System.getProperty("user.home"), ".vatan", "feedback");
         Files.createDirectories(dir);
-        String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"));
         Path target = dir.resolve("vatan-feedback-" + stamp + ".txt");
 
         StringBuilder sb = new StringBuilder();

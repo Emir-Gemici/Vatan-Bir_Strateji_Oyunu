@@ -19,8 +19,10 @@ public class MuzikKutusu {
     public enum AudioChannel { MUSIC, VOICE }
 
     private volatile Clip clip;
+    private final AtomicLong instanceGen = new AtomicLong(0);
     private static final Map<Clip, ClipEntry> clipMeta = new IdentityHashMap<>();
     private static final List<Clip> acikKlipler = new ArrayList<>();
+    private static final List<Clip> fadingKlipler = new ArrayList<>();
     private static volatile boolean sesEtkin = true;
     private static volatile double musicVolume = 0.72;
     private static volatile double voiceVolume = 0.95;
@@ -131,9 +133,10 @@ public class MuzikKutusu {
             return;
         }
         long gen = GLOBAL_GEN.get();
+        long localGen = instanceGen.incrementAndGet();
         AUDIO_EXECUTOR.submit(() -> {
-            if (!sesEtkin || gen != GLOBAL_GEN.get()) return;
-            oynatInternal(dosyaAdi, desibel, true, gen);
+            if (!sesEtkin || gen != GLOBAL_GEN.get() || localGen != instanceGen.get()) return;
+            oynatInternal(dosyaAdi, desibel, true, gen, localGen);
         });
     }
 
@@ -142,9 +145,10 @@ public class MuzikKutusu {
             return;
         }
         long gen = GLOBAL_GEN.get();
+        long localGen = instanceGen.incrementAndGet();
         AUDIO_EXECUTOR.submit(() -> {
-            if (!sesEtkin || gen != GLOBAL_GEN.get()) return;
-            oynatInternal(dosyaAdi, desibel, false, gen);
+            if (!sesEtkin || gen != GLOBAL_GEN.get() || localGen != instanceGen.get()) return;
+            oynatInternal(dosyaAdi, desibel, false, gen, localGen);
         });
     }
 
@@ -156,15 +160,15 @@ public class MuzikKutusu {
         if (!sesEtkin || !kaynakVarMi(dosyaAdi)) {
             return;
         }
-        oynatInternal(dosyaAdi, desibel, false, GLOBAL_GEN.get());
+        oynatInternal(dosyaAdi, desibel, false, GLOBAL_GEN.get(), instanceGen.incrementAndGet());
     }
 
     public void oynat(String dosyaAdi, float desibel) {
-        oynatInternal(dosyaAdi, desibel, true, GLOBAL_GEN.get());
+        oynatInternal(dosyaAdi, desibel, true, GLOBAL_GEN.get(), instanceGen.incrementAndGet());
     }
 
-    private void oynatInternal(String dosyaAdi, float desibel, boolean loop, long expectedGen) {
-        if (!sesEtkin || expectedGen != GLOBAL_GEN.get()) {
+    private void oynatInternal(String dosyaAdi, float desibel, boolean loop, long expectedGen, long expectedLocalGen) {
+        if (!sesEtkin || expectedGen != GLOBAL_GEN.get() || expectedLocalGen != instanceGen.get()) {
             return;
         }
         try {
@@ -235,59 +239,58 @@ public class MuzikKutusu {
                     decodedIn = in;
                 }
 
-                if (!sesEtkin || expectedGen != GLOBAL_GEN.get()) {
+                if (!sesEtkin || expectedGen != GLOBAL_GEN.get() || expectedLocalGen != instanceGen.get()) {
                     return;
                 }
                 Clip newClip = AudioSystem.getClip();
-                boolean opened = false;
+                boolean registered = false;
                 try {
                     newClip.open(decodedIn);
-                    opened = true;
-                } finally {
-                    if (!opened) {
-                        try { newClip.close(); } catch (Exception ignored) { }
+                    AudioChannel channel = loop ? AudioChannel.MUSIC : AudioChannel.VOICE;
+                    if (newClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+                        FloatControl gainControl = (FloatControl) newClip.getControl(FloatControl.Type.MASTER_GAIN);
+                        double chVol = channel == AudioChannel.VOICE ? voiceVolume : musicVolume;
+                        float targetDb = volumeToDecibel(desibel, chVol);
+                        float clamped = Math.max(gainControl.getMinimum(), Math.min(gainControl.getMaximum(), targetDb));
+                        gainControl.setValue(clamped);
                     }
-                }
 
-                AudioChannel channel = loop ? AudioChannel.MUSIC : AudioChannel.VOICE;
-                if (newClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                    FloatControl gainControl = (FloatControl) newClip.getControl(FloatControl.Type.MASTER_GAIN);
-                    double chVol = channel == AudioChannel.VOICE ? voiceVolume : musicVolume;
-                    float targetDb = volumeToDecibel(desibel, chVol);
-                    float clamped = Math.max(gainControl.getMinimum(), Math.min(gainControl.getMaximum(), targetDb));
-                    gainControl.setValue(clamped);
-                }
-
-                if (!loop) {
-                    newClip.addLineListener(ev -> {
-                        if (ev.getType() == LineEvent.Type.STOP) {
-                            synchronized (acikKlipler) {
-                                acikKlipler.remove(newClip);
-                                clipMeta.remove(newClip);
-                                if (clip == newClip) {
-                                    clip = null;
+                    if (!loop) {
+                        newClip.addLineListener(ev -> {
+                            if (ev.getType() == LineEvent.Type.STOP) {
+                                synchronized (acikKlipler) {
+                                    acikKlipler.remove(newClip);
+                                    clipMeta.remove(newClip);
+                                    if (clip == newClip) {
+                                        clip = null;
+                                    }
                                 }
+                                CLOSE_EXECUTOR.submit(() -> {
+                                    try { newClip.close(); } catch (Exception ignored) { }
+                                });
                             }
-                            CLOSE_EXECUTOR.submit(() -> {
-                                try { newClip.close(); } catch (Exception ignored) { }
-                            });
-                        }
-                    });
-                }
-                synchronized (acikKlipler) {
-                    if (!sesEtkin || expectedGen != GLOBAL_GEN.get()) {
-                        CLOSE_EXECUTOR.submit(() -> {
-                            try { newClip.close(); } catch (Exception ignored) { }
                         });
-                        return;
                     }
-                    clip = newClip;
-                    clipMeta.put(newClip, new ClipEntry(channel, desibel));
-                    acikKlipler.add(newClip);
-                }
-                newClip.start();
-                if (loop) {
-                    newClip.loop(Clip.LOOP_CONTINUOUSLY);
+                    synchronized (acikKlipler) {
+                        if (!sesEtkin || expectedGen != GLOBAL_GEN.get() || expectedLocalGen != instanceGen.get()) {
+                            return;
+                        }
+                        clip = newClip;
+                        clipMeta.put(newClip, new ClipEntry(channel, desibel));
+                        acikKlipler.add(newClip);
+                        newClip.start();
+                        if (loop) {
+                            newClip.loop(Clip.LOOP_CONTINUOUSLY);
+                        }
+                        registered = true;
+                    }
+                } finally {
+                    if (!registered) {
+                        try {
+                            if (newClip.isRunning()) newClip.stop();
+                            if (newClip.isOpen()) newClip.close();
+                        } catch (Exception ignored) { }
+                    }
                 }
             } finally {
                 if (decodedIn != null && decodedIn != in) {
@@ -309,35 +312,43 @@ public class MuzikKutusu {
     }
 
     public void durdur() {
+        instanceGen.incrementAndGet();
         Clip toFade;
+        long gen = GLOBAL_GEN.get();
         synchronized (acikKlipler) {
             toFade = clip;
             clip = null;
             if (toFade != null) {
                 acikKlipler.remove(toFade);
                 clipMeta.remove(toFade);
+                fadingKlipler.add(toFade);
             }
         }
         if (toFade != null) {
-            fadeOutAndCloseAsync(toFade);
+            fadeOutAndCloseAsync(toFade, gen);
         }
     }
 
-    private static void fadeOutAndCloseAsync(Clip c) {
+    private static void fadeOutAndCloseAsync(Clip c, long expectedGen) {
         CLOSE_EXECUTOR.submit(() -> {
             try {
-                if (c.isOpen() && c.isRunning() && c.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+                if (sesEtkin && expectedGen == GLOBAL_GEN.get() && c.isOpen() && c.isRunning()
+                        && c.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
                     FloatControl gc = (FloatControl) c.getControl(FloatControl.Type.MASTER_GAIN);
                     float startDb = gc.getValue();
                     float endDb = Math.max(gc.getMinimum(), -48.0f);
                     for (int step = 1; step <= 6; step++) {
+                        if (!sesEtkin || expectedGen != GLOBAL_GEN.get()) break;
                         float t = step / 6.0f;
                         gc.setValue(startDb + (endDb - startDb) * t);
-                        Thread.sleep(45);
+                        Thread.sleep(40);
                     }
                 }
             } catch (Exception ignored) {
             } finally {
+                synchronized (acikKlipler) {
+                    fadingKlipler.remove(c);
+                }
                 try {
                     if (c.isRunning()) c.stop();
                     if (c.isOpen()) c.close();
@@ -351,7 +362,9 @@ public class MuzikKutusu {
         List<Clip> toClose;
         synchronized (acikKlipler) {
             toClose = new ArrayList<>(acikKlipler);
+            toClose.addAll(fadingKlipler);
             acikKlipler.clear();
+            fadingKlipler.clear();
             clipMeta.clear();
         }
         for (Clip c : toClose) {

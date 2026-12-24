@@ -24,6 +24,8 @@ public class ScenarioState implements RenkliYazici {
     private String route = "TARIHSEL";
     private boolean ended;
     private String forcedEndingId;
+    private int divergenceTurn;
+    private String divergenceNote;
 
     public ScenarioState() {
     }
@@ -139,6 +141,13 @@ public class ScenarioState implements RenkliYazici {
         pendingConsequences.add(effect.copyWithTriggerTurn(trigger));
     }
 
+    public void markDivergence(int turn, String note) {
+        if (this.divergenceTurn <= 0 && turn > 0) {
+            this.divergenceTurn = turn;
+            this.divergenceNote = note == null ? "" : note.trim();
+        }
+    }
+
     public ScenarioState copy() {
         ScenarioState copy = new ScenarioState();
         copy.stats = new LinkedHashMap<>(this.stats);
@@ -146,13 +155,23 @@ public class ScenarioState implements RenkliYazici {
         copy.relationships = new LinkedHashMap<>(this.relationships);
         copy.pendingConsequences = new ArrayList<>();
         for (DelayedConsequence d : this.pendingConsequences) {
-            copy.pendingConsequences.add(d.copyWithTriggerTurn(d.getTriggerTurn()));
+            if (d != null) {
+                copy.pendingConsequences.add(d.copyWithTriggerTurn(d.getTriggerTurn()));
+            }
         }
-        copy.memoryLog = new ArrayList<>(this.memoryLog);
-        copy.flags = new LinkedHashSet<>(this.flags);
-        copy.route = this.route;
+        copy.memoryLog = new ArrayList<>();
+        for (String m : this.memoryLog) {
+            if (m != null && !m.isBlank()) copy.memoryLog.add(m);
+        }
+        copy.flags = new LinkedHashSet<>();
+        for (String f : this.flags) {
+            if (f != null && !f.isBlank()) copy.flags.add(f);
+        }
+        copy.route = (this.route == null || this.route.isBlank()) ? "TARIHSEL" : this.route;
         copy.ended = this.ended;
         copy.forcedEndingId = this.forcedEndingId;
+        copy.divergenceTurn = this.divergenceTurn;
+        copy.divergenceNote = this.divergenceNote;
         return copy;
     }
 
@@ -167,13 +186,38 @@ public class ScenarioState implements RenkliYazici {
     public Map<String, Integer> getRelationships() { return relationships; }
     public void setRelationships(Map<String, Integer> relationships) { this.relationships = relationships == null ? new LinkedHashMap<>() : new LinkedHashMap<>(relationships); }
     public List<DelayedConsequence> getPendingConsequences() { return pendingConsequences; }
-    public void setPendingConsequences(List<DelayedConsequence> pendingConsequences) { this.pendingConsequences = pendingConsequences == null ? new ArrayList<>() : new ArrayList<>(pendingConsequences); }
+    public void setPendingConsequences(List<DelayedConsequence> pendingConsequences) {
+        this.pendingConsequences = new ArrayList<>();
+        if (pendingConsequences != null) {
+            for (DelayedConsequence d : pendingConsequences) {
+                if (d != null) this.pendingConsequences.add(d);
+            }
+        }
+    }
     public List<String> getMemoryLog() { return memoryLog; }
-    public void setMemoryLog(List<String> memoryLog) { this.memoryLog = memoryLog == null ? new ArrayList<>() : new ArrayList<>(memoryLog); }
+    public void setMemoryLog(List<String> memoryLog) {
+        this.memoryLog = new ArrayList<>();
+        if (memoryLog != null) {
+            for (String m : memoryLog) {
+                if (m != null && !m.isBlank()) this.memoryLog.add(m);
+            }
+        }
+    }
     public Set<String> getFlags() { return flags; }
-    public void setFlags(Set<String> flags) { this.flags = flags == null ? new LinkedHashSet<>() : new LinkedHashSet<>(flags); }
+    public void setFlags(Set<String> flags) {
+        this.flags = new LinkedHashSet<>();
+        if (flags != null) {
+            for (String f : flags) {
+                if (f != null && !f.isBlank()) this.flags.add(f);
+            }
+        }
+    }
     public String getRoute() { return route; }
-    public void setRoute(String route) { this.route = route; }
+    public void setRoute(String route) { this.route = (route == null || route.isBlank()) ? "TARIHSEL" : route; }
+    public int getDivergenceTurn() { return divergenceTurn; }
+    public void setDivergenceTurn(int divergenceTurn) { this.divergenceTurn = divergenceTurn; }
+    public String getDivergenceNote() { return divergenceNote; }
+    public void setDivergenceNote(String divergenceNote) { this.divergenceNote = divergenceNote; }
     public boolean isEnded() { return ended; }
     public void setEnded(boolean ended) { this.ended = ended; }
     public String getForcedEndingId() { return forcedEndingId; }

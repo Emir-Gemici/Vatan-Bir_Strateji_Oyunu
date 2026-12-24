@@ -720,7 +720,7 @@
       "speaker": "Taşlıcalı Yahya Bey",
       "audio": "voice/ch1/ch1_08_taslicali_yahya.mp3",
       "focusRegion": "Amasya",
-      "historicalDate": "1550–1553",
+      "historicalDate": "1552–1553",
       "historicalNote": "Divan edebiyatının usta şairi Taşlıcalı Yahya Bey, Şehzade Mustafa'nın yakın çevresindeydi. 1553 sonrasında yazdığı 'Şehzade Mustafa Mersiyesi', Türk edebiyatının en dokunaklı ağıtlarındandır.",
       "text": "Şehzadem, meclisimizde kalemler hazırdır, gönüller bir sözünüzü bekler. Bu gece yalnız Amasya değil, tüm Anadolu kulak kesilmiş dinliyor. İlim ve adalet meclisini hangi kelamla mühürlemek istersiniz?",
       "choices": [
@@ -743,7 +743,7 @@
           "relationshipChanges": {
             "Taşlıcalı Yahya Bey": 20
           },
-          "memoryNote": "Taşlıcalı Yahya Bey, ona duyduğunuz vefayı meşhur mersiyesine dek taşıyacak."
+          "memoryNote": "Taşlıcalı Yahya Bey, ona duyduğunuz vefayı divanındaki dizelerde ömrü boyunca anacak."
         },
         {
           "text": "Gazâ ruhunu yücelt ve yeniçerinin bilek gücünü öven ateşli bir nutuk ver.",
@@ -1022,6 +1022,11 @@
         {
           "requiredFlag": "sahte_mektup_bozuldu",
           "extraText": "Baş Nedim umutla ekler: \"Sahte mührü bozmanızı hatırlayan sadık beyler otağın çevresinde lehinize şehadet için bekliyor.\""
+        },
+        {
+          "requiredRelationshipId": "Sultan Süleyman",
+          "minTrust": 45,
+          "extraText": "Baş Nedim umutla fısıldar: \"Sultan Babamızın kalbinde yıllardır biriktirdiğiniz edep ve itimat hâlâ canlıdır Şehzadem.\""
         }
       ]
     },
