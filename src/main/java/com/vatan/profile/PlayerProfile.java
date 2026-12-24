@@ -27,6 +27,7 @@ public class PlayerProfile {
     private String displayResolution = "AUTO";
     private String windowMode = "WINDOWED";
     private String uiScaleMode = "AUTO";
+    private boolean extendedStoryMode = true;
     private int bestQuizScore;
     private int totalQuizQuestions;
     private int commandActionsUsed;
@@ -147,6 +148,9 @@ public class PlayerProfile {
     public void setUiScaleMode(String uiScaleMode) {
         this.uiScaleMode = (uiScaleMode == null || uiScaleMode.isBlank()) ? "AUTO" : uiScaleMode.trim();
     }
+
+    public boolean isExtendedStoryMode() { return extendedStoryMode; }
+    public void setExtendedStoryMode(boolean extendedStoryMode) { this.extendedStoryMode = extendedStoryMode; }
 
     private static double clampUnit(double value, double fallback) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return fallback;

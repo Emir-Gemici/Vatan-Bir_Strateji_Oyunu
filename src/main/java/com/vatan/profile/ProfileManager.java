@@ -310,4 +310,7 @@ public class ProfileManager {
 
     public synchronized String getUiScaleMode() { return load().getUiScaleMode(); }
     public synchronized void setUiScaleMode(String mode) { PlayerProfile p = load(); p.setUiScaleMode(mode); save(p); }
+
+    public synchronized boolean isExtendedStoryMode() { return load().isExtendedStoryMode(); }
+    public synchronized void setExtendedStoryMode(boolean extended) { PlayerProfile p = load(); p.setExtendedStoryMode(extended); save(p); }
 }
