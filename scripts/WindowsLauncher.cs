@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("VATAN 3D")]
 [assembly: AssemblyProduct("VATAN")]
-[assembly: AssemblyVersion("4.8.0.0")]
+[assembly: AssemblyVersion("5.0.0.0")]
 
 class WindowsLauncher {
     [STAThread]
