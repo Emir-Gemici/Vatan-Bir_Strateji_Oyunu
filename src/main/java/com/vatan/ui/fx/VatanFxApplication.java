@@ -84,6 +84,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private String lastEventTitle = "";
     private String lastEventSpeaker = "";
     private String lastEventText = "";
+    private volatile String activeEventId = "";
+    private volatile SceneDirectorEngine.DirectedScene activeDirectorScene = null;
+    private volatile int activeDirectorBeatIndex = 0;
+    private volatile boolean directorReactionShowing = false;
     private Integer lastMatchedTrust = null;
     private CharacterPortraitCanvas.Mood lastPortraitMood = CharacterPortraitCanvas.Mood.CALM;
     private volatile Map<String, Integer> activeRelationships = Map.of();
@@ -370,6 +374,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     ev.consume();
                     return;
                 }
+                if (ev.getCode() == KeyCode.SPACE || ev.getCode() == KeyCode.ENTER || ev.getCode() == KeyCode.RIGHT) {
+                    if (directorReactionShowing) {
+                        closeCinematicDialogue();
+                        ev.consume();
+                        return;
+                    }
+                    if (activeDirectorScene != null && activeDirectorBeatIndex < activeDirectorScene.beats().size() - 1) {
+                        activeDirectorBeatIndex++;
+                        renderDirectorBeat();
+                        ev.consume();
+                        return;
+                    }
+                }
                 int num = switch (ev.getCode()) {
                     case DIGIT1, NUMPAD1 -> 1;
                     case DIGIT2, NUMPAD2 -> 2;
@@ -500,11 +517,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         activeChapterId = autoStart == null ? "ch1" : autoStart;
                         showNegotiationModal();
                     }
-                    case "cinematic" -> {
+                    case "cinematic", "director" -> {
                         String cid = autoStart == null ? "ch1" : autoStart;
                         startChapter(cid, null);
                         PauseTransition pt = new PauseTransition(Duration.millis(900));
                         pt.setOnFinished(ev -> openCinematicDialogue());
+                        pt.play();
+                    }
+                    case "director-reaction" -> {
+                        String cid = autoStart == null ? "ch1" : autoStart;
+                        startChapter(cid, null);
+                        PauseTransition pt = new PauseTransition(Duration.millis(950));
+                        pt.setOnFinished(ev -> showDirectorReactionPreview(cid));
                         pt.play();
                     }
                     default -> { }
@@ -1795,6 +1819,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 activeSaveAction = () -> saveScenarioSlot(def, state, currentIdx);
                 activeCheatAction = () -> Platform.runLater(() -> showScenarioCheatModal(def, state, turnRef.get()));
 
+                activeEventId = ev.getId() == null ? "" : ev.getId();
+                if (profileManager.isExtendedStoryMode()) {
+                    DramaticArcEngine.bondingInterludeFor(chapterId, i + 1).ifPresent(bi -> {
+                        showEchoToast(bi.speaker() + ": " + bi.title());
+                        fxUI.showOutcome("Sakin An — " + bi.title(), bi.text());
+                    });
+                }
                 String focus = RegionFocusDetector.detect(ev.getTitle(), ev.getText(), ev.getFocusRegion(), profile);
                 activeHistoricalDate = ev.getHistoricalDate() == null ? "" : ev.getHistoricalDate();
                 activeHistoricalNote = ev.getHistoricalNote() == null ? "" : ev.getHistoricalNote();
@@ -3393,7 +3424,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         negBtn.getStyleClass().add("action-btn");
         negBtn.setDisable(negotiationUsedThisRun);
         negBtn.setOnAction(e -> { closeModal(); showNegotiationModal(); });
-        card.getChildren().add(new HBox(10, negBtn, close));
+        Button dossierBtn = new Button(UiI18n.t("Karakter Dosyaları", "Character Dossiers"));
+        dossierBtn.getStyleClass().add("toolbar-btn");
+        dossierBtn.setOnAction(e -> showCharacterDossierModal(activeChapterId == null ? "ch1" : activeChapterId, null));
+        card.getChildren().add(new HBox(10, negBtn, dossierBtn, close));
         showModal(card, 740, 560);
     }
 
@@ -4320,128 +4354,352 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private void openCinematicDialogue() {
         if (cinematicOverlay == null || lastSnapshot == null || lastEventTitle.isBlank()) return;
         cinematicModeOpen = true;
+        directorReactionShowing = false;
+        String chId = lastSnapshot.chapterId();
+        activeDirectorScene = SceneDirectorEngine.directEvent(
+                chId, activeEventId, lastEventTitle, lastEventSpeaker, lastEventText,
+                lastSnapshot.turn(), lastSnapshot.totalTurns(), lastSnapshot.crisisLevel(),
+                lastMatchedTrust, activeFlags, activeMemories);
+        activeDirectorBeatIndex = 0;
+        renderDirectorBeat();
+    }
+
+    private void showDirectorReactionPreview(String chId) {
+        if (cinematicOverlay == null || lastSnapshot == null) return;
+        cinematicModeOpen = true;
+        directorReactionShowing = true;
+        activeDirectorScene = SceneDirectorEngine.directEvent(
+                chId, activeEventId, lastEventTitle, lastEventSpeaker, lastEventText,
+                lastSnapshot.turn(), lastSnapshot.totalTurns(), lastSnapshot.crisisLevel(),
+                lastMatchedTrust, activeFlags, activeMemories);
+        SceneDirectorEngine.SceneBeat rx = SceneDirectorEngine.buildPostDecisionReactionBeat(
+                chId, activeEventId, lastEventSpeaker, "ADALET", 12,
+                lastMatchedTrust == null ? 30 : lastMatchedTrust + 12, lastSnapshot.crisisLevel(), activeFlags);
+        renderDirectorReactionCard(rx, null);
+    }
+
+    private void renderDirectorBeat() {
+        if (cinematicOverlay == null || lastSnapshot == null || activeDirectorScene == null) return;
         cinematicOverlay.getChildren().clear();
+        directorReactionShowing = false;
+
+        List<SceneDirectorEngine.SceneBeat> beats = activeDirectorScene.beats();
+        int idx = Math.max(0, Math.min(activeDirectorBeatIndex, beats.size() - 1));
+        SceneDirectorEngine.SceneBeat beat = beats.get(idx);
+        boolean isFinalBeat = (idx >= beats.size() - 1);
 
         String chId = lastSnapshot.chapterId();
         EraTheme theme = lastSnapshot.theme();
         double prog = lastSnapshot.totalTurns() <= 1 ? 0.0
                 : Math.max(0.0, Math.min(1.0, (lastSnapshot.turn() - 1) / (double) (lastSnapshot.totalTurns() - 1)));
-        CharacterPortraitCanvas.Mood mood = lastPortraitMood == null
-                ? CharacterPortraitCanvas.Mood.fromContext(lastSnapshot.crisisLevel(), lastMatchedTrust)
-                : lastPortraitMood;
+        CharacterPortraitCanvas.Mood mood = beat.mood() == null ? CharacterPortraitCanvas.Mood.CALM : beat.mood();
+
+        // Dönem afişi arka planı + kontrollü kamera hareketi (Scale & Pan)
+        StackPane bgLayer = buildDirectorBackdrop(chId, beat.cameraPreset());
 
         BorderPane frame = new BorderPane();
-        // Üst sinemaskop şeridi
-        HBox topBar = new HBox(12);
+        // Üst sinemaskop şeridi: Perde rozeti + Kamera planı + Dosya + Harita
+        HBox topBar = new HBox(10);
         topBar.getStyleClass().add("cinematic-letterbox");
-        topBar.setPadding(new Insets(12, 26, 12, 26));
+        topBar.setPadding(new Insets(11, 24, 11, 24));
         topBar.setAlignment(Pos.CENTER_LEFT);
         Label chBadge = new Label(lastSnapshot.chapterTitle() + "  •  " + (activeHistoricalDate.isBlank() ? lastSnapshot.eraLabel() : activeHistoricalDate));
         chBadge.getStyleClass().add("era-badge");
+        Label actBadge = new Label(activeDirectorScene.actPhase().getLabel());
+        actBadge.getStyleClass().add("director-act-badge");
+        Label camBadge = new Label(beat.cameraPreset().getLabel() + "  •  " + (idx + 1) + "/" + beats.size());
+        camBadge.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 11px;");
         Region tsp = new Region();
         HBox.setHgrow(tsp, Priority.ALWAYS);
+        Button dossierBtn = new Button(UiI18n.t("Karakter Dosyası", "Dossier"));
+        dossierBtn.getStyleClass().add("toolbar-btn");
+        dossierBtn.setOnAction(e -> showCharacterDossierModal(chId, beat.speaker()));
         Button mapBack = new Button(UiI18n.t("Haritaya Bak (M)", "Return to Map (M)"));
         mapBack.getStyleClass().add("toolbar-btn");
         mapBack.setOnAction(e -> closeCinematicDialogue());
-        topBar.getChildren().addAll(chBadge, tsp, mapBack);
+        topBar.getChildren().addAll(chBadge, actBadge, camBadge, tsp, dossierBtn, mapBack);
         frame.setTop(topBar);
 
-        // Orta sahne: Sol büyük yağlıboya portre + biyografi, Sağ diyalog & bronz karar kartları
-        HBox centerCard = new HBox(28);
+        // Orta sahne: Sol büyük yağlıboya portre (+ varsa ikili diyalog karşı konuşmacısı)
+        HBox centerCard = new HBox(24);
         centerCard.getStyleClass().add("cinematic-card");
-        centerCard.setMaxWidth(1140);
-        centerCard.setMaxHeight(540);
+        centerCard.setMaxWidth(1180);
+        centerCard.setMaxHeight(550);
         centerCard.setAlignment(Pos.CENTER_LEFT);
 
         VBox portraitCol = new VBox(8);
         portraitCol.setAlignment(Pos.TOP_CENTER);
         portraitCol.setMinWidth(210);
         CharacterPortraitCanvas tallPortrait = new CharacterPortraitCanvas(184, 232, true);
-        tallPortrait.draw(lastEventSpeaker, chId, theme, lastSnapshot.crisisLevel(), mood, prog);
-        Label spName = new Label(lastEventSpeaker.isBlank() ? lastSnapshot.chapterTitle() : lastEventSpeaker);
+        tallPortrait.draw(beat.speaker(), chId, theme, lastSnapshot.crisisLevel(), mood, prog);
+        Label spName = new Label(beat.speaker().isBlank() ? lastSnapshot.chapterTitle() : beat.speaker());
         spName.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 14.5px; -fx-font-weight: bold;");
         spName.setWrapText(true);
         spName.setTextAlignment(TextAlignment.CENTER);
-        Label bio = new Label(PortraitLibrary.characterBioTag(lastEventSpeaker, chId, lastSnapshot.turn(), lastSnapshot.totalTurns()));
+        Label bio = new Label(PortraitLibrary.characterBioTag(beat.speaker(), chId, lastSnapshot.turn(), lastSnapshot.totalTurns()));
         bio.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 11px;");
         bio.setWrapText(true);
         bio.setTextAlignment(TextAlignment.CENTER);
-        Label moodChip = new Label("Ruh Hâli: " + mood.getLabel());
+        Label moodChip = new Label(UiI18n.t("Ruh Hâli: ", "Mood: ") + mood.getLabel());
         moodChip.getStyleClass().add("mood-chip");
         moodChip.setTextFill(Color.web(mood.getAccentHex()));
         portraitCol.getChildren().addAll(tallPortrait, spName, bio, moodChip);
-        if (lastMatchedTrust != null) {
-            Label tr = new Label("Güven: " + UiI18n.trustTier(lastMatchedTrust) + " (" + (lastMatchedTrust > 0 ? "+" : "") + lastMatchedTrust + ")");
+        if (lastMatchedTrust != null && beat.speaker().equalsIgnoreCase(lastEventSpeaker)) {
+            Label tr = new Label(UiI18n.t("Güven: ", "Trust: ") + UiI18n.trustTier(lastMatchedTrust) + " (" + (lastMatchedTrust > 0 ? "+" : "") + lastMatchedTrust + ")");
             tr.getStyleClass().add("trust-pill");
             portraitCol.getChildren().add(tr);
         }
 
-        VBox textCol = new VBox(14);
+        VBox textCol = new VBox(13);
         HBox.setHgrow(textCol, Priority.ALWAYS);
         Label evTitle = new Label(lastEventTitle);
         evTitle.getStyleClass().add("event-title");
-        evTitle.setStyle("-fx-font-size: 21px;");
+        evTitle.setStyle("-fx-font-size: 20.5px;");
         evTitle.setWrapText(true);
-        Label evText = new Label(lastEventText);
+        if (activeDirectorScene.callbackSummary() != null && !activeDirectorScene.callbackSummary().isBlank()) {
+            Label cbLbl = new Label("↺ " + activeDirectorScene.callbackSummary());
+            cbLbl.getStyleClass().add("director-callback");
+            cbLbl.setWrapText(true);
+            textCol.getChildren().addAll(evTitle, cbLbl);
+        } else {
+            textCol.getChildren().add(evTitle);
+        }
+
+        Label evText = new Label(beat.dialogueLine());
         evText.getStyleClass().add("event-text");
         evText.setStyle("-fx-font-size: 15.5px; -fx-line-spacing: 5px; -fx-text-fill: #f4ebd9;");
         evText.setWrapText(true);
         ScrollPane tScroll = new ScrollPane(evText);
         tScroll.setFitToWidth(true);
-        tScroll.setPrefHeight(165);
+        tScroll.setPrefHeight(isFinalBeat ? 150 : 210);
         tScroll.getStyleClass().add("transparent-scroll");
+        textCol.getChildren().addAll(tScroll, new Separator());
 
-        VBox cineChoices = new VBox(9);
-        int idx = 0;
-        for (String chTxt : lastChoices) {
-            idx++;
-            final int picked = idx;
-            Button cb = new Button("[" + picked + "]  " + chTxt);
-            cb.getStyleClass().add("cinematic-choice");
-            cb.setMaxWidth(Double.MAX_VALUE);
-            cb.setAlignment(Pos.CENTER_LEFT);
-            cb.setWrapText(true);
-            cb.setOnAction(e -> {
-                closeCinematicDialogue();
-                submitChoice(picked);
-            });
-            cineChoices.getChildren().add(cb);
+        if (!isFinalBeat) {
+            HBox beatNav = new HBox(12);
+            beatNav.setAlignment(Pos.CENTER_RIGHT);
+            Button skipBtn = new Button(UiI18n.t("Karara Geç »", "Skip to Choice »"));
+            skipBtn.getStyleClass().add("toolbar-btn");
+            skipBtn.setOnAction(e -> { activeDirectorBeatIndex = beats.size() - 1; renderDirectorBeat(); });
+            Button nextBtn = new Button(UiI18n.t("Devam (Boşluk) ›", "Next (Space) ›"));
+            nextBtn.getStyleClass().add("continue-btn");
+            nextBtn.setOnAction(e -> { activeDirectorBeatIndex++; renderDirectorBeat(); });
+            beatNav.getChildren().addAll(skipBtn, nextBtn);
+            textCol.getChildren().add(beatNav);
+        } else {
+            VBox cineChoices = new VBox(9);
+            int cIdx = 0;
+            for (String chTxt : lastChoices) {
+                cIdx++;
+                final int picked = cIdx;
+                Button cb = new Button("[" + picked + "]  " + chTxt);
+                cb.getStyleClass().add("cinematic-choice");
+                cb.setMaxWidth(Double.MAX_VALUE);
+                cb.setAlignment(Pos.CENTER_LEFT);
+                cb.setWrapText(true);
+                cb.setOnAction(e -> {
+                    String chosenPosture = (picked - 1 >= 0 && picked - 1 < activeChoicePostures.size())
+                            ? activeChoicePostures.get(picked - 1) : "";
+                    int estDelta = chosenPosture.contains("ADALET") || chosenPosture.contains("DIPLOMASI") ? 8
+                            : (chosenPosture.contains("ISTIHBARAT") ? -6 : 2);
+                    SceneDirectorEngine.SceneBeat rx = SceneDirectorEngine.buildPostDecisionReactionBeat(
+                            chId, activeEventId, lastEventSpeaker, chosenPosture, estDelta,
+                            lastMatchedTrust, lastSnapshot.crisisLevel(), activeFlags);
+                    renderDirectorReactionCard(rx, () -> submitChoice(picked));
+                });
+                cineChoices.getChildren().add(cb);
+            }
+            textCol.getChildren().add(cineChoices);
         }
-        textCol.getChildren().addAll(evTitle, tScroll, new Separator(), cineChoices);
+
         centerCard.getChildren().addAll(portraitCol, textCol);
+        if (beat.secondarySpeaker() != null && !beat.secondarySpeaker().isBlank()) {
+            VBox secCol = new VBox(6);
+            secCol.setAlignment(Pos.CENTER);
+            secCol.setOpacity(0.62);
+            CharacterPortraitCanvas secPortrait = new CharacterPortraitCanvas(110, 140, true);
+            secPortrait.draw(beat.secondarySpeaker(), chId, theme, lastSnapshot.crisisLevel(), CharacterPortraitCanvas.Mood.CALM, prog);
+            Label secLbl = new Label(beat.secondarySpeaker());
+            secLbl.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 10.5px;");
+            secLbl.setWrapText(true);
+            secLbl.setTextAlignment(TextAlignment.CENTER);
+            secCol.getChildren().addAll(secPortrait, secLbl);
+            centerCard.getChildren().add(secCol);
+        }
 
         StackPane centerWrap = new StackPane(new javafx.scene.Group(centerCard));
         double sceneW = primaryStage.getScene() == null ? 1440 : primaryStage.getScene().getWidth();
         double sceneH = primaryStage.getScene() == null ? 880 : primaryStage.getScene().getHeight();
-        double maxFit = Math.max(0.65, Math.min(sceneW / 1220.0, (sceneH - 130.0) / 580.0));
-        double cScale = Math.max(0.75, Math.min(Math.min(1.55, maxFit),
+        double maxFit = Math.max(0.65, Math.min(sceneW / 1260.0, (sceneH - 135.0) / 590.0));
+        double cScale = Math.max(0.75, Math.min(Math.min(1.50, maxFit),
                 DisplayPreset.resolveUiScale(profileManager.getUiScaleMode(), sceneW, sceneH)));
         centerCard.setScaleX(cScale);
         centerCard.setScaleY(cScale);
-        centerWrap.setPadding(new Insets(22, 32, 22, 32));
+        centerWrap.setPadding(new Insets(18, 28, 18, 28));
         frame.setCenter(centerWrap);
 
-        // Alt sinemaskop şeridi
-        HBox botBar = new HBox(14);
+        // Alt sinemaskop şeridi: Doğal sahne altyazısı + kısayollar
+        VBox botBar = new VBox(3);
         botBar.getStyleClass().add("cinematic-letterbox-bottom");
-        botBar.setPadding(new Insets(10, 26, 10, 26));
+        botBar.setPadding(new Insets(9, 24, 9, 24));
         botBar.setAlignment(Pos.CENTER);
-        Label hint = new Label(UiI18n.t("1–9: Karar Ver  •  M / ESC: Haritaya Dön  •  F10: Ayarlar", "1–9: Choose  •  M / ESC: Return to Map  •  F10: Settings"));
-        hint.setStyle("-fx-text-fill: #b8a686; -fx-font-size: 11px;");
+        if (beat.subtitleCue() != null && !beat.subtitleCue().isBlank()) {
+            Label sub = new Label(beat.subtitleCue());
+            sub.getStyleClass().add("director-subtitle-bar");
+            botBar.getChildren().add(sub);
+        }
+        Label hint = new Label(UiI18n.t("Boşluk: İleri  •  1–9: Karar Ver  •  M / ESC: Haritaya Dön  •  F10: Ayarlar",
+                "Space: Next Beat  •  1–9: Choose  •  M / ESC: Map  •  F10: Settings"));
+        hint.setStyle("-fx-text-fill: #9b8c72; -fx-font-size: 10.5px;");
         botBar.getChildren().add(hint);
         frame.setBottom(botBar);
 
-        cinematicOverlay.getChildren().add(frame);
+        cinematicOverlay.getChildren().addAll(bgLayer, frame);
         cinematicOverlay.setOpacity(0.0);
         cinematicOverlay.setVisible(true);
-        hudPane.setOpacity(0.18);
-        FadeTransition ft = new FadeTransition(Duration.millis(220), cinematicOverlay);
+        hudPane.setOpacity(0.16);
+        FadeTransition ft = new FadeTransition(Duration.millis(210), cinematicOverlay);
         ft.setToValue(1.0);
         ft.play();
     }
 
+    private void renderDirectorReactionCard(SceneDirectorEngine.SceneBeat rx, Runnable onProceed) {
+        if (cinematicOverlay == null || lastSnapshot == null) return;
+        directorReactionShowing = true;
+        cinematicOverlay.getChildren().clear();
+        String chId = lastSnapshot.chapterId();
+        EraTheme theme = lastSnapshot.theme();
+        double prog = lastSnapshot.totalTurns() <= 1 ? 0.0
+                : Math.max(0.0, Math.min(1.0, (lastSnapshot.turn() - 1) / (double) (lastSnapshot.totalTurns() - 1)));
+        StackPane bgLayer = buildDirectorBackdrop(chId, rx.cameraPreset());
+
+        VBox card = new VBox(16);
+        card.getStyleClass().add("cinematic-card");
+        card.setMaxWidth(920);
+        card.setAlignment(Pos.CENTER);
+
+        Label hdr = new Label(UiI18n.t("KARAR SONRASI TEPKİ", "CHARACTER REACTION"));
+        hdr.getStyleClass().add("director-act-badge");
+        HBox row = new HBox(24);
+        row.setAlignment(Pos.CENTER_LEFT);
+        CharacterPortraitCanvas p = new CharacterPortraitCanvas(170, 214, true);
+        p.draw(rx.speaker(), chId, theme, lastSnapshot.crisisLevel(), rx.mood(), prog);
+        VBox col = new VBox(10);
+        HBox.setHgrow(col, Priority.ALWAYS);
+        Label sp = new Label(rx.speaker() + "  •  " + rx.mood().getLabel());
+        sp.setStyle("-fx-text-fill: " + rx.mood().getAccentHex() + "; -fx-font-size: 16px; -fx-font-weight: bold;");
+        Label line = new Label(rx.dialogueLine());
+        line.getStyleClass().add("event-text");
+        line.setStyle("-fx-font-size: 16px; -fx-line-spacing: 5px; -fx-text-fill: #f6ebd5;");
+        line.setWrapText(true);
+        Label cue = new Label(rx.subtitleCue());
+        cue.getStyleClass().add("director-callback");
+        cue.setWrapText(true);
+        Button ok = new Button(UiI18n.t("Haritaya Dön & Devam Et (Enter)", "Continue to War Map (Enter)"));
+        ok.getStyleClass().add("continue-btn");
+        ok.setOnAction(e -> {
+            closeCinematicDialogue();
+            if (onProceed != null) onProceed.run();
+        });
+        col.getChildren().addAll(sp, line, cue, ok);
+        row.getChildren().addAll(p, col);
+        card.getChildren().addAll(hdr, row);
+
+        StackPane wrap = new StackPane(new javafx.scene.Group(card));
+        wrap.setPadding(new Insets(24));
+        cinematicOverlay.getChildren().addAll(bgLayer, wrap);
+        cinematicOverlay.setOpacity(0.0);
+        cinematicOverlay.setVisible(true);
+        hudPane.setOpacity(0.16);
+        FadeTransition ft = new FadeTransition(Duration.millis(200), cinematicOverlay);
+        ft.setToValue(1.0);
+        ft.play();
+    }
+
+    private StackPane buildDirectorBackdrop(String chId, SceneDirectorEngine.CameraPreset preset) {
+        StackPane bg = new StackPane();
+        javafx.scene.image.Image banner = PortraitLibrary.loadChapterBanner(chId);
+        if (banner != null) {
+            javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(banner);
+            iv.setPreserveRatio(true);
+            double sceneW = primaryStage.getScene() == null ? 1920 : primaryStage.getScene().getWidth();
+            double sceneH = primaryStage.getScene() == null ? 1080 : primaryStage.getScene().getHeight();
+            double[] cv = DisplayPreset.computeCoverViewport(banner.getWidth(), banner.getHeight(), sceneW, sceneH);
+            iv.setFitWidth(cv[0]);
+            iv.setFitHeight(cv[1]);
+            iv.setOpacity(0.32);
+            bg.getChildren().add(iv);
+            if (!profileManager.isReducedMotion()) {
+                javafx.animation.ScaleTransition st = new javafx.animation.ScaleTransition(Duration.millis(3200), iv);
+                st.setToX(preset.getZoom());
+                st.setToY(preset.getZoom());
+                st.play();
+                javafx.animation.TranslateTransition tt = new javafx.animation.TranslateTransition(Duration.millis(3200), iv);
+                tt.setToX(preset.getPanX());
+                tt.play();
+            }
+        }
+        Region scrim = new Region();
+        scrim.setStyle("-fx-background-color: linear-gradient(to bottom, rgba(4,3,2,0.82), rgba(10,8,6,0.68), rgba(4,3,2,0.90));");
+        bg.getChildren().add(scrim);
+        return bg;
+    }
+
+    private void showCharacterDossierModal(String chId, String preferredSpeaker) {
+        VBox card = new VBox(12);
+        Label hdr = new Label(UiI18n.t("Karakter Dosyaları & Psikoloji", "Character Dossiers & Psychology"));
+        hdr.getStyleClass().add("event-title");
+        card.getChildren().add(hdr);
+
+        List<CharacterProfile> list = CharacterPsychologyEngine.profilesForChapter(chId);
+        if (list.isEmpty()) {
+            card.getChildren().add(new Label(UiI18n.t("Bu bölüm için ayrıntılı dosya kaydı bulunamadı.", "No dossiers available for this chapter.")));
+        } else {
+            for (CharacterProfile p : list) {
+                HBox box = new HBox(12);
+                box.getStyleClass().add("dossier-card");
+                box.setAlignment(Pos.TOP_LEFT);
+                CharacterPortraitCanvas pc = new CharacterPortraitCanvas(64, 80, true);
+                pc.draw(p.name(), chId, EraTheme.forChapter(chId), lastSnapshot == null ? 0.25 : lastSnapshot.crisisLevel(),
+                        CharacterPortraitCanvas.Mood.CALM, 0.2);
+                VBox col = new VBox(4);
+                HBox.setHgrow(col, Priority.ALWAYS);
+                Label nm = new Label(p.name() + "  (" + p.role() + ")");
+                nm.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 13.5px; -fx-font-weight: bold;");
+                Label body = new Label(
+                        "Kişilik: " + p.personality() + "\n"
+                        + "İdealler: " + p.ideals() + "\n"
+                        + "Hedef: " + p.personalGoal() + "\n"
+                        + "Korku: " + p.coreFear() + "\n"
+                        + "İç Çelişki: " + p.innerContradiction());
+                body.setStyle("-fx-text-fill: #e5d8bf; -fx-font-size: 11px;");
+                body.setWrapText(true);
+                col.getChildren().addAll(nm, body);
+                if (!p.interCharacterBonds().isEmpty()) {
+                    Label bonds = new Label("Bağlar: " + String.join("  •  ",
+                            p.interCharacterBonds().entrySet().stream().map(e -> e.getKey() + " (" + e.getValue() + ")").toList()));
+                    bonds.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 10.2px; -fx-font-style: italic;");
+                    bonds.setWrapText(true);
+                    col.getChildren().add(bonds);
+                }
+                box.getChildren().addAll(pc, col);
+                card.getChildren().add(box);
+            }
+        }
+        Button close = new Button(UiI18n.t("Kapat", "Close"));
+        close.getStyleClass().add("continue-btn");
+        close.setOnAction(e -> closeModal());
+        ScrollPane sp = new ScrollPane(card);
+        sp.setFitToWidth(true);
+        sp.getStyleClass().add("transparent-scroll");
+        VBox wrap = new VBox(10, sp, close);
+        VBox.setVgrow(sp, Priority.ALWAYS);
+        showModal(wrap, 820, 620);
+    }
+
     private void closeCinematicDialogue() {
         cinematicModeOpen = false;
+        directorReactionShowing = false;
         if (cinematicOverlay != null) {
             cinematicOverlay.setVisible(false);
             cinematicOverlay.getChildren().clear();

@@ -693,3 +693,38 @@
 .choice-card {
     -fx-font-size: 13.2px;
 }
+
+/* ==================== VATAN v5.2 SCENE DIRECTOR & CHARACTER DOSSIER ==================== */
+.director-act-badge {
+    -fx-background-color: rgba(88, 60, 22, 0.88);
+    -fx-border-color: rgba(246, 220, 147, 0.65);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: #ffe699;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10 3 10;
+}
+.director-callback {
+    -fx-background-color: rgba(16, 40, 56, 0.86);
+    -fx-border-color: rgba(86, 197, 232, 0.55);
+    -fx-border-width: 0 0 0 3;
+    -fx-text-fill: #bfe9ff;
+    -fx-font-size: 11px;
+    -fx-font-style: italic;
+    -fx-padding: 5 10 5 10;
+}
+.director-subtitle-bar {
+    -fx-text-fill: #f2e8d2;
+    -fx-font-size: 13px;
+    -fx-font-style: italic;
+}
+.dossier-card {
+    -fx-background-color: rgba(20, 16, 12, 0.94);
+    -fx-border-color: rgba(212, 168, 67, 0.42);
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12 14 12 14;
+}
