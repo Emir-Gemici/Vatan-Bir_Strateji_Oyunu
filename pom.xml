@@ -6,7 +6,7 @@
 
     <groupId>com.vatan</groupId>
     <artifactId>vatan</artifactId>
-    <version>4.0.0</version>
+    <version>4.1.0</version>
     <packaging>jar</packaging>
 
     <name>VATAN: Tarihsel Strateji Simülasyonu</name>
@@ -21,6 +21,7 @@
         <jlayer.version>1.0.1.4</jlayer.version>
         <tritonus.version>0.3.7.4</tritonus.version>
         <junit.version>5.11.4</junit.version>
+        <jackson.version>2.18.2</jackson.version>
     </properties>
 
     <dependencies>
@@ -64,6 +65,12 @@
                     <artifactId>junit</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
 
         <dependency>
