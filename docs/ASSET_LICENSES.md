@@ -1,4 +1,4 @@
-# VATAN 5.0 — Varlık Envanteri ve Lisans Kayıt Defteri
+# VATAN `v5.1.0` — Varlık Envanteri ve Lisans Kayıt Defteri
 
 Ticari dağıtım (Steam / itch.io / GitHub Releases) şeffaflığı için projedeki tüm veri, görsel, ses ve kod bağımlılıklarının kaynak ve lisans durumu aşağıdadır.
 
@@ -9,7 +9,8 @@ Ticari dağıtım (Steam / itch.io / GitHub Releases) şeffaflığı için proje
 | **Telifsiz Prosedürel Atmosfer** | `OriginalAmbientAudio.java` | Saf Java 16-bit 44.1 kHz PCM sentezi | %100 özgün kod | ✅ Harici örnek yoktur; YouTube/Twitch/Steam için güvenlidir (`--clean-audio` veya F10 Ayarlar). |
 | **Yeni Bölüm Seslendirmeleri** | `src/main/resources/voice/ch1/*.mp3`, `ch2/*.mp3`, `ch4/*.mp3` (45 klip) | `tools/generate_chapter_voices.py` (`edge-tts` + `ffmpeg` mastering) | Üretilmiş seslendirme | ⚠️ **Kontrol gerekli:** Ticari Steam satışı öncesi `edge-tts` kullanım şartları değerlendirilmeli veya profesyonel insan seslendirmesiyle değiştirilmelidir. |
 | **Arayüz Ses Efektleri** | `UiSoundEffects.java` | Matematiksel prosedürel PCM sentezi | %100 özgün kod | ✅ Güvenli. |
-| **Orijinal `v3.0` Müzik & Sesleri** | `src/main/resources/*.mp3` (`secim.mp3`, `music3*.mp3`, `music5.mp3`, `geldikGidiyoruz.mp3`, `catisma.mp3`, `yenilgi.mp3`, `Chapter3_*.mp3`, `Chapter5_*.mp3`) | Orijinal `Beta V3.0` (`orijinal-v3`) mirası | **BELİRSİZ / DOĞRULANMADI** | ⛔ **KRİTİK TİCARİ UYARI:** Bu dosyaların telif/lisans belgeleri depoda mevcut değildir. **Steam veya herhangi bir ticari sürüm öncesinde** her parça için yazılı lisans kanıtı alınmalı veya lisanslı/telifsiz özgün bestelerle değiştirilmelidir. |
+| **Orijinal `v3.0` Müzik & Sesleri** | `src/main/resources/*.mp3`, `1/`..`6/**/*.mp3` (`secim.mp3`, `music3*.mp3`, `music5.mp3`, `geldikGidiyoruz.mp3`, `catisma.mp3`, `yenilgi.mp3`, `Chapter3_*.mp3`, `Chapter5_*.mp3`) | Orijinal `Beta V3.0` (`orijinal-v3`) mirası | **BELİRSİZ / DOĞRULANMADI** | ⛔ **KRİTİK TİCARİ UYARI:** `v5.1` ile eklenen **`-Pcommercial-clean`** Maven profili tüm `.mp3` ve `voice/**` dosyalarını otomatik olarak derlemeden çıkarır (`META-INF/vatan-build.properties` → `commercial.clean=true`) ve `OriginalAmbientAudio` telifsiz modunu zorlar. Standart yapıda korunan eski MP3'ler Steam öncesi lisanslanmalı veya çıkarılmalıdır. |
 | **Java Bağımlılıkları** | JavaFX `21.0.5` (GPLv2+Classpath), Jackson `2.18.2` (Apache-2.0), Jansi `2.4.1` (Apache-2.0), MP3SPI/JLayer/Tritonus (LGPL-2.1) | Maven Central | Açık kaynak | ✅ LGPL/Apache/GPL+CP şartları (lisans metinleri dağıtıma eklenmelidir). |
+| **Steam Mağaza Kapsülleri** | `docs/store/capsules/` (`header_capsule_460x215.png`, `main_capsule_616x353.png`, `small_capsule_231x87.png`, `library_hero_1920x620.png`) | `src/main/resources/art/vatan_keyart.jpg` türevleri | Proje içi özgün varlık | ✅ Tam boyut doğrulandı; Steam sayfasında yapay zekâ destekli görsel beyanı gerekir. |
 
 > **Önemli İlke:** Lisansı belirsiz hiçbir ses/müzik varlığı ticari olarak temizlenmiş gibi gösterilmez.

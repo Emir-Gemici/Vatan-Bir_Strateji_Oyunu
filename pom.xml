@@ -23,6 +23,9 @@
         <junit.version>5.11.4</junit.version>
         <jackson.version>2.18.2</jackson.version>
         <javafx.version>21.0.5</javafx.version>
+        <vatan.commercial.clean>false</vatan.commercial.clean>
+        <vatan.audio.exclude.root>__none__</vatan.audio.exclude.root>
+        <vatan.audio.exclude.nested>__none__</vatan.audio.exclude.nested>
     </properties>
 
     <dependencies>
@@ -143,7 +146,35 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>META-INF/vatan-build.properties</exclude>
+                    <exclude>${vatan.audio.exclude.root}</exclude>
+                    <exclude>${vatan.audio.exclude.nested}</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>META-INF/vatan-build.properties</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+                <configuration>
+                    <encoding>UTF-8</encoding>
+                    <propertiesEncoding>UTF-8</propertiesEncoding>
+                </configuration>
+            </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -201,4 +232,15 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>commercial-clean</id>
+            <properties>
+                <vatan.commercial.clean>true</vatan.commercial.clean>
+                <vatan.audio.exclude.root>*.mp3</vatan.audio.exclude.root>
+                <vatan.audio.exclude.nested>**/*.mp3</vatan.audio.exclude.nested>
+            </properties>
+        </profile>
+    </profiles>
 </project>

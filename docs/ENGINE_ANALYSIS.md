@@ -22,12 +22,15 @@
 
 ---
 
-## 3. Mimari Karar (`v5.0`)
-**Çalışan, test edilmiş ve 62 FPS veren projeyi gerekçesiz baştan yazmıyoruz.** `v5.0` için **JavaFX 21** üzerinde kalarak görsel sıçramayı en yüksek verimle sağlıyoruz:
-1. Gerçek DEM gradyanlarından üretilen prosedürel **`bumpMap`** (sıfır ek üçgen maliyetiyle keskin dağ kabartıları).
-2. Döneme duyarlı **atmosferik gökyüzü/sis gradyanı** ve sinematik kenar vinyeti.
-3. Oyuncak silindirler yerine **taş/bronz dokulu kaleler**, zemin temas gölgeleri ve sadeleşmiş altın zemin halkaları.
-4. **Özgün yağlıboya *key art*, 5 bölüm afişi ve 9 tarihsel karakter portresi** — anlatısal atmosferde en büyük algılanan kalite artışı.
+## 3. Mimari Karar (`v5.0` → `v5.1`)
+**Çalışan, test edilmiş ve 62 FPS veren projeyi gerekçesiz baştan yazmıyoruz.** `v5.1` ile **JavaFX 21** üzerinde hem görsel devrim hem ölçülü CPU düşüşü sağlandı:
+1. **Tek çizim çağrılı toplu `TriangleMesh` ormanlar (`75` HIGH / `32` MEDIUM / `0` LOW) & tarihî yollar** ve **mesafe LOD kırpması** (`camDistance.getZ() > -1180`).
+2. **Obsidiyen & ceviz kaide**, yarı saydam derin deniz düzlemi, **4 minareli Payitaht**, **Hakkari radom + helipad üssü**, ve **tüylü arazi eteği** (`Math.pow(h, 0.90)`).
+3. **`v5.0` vs `v5.1-a` ölçülen `--perf-probe` (`D3DPipeline`, Win 11, JDK `21.0.11`):**
+   - `Ch1 MEDIUM`: `1234 ms` CPU → **`453 ms`** (`--clean-audio`, **-%63**)
+   - `Ch1 HIGH`: `1015 ms` CPU → **`890 ms`** (`--clean-audio`) / **`953 ms`** (varsayılan), `62,72 FPS`, `16,00 ms` ort., `16,79 ms` p95, `74,75 MB` heap
+   - `Ch5 HIGH`: `62,12 FPS`, **`609 ms`** CPU (varsayılan) / **`625 ms`** (`--clean-audio`)
+4. **8 saniyelik önceden üretilmiş döngüsel PCM tamponu** (`OriginalAmbientAudio`) ve `crisisLight.setLightOn(c >= 0.35)` ile gereksiz çerçeve başı yükler kaldırıldı.
 
 ## 4. Gelecek `v6.0` Kademeli Geçiş Yolu (Gerekirse)
 Eğer ticari çıkış öncesi tam **PBR materyaller, gerçek dinamik gölge haritaları, hacimsel sis veya iskelet animasyonlu 3D karakter sahneleri** zorunlu hâle gelirse:

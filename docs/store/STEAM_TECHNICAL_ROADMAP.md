@@ -12,8 +12,10 @@
 | *Detroit: Become Human* | Dallanan akış şeması & duygusal karar | Tarihî gerçeklik + WGS84/SRTM atlas + stratejik kaynak/emir katmanı. |
 
 ## 3. Steam'e Geçiş İçin Teknik Gereksinimler
-1. **Steamworks SDK (`steamworks4j`):** `SteamAPI.init()`, **Steam Cloud** (`~/.vatan/saves` ve `profile.json`), **Steam Achievements** (`Achievement.java` enum değerlerinin birebir eşlenmesi) ve **Steam Input** (gamepad XInput → `WASD`, `1–9`, `Enter`, `Esc` eşlemesi).
-2. **Ses ve Müzik Lisans Temizliği (Bloker):** `docs/ASSET_LICENSES.md` uyarınca orijinal `v3.0` kök MP3 dosyaları (`secim.mp3`, `music3*.mp3`, `music5.mp3` vb.) ticari çıkış öncesi yazılı lisanslanmalı veya telifsiz özgün bestelerle değiştirilmelidir.
-3. **Kod İmzalama (EV/OV Sertifika):** SmartScreen uyarısını kaldırmak için Windows dağıtımında EV/OV kod imzası (veya SteamPipe dağıtımı) uygulanmalıdır.
-4. **İngilizce Tam Senaryo Yerelleştirmesi:** `v5.0` UI kromu (`UiI18n`) TR/EN destekler; uluslararası Steam satışı için 127 olayın İngilizce edebi çevirisi ayrı bir yerelleştirme paketi olarak hazırlanmalıdır.
-5. **Önerilen Fiyatlandırma & Demo:** Ücretsiz **`VATAN: Prologue`** demosu (`--demo`, Ch1 tam oynanabilir) + tam oyun için Türkiye'ye uyarlanmış yerel fiyat ve uluslararası **$9.99–$12.99** indie bandı.
+1. **Steamworks SDK (`steamworks4j`):** `v5.1` ile `PlatformBridge` ve çevrimdışı-güvenli `SteamPlatformBridge` soyutlama katmanı eklendi. Native `steamworks4j` + `steam_appid.txt` eklendiğinde `ACH_*` başarım kimlikleri ve Steam Cloud senkronizasyonu doğrudan bağlanabilir.
+2. **Ses ve Müzik Lisans Temizliği (`-Pcommercial-clean`):** `v5.1` ile **`mvn -Pcommercial-clean package`** profili eklendi; tüm doğrulanmamış `.mp3` ve `voice/**` dosyalarını otomatik çıkarıp yalnızca telifsiz `OriginalAmbientAudio` + `UiSoundEffects` sentez motorlarını bırakır. CI iş akışı bu pakette `0` MP3 bulunduğunu doğrular.
+3. **Mağaza Kapsülleri:** `docs/store/capsules/` altında tam Steam piksel ölçülerinde `460×215`, `616×353`, `231×87` ve metinsiz `1920×620` kütüphane görseli hazırdır.
+4. **Ekran & Çözünürlük Desteği:** `v5.1` ile **16:10 (`2560×1600`, `1920×1200` vb.), 16:9, 21:9**, Tam Ekran / Çerçevesiz / Pencereli ve `F11` geçişi eklendi.
+5. **Kod İmzalama (EV/OV Sertifika):** SmartScreen uyarısını kaldırmak için Windows dağıtımında EV/OV kod imzası (veya SteamPipe dağıtımı) uygulanmalıdır.
+6. **İngilizce Tam Senaryo Yerelleştirmesi:** `v5.1` genişletilmiş UI kromu (`UiI18n`) TR/EN destekler; uluslararası Steam satışı için 127 olayın İngilizce edebi çevirisi ayrı bir yerelleştirme paketi olarak hazırlanmalıdır.
+7. **Önerilen Fiyatlandırma & Demo:** Ücretsiz **`VATAN: Prologue`** demosu (`--demo`, Ch1 tam oynanabilir) + tam oyun için Türkiye'ye uyarlanmış yerel fiyat ve uluslararası **$9.99–$12.99** indie bandı.

@@ -24,10 +24,26 @@ public class MuzikKutusu {
     private static final List<Clip> acikKlipler = new ArrayList<>();
     private static final List<Clip> fadingKlipler = new ArrayList<>();
     private static volatile boolean sesEtkin = true;
-    private static volatile boolean cleanAudioOnly = false;
+    private static final boolean COMMERCIAL_CLEAN_BUILD = detectCommercialCleanBuild();
+    private static volatile boolean cleanAudioOnly = COMMERCIAL_CLEAN_BUILD;
     private static volatile double musicVolume = 0.72;
     private static volatile double voiceVolume = 0.95;
     private static final AtomicLong GLOBAL_GEN = new AtomicLong(0);
+
+    private static boolean detectCommercialCleanBuild() {
+        try (InputStream is = MuzikKutusu.class.getResourceAsStream("/META-INF/vatan-build.properties")) {
+            if (is == null) return false;
+            java.util.Properties p = new java.util.Properties();
+            p.load(is);
+            return "true".equalsIgnoreCase(p.getProperty("commercial.clean", "false").trim());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean isCommercialCleanBuild() {
+        return COMMERCIAL_CLEAN_BUILD;
+    }
 
     private record ClipEntry(AudioChannel channel, float baseDb) {}
     private static final ExecutorService AUDIO_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
@@ -53,8 +69,8 @@ public class MuzikKutusu {
     }
 
     public static void setCleanAudioOnly(boolean enabled) {
-        cleanAudioOnly = enabled;
-        if (enabled) {
+        cleanAudioOnly = COMMERCIAL_CLEAN_BUILD || enabled;
+        if (cleanAudioOnly) {
             synchronized (acikKlipler) {
                 List<Clip> toStop = new ArrayList<>();
                 for (Clip c : acikKlipler) {
@@ -63,8 +79,15 @@ public class MuzikKutusu {
                         toStop.add(c);
                     }
                 }
+                for (Clip c : fadingKlipler) {
+                    ClipEntry meta = clipMeta.get(c);
+                    if (meta == null || meta.channel == AudioChannel.MUSIC) {
+                        toStop.add(c);
+                    }
+                }
                 for (Clip c : toStop) {
                     acikKlipler.remove(c);
+                    fadingKlipler.remove(c);
                     clipMeta.remove(c);
                     try { c.stop(); } catch (Exception ignored) { }
                     CLOSE_EXECUTOR.submit(() -> {
@@ -203,6 +226,7 @@ public class MuzikKutusu {
             return;
         }
         try {
+            durdur();
             String tamYol = dosyaAdi.startsWith("/") ? dosyaAdi : "/" + dosyaAdi;
 
             InputStream audioSrc = getClass().getResourceAsStream(tamYol);
@@ -214,8 +238,6 @@ public class MuzikKutusu {
                 System.out.println("Müzik dosyası bulunamadı: " + dosyaAdi);
                 return;
             }
-
-            durdur();
 
             byte[] audioBytes;
             try (InputStream bufferedIn = new BufferedInputStream(audioSrc);
@@ -411,5 +433,11 @@ public class MuzikKutusu {
                 }
             }
         }
+    }
+
+    public static void shutdown() {
+        herseyiSustur();
+        AUDIO_EXECUTOR.shutdownNow();
+        CLOSE_EXECUTOR.shutdownNow();
     }
 }

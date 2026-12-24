@@ -5,9 +5,9 @@ permissions:
 
 on:
   push:
-    branches: [main]
+    branches: [main, v5-cinematic]
   pull_request:
-    branches: [main]
+    branches: [main, v5-cinematic]
 
 jobs:
   build-and-test:
@@ -39,6 +39,15 @@ jobs:
       - name: Build and run JUnit 5 tests (Windows)
         if: runner.os == 'Windows'
         run: .\mvnw.cmd -B clean verify "-DargLine=-Dfile.encoding=UTF-8 -Duser.language=en -Duser.country=US"
+
+      - name: Verify commercial-clean build contains zero MP3 files (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          ./mvnw -B -Pcommercial-clean -DskipTests clean package
+          COUNT=$(jar tf target/vatan-*.jar | grep -i '\.mp3$' | wc -l || true)
+          echo "MP3 entries in commercial-clean JAR: $COUNT"
+          test "$COUNT" -eq 0
+          unzip -p target/vatan-*.jar META-INF/vatan-build.properties | grep -q "commercial.clean=true"
 
       - name: Verify WindowsLauncher.cs compiles (.NET Framework csc)
         if: runner.os == 'Windows'
