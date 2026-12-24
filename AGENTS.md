@@ -3,7 +3,7 @@
 Bu proje açıldığında (yeni CLI oturumu, yeniden başlatma veya kota sıfırlaması sonrasında) **VATAN: Tarihsel Strateji Simülasyonu** geliştirme hattı aşağıda tanımlanan kalıcı kurallar ve 3 uzman ajanla çalışır.
 
 ## Zorunlu Dal, Ortam ve Kırmızı Çizgiler
-- **Dokunulmaz Anı Dalları:** `orijinal-v3`, `v3.0-orijinal`, `main` (`b9b9fe5609671a2201d80b189338a0b78a78c91b`) ve `origin/master` (`e74def636773279a18eef31e0892c3fa15a5711f`) **asla** değiştirilmez, silinmez, rebase veya force-push yapılmaz.
+- **Dokunulmaz Anı Dalları:** `orijinal-v3`, `v3.0-orijinal` (`b9b9fe5609671a2201d80b189338a0b78a78c91b`) ve `origin/master` (`e74def636773279a18eef31e0892c3fa15a5711f`) **asla** değiştirilmez, silinmez, rebase veya force-push yapılmaz. `main` (varsayılan dal) kullanıcı onayıyla 24 Aralık 2026'da yalnızca **fast-forward** ile güncel `v4` hattına taşındı; eski hâli `orijinal-v3` dalında saklıdır. `main` üzerinde force-push yapılmaz.
 - **Çalışma Deposu ve Dal:** Gerçek Git deposu `O:\Vatan\_diger_kaynaklar\GitHub_Clone` altındadır; tüm geliştirmeler **`v4`** dalında yürütülür. `O:\Vatan\src\` salt okunur referanstır.
 - **Java / Maven Ortamı (Windows PowerShell 5.1):**
   - `$env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"` (JDK 21 LTS).
@@ -26,3 +26,11 @@ Bu proje açıldığında (yeni CLI oturumu, yeniden başlatma veya kota sıfır
 
 ## Bitiş Doğrulama Standardı
 Hiçbir iş `.\mvnw.cmd -B test` (özellikle `HistoricalGeoLogicAuditTest`, `DigitalTwinGeoTest`, `ScenarioEngineTest`, `ScenarioLoaderTest`, `ResourceIntegrityTest`) yeşil olmadan tamamlanmış sayılmaz.
+
+## AGY devir notu — 24 Aralık 2026
+
+- 3D oyun bu deponun `v4` dalında. Üst dizindeki eski IntelliJ projesini açma. `FlowchartModel` ve `VatanFxApplication.trackBranch` birlikte çalışıyor. Ch3 dış politika seçimi 11, rota sonucu 22, son ayrım 55. turda. 2, 23 ve 64. turlardaki erken sonlar ayrı, Parçalanma 60. turda biter. Ch5 üçüncü kararını ve yedi finali izler. Eski profillerin kaydetmediği kararlar ancak kayıtlı oyun geçmişinden geri alınabilir.
+- Olay ve seçenekler yan yana. `ReadingPane` uzun metni ölçerek sayfalıyor. Page Up/Down ve ekrandaki düğmeler kullanılabilir. Şema açılınca kriz süresi durur. Olay sınıfları ve statlar değişmedi.
+- JDK 21 ile 63 test geçti. Windows x64 için `powershell.exe -NoProfile -File .\scripts\package-windows.ps1` testleri ve paketlemeyi çalıştırır, EXE içeriğini çıkarıp dosya özetlerini karşılaştırır. `target/windows-*/VATAN-3D-Windows-x64.exe` tek başına paylaşılır. İlk çalıştırmada %LOCALAPPDATA% altında VATAN klasörüne açılır. Kayıtlar kullanıcı dizinindeki `.vatan` altında kalır. Üretilen dosyaları Git’e ekleme.
+- Ch3 ilk ekranı ve akış şeması kontrol edildi. Temiz Windows kurulumunda ve yüksek DPI ayarında ayrıca kontrol et. Paket imzasızdır.
+- Codex commit `64b9d8d` ve bu devir notu AGY tarafından `v4` ve varsayılan `main` dalına gönderildi. EXE (`VATAN-3D-Windows-x64.exe`) Git'e eklenmez; `O:\Vatan\VATAN-3D-Windows-x64.exe` yerelde durur ve GitHub Releases ile dağıtılır.
