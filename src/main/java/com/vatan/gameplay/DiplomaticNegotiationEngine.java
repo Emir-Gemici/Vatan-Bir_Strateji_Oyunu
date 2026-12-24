@@ -89,22 +89,28 @@ public final class DiplomaticNegotiationEngine {
         private Stance lastStance = null;
         private boolean concessionUsed = false;
         private boolean preparedFrontBonus = false;
+        private final DifficultyMode difficultyMode;
         private String lastFeedback = "Masa açıldı. İlk hamlenizi seçin.";
         private boolean finished = false;
         private Outcome outcome;
 
         public Session(NegotiationDef def) {
-            this(def, 0, 1, 0.5, false);
+            this(def, 0, 1, 0.5, false, DifficultyMode.BALANCED);
         }
 
         public Session(NegotiationDef def, int initialTrust, int commandPoints, double resourceRatio, boolean preparedFrontBonus) {
+            this(def, initialTrust, commandPoints, resourceRatio, preparedFrontBonus, DifficultyMode.BALANCED);
+        }
+
+        public Session(NegotiationDef def, int initialTrust, int commandPoints, double resourceRatio, boolean preparedFrontBonus, DifficultyMode difficultyMode) {
             this.def = def;
+            this.difficultyMode = difficultyMode == null ? DifficultyMode.BALANCED : difficultyMode;
             this.preparedFrontBonus = preparedFrontBonus;
             int trustShift = Math.max(-12, Math.min(12, initialTrust / 5));
             int prepLev = preparedFrontBonus ? 6 : 0;
             int prepTen = preparedFrontBonus ? -5 : 0;
             int resBonus = resourceRatio >= 0.65 ? 4 : (resourceRatio <= 0.30 ? -4 : 0);
-            this.leverage = clamp(35 + trustShift + prepLev + resBonus + (commandPoints >= 2 ? 3 : 0), 10, 68);
+            this.leverage = clamp(35 + trustShift + prepLev + resBonus + this.difficultyMode.getNegotiationLeverageShift() + (commandPoints >= 2 ? 3 : 0), 10, 68);
             this.tension = clamp(30 - trustShift / 2 + prepTen, 10, 65);
             if (initialTrust >= 35) {
                 this.lastFeedback = def.counterpartName() + " önceki güveniniz nedeniyle masaya yapıcı oturuyor.";
@@ -176,9 +182,10 @@ public final class DiplomaticNegotiationEngine {
             boolean adapted = (lastStance == stance);
             if (adapted) {
                 repeatCount++;
+                int penalty = difficultyMode.getNegotiationRepeatTension() * repeatCount;
                 baseLev = Math.max(2, baseLev / 2);
-                baseTen += 10 * repeatCount;
-                lastFeedback = def.counterpartName() + " aynı üslubu bekliyordu ve karşı hamle geliştirdi! (Etki yarıya indi, gerilim +" + (10 * repeatCount) + ")";
+                baseTen += penalty;
+                lastFeedback = def.counterpartName() + " aynı üslubu bekliyordu ve karşı hamle geliştirdi! (Etki yarıya indi, gerilim +" + penalty + ")";
             } else {
                 repeatCount = 0;
                 if (round != null && round.preferredHint().equalsIgnoreCase(stance.name())) {
@@ -276,6 +283,10 @@ public final class DiplomaticNegotiationEngine {
     }
 
     public static Session startSession(String chapterId, int initialTrust, int commandPoints, double resourceRatio, boolean preparedFrontBonus) {
-        return new Session(forChapter(chapterId), initialTrust, commandPoints, resourceRatio, preparedFrontBonus);
+        return new Session(forChapter(chapterId), initialTrust, commandPoints, resourceRatio, preparedFrontBonus, DifficultyMode.BALANCED);
+    }
+
+    public static Session startSession(String chapterId, int initialTrust, int commandPoints, double resourceRatio, boolean preparedFrontBonus, DifficultyMode mode) {
+        return new Session(forChapter(chapterId), initialTrust, commandPoints, resourceRatio, preparedFrontBonus, mode);
     }
 }

@@ -313,4 +313,10 @@ public class ProfileManager {
 
     public synchronized boolean isExtendedStoryMode() { return load().isExtendedStoryMode(); }
     public synchronized void setExtendedStoryMode(boolean extended) { PlayerProfile p = load(); p.setExtendedStoryMode(extended); save(p); }
+
+    public synchronized String getDifficultyMode() { return load().getDifficultyMode(); }
+    public synchronized void setDifficultyMode(String mode) { PlayerProfile p = load(); p.setDifficultyMode(mode); save(p); }
+
+    public synchronized boolean isLocalMetricsOptIn() { return load().isLocalMetricsOptIn(); }
+    public synchronized void setLocalMetricsOptIn(boolean optIn) { PlayerProfile p = load(); p.setLocalMetricsOptIn(optIn); save(p); }
 }

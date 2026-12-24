@@ -531,6 +531,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         pt.setOnFinished(ev -> showDirectorReactionPreview(cid));
                         pt.play();
                     }
+                    case "demo-ending" -> {
+                        activeChapterId = "ch1";
+                        showDemoShowcaseEpilogue("Amasya'nın Vakarlı Yolcusu", "SADAKAT", "GOOD");
+                    }
                     default -> { }
                 }
             });
@@ -1644,7 +1648,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         activeTurnTracked = -1;
         causalityLedger.clear();
         previousStats.clear();
-        commandPoints.set(save != null ? save.getCommandPoints() : 1);
+        DifficultyMode activeDiff = DifficultyMode.fromString(profileManager.getDifficultyMode());
+        commandPoints.set(save != null ? save.getCommandPoints() : activeDiff.getStartingCommandPoints());
         negotiationUsedThisRun = false;
         preparedRegionName = "";
         preparedActionLabel = "";
@@ -1731,7 +1736,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         AtomicInteger turnRef = new AtomicInteger(startIndex + 1);
 
         activeCommandExecutor = (action, region) -> {
-            CommandActionEngine.ActionResult r = CommandActionEngine.applyToScenario(action, def, state, region);
+            DifficultyMode dm = DifficultyMode.fromString(profileManager.getDifficultyMode());
+            CommandActionEngine.ActionResult r = CommandActionEngine.applyToScenario(action, def, state, region, dm);
             if (r.applied()) {
                 fxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, turnRef.get(), def.getEvents().size(), theme, profile, activeFocusRegionName));
             }
@@ -1858,15 +1864,25 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 updateReplayVoiceButton();
                 if (!activeVoiceAudio.isBlank()) evMusic.oynatTekSefer(activeVoiceAudio, 0.0f);
 
+                DifficultyMode curDiff = DifficultyMode.fromString(profileManager.getDifficultyMode());
+                WorldDynamicsEngine.SpilloverReport spReport = WorldDynamicsEngine.evaluateCrossDomainSpillover(
+                        def, state, curDiff, activeHistoricalDate);
+                if (!spReport.notes().isEmpty() && i > 0 && i % 4 == 0) {
+                    showEchoToast(spReport.notes().get(0));
+                }
                 List<ChoiceSlot> slots = new ArrayList<>();
                 for (ScenarioChoice c : ev.getChoices()) {
-                    String hint = FlowchartModel.conditionHint(c.getCondition());
+                    String hint = curDiff.isShowPostureHints() ? FlowchartModel.conditionHint(c.getCondition()) : "";
                     boolean ok = (c.getCondition() == null) || c.getCondition().matches(state);
-                    slots.add(new ChoiceSlot(c.getText(), c.getPosture() == null ? "" : c.getPosture(), !ok, ok && !hint.isBlank(), c.isCriticalDecision(), hint));
+                    String postLabel = curDiff.isShowPostureHints() ? (c.getPosture() == null ? "" : c.getPosture()) : "";
+                    slots.add(new ChoiceSlot(c.getText(), postLabel, !ok, ok && !hint.isBlank(),
+                            curDiff.isShowPostureHints() && c.isCriticalDecision(), hint));
                 }
                 activeChoiceSlots = slots;
                 String[] choiceTexts = available.stream().map(ScenarioChoice::getText).toArray(String[]::new);
-                activeChoicePostures = available.stream().map(c -> c.getPosture() == null ? "" : c.getPosture()).toList();
+                activeChoicePostures = curDiff.isShowPostureHints()
+                        ? available.stream().map(c -> c.getPosture() == null ? "" : c.getPosture()).toList()
+                        : List.of();
                 fxUI.showEvent(ev.getTitle(), ev.getSpeaker(), engine.resolveEventText(ev, state), choiceTexts);
                 int picked = fxUI.awaitChoice(1, available.size());
                 evMusic.durdur();
@@ -1926,8 +1942,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             List<Achievement> unlocked = profileManager.recordChapterCompletion(chapterId, ending.getTone(), histPct);
             String realHist = HistoricalComparison.realHistoryFor(chapterId, def.getRealHistorySummary());
             String align = HistoricalComparison.alignmentLabel(historicalChoiceCount, historicalDecisionTotal);
-            Platform.runLater(() -> showEndingModal(def.getTitle(), ending.getTitle(), ending.getRank(),
-                    ending.getText(), realHist, align, def.getClosingTribute(), ending.getTone(), unlocked));
+            if (demoMode && "ch1".equalsIgnoreCase(chapterId)) {
+                Platform.runLater(() -> showDemoShowcaseEpilogue(ending.getTitle(), ending.getRank(), ending.getTone()));
+            } else {
+                Platform.runLater(() -> showEndingModal(def.getTitle(), ending.getTitle(), ending.getRank(),
+                        ending.getText(), realHist, align, def.getClosingTribute(), ending.getTone(), unlocked));
+            }
         } finally {
             activeScenarioStateRef.set(null);
             activeScenarioDefRef.set(null);
@@ -3003,6 +3023,24 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         extendedCb.setWrapText(true);
         extendedCb.setOnAction(e -> profileManager.setExtendedStoryMode(extendedCb.isSelected()));
 
+        ComboBox<DifficultyMode> diffBox = new ComboBox<>();
+        diffBox.getItems().addAll(DifficultyMode.values());
+        diffBox.setValue(DifficultyMode.fromString(profileManager.getDifficultyMode()));
+        diffBox.setCellFactory(lv -> new ListCell<>() {
+            @Override protected void updateItem(DifficultyMode item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : UiI18n.t(item.getLabelTr(), item.getLabelEn()));
+            }
+        });
+        diffBox.setButtonCell(diffBox.getCellFactory().call(null));
+        diffBox.setOnAction(e -> {
+            if (diffBox.getValue() != null) {
+                profileManager.setDifficultyMode(diffBox.getValue().name());
+                showToast(UiI18n.t("Zorluk güncellendi: ", "Difficulty set: ")
+                        + UiI18n.t(diffBox.getValue().getLabelTr(), diffBox.getValue().getLabelEn()));
+            }
+        });
+
         // 4) Destek & Rehber
         HBox supportRow = new HBox(10);
         Button replayTut = new Button(UiI18n.t("Rehberi Yeniden Göster", "Replay Tutorial"));
@@ -3063,6 +3101,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 labeledRow(UiI18n.t("Metin Hızı:", "Text Speed:"), speedBox),
                 labeledRow(UiI18n.t("Yazı Boyutu Farkı:", "Font Offset:"), fontBox),
                 subCb, timerCb, extendedCb,
+                labeledRow(UiI18n.t("Zorluk Modu:", "Difficulty:"), diffBox),
                 new Separator(), supportRow, close);
         ScrollPane sp = new ScrollPane(card);
         sp.setFitToWidth(true);
@@ -3142,8 +3181,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             preparedRegionName = "";
             preparedActionLabel = "";
         }
+        DifficultyMode negDiff = DifficultyMode.fromString(profileManager.getDifficultyMode());
         DiplomaticNegotiationEngine.Session session = DiplomaticNegotiationEngine.startSession(
-                chId, initialTrust, commandPoints.get(), resourceRatio, hasPreparedFront);
+                chId, initialTrust, commandPoints.get(), resourceRatio, hasPreparedFront, negDiff);
         renderNegotiationStep(session, inActiveRun);
     }
 
@@ -4233,6 +4273,55 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 () -> showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, false)));
         card.getChildren().addAll(tribLbl, new HBox(10, menuBtn, flowEndBtn, histBtn, medalBtn));
         showModal(card, 860, 660);
+    }
+
+    private void showDemoShowcaseEpilogue(String endingTitle, String rank, String tone) {
+        VBox card = new VBox(14);
+        card.setAlignment(Pos.CENTER);
+        javafx.scene.image.Image banner = PortraitLibrary.loadChapterBanner("ch1");
+        if (banner != null) {
+            javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(banner);
+            iv.setFitWidth(780);
+            iv.setFitHeight(150);
+            iv.setPreserveRatio(false);
+            javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(780, 150);
+            clip.setArcWidth(12);
+            clip.setArcHeight(12);
+            StackPane bp = new StackPane(iv);
+            bp.setClip(clip);
+            card.getChildren().add(bp);
+        }
+        Label tag = new Label(UiI18n.t("ÜCRETSİZ DEMO TAMAMLANDI  •  CHAPTER 1: ŞEHZADE MUSTAFA",
+                "FREE DEMO COMPLETE  •  CHAPTER 1: PRINCE MUSTAFA"));
+        tag.getStyleClass().add("director-act-badge");
+        Label title = new Label(endingTitle + "  (" + rank + ")");
+        title.getStyleClass().add("event-title");
+        title.setTextFill(Color.web("GOOD".equalsIgnoreCase(tone) ? "#4ade80" : "#f6dc93"));
+        Label lead = new Label(UiI18n.t(
+                "Amasya'daki ilk 30 dakikanız sona erdi; ancak dört asrı aşan dört büyük kırılma noktası sizi bekliyor:\n\n"
+                + "•  Chapter 2 (1876–1908): Sultan II. Abdülhamid — Yıldız Sarayı ve ince denge siyaseti\n"
+                + "•  Chapter 3 (1912–1922): Enver Paşa — 65 olaylık klasik başyapıt ve 6 alternatif rota\n"
+                + "•  Chapter 4 (1919–1921): Kazım Karabekir — 15. Kolordu, Sarıkamış ve Kars'ın kurtuluşu\n"
+                + "•  Chapter 5 (1993–1995): Osman Pamukoğlu — Gerçek SRTM Hakkari dağ harekâtı",
+                "Your first 30 minutes in Amasya are complete — four more centuries of history await:\n\n"
+                + "•  Chapter 2 (1876–1908): Sultan Abdülhamid II — Yıldız Palace grand diplomacy\n"
+                + "•  Chapter 3 (1912–1922): Enver Pasha — 65-event classic chronicle & 6 routes\n"
+                + "•  Chapter 4 (1919–1921): Kazım Karabekir — 15th Corps, Sarıkamış & Kars\n"
+                + "•  Chapter 5 (1993–1995): Osman Pamukoğlu — Real SRTM Hakkari mountain campaign"));
+        lead.getStyleClass().add("event-text");
+        lead.setWrapText(true);
+        lead.setTextAlignment(TextAlignment.LEFT);
+        HBox btnRow = new HBox(12);
+        btnRow.setAlignment(Pos.CENTER);
+        Button replayBtn = new Button(UiI18n.t("Farklı Yollarla Yeniden Oyna", "Replay Chapter 1"));
+        replayBtn.getStyleClass().add("action-btn");
+        replayBtn.setOnAction(e -> { closeModal(); startChapter("ch1", null); });
+        Button menuBtn = new Button(UiI18n.t("Ana Menüye Dön", "Return to Menu"));
+        menuBtn.getStyleClass().add("continue-btn");
+        menuBtn.setOnAction(e -> { closeModal(); returnToMainMenu(); });
+        btnRow.getChildren().addAll(replayBtn, menuBtn);
+        card.getChildren().addAll(tag, title, lead, btnRow);
+        showModal(card, 840, 560);
     }
 
     private void showCreditsModal() {

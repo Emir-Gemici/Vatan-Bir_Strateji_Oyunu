@@ -28,6 +28,8 @@ public class PlayerProfile {
     private String windowMode = "WINDOWED";
     private String uiScaleMode = "AUTO";
     private boolean extendedStoryMode = true;
+    private String difficultyMode = "BALANCED";
+    private boolean localMetricsOptIn = false;
     private int bestQuizScore;
     private int totalQuizQuestions;
     private int commandActionsUsed;
@@ -151,6 +153,14 @@ public class PlayerProfile {
 
     public boolean isExtendedStoryMode() { return extendedStoryMode; }
     public void setExtendedStoryMode(boolean extendedStoryMode) { this.extendedStoryMode = extendedStoryMode; }
+
+    public String getDifficultyMode() { return difficultyMode; }
+    public void setDifficultyMode(String difficultyMode) {
+        this.difficultyMode = (difficultyMode == null || difficultyMode.isBlank()) ? "BALANCED" : difficultyMode.trim();
+    }
+
+    public boolean isLocalMetricsOptIn() { return localMetricsOptIn; }
+    public void setLocalMetricsOptIn(boolean localMetricsOptIn) { this.localMetricsOptIn = localMetricsOptIn; }
 
     private static double clampUnit(double value, double fallback) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return fallback;

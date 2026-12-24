@@ -42,8 +42,16 @@ public final class CommandActionEngine {
     }
 
     public static ActionResult applyToScenario(ActionType action, ScenarioDefinition def, ScenarioState state, String targetRegion) {
+        return applyToScenario(action, def, state, targetRegion, DifficultyMode.BALANCED);
+    }
+
+    public static ActionResult applyToScenario(ActionType action, ScenarioDefinition def, ScenarioState state, String targetRegion, DifficultyMode mode) {
         if (action == null || def == null || state == null) {
             return new ActionResult(false, "Geçersiz Emir", "Harekât emri uygulanamadı.");
+        }
+        WorldDynamicsEngine.AffordabilityCheck afford = WorldDynamicsEngine.canAffordCommand(action, def, state, mode);
+        if (!afford.allowed()) {
+            return new ActionResult(false, "Yetersiz Kaynak", afford.reason());
         }
         return switch (action) {
             case FORTIFY_REGION -> {
