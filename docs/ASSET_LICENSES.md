@@ -1,4 +1,4 @@
-# VATAN `v5.2.0` — Varlık Envanteri ve Lisans Kayıt Defteri
+# VATAN `v6.0.0 — Definitive Edition` — Varlık Envanteri ve Lisans Kayıt Defteri
 
 Ticari dağıtım (Steam / itch.io / GitHub Releases) şeffaflığı için projedeki tüm veri, görsel, ses ve kod bağımlılıklarının kaynak ve lisans durumu aşağıdadır.
 
@@ -10,7 +10,7 @@ Ticari dağıtım (Steam / itch.io / GitHub Releases) şeffaflığı için proje
 | **Yeni Bölüm Seslendirmeleri** | `src/main/resources/voice/ch1/*.mp3`, `ch2/*.mp3`, `ch4/*.mp3` (45 klip) | `tools/generate_chapter_voices.py` (`edge-tts` + `ffmpeg` mastering) | Üretilmiş seslendirme | ⚠️ **Kontrol gerekli:** Ticari Steam satışı öncesi `edge-tts` kullanım şartları değerlendirilmeli veya profesyonel insan seslendirmesiyle değiştirilmelidir. |
 | **Arayüz Ses Efektleri** | `UiSoundEffects.java` | Matematiksel prosedürel PCM sentezi | %100 özgün kod | ✅ Güvenli. |
 | **Orijinal `v3.0` Müzik & Sesleri** | `src/main/resources/*.mp3`, `1/`..`6/**/*.mp3` (`secim.mp3`, `music3*.mp3`, `music5.mp3`, `geldikGidiyoruz.mp3`, `catisma.mp3`, `yenilgi.mp3`, `Chapter3_*.mp3`, `Chapter5_*.mp3`) | Orijinal `Beta V3.0` (`orijinal-v3`) mirası | **BELİRSİZ / DOĞRULANMADI** | ⛔ **KRİTİK TİCARİ UYARI:** `v5.1` ile eklenen **`-Pcommercial-clean`** Maven profili tüm `.mp3` ve `voice/**` dosyalarını otomatik olarak derlemeden çıkarır (`META-INF/vatan-build.properties` → `commercial.clean=true`) ve `OriginalAmbientAudio` telifsiz modunu zorlar. Standart yapıda korunan eski MP3'ler Steam öncesi lisanslanmalı veya çıkarılmalıdır. |
-| **Java Bağımlılıkları** | JavaFX `21.0.5` (GPLv2+Classpath), Jackson `2.18.2` (Apache-2.0), Jansi `2.4.1` (Apache-2.0), MP3SPI/JLayer/Tritonus (LGPL-2.1) | Maven Central | Açık kaynak | ✅ LGPL/Apache/GPL+CP şartları (lisans metinleri dağıtıma eklenmelidir). |
+| **Java Bağımlılıkları** | **LWJGL `3.3.4`** (`lwjgl`, `glfw`, `opengl`, `vulkan` — BSD-3-Clause / GLFW zlib / Vulkan Apache-2.0), JavaFX `21.0.5` (GPLv2+Classpath), Jackson `2.18.2` (Apache-2.0), Jansi `2.4.1` (Apache-2.0), MP3SPI/JLayer/Tritonus (LGPL-2.1) | Maven Central | Açık kaynak | ✅ Lisans metinleri `THIRD_PARTY_NOTICES.txt` ile dağıtıma eklenir. |
 | **Steam Mağaza Kapsülleri** | `docs/store/capsules/` (`header_capsule_460x215.png`, `main_capsule_616x353.png`, `small_capsule_231x87.png`, `library_hero_1920x620.png`) | `src/main/resources/art/vatan_keyart.jpg` türevleri | Proje içi özgün varlık | ✅ Tam boyut doğrulandı; Steam sayfasında yapay zekâ destekli görsel beyanı gerekir. |
 
 | **Üçüncü Taraf Bildirimi** | `src/main/resources/META-INF/THIRD_PARTY_NOTICES.txt` | JavaFX GPLv2+CP, Jackson/Jansi Apache-2.0, MP3SPI/JLayer/Tritonus LGPL-2.1, SRTM/Natural Earth Public Domain | Standart + `-Pcommercial-clean` JAR içi | ✅ Ticari dağıtım şeffaflık dosyası eklendi. |

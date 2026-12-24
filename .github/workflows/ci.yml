@@ -5,9 +5,9 @@ permissions:
 
 on:
   push:
-    branches: [main, v5-cinematic]
+    branches: [main, v5-cinematic, v6-definitive]
   pull_request:
-    branches: [main, v5-cinematic]
+    branches: [main, v5-cinematic, v6-definitive]
 
 jobs:
   build-and-test:
@@ -48,6 +48,11 @@ jobs:
           echo "MP3 entries in commercial-clean JAR: $COUNT"
           test "$COUNT" -eq 0
           unzip -p target/vatan-*.jar META-INF/vatan-build.properties | grep -q "commercial.clean=true"
+          jar tf target/vatan-*.jar | grep -q "META-INF/THIRD_PARTY_NOTICES.txt"
+
+      - name: Verify Linux shell packaging syntax
+        if: runner.os == 'Linux'
+        run: bash -n scripts/vatan.sh && bash -n scripts/package-linux.sh
 
       - name: Verify WindowsLauncher.cs compiles (.NET Framework csc)
         if: runner.os == 'Windows'

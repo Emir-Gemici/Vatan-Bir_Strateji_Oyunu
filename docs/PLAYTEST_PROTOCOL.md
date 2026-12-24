@@ -1,4 +1,4 @@
-# VATAN `v5.2.0` — Kapalı Beta İnsan Oyun Testi Protokolü (`PLAYTEST_PROTOCOL`)
+# VATAN `v6.0.0 — Definitive Edition` — Kapalı Beta İnsan Oyun Testi Protokolü (`PLAYTEST_PROTOCOL`)
 
 > [!IMPORTANT]
 > **Dürüstlük Beyanı:** Otomatik JUnit 5 testleri teknik kararlılığı, ulaşılabilirliği, bilgi sınırı mantığını ve veri bütünlüğünü doğrular; **ancak oyunun eğlenceli, duygusal veya ticari olarak başarılı olduğunu kanıtlamaz.** Bu sürümde dış kullanıcılarla gerçek bir kapalı beta henüz yürütülmemiştir; aşağıdaki protokol ve `LocalPlaytestMetrics` altyapısı bu testi ölçülmüş biçimde yürütmeye hazırdır.

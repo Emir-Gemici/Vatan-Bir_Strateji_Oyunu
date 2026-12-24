@@ -18,16 +18,16 @@
 4. **Ekran & Çözünürlük Desteği:** `v5.1` ile **16:10 (`2560×1600`, `1920×1200` vb.), 16:9, 21:9**, Tam Ekran / Çerçevesiz / Pencereli ve `F11` geçişi eklendi.
 5. **Kod İmzalama (EV/OV Sertifika):** SmartScreen uyarısını kaldırmak için Windows dağıtımında EV/OV kod imzası (veya SteamPipe dağıtımı) uygulanmalıdır.
 6. **İngilizce Yerelleştirme (`v5.2.0`):** Arayüz kromu + **Chapter 1, 2 ve 4 (45 olay / 12 final)** tamamen İngilizceye çevrilmiştir. Klasik **Ch3/Ch5 (82 olay)** için uluslararası tam sürümde miras kodu koruyan ayrı bir çeviri katmanı planlanmaktadır.
-## 4. `SteamPlatformBridge` — Gerçek Entegrasyon vs Hazırlık Matrisi (`v5.2.0`)
+## 4. `SteamPlatformBridge` — Gerçek Entegrasyon vs Hazırlık Matrisi (`v6.0.0`)
 | Özellik | Durum | Açıklama |
 |---|---|---|
-| Çevrimdışı güvenli başlatma / kapanış | **Gerçek** | `initialize()` / `shutdown()` çökmeden `"Offline"` yedek moda düşer. |
+| Çevrimdışı güvenli başlatma / kapanış | **Gerçek** | `initialize()` / `shutdown()` çökmeden `"Offline"` yedek moda düşer; `getStatusDetail()` gerçek nedeni bildirir. |
 | Başarım kimlik eşlemesi (`ACH_*`) | **Hazırlık** | Tüm `Achievement` değerleri `ACH_*` kimliklerine eşlenir; yerel bellekte izlenir. |
-| Native `SteamUserStats.setAchievement()` | **Hazırlık (SDK Yok)** | `steamworks4j` ve `steam_appid.txt` projeye henüz bağlanmadı (`return false`). |
-| Steam Cloud (`RemoteStorage`) | **Hazırlık (SDK Yok)** | `syncCloudSave()` sözleşme metodu hazır; yerel `~/.vatan/saves` çalışıyor. |
-| Steam Input / Gamepad | **Hazırlık** | Klavye (`1–9`, `WASD`, `Space`, `C`, `F11`, `Esc`) tam çalışıyor; XInput katmanı sonraki sürümde. |
+| `SteamUserStats.setAchievement()` / `storeStats()` | **Hazırlık (Reflection Hook, SDK Yok)** | `steamworks4j` + `steam_appid.txt` mevcutsa yansımayla çağrılır; SDK yoksa sahte başarı döndürmez (`return false`). |
+| Steam Cloud (`SteamRemoteStorage.fileWrite`) | **Hazırlık (Reflection Hook, SDK Yok)** | Path-traversal korumalı yerel `~/.vatan/saves` okuma/gönderme kancası hazır; SDK yoksa no-op. |
+| Gamepad (`GamepadBridge` — GLFW) | **Gerçek (Kod)** | Xbox / DualSense / Steam Input uyumlu GLFW yoklayıcısı (fiziksel kol bağlı değilken sessiz no-op). |
 | `THIRD_PARTY_NOTICES.txt` | **Gerçek** | Hem standart hem `-Pcommercial-clean` JAR içinde paketlenir. |
 
-## 5. Yerelleştirme Kapsamı (`v5.2.0`)
-- **Tam İngilizce (`en`):** Arayüz kromu + **Chapter 1 (15 olay / 4 son), Chapter 2 (15 olay / 4 son), Chapter 4 (15 olay / 4 son)** + `en_overlays.json` özetleri.
-- **Klasik Bölüm Notu (`Ch3` / `Ch5`):** Kırmızı çizgi gereği orijinal el emeği `Beta V3.0` Java sınıfları değiştirilmediğinden, İngilizce modda Ch3/Ch5 HUD/harita/stat/müzakere/epilog çerçevesi İngilizcedir ve klasik olay metni dürüstçe `"Original hand-crafted Turkish chronicle (v3.0 heritage)"` notuyla gösterilir.
+## 5. Yerelleştirme Kapsamı (`v6.0.0`)
+- **Tam 5 Bölüm İngilizce (`en`):** Arayüz kromu + **Ch1 (15), Ch2 (15), Ch3 (65), Ch4 (15), Ch5 (17) = 127 olayın tamamı** + tüm bölüm sonları + benzersiz kişisel/toplumsal epiloglar + dönem özel görevleri (`EraDispatchChallengeEngine`).
+- **Klasik Bölüm Koruma Notu (`Ch3` / `Ch5`):** Kırmızı çizgi gereği orijinal `Beta V3.0` Java sınıfları (`Chapter3_*.java` / `Chapter5_*.java`) tek byte değiştirilmediğinden, İngilizce modda olay başlık/konuşmacı/tarih/özet/epilog İngilizce sunulurken ham `Cevap N:` mekanik seçenek dizeleri özgün hâliyle korunur.
