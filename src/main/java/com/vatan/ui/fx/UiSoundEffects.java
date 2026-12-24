@@ -1,0 +1,89 @@
+package com.vatan.ui.fx;
+
+import com.vatan.core.MuzikKutusu;
+
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.SourceDataLine;
+
+/**
+ * Harici ses dosyası eklemeden saf PCM senteziyle zarif arayüz efektleri (mühür tıklaması, onay akoru) üretir.
+ */
+public final class UiSoundEffects {
+    private static final float SAMPLE_RATE = 44100.0f;
+
+    private UiSoundEffects() {
+    }
+
+    public static void playSealClick() {
+        playAsync(new double[]{290.0}, new int[]{55}, 0.08);
+    }
+
+    public static void playDecisionConfirm() {
+        playAsync(new double[]{392.0, 523.25}, new int[]{65, 110}, 0.07);
+    }
+
+    public static void playEndingChord(boolean positive) {
+        double[] freqs = positive ? new double[]{261.63, 329.63, 392.0, 523.25} : new double[]{220.0, 261.63, 311.13};
+        playChordAsync(freqs, 420, 0.06);
+    }
+
+    private static void playAsync(double[] freqs, int[] durationsMs, double volume) {
+        if (!MuzikKutusu.isSesEtkin()) return;
+        Thread t = new Thread(() -> {
+            try {
+                AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
+                try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
+                    line.open(fmt);
+                    line.start();
+                    for (int idx = 0; idx < freqs.length; idx++) {
+                        int samples = (int) (SAMPLE_RATE * durationsMs[idx] / 1000.0);
+                        byte[] buf = new byte[samples * 2];
+                        for (int i = 0; i < samples; i++) {
+                            double env = Math.sin(Math.PI * i / samples);
+                            double val = Math.sin(2.0 * Math.PI * freqs[idx] * i / SAMPLE_RATE) * env * volume;
+                            short s = (short) (val * Short.MAX_VALUE);
+                            buf[i * 2] = (byte) (s & 0xFF);
+                            buf[i * 2 + 1] = (byte) ((s >> 8) & 0xFF);
+                        }
+                        line.write(buf, 0, buf.length);
+                    }
+                    line.drain();
+                }
+            } catch (Exception ignored) {
+            }
+        }, "vatan-sfx");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static void playChordAsync(double[] freqs, int durationMs, double volume) {
+        if (!MuzikKutusu.isSesEtkin()) return;
+        Thread t = new Thread(() -> {
+            try {
+                AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
+                try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
+                    line.open(fmt);
+                    line.start();
+                    int samples = (int) (SAMPLE_RATE * durationMs / 1000.0);
+                    byte[] buf = new byte[samples * 2];
+                    for (int i = 0; i < samples; i++) {
+                        double env = Math.min(1.0, i / 900.0) * Math.pow(1.0 - (double) i / samples, 1.5);
+                        double sum = 0.0;
+                        for (double f : freqs) {
+                            sum += Math.sin(2.0 * Math.PI * f * i / SAMPLE_RATE);
+                        }
+                        short s = (short) ((sum / freqs.length) * env * volume * Short.MAX_VALUE);
+                        buf[i * 2] = (byte) (s & 0xFF);
+                        buf[i * 2 + 1] = (byte) ((s >> 8) & 0xFF);
+                    }
+                    line.write(buf, 0, buf.length);
+                    line.drain();
+                }
+            } catch (Exception ignored) {
+            }
+        }, "vatan-sfx-chord");
+        t.setDaemon(true);
+        t.start();
+    }
+}

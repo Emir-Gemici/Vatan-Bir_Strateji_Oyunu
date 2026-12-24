@@ -7,7 +7,9 @@ import com.vatan.engine.*;
 import com.vatan.main.Vatan;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
+import com.vatan.ui.model.DigitalTwinTerrainLoader;
 import com.vatan.ui.model.EraTheme;
+import com.vatan.ui.model.HistoricalGazetteer;
 import com.vatan.ui.model.HudSnapshot;
 import com.vatan.ui.model.RegionFocusDetector;
 import com.vatan.ui.model.WarMapLayout;
@@ -52,14 +54,26 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private Button audioBtn;
 
     // Briefing controls
+    private HeraldryCanvas heraldryCanvas;
     private VBox outcomeBanner;
     private Label outcomeTitle;
     private Label outcomeText;
+    private Label eventDateBadge;
+    private Label eventGeoBadge;
     private Label eventTitleLabel;
     private Label eventSpeakerLabel;
     private Label eventTextLabel;
+    private Button archiveBtn;
+    private VBox regionIntelCard;
+    private Label regionIntelTitle;
+    private Label regionIntelCoords;
+    private Label regionIntelNote;
     private VBox choicesBox;
     private ScrollPane eventScroll;
+
+    private volatile String activeHistoricalDate = "";
+    private volatile String activeHistoricalNote = "";
+    private volatile String activeFocusRegionName = "";
 
     // Runtime state
     private final SaveManager saveManager = new SaveManager();
@@ -85,6 +99,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         stage.setTitle(GameVersion.bannerTitle() + " — 3D Harekat Odası");
 
         mapView = new WarMap3DView();
+        mapView.setOnRegionClicked(this::showRegionIntel);
         hudPane = buildHudPane();
         hudPane.setVisible(false);
 
@@ -231,7 +246,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         content.setPadding(new Insets(36, 56, 36, 56));
         content.setMaxWidth(1220);
 
-        Label versionTag = new Label("3D HAREKAT ODASI  •  v" + GameVersion.VERSION + "  •  5/5 BÖLÜM AKTİF");
+        Label versionTag = new Label("3D HAREKAT ODASI  •  GERÇEK DEM DİJİTAL İKİZ  •  v" + GameVersion.VERSION);
         versionTag.getStyleClass().add("era-badge");
 
         Label brand = new Label("VATAN");
@@ -359,9 +374,23 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         historyBtn.getStyleClass().add("toolbar-btn");
         historyBtn.setOnAction(e -> showHistoryModal());
 
-        Button resetCamBtn = new Button("Kamera Sıfırla");
+        Button focusBtn = new Button("Aktif Cephe");
+        focusBtn.getStyleClass().add("toolbar-btn");
+        focusBtn.setOnAction(e -> {
+            UiSoundEffects.playSealClick();
+            mapView.flyToActiveFocus();
+        });
+
+        Button resetCamBtn = new Button("Genel Harita");
         resetCamBtn.getStyleClass().add("toolbar-btn");
-        resetCamBtn.setOnAction(e -> mapView.resetCamera());
+        resetCamBtn.setOnAction(e -> {
+            UiSoundEffects.playSealClick();
+            mapView.resetCamera();
+        });
+
+        archiveBtn = new Button("Tarihî Arşiv");
+        archiveBtn.getStyleClass().add("toolbar-btn");
+        archiveBtn.setOnAction(e -> showArchiveModal());
 
         audioBtn = new Button(MuzikKutusu.isSesEtkin() ? "Ses: Açık" : "Ses: Kapalı");
         audioBtn.getStyleClass().add("toolbar-btn");
@@ -380,28 +409,50 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         menuBtn.getStyleClass().add("toolbar-btn");
         menuBtn.setOnAction(e -> returnToMainMenu());
 
-        topRow.getChildren().addAll(titleBox, eraBadge, spacer, saveBtn, historyBtn, resetCamBtn, audioBtn, cheatBtn, menuBtn);
+        topRow.getChildren().addAll(titleBox, eraBadge, spacer, saveBtn, historyBtn, archiveBtn, focusBtn, resetCamBtn, audioBtn, cheatBtn, menuBtn);
 
         statsFlow = new FlowPane(8, 6);
         statsFlow.setAlignment(Pos.CENTER_LEFT);
         topWrap.getChildren().addAll(topRow, statsFlow);
         hud.setTop(topWrap);
 
-        // Right floating front strip (compact region status)
+        // Right floating front strip + Region Intelligence Card
         frontStripBox = new VBox(4);
         frontStripBox.getStyleClass().add("front-strip");
-        frontStripBox.setMaxWidth(185);
-        StackPane rightWrap = new StackPane(frontStripBox);
-        rightWrap.setAlignment(Pos.TOP_RIGHT);
-        rightWrap.setPadding(new Insets(12, 14, 12, 12));
-        rightWrap.setPickOnBounds(false);
-        hud.setRight(rightWrap);
+        frontStripBox.setMaxWidth(195);
+
+        regionIntelCard = new VBox(4);
+        regionIntelCard.getStyleClass().add("front-strip");
+        regionIntelCard.setMaxWidth(240);
+        regionIntelCard.setVisible(false);
+        regionIntelCard.setManaged(false);
+        regionIntelTitle = new Label();
+        regionIntelTitle.setStyle("-fx-text-fill: #f5d787; -fx-font-size: 12px; -fx-font-weight: bold;");
+        regionIntelCoords = new Label();
+        regionIntelCoords.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 10px;");
+        regionIntelNote = new Label();
+        regionIntelNote.setStyle("-fx-text-fill: #e7dcc4; -fx-font-size: 10.5px;");
+        regionIntelNote.setWrapText(true);
+        Button closeIntel = new Button("Gizle");
+        closeIntel.getStyleClass().add("toolbar-btn");
+        closeIntel.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 9.5px;");
+        closeIntel.setOnAction(e -> {
+            regionIntelCard.setVisible(false);
+            regionIntelCard.setManaged(false);
+        });
+        regionIntelCard.getChildren().addAll(regionIntelTitle, regionIntelCoords, regionIntelNote, closeIntel);
+
+        VBox rightCol = new VBox(10, frontStripBox, regionIntelCard);
+        rightCol.setAlignment(Pos.TOP_RIGHT);
+        rightCol.setPadding(new Insets(12, 14, 12, 12));
+        rightCol.setPickOnBounds(false);
+        hud.setRight(rightCol);
 
         // Bottom Suzerain-style briefing panel
         VBox briefing = new VBox(8);
         briefing.getStyleClass().add("briefing-panel");
-        briefing.setPrefHeight(270);
-        briefing.setMaxHeight(315);
+        briefing.setPrefHeight(272);
+        briefing.setMaxHeight(318);
 
         outcomeBanner = new VBox(2);
         outcomeBanner.getStyleClass().add("outcome-banner");
@@ -415,12 +466,30 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         outcomeBanner.getChildren().addAll(outcomeTitle, outcomeText);
 
         HBox headerRow = new HBox(12);
-        headerRow.setAlignment(Pos.BASELINE_LEFT);
+        headerRow.setAlignment(Pos.CENTER_LEFT);
+        heraldryCanvas = new HeraldryCanvas(44);
+        VBox titleMetaBox = new VBox(2);
+        HBox titleLine = new HBox(10);
+        titleLine.setAlignment(Pos.BASELINE_LEFT);
         eventTitleLabel = new Label("Hazırlanıyor...");
         eventTitleLabel.getStyleClass().add("event-title");
         eventSpeakerLabel = new Label("");
         eventSpeakerLabel.getStyleClass().add("event-speaker");
-        headerRow.getChildren().addAll(eventTitleLabel, eventSpeakerLabel);
+        titleLine.getChildren().addAll(eventTitleLabel, eventSpeakerLabel);
+
+        HBox metaLine = new HBox(8);
+        metaLine.setAlignment(Pos.CENTER_LEFT);
+        eventDateBadge = new Label("");
+        eventDateBadge.getStyleClass().add("era-badge");
+        eventDateBadge.setStyle("-fx-padding: 2 7 2 7; -fx-font-size: 10px;");
+        eventDateBadge.setVisible(false);
+        eventDateBadge.setManaged(false);
+        eventGeoBadge = new Label("");
+        eventGeoBadge.setStyle("-fx-text-fill: #9ecae1; -fx-font-size: 10.5px;");
+        metaLine.getChildren().addAll(eventDateBadge, eventGeoBadge);
+
+        titleMetaBox.getChildren().addAll(titleLine, metaLine);
+        headerRow.getChildren().addAll(heraldryCanvas, titleMetaBox);
 
         eventTextLabel = new Label("");
         eventTextLabel.getStyleClass().add("event-text");
@@ -520,6 +589,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 activeCheatAction = () -> Platform.runLater(() -> showScenarioCheatModal(def, state));
 
                 String focus = RegionFocusDetector.detect(ev.getTitle(), ev.getText(), ev.getFocusRegion(), profile);
+                activeHistoricalDate = ev.getHistoricalDate() == null ? "" : ev.getHistoricalDate();
+                activeHistoricalNote = ev.getHistoricalNote() == null ? "" : ev.getHistoricalNote();
+                activeFocusRegionName = focus == null ? "" : focus;
                 fxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, i + 1, def.getEvents().size(), theme, profile, focus));
 
                 if (ev.getAudio() != null && !ev.getAudio().isBlank()) {
@@ -583,6 +655,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
                 Olay<IndikatorlerCh3> olay = events.get(i);
                 String focus = RegionFocusDetector.detect(olay.getKisaBaslik(), olay.getMetin(), null, WarMapLayout.MapProfile.OTTOMAN_GRAND);
+                activeHistoricalDate = "1912–1922 • Tur " + (i + 1) + "/65";
+                activeHistoricalNote = "Chapter 3: Enver Paşa — Harbiye Nezareti orijinal tarihî olay dizisinden (v3.0-orijinal) aktarıldı.";
+                activeFocusRegionName = focus == null ? "" : focus;
                 fxUI.pushHudSnapshot(buildCh3Snapshot(ind, i + 1, events.size(), focus));
 
                 String output = captureConsole(() -> olay.oynat(ind));
@@ -649,6 +724,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
                 Olay<IndikatorlerCh5> olay = events.get(i);
                 String focus = RegionFocusDetector.detect(olay.getKisaBaslik(), olay.getMetin(), null, WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
+                activeHistoricalDate = "1993–1995 • Tur " + (i + 1) + "/17";
+                activeHistoricalNote = "Chapter 5: Hakkari Dağ ve Komando Tugayı — gerçek SRTM uydu yükseklik haritası üzerinde orijinal olay akışı.";
+                activeFocusRegionName = focus == null ? "" : focus;
                 fxUI.pushHudSnapshot(buildCh5Snapshot(ind, i + 1, events.size(), focus));
 
                 String output = captureConsole(() -> olay.oynat(ind));
@@ -748,6 +826,20 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         hudTitle.setText(snapshot.chapterTitle());
         hudSubtitle.setText(snapshot.eraLabel() + "  •  Tur " + snapshot.turn() + "/" + snapshot.totalTurns());
         eraBadge.setText(snapshot.route() == null ? "TARİHSEL" : snapshot.route());
+        if (heraldryCanvas != null) {
+            heraldryCanvas.draw(snapshot.chapterId(), snapshot.theme());
+        }
+        if (eventGeoBadge != null) {
+            String regKey = snapshot.focusRegion() != null ? snapshot.focusRegion() : WarMapLayout.capitalFor(snapshot.chapterId());
+            HistoricalGazetteer.GeoPlace p = HistoricalGazetteer.find(snapshot.mapProfile(), regKey);
+            eventGeoBadge.setText(p != null ? p.displayName() + "  •  " + p.formattedCoords() : "");
+        }
+        if (eventDateBadge != null) {
+            boolean hasDate = activeHistoricalDate != null && !activeHistoricalDate.isBlank();
+            eventDateBadge.setText(activeHistoricalDate);
+            eventDateBadge.setVisible(hasDate);
+            eventDateBadge.setManaged(hasDate);
+        }
 
         statsFlow.getChildren().clear();
         for (HudSnapshot.StatSnapshot s : snapshot.stats()) {
@@ -792,7 +884,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             rv.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: " +
                     (r.ratio() >= 0.66 ? "#4ade80" : (r.ratio() >= 0.34 ? "#facc15" : "#f87171")) + ";");
             row.getChildren().addAll(rn, sp, rv);
-            row.setOnMouseClicked(e -> mapView.flyToRegion(r.name(), -660, -40));
+            row.setOnMouseClicked(e -> {
+                UiSoundEffects.playSealClick();
+                mapView.flyToRegion(r.name(), -600, -40);
+                showRegionIntel(r.name());
+            });
             row.setStyle("-fx-cursor: hand;");
             frontStripBox.getChildren().add(row);
         }
@@ -872,9 +968,55 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private void submitChoice(int num) {
         CompletableFuture<Integer> f = activeChoiceFuture;
         if (f != null && !f.isDone()) {
+            UiSoundEffects.playDecisionConfirm();
             activeChoiceFuture = null;
             f.complete(num);
         }
+    }
+
+    private void showRegionIntel(String regionName) {
+        WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(activeChapterId);
+        HistoricalGazetteer.GeoPlace place = HistoricalGazetteer.find(profile, regionName);
+        if (place == null) {
+            return;
+        }
+        regionIntelTitle.setText(place.displayName());
+        regionIntelCoords.setText(place.formattedCoords());
+        regionIntelNote.setText(place.historicalNote());
+        regionIntelCard.setVisible(true);
+        regionIntelCard.setManaged(true);
+    }
+
+    private void showArchiveModal() {
+        VBox card = new VBox(10);
+        Label h = new Label("Tarihî Arşiv (Codex)");
+        h.getStyleClass().add("event-title");
+        Label dateLbl = new Label(activeHistoricalDate.isBlank() ? "Tarihsel Kayıt" : activeHistoricalDate);
+        dateLbl.getStyleClass().add("era-badge");
+        Label noteLbl = new Label(activeHistoricalNote.isBlank()
+                ? "Bu olay için ek arşiv notu bulunmuyor."
+                : activeHistoricalNote);
+        noteLbl.getStyleClass().add("event-text");
+        noteLbl.setWrapText(true);
+
+        WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(activeChapterId);
+        HistoricalGazetteer.GeoPlace place = HistoricalGazetteer.find(profile,
+                activeFocusRegionName.isBlank() ? WarMapLayout.capitalFor(activeChapterId) : activeFocusRegionName);
+        if (place != null) {
+            Label geoHdr = new Label("Coğrafi Dijital İkiz — " + place.displayName());
+            geoHdr.setStyle("-fx-text-fill: #f3d98f; -fx-font-size: 13px; -fx-font-weight: bold;");
+            Label geoMeta = new Label(place.formattedCoords() + "\n" + place.historicalNote());
+            geoMeta.getStyleClass().add("event-text");
+            geoMeta.setWrapText(true);
+            card.getChildren().addAll(h, dateLbl, noteLbl, new Separator(), geoHdr, geoMeta);
+        } else {
+            card.getChildren().addAll(h, dateLbl, noteLbl);
+        }
+        Button close = new Button("Kapat");
+        close.getStyleClass().add("continue-btn");
+        close.setOnAction(e -> closeModal());
+        card.getChildren().add(close);
+        showModal(card);
     }
 
     // --- Modals ---
@@ -1132,6 +1274,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void showEndingModal(String chapterTitle, String endingTitle, String rank, String body, String tribute, String tone) {
+        UiSoundEffects.playEndingChord(!"BAD".equalsIgnoreCase(tone));
         VBox card = new VBox(12);
         card.setAlignment(Pos.CENTER);
         Label ch = new Label(chapterTitle);

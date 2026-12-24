@@ -29,6 +29,9 @@ dist/
 saves/
 *.save.json
 
+# Local geo baker cache
+tools/.geo_cache/
+
 # OS files
 .DS_Store
 Thumbs.db

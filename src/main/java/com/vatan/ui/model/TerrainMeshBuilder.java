@@ -9,6 +9,14 @@ public final class TerrainMeshBuilder {
     private TerrainMeshBuilder() {
     }
 
+    public static TerrainGrid loadDigitalTwinOrFallback(WarMapLayout.MapProfile profile) {
+        TerrainGrid real = DigitalTwinTerrainLoader.load(profile);
+        if (real != null) {
+            return real;
+        }
+        return buildHeightmap(profile, 72, 48);
+    }
+
     public static TerrainGrid buildHeightmap(WarMapLayout.MapProfile profile, int cols, int rows) {
         if (cols < 8 || rows < 8) {
             throw new IllegalArgumentException("Terrain ızgara boyutu en az 8x8 olmalıdır.");

@@ -4,17 +4,17 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Gerçek WGS84 koordinatlarını 3D harekat haritası normalize düzlemine (nx, nz in [-1, 1]) projekte eder.
+ * nx: -1 = minLon (Batı), +1 = maxLon (Doğu)
+ * nz: -1 = maxLat (Kuzey), +1 = minLat (Güney)
+ */
 public final class WarMapLayout {
     public enum MapProfile {
         OTTOMAN_GRAND,
         HAKKARI_MOUNTAINS
     }
 
-    /**
-     * Normalized 3D map coordinates:
-     * nx in [-1.0, 1.0] (West -> East)
-     * nz in [-1.0, 1.0] (North -> South)
-     */
     public record RegionCoord(double nx, double nz, String displayName, boolean capital) {
     }
 
@@ -22,49 +22,28 @@ public final class WarMapLayout {
     private static final Map<String, RegionCoord> HAKKARI_COORDS;
 
     static {
-        Map<String, RegionCoord> o = new LinkedHashMap<>();
-        // Capitals / West / Balkans
-        o.put("Istanbul", new RegionCoord(-0.27, -0.27, "İstanbul", true));
-        o.put("Edirne", new RegionCoord(-0.41, -0.31, "Edirne", false));
-        o.put("Canakkale", new RegionCoord(-0.37, -0.17, "Çanakkale", false));
-        o.put("Selanik", new RegionCoord(-0.58, -0.25, "Selanik", false));
-        o.put("Manastır", new RegionCoord(-0.66, -0.34, "Manastır", false));
-        o.put("Balkanlar", new RegionCoord(-0.58, -0.45, "Balkanlar", false));
-        o.put("Trablusgarp", new RegionCoord(-0.74, 0.56, "Trablusgarp", false));
+        OTTOMAN_COORDS = buildCoords(MapProfile.OTTOMAN_GRAND);
+        HAKKARI_COORDS = buildCoords(MapProfile.HAKKARI_MOUNTAINS);
+    }
 
-        // Anatolia
-        o.put("Manisa", new RegionCoord(-0.34, -0.02, "Manisa", false));
-        o.put("Anadolu", new RegionCoord(-0.08, -0.02, "Anadolu", false));
-        o.put("Ankara", new RegionCoord(-0.07, -0.14, "Ankara", false));
-        o.put("Konya", new RegionCoord(-0.09, 0.09, "Konya", false));
-        o.put("Amasya", new RegionCoord(0.11, -0.22, "Amasya", false));
-        o.put("Trabzon", new RegionCoord(0.30, -0.31, "Trabzon", false));
-        o.put("Erzurum", new RegionCoord(0.39, -0.18, "Erzurum", false));
-        o.put("Sarikamis", new RegionCoord(0.49, -0.23, "Sarıkamış", false));
-        o.put("Kars", new RegionCoord(0.56, -0.27, "Kars", false));
-        o.put("Batum", new RegionCoord(0.46, -0.36, "Batum", false));
-        o.put("Kafkas", new RegionCoord(0.62, -0.42, "Kafkas", false));
-        o.put("Van", new RegionCoord(0.52, -0.05, "Van", false));
+    private static Map<String, RegionCoord> buildCoords(MapProfile profile) {
+        double minLon = profile == MapProfile.HAKKARI_MOUNTAINS
+                ? DigitalTwinTerrainLoader.HAKKARI_MIN_LON : DigitalTwinTerrainLoader.OTTOMAN_MIN_LON;
+        double maxLon = profile == MapProfile.HAKKARI_MOUNTAINS
+                ? DigitalTwinTerrainLoader.HAKKARI_MAX_LON : DigitalTwinTerrainLoader.OTTOMAN_MAX_LON;
+        double minLat = profile == MapProfile.HAKKARI_MOUNTAINS
+                ? DigitalTwinTerrainLoader.HAKKARI_MIN_LAT : DigitalTwinTerrainLoader.OTTOMAN_MIN_LAT;
+        double maxLat = profile == MapProfile.HAKKARI_MOUNTAINS
+                ? DigitalTwinTerrainLoader.HAKKARI_MAX_LAT : DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT;
 
-        // Mediterranean / Levant / Mesopotamia / Arabia
-        o.put("Akdeniz", new RegionCoord(-0.18, 0.34, "Akdeniz", false));
-        o.put("Kibris", new RegionCoord(-0.01, 0.28, "Kıbrıs", false));
-        o.put("Suriye", new RegionCoord(0.24, 0.26, "Suriye", false));
-        o.put("Irak", new RegionCoord(0.50, 0.24, "Irak", false));
-        o.put("Bagdat", new RegionCoord(0.58, 0.32, "Bağdat", false));
-        o.put("Hicaz", new RegionCoord(0.36, 0.63, "Hicaz", false));
-        o.put("Yemen", new RegionCoord(0.56, 0.80, "Yemen", false));
-        OTTOMAN_COORDS = Collections.unmodifiableMap(o);
-
-        Map<String, RegionCoord> h = new LinkedHashMap<>();
-        h.put("Hakkari", new RegionCoord(-0.12, 0.02, "Hakkari Tugayı", true));
-        h.put("Cilo", new RegionCoord(0.22, -0.14, "Cilo Dağları", false));
-        h.put("Ikiyaka", new RegionCoord(0.48, -0.02, "İkiyaka Dağları", false));
-        h.put("Balkaya", new RegionCoord(0.36, 0.34, "Balkaya Hattı", false));
-        h.put("Kato", new RegionCoord(-0.56, -0.08, "Kato Dağı", false));
-        h.put("Gabar", new RegionCoord(-0.70, 0.14, "Gabar Geçidi", false));
-        h.put("KuzeyIrak", new RegionCoord(-0.04, 0.56, "Kuzey Irak Sınırı", false));
-        HAKKARI_COORDS = Collections.unmodifiableMap(h);
+        Map<String, RegionCoord> out = new LinkedHashMap<>();
+        for (Map.Entry<String, HistoricalGazetteer.GeoPlace> e : HistoricalGazetteer.placesFor(profile).entrySet()) {
+            HistoricalGazetteer.GeoPlace p = e.getValue();
+            double nx = ((p.lon() - minLon) / (maxLon - minLon)) * 2.0 - 1.0;
+            double nz = ((maxLat - p.lat()) / (maxLat - minLat)) * 2.0 - 1.0;
+            out.put(e.getKey(), new RegionCoord(nx, nz, p.displayName(), p.capital()));
+        }
+        return Collections.unmodifiableMap(out);
     }
 
     private WarMapLayout() {

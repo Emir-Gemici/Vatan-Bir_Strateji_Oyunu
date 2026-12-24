@@ -14,11 +14,46 @@
   },
   "initialRoute": "SADAKAT",
   "stats": [
-    { "id": "yeniceriDestegi", "label": "Yeniçeri Desteği", "initial": 18, "min": 0, "max": 30, "inverted": false },
-    { "id": "halkSevgisi", "label": "Halk & Ulema Sevgisi", "initial": 16, "min": 0, "max": 30, "inverted": false },
-    { "id": "kanuniGuveni", "label": "Padişah Güveni", "initial": 15, "min": 0, "max": 30, "inverted": false },
-    { "id": "sarayNufuzu", "label": "Divan & Saray Nüfuzu", "initial": 10, "min": 0, "max": 30, "inverted": false },
-    { "id": "fitneTehlikesi", "label": "Saray Fitnesi", "initial": 6, "min": 0, "max": 20, "inverted": true }
+    {
+      "id": "yeniceriDestegi",
+      "label": "Yeniçeri Desteği",
+      "initial": 18,
+      "min": 0,
+      "max": 30,
+      "inverted": false
+    },
+    {
+      "id": "halkSevgisi",
+      "label": "Halk & Ulema Sevgisi",
+      "initial": 16,
+      "min": 0,
+      "max": 30,
+      "inverted": false
+    },
+    {
+      "id": "kanuniGuveni",
+      "label": "Padişah Güveni",
+      "initial": 15,
+      "min": 0,
+      "max": 30,
+      "inverted": false
+    },
+    {
+      "id": "sarayNufuzu",
+      "label": "Divan & Saray Nüfuzu",
+      "initial": 10,
+      "min": 0,
+      "max": 30,
+      "inverted": false
+    },
+    {
+      "id": "fitneTehlikesi",
+      "label": "Saray Fitnesi",
+      "initial": 6,
+      "min": 0,
+      "max": 20,
+      "inverted": true
+    }
   ],
   "initialRegions": {
     "Amasya": 18,
@@ -40,24 +75,47 @@
           "text": "Ferman başım gözüm üstünedir; devletin doğu hududunu şerefle koruruz.",
           "resultTitle": "Vakar ve İtaat",
           "resultText": "Amasya'ya olgunluk ve disiplinle intikal ettiniz. Sultan Süleyman Han bu vakur duruşu takdirle not etti.",
-          "statChanges": { "kanuniGuveni": 3, "halkSevgisi": 2, "fitneTehlikesi": -1 },
-          "regionChanges": { "Amasya": 3, "Istanbul": 1 }
+          "statChanges": {
+            "kanuniGuveni": 3,
+            "halkSevgisi": 2,
+            "fitneTehlikesi": -1
+          },
+          "regionChanges": {
+            "Amasya": 3,
+            "Istanbul": 1
+          }
         },
         {
           "text": "Bizzat Sultan Babam'a niyetimi soran vakur bir arzuhal yollayalım.",
           "resultTitle": "Saraya Açık Mektup",
           "resultText": "Mektubunuz Divan'da okundu; samimiyetiniz takdir gördü ancak rakipleriniz bu çıkışı temkinle izledi.",
-          "statChanges": { "sarayNufuzu": 2, "kanuniGuveni": 1, "fitneTehlikesi": 1 },
-          "regionChanges": { "Istanbul": 2 }
+          "statChanges": {
+            "sarayNufuzu": 2,
+            "kanuniGuveni": 1,
+            "fitneTehlikesi": 1
+          },
+          "regionChanges": {
+            "Istanbul": 2
+          }
         },
         {
           "text": "Manisa'daki beyleri toplayıp yolda ocak ağalarıyla gücümüzü gösterelim.",
           "resultTitle": "Gövde Gösterisi",
           "resultText": "Yeniçeriler ve halk sevgi gösterileri yaptı; lakin Payitaht'taki fısıltı gazetesi bu kalabalığı abartarak aktardı.",
-          "statChanges": { "yeniceriDestegi": 3, "halkSevgisi": 2, "kanuniGuveni": -2, "fitneTehlikesi": 3 },
-          "regionChanges": { "Manisa": 3, "Amasya": 1 }
+          "statChanges": {
+            "yeniceriDestegi": 3,
+            "halkSevgisi": 2,
+            "kanuniGuveni": -2,
+            "fitneTehlikesi": 3
+          },
+          "regionChanges": {
+            "Manisa": 3,
+            "Amasya": 1
+          }
         }
-      ]
+      ],
+      "historicalDate": "16 Haziran 1541",
+      "historicalNote": "Şehzade Mustafa, 1533–1541 arası sancakbeyliği yaptığı Manisa'dan Amasya'ya nakledildi. Manisa'nın tahta yakınlığı nedeniyle bu tayin Osmanlı siyasetinde önemli bir kırılma olarak görülür."
     },
     {
       "id": "ch1_02_yeniceri_mektup",
@@ -70,26 +128,50 @@
           "text": "Mektubu derhal yak ve ulağa 'Ocak yalnız Padişah'a sadık kalır' diye tembihle.",
           "resultTitle": "Kızıl Kırmızı Çizgi",
           "resultText": "İsyan fitnesini daha doğmadan söndürdünüz. İstanbul'daki casuslar bu sadakati saraya rapor etti.",
-          "statChanges": { "kanuniGuveni": 3, "fitneTehlikesi": -2, "yeniceriDestegi": -1 },
-          "regionChanges": { "Istanbul": 2 },
-          "setFlags": ["ocak_sadakat_emri"]
+          "statChanges": {
+            "kanuniGuveni": 3,
+            "fitneTehlikesi": -2,
+            "yeniceriDestegi": -1
+          },
+          "regionChanges": {
+            "Istanbul": 2
+          },
+          "setFlags": [
+            "ocak_sadakat_emri"
+          ]
         },
         {
           "text": "Mektubu sakla; ne destek ver ne de ocağın gönlünü tamamen kır.",
           "resultTitle": "Temkinli Denge",
           "resultText": "Ocakla bağınız diri kaldı ancak belirsizlik saraydaki şüpheleri az da olsa besledi.",
-          "statChanges": { "yeniceriDestegi": 2, "sarayNufuzu": 1, "fitneTehlikesi": 1 },
-          "regionChanges": { "Istanbul": 1 }
+          "statChanges": {
+            "yeniceriDestegi": 2,
+            "sarayNufuzu": 1,
+            "fitneTehlikesi": 1
+          },
+          "regionChanges": {
+            "Istanbul": 1
+          }
         },
         {
           "text": "Gönüllü ağalarla düzenli haberleşme ağı kur.",
           "resultTitle": "Gizli İttifak",
           "resultText": "Yeniçeri Ocağı'nın kalbi artık Amasya için atıyor; fakat Rüstem Paşa'nın hafiyeleri hareketliliği sezdi.",
-          "statChanges": { "yeniceriDestegi": 4, "kanuniGuveni": -3, "fitneTehlikesi": 3 },
-          "regionChanges": { "Istanbul": 3 },
-          "setFlags": ["gizli_ocak_agi"]
+          "statChanges": {
+            "yeniceriDestegi": 4,
+            "kanuniGuveni": -3,
+            "fitneTehlikesi": 3
+          },
+          "regionChanges": {
+            "Istanbul": 3
+          },
+          "setFlags": [
+            "gizli_ocak_agi"
+          ]
         }
-      ]
+      ],
+      "historicalDate": "1542–1543",
+      "historicalNote": "Şehzade Mustafa, cömertliği, askerî disiplini ve adaletiyle Yeniçeri Ocağı ve sipahiler arasında olağanüstü sevgi kazanmıştı; bu durum Payitaht'ta endişe kaynağı oldu."
     },
     {
       "id": "ch1_03_rustem_pasa",
@@ -102,25 +184,48 @@
           "text": "Sadrazam'a tebrik mektubu ve Amasya'nın vergi/düzen raporunu sun.",
           "resultTitle": "Devlet Adabı",
           "resultText": "Rüstem Paşa açıkça dost olmasa da elinde aleyhinize kullanabileceği bir açık bırakmadınız.",
-          "statChanges": { "sarayNufuzu": 2, "kanuniGuveni": 2, "fitneTehlikesi": -1 },
-          "regionChanges": { "Istanbul": 2 }
+          "statChanges": {
+            "sarayNufuzu": 2,
+            "kanuniGuveni": 2,
+            "fitneTehlikesi": -1
+          },
+          "regionChanges": {
+            "Istanbul": 2
+          }
         },
         {
           "text": "Divan'daki eski paşalarla ittifak kurarak Sadrazam'ı dengele.",
           "resultTitle": "Saray İçi Denge",
           "resultText": "Divan içinde ciddi bir destek topladınız; ancak Rüstem Paşa sizi en büyük siyasi rakibi ilan etti.",
-          "statChanges": { "sarayNufuzu": 4, "fitneTehlikesi": 2 },
-          "regionChanges": { "Istanbul": 3, "Anadolu": 1 },
-          "setFlags": ["divan_ittifaki"]
+          "statChanges": {
+            "sarayNufuzu": 4,
+            "fitneTehlikesi": 2
+          },
+          "regionChanges": {
+            "Istanbul": 3,
+            "Anadolu": 1
+          },
+          "setFlags": [
+            "divan_ittifaki"
+          ]
         },
         {
           "text": "Payitaht entrikalarına sırt çevir; yalnızca Anadolu halkıyla ilgilen.",
           "resultTitle": "Halkın Şehzadesi",
           "resultText": "Anadolu'da adınız dilden dile dolaştı fakat İstanbul'da sizi savunacak sesler azaldı.",
-          "statChanges": { "halkSevgisi": 3, "sarayNufuzu": -2, "fitneTehlikesi": 1 },
-          "regionChanges": { "Anadolu": 3, "Amasya": 2 }
+          "statChanges": {
+            "halkSevgisi": 3,
+            "sarayNufuzu": -2,
+            "fitneTehlikesi": 1
+          },
+          "regionChanges": {
+            "Anadolu": 3,
+            "Amasya": 2
+          }
         }
-      ]
+      ],
+      "historicalDate": "28 Kasım 1544",
+      "historicalNote": "Damat Rüstem Paşa, Kanuni Sultan Süleyman tarafından sadrazamlığa getirildi. Hazine disiplini ve saray içi denge siyasetiyle dönemin en etkili devlet adamlarından biri oldu."
     },
     {
       "id": "ch1_04_amasya_kitlik",
@@ -133,17 +238,32 @@
           "text": "Şahsi hazinemden tahıl dağıt ve stokçuları adaletle cezalandır.",
           "resultTitle": "Adaletle Doğan Bereket",
           "resultText": "Sancakta tek bir hane aç kalmadı. Ulema ve esnaf sizin için hutbelerde hayır dua etti.",
-          "statChanges": { "halkSevgisi": 4, "kanuniGuveni": 1, "fitneTehlikesi": -1 },
-          "regionChanges": { "Amasya": 4, "Anadolu": 2 }
+          "statChanges": {
+            "halkSevgisi": 4,
+            "kanuniGuveni": 1,
+            "fitneTehlikesi": -1
+          },
+          "regionChanges": {
+            "Amasya": 4,
+            "Anadolu": 2
+          }
         },
         {
           "text": "Esnaf loncalarıyla narh belirleyip kervanları teşvik et.",
           "resultTitle": "Ticaret ve Denge",
           "resultText": "Piyasa dengelendi, hazine yıpranmadan düzen kuruldu.",
-          "statChanges": { "halkSevgisi": 2, "sarayNufuzu": 2 },
-          "regionChanges": { "Amasya": 2, "Konya": 1 }
+          "statChanges": {
+            "halkSevgisi": 2,
+            "sarayNufuzu": 2
+          },
+          "regionChanges": {
+            "Amasya": 2,
+            "Konya": 1
+          }
         }
-      ]
+      ],
+      "historicalDate": "1546–1547",
+      "historicalNote": "Amasya Sancağı 16. yüzyılda ilim, sanat ve şehzade eğitim merkeziydi. Osmanlı adalet geleneğinde narh uygulaması ve vakıf imaretleri kıtlık dönemlerinde halkı koruyan temel araçlardı."
     },
     {
       "id": "ch1_05_venedik_balyosu",
@@ -156,24 +276,45 @@
           "text": "Görüşmeyi reddet; yabancı elçilerin muhatabı yalnız Divan-ı Hümayun'dur.",
           "resultTitle": "Tartışmasız Devlet Disiplini",
           "resultText": "Batılı elçilerle bağımsız temas suçlamasının önünü tamamen kestiniz.",
-          "statChanges": { "kanuniGuveni": 3, "fitneTehlikesi": -2, "sarayNufuzu": 1 },
-          "regionChanges": { "Akdeniz": 1, "Istanbul": 1 }
+          "statChanges": {
+            "kanuniGuveni": 3,
+            "fitneTehlikesi": -2,
+            "sarayNufuzu": 1
+          },
+          "regionChanges": {
+            "Akdeniz": 1,
+            "Istanbul": 1
+          }
         },
         {
           "text": "Görüşmeyi açık divanda, kâtiplerin zabıt tuttuğu şekilde kabul et.",
           "resultTitle": "Şeffaf Diplomasi",
           "resultText": "Tüm sözler kayıt altına alındı ve bir sureti İstanbul'a gönderildi. Hem itibar hem güven kazandınız.",
-          "statChanges": { "sarayNufuzu": 2, "kanuniGuveni": 2, "halkSevgisi": 1 },
-          "regionChanges": { "Akdeniz": 2 }
+          "statChanges": {
+            "sarayNufuzu": 2,
+            "kanuniGuveni": 2,
+            "halkSevgisi": 1
+          },
+          "regionChanges": {
+            "Akdeniz": 2
+          }
         },
         {
           "text": "Baş başa görüşüp dış dünyadaki dengeleri öğren.",
           "resultTitle": "Tehlikeli Sohbet",
           "resultText": "Kıymetli istihbarat aldınız ama hafiyeler bu kapalı görüşmeyi 'gizli pazarlık' diye aktardı.",
-          "statChanges": { "sarayNufuzu": 3, "kanuniGuveni": -3, "fitneTehlikesi": 3 },
-          "regionChanges": { "Akdeniz": 2 }
+          "statChanges": {
+            "sarayNufuzu": 3,
+            "kanuniGuveni": -3,
+            "fitneTehlikesi": 3
+          },
+          "regionChanges": {
+            "Akdeniz": 2
+          }
         }
-      ]
+      ],
+      "historicalDate": "1548–1549",
+      "historicalNote": "Venedik Cumhuriyeti balyosları (elçileri) İstanbul'dan yazdıkları 'Relazioni' raporlarında Şehzade Mustafa'nın askerî kabiliyetini ve halk arasındaki saygınlığını sıkça övgüyle anmışlardır."
     },
     {
       "id": "ch1_06_sahte_muhur",
@@ -186,25 +327,46 @@
           "text": "Kendi hafiyelerinle kumpasın kaynağını bas, delilleri bizzat Sultan Babam'a gönder.",
           "resultTitle": "Sahte Mühür Ortaya Çıkarıldı",
           "resultText": "Sahte mühür ve kâğıtlar suçüstü ele geçirildi! Kumpasçılar telaşa düştü, adınız temize çıktı.",
-          "statChanges": { "kanuniGuveni": 4, "sarayNufuzu": 2, "fitneTehlikesi": -4 },
-          "regionChanges": { "Amasya": 2, "Istanbul": 3 },
-          "setFlags": ["sahte_mektup_bozuldu"]
+          "statChanges": {
+            "kanuniGuveni": 4,
+            "sarayNufuzu": 2,
+            "fitneTehlikesi": -4
+          },
+          "regionChanges": {
+            "Amasya": 2,
+            "Istanbul": 3
+          },
+          "setFlags": [
+            "sahte_mektup_bozuldu"
+          ]
         },
         {
           "text": "Ulağı sessizce yok et, kimsenin haberi olmasın.",
           "resultTitle": "Sessiz Müdahale",
           "resultText": "O anlık tehlike geçti ama asıl tertipçiler hâlâ gölgede ve başka bir mektup hazırlayabilirler.",
-          "statChanges": { "fitneTehlikesi": 1, "sarayNufuzu": 1 },
-          "regionChanges": { "Anadolu": 1 }
+          "statChanges": {
+            "fitneTehlikesi": 1,
+            "sarayNufuzu": 1
+          },
+          "regionChanges": {
+            "Anadolu": 1
+          }
         },
         {
           "text": "Olaya aldırış etme; vicdanım ve sadakatim zaten herkesçe malum.",
           "resultTitle": "Geciken Tedbir",
           "resultText": "Sahte mektup Payitaht'a ulaştı ve Sultan Süleyman'ın kalbine derin bir şüphe zehri ekti.",
-          "statChanges": { "kanuniGuveni": -4, "fitneTehlikesi": 4 },
-          "regionChanges": { "Istanbul": -3 }
+          "statChanges": {
+            "kanuniGuveni": -4,
+            "fitneTehlikesi": 4
+          },
+          "regionChanges": {
+            "Istanbul": -3
+          }
         }
-      ]
+      ],
+      "historicalDate": "1552",
+      "historicalNote": "Tarihî kaynaklara göre Şehzade Mustafa'nın mührünü taklit eden sahte bir mektubun Safevî Şahı I. Tahmasb'a yazılmış gibi gösterildiği iddiaları sarayda büyük gerilim yarattı."
     },
     {
       "id": "ch1_07_akdeniz_donanma",
@@ -217,17 +379,33 @@
           "text": "Donanmanın zaferi için Padişahımız adına dua ve teşekkür gönder.",
           "resultTitle": "Tebrik ve Vefa",
           "resultText": "Hem deniz beyleri hem de Payitaht bu ölçülü övgüden memnun kaldı.",
-          "statChanges": { "kanuniGuveni": 2, "halkSevgisi": 2, "yeniceriDestegi": 1 },
-          "regionChanges": { "Akdeniz": 3, "Manisa": 1 }
+          "statChanges": {
+            "kanuniGuveni": 2,
+            "halkSevgisi": 2,
+            "yeniceriDestegi": 1
+          },
+          "regionChanges": {
+            "Akdeniz": 3,
+            "Manisa": 1
+          }
         },
         {
           "text": "Kıyı sancaklarıyla gizli ikmal bağlarını güçlendir.",
           "resultTitle": "Mavi Destek",
           "resultText": "Batı sahillerinde muazzam bir nüfuz kazandınız; ancak sarayda gözler yine üzerinize döndü.",
-          "statChanges": { "sarayNufuzu": 3, "yeniceriDestegi": 2, "fitneTehlikesi": 2 },
-          "regionChanges": { "Akdeniz": 4, "Manisa": 2 }
+          "statChanges": {
+            "sarayNufuzu": 3,
+            "yeniceriDestegi": 2,
+            "fitneTehlikesi": 2
+          },
+          "regionChanges": {
+            "Akdeniz": 4,
+            "Manisa": 2
+          }
         }
-      ]
+      ],
+      "historicalDate": "1551–1552",
+      "historicalNote": "Turgut Reis ve Osmanlı donanması 1551'de Trablusgarp'ı fethederek Orta Akdeniz'deki Türk hâkimiyetini pekiştirdi; deniz beyleri imparatorluğun en güçlü unsurlarından biriydi."
     },
     {
       "id": "ch1_08_taslicali_yahya",
@@ -240,17 +418,33 @@
           "text": "'Adalet mülkün temelidir; kalem ve kılıç birlikte yükselirse devlet ebedidir.'",
           "resultTitle": "İlmin ve Adaletin Sesi",
           "resultText": "Ulema ve halkın kalbinde silinmez bir iz bıraktınız. Sözleriniz tüm Anadolu'da yankılandı.",
-          "statChanges": { "halkSevgisi": 3, "kanuniGuveni": 1, "fitneTehlikesi": -1 },
-          "regionChanges": { "Amasya": 2, "Konya": 2, "Anadolu": 2 }
+          "statChanges": {
+            "halkSevgisi": 3,
+            "kanuniGuveni": 1,
+            "fitneTehlikesi": -1
+          },
+          "regionChanges": {
+            "Amasya": 2,
+            "Konya": 2,
+            "Anadolu": 2
+          }
         },
         {
           "text": "Gazâ ruhunu öne çıkar ve yeniçerinin kahramanlığını öv.",
           "resultTitle": "Askerî Coşku",
           "resultText": "Ordugâhta coşku büyüdü; fakat rakipleriniz bu sözleri 'taht iddiası' diye yorumladı.",
-          "statChanges": { "yeniceriDestegi": 3, "halkSevgisi": 1, "fitneTehlikesi": 2 },
-          "regionChanges": { "Anadolu": 2 }
+          "statChanges": {
+            "yeniceriDestegi": 3,
+            "halkSevgisi": 1,
+            "fitneTehlikesi": 2
+          },
+          "regionChanges": {
+            "Anadolu": 2
+          }
         }
-      ]
+      ],
+      "historicalDate": "1550–1553",
+      "historicalNote": "Divan edebiyatının büyük şairi Taşlıcalı Yahya Bey, Şehzade Mustafa'nın yakın çevresindeydi. 1553 sonrası yazdığı 'Şehzade Mustafa Mersiyesi' edebiyat tarihinin en dokunaklı eserlerindendir."
     },
     {
       "id": "ch1_09_cihangir_uyari",
@@ -263,18 +457,34 @@
           "text": "Cihangir'e teselli verip Babama mutlak sadakatimizi bildiren ikinci bir mektup yolla.",
           "resultTitle": "Kardeşlik ve Metanet",
           "resultText": "Mektubunuz Cihangir'in gönlüne su serpti; saray içindeki vicdan sahibi paşalar sizden yana döndü.",
-          "statChanges": { "kanuniGuveni": 2, "sarayNufuzu": 2, "fitneTehlikesi": -2 },
-          "regionChanges": { "Istanbul": 2 },
-          "setFlags": ["cihangir_sahit"]
+          "statChanges": {
+            "kanuniGuveni": 2,
+            "sarayNufuzu": 2,
+            "fitneTehlikesi": -2
+          },
+          "regionChanges": {
+            "Istanbul": 2
+          },
+          "setFlags": [
+            "cihangir_sahit"
+          ]
         },
         {
           "text": "Mektubu ciddiye al; Amasya'da yakın muhafız birliğini teyakkuza geçir.",
           "resultTitle": "Tedbirli Bekleyiş",
           "resultText": "Askeriniz her ihtimale karşı hazır; ancak tedbiriniz casusların defterine korku ya da isyan şüphesi olarak geçti.",
-          "statChanges": { "yeniceriDestegi": 2, "fitneTehlikesi": 1, "kanuniGuveni": -1 },
-          "regionChanges": { "Amasya": 2 }
+          "statChanges": {
+            "yeniceriDestegi": 2,
+            "fitneTehlikesi": 1,
+            "kanuniGuveni": -1
+          },
+          "regionChanges": {
+            "Amasya": 2
+          }
         }
-      ]
+      ],
+      "historicalDate": "Ağustos 1553",
+      "historicalNote": "Kanuni'nin en küçük oğlu Şehzade Cihangir, ağabeyi Mustafa'ya derin bir sevgi besliyordu. Tarihî rivayetlere göre Mustafa'nın vefatından duyduğu üzüntüyle 27 Kasım 1553'te Halep'te öldü."
     },
     {
       "id": "ch1_10_nahcivan_yol_ayrimi",
@@ -287,27 +497,50 @@
           "text": "Babama ihanet asla! Silahsız ve onurlu şekilde Otağ-ı Hümayun'un davetini bekleyeceğim.",
           "resultTitle": "Sadakat Yolu",
           "resultText": "Kılıcınızı kınında tuttunuz. Bütün gözler şimdi Aköyük Ovası'nda.",
-          "statChanges": { "kanuniGuveni": 2, "halkSevgisi": 2, "fitneTehlikesi": -1 },
-          "regionChanges": { "Konya": 2, "Istanbul": 1 },
+          "statChanges": {
+            "kanuniGuveni": 2,
+            "halkSevgisi": 2,
+            "fitneTehlikesi": -1
+          },
+          "regionChanges": {
+            "Konya": 2,
+            "Istanbul": 1
+          },
           "setRoute": "SADAKAT"
         },
         {
           "text": "Devletin selameti için Ulema ve Divan paşalarını toplayıp açık muhakeme talep edeyim.",
           "resultTitle": "Diplomasi ve Hukuk Yolu",
           "resultText": "Kardeş kanı dökülmeden gerçeği ortaya çıkarmaya kararlısınız. Şeyhülislam ve kadılar sürece dahil oldu.",
-          "statChanges": { "sarayNufuzu": 3, "halkSevgisi": 2, "fitneTehlikesi": -2 },
-          "regionChanges": { "Istanbul": 2, "Konya": 2 },
+          "statChanges": {
+            "sarayNufuzu": 3,
+            "halkSevgisi": 2,
+            "fitneTehlikesi": -2
+          },
+          "regionChanges": {
+            "Istanbul": 2,
+            "Konya": 2
+          },
           "setRoute": "DIPLOMASI"
         },
         {
           "text": "Fitneciler canıma ve devlete kastediyor! Yeniçeri Ocağı'nın desteğiyle tahtı korumak için yürüyeceğim.",
           "resultTitle": "Yeniçeri Yürüyüşü Başladı",
           "resultText": "Çadırlar kalktı, meşaleler yandı! Tarih artık geri dönülmez bir yola girdi.",
-          "statChanges": { "yeniceriDestegi": 4, "kanuniGuveni": -6, "fitneTehlikesi": 4 },
-          "regionChanges": { "Konya": 4, "Istanbul": -3 },
+          "statChanges": {
+            "yeniceriDestegi": 4,
+            "kanuniGuveni": -6,
+            "fitneTehlikesi": 4
+          },
+          "regionChanges": {
+            "Konya": 4,
+            "Istanbul": -3
+          },
           "setRoute": "TAHT_YURUYUSU"
         }
-      ]
+      ],
+      "historicalDate": "Eylül 1553",
+      "historicalNote": "III. İran (Nahçıvan) Seferi'ne çıkan Osmanlı ordusu Konya Ereğlisi'nde konakladı. Şehzade Mustafa'nın ordugâha gelişi askerler arasında büyük yankı uyandırdı."
     },
     {
       "id": "ch1_11_eregli_istisare",
@@ -320,33 +553,70 @@
           "text": "Sahte mühür delillerini ve şahitleri Otağ'a bizzat götürüp Babamın elini öp.",
           "resultTitle": "Gerçekler Sultanın Önünde",
           "resultText": "Sahte kumpasın inkâr edilemez belgeleri masaya konuldu. Padişahın yüzündeki gölge dağılmaya başladı.",
-          "condition": { "requiredFlags": ["sahte_mektup_bozuldu"] },
-          "statChanges": { "kanuniGuveni": 5, "fitneTehlikesi": -5, "sarayNufuzu": 2 },
-          "regionChanges": { "Istanbul": 4, "Konya": 2 }
+          "condition": {
+            "requiredFlags": [
+              "sahte_mektup_bozuldu"
+            ]
+          },
+          "statChanges": {
+            "kanuniGuveni": 5,
+            "fitneTehlikesi": -5,
+            "sarayNufuzu": 2
+          },
+          "regionChanges": {
+            "Istanbul": 4,
+            "Konya": 2
+          }
         },
         {
           "text": "Bölge uleması ve Cihangir'in mektubuyla arabuluculuk divanı kur.",
           "resultTitle": "Ulemanın Şahadeti",
           "resultText": "Kılıçlar yerine deliller konuştu; ordugâhta sükûnet yeniden hâkim oldu.",
-          "condition": { "anyRoutes": ["DIPLOMASI", "SADAKAT"] },
-          "statChanges": { "kanuniGuveni": 3, "halkSevgisi": 2, "fitneTehlikesi": -2 },
-          "regionChanges": { "Konya": 2, "Anadolu": 2 }
+          "condition": {
+            "anyRoutes": [
+              "DIPLOMASI",
+              "SADAKAT"
+            ]
+          },
+          "statChanges": {
+            "kanuniGuveni": 3,
+            "halkSevgisi": 2,
+            "fitneTehlikesi": -2
+          },
+          "regionChanges": {
+            "Konya": 2,
+            "Anadolu": 2
+          }
         },
         {
           "text": "Sipahi ve yeniçeri alaylarını otağ çevresinde saf tutup müzakereye zorla.",
           "resultTitle": "Kılıçların Gölgesinde Divan",
           "resultText": "Ordugâh tek bir ağızdan 'Şehzade Mustafa!' diye inliyor. Payitaht'ın eski dengesi sarsıldı.",
-          "condition": { "route": "TAHT_YURUYUSU" },
-          "statChanges": { "yeniceriDestegi": 4, "sarayNufuzu": 2, "kanuniGuveni": -3 },
-          "regionChanges": { "Istanbul": 3, "Konya": 3 }
+          "condition": {
+            "route": "TAHT_YURUYUSU"
+          },
+          "statChanges": {
+            "yeniceriDestegi": 4,
+            "sarayNufuzu": 2,
+            "kanuniGuveni": -3
+          },
+          "regionChanges": {
+            "Istanbul": 3,
+            "Konya": 3
+          }
         },
         {
           "text": "Yalnızca dua edip ak kılıçsız, tek başıma yürümeye devam et.",
           "resultTitle": "Kaderine Razı Yürüyüş",
           "resultText": "Gölgeler uzarken tüm ordu sessizce arkanızdan baktı.",
-          "statChanges": { "halkSevgisi": 2, "fitneTehlikesi": 1 }
+          "statChanges": {
+            "halkSevgisi": 2,
+            "fitneTehlikesi": 1
+          }
         }
-      ]
+      ],
+      "historicalDate": "5 Ekim 1553",
+      "historicalNote": "Konya Ereğlisi yakınındaki Aköyük mevkiinde kurulan ordugâhta, Şehzade Mustafa'nın çevresindekiler tehlikeye dikkat çekmişse de şehzade babasına sadakatle hareket etti."
     },
     {
       "id": "ch1_12_akoyuk_final",
@@ -367,7 +637,9 @@
           "resultText": "Aköyük ovasından yükselen ses yüzyıllar boyunca unutulmayacak.",
           "endGame": true
         }
-      ]
+      ],
+      "historicalDate": "6 Ekim 1553",
+      "historicalNote": "Şehzade Mustafa, Konya Ereğlisi'ndeki Aköyük Ovası'nda kurulan Otağ-ı Hümayun'da hayatını kaybetti. Naaşı Bursa'daki Muradiye Külliyesi'ne defnedildi."
     }
   ],
   "endings": [
@@ -378,8 +650,13 @@
       "tone": "GOOD",
       "text": "Sahte mühür kumpası ortaya çıkarıldı, fitne ocağı söndü. Sultan Süleyman Han gözyaşlarıyla oğlunu bağrına bastı ve adaletli bir devir teslimin yolunu açtı. Tarih sizi, Osmanlı'nın Altın Çağı'nı ilim, donanma ve adaletle bir asır daha uzatan bilge hükümdar olarak kaydetti.",
       "condition": {
-        "minStats": { "kanuniGuveni": 18, "halkSevgisi": 18 },
-        "maxStats": { "fitneTehlikesi": 8 }
+        "minStats": {
+          "kanuniGuveni": 18,
+          "halkSevgisi": 18
+        },
+        "maxStats": {
+          "fitneTehlikesi": 8
+        }
       }
     },
     {
@@ -390,7 +667,9 @@
       "text": "Yeniçeriler kılıç çekip Otağ-ı Hümayun'u kuşattı ve sizi tahta çıkardı. Kanlı bir iç savaş engellendi ancak yeni bir emsal doğdu: Artık tahtı belirleyen güçte ocakların gölgesi de var. Önünüzde devleti yeniden düzene sokacak çetin bir saltanat duruyor.",
       "condition": {
         "route": "TAHT_YURUYUSU",
-        "minStats": { "yeniceriDestegi": 22 }
+        "minStats": {
+          "yeniceriDestegi": 22
+        }
       }
     },
     {
@@ -400,8 +679,13 @@
       "tone": "NEUTRAL",
       "text": "Babanıza el kaldırmadan, vakarla otağa girdiniz. Fitne galip geldi, sesiniz Aköyük ovasında ebediyete karıştı. Taşlıcalı Yahya Bey'in mersiyesi tüm imparatorluğu ağlattı. Tahtı kazanmadınız belki ama yüzlerce yıl boyunca 'en adil şehzade' olarak milletin gönlünde yaşadınız.",
       "condition": {
-        "anyRoutes": ["SADAKAT", "DIPLOMASI"],
-        "minStats": { "halkSevgisi": 14 }
+        "anyRoutes": [
+          "SADAKAT",
+          "DIPLOMASI"
+        ],
+        "minStats": {
+          "halkSevgisi": 14
+        }
       }
     },
     {

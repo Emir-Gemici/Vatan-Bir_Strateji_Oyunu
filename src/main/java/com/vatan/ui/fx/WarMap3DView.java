@@ -1,6 +1,8 @@
 package com.vatan.ui.fx;
 
+import com.vatan.ui.model.DigitalTwinTerrainLoader;
 import com.vatan.ui.model.EraTheme;
+import com.vatan.ui.model.HistoricalGazetteer;
 import com.vatan.ui.model.HudSnapshot;
 import com.vatan.ui.model.TerrainGrid;
 import com.vatan.ui.model.TerrainMeshBuilder;
@@ -19,7 +21,7 @@ import javafx.scene.SceneAntialiasing;
 import javafx.scene.SubScene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
-import javafx.scene.image.WritableImage;
+import javafx.scene.image.Image;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.Pane;
@@ -37,6 +39,7 @@ import javafx.scene.transform.Rotate;
 import javafx.scene.transform.Translate;
 import javafx.util.Duration;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,14 +48,16 @@ import java.util.Random;
 import java.util.function.Consumer;
 
 public class WarMap3DView extends StackPane {
-    private static final double MAP_WIDTH = 980;
-    private static final double MAP_DEPTH = 640;
-    private static final double MAX_HEIGHT = 96;
+    private static final double MAP_WIDTH = 1080;
+    private static final double MAP_DEPTH = 810;
+    private static final double MAX_HEIGHT_OTTOMAN = 66;
+    private static final double MAX_HEIGHT_HAKKARI = 112;
 
     private final Group worldRoot = new Group();
     private final Group mapGroup = new Group();
     private final Group pinGroup = new Group();
     private final Group routeArcGroup = new Group();
+    private final Group fleetGroup = new Group();
     private final Group particleGroup = new Group();
     private final Group compassGroup = new Group();
     private final Pane labelOverlay = new Pane();
@@ -60,7 +65,7 @@ public class WarMap3DView extends StackPane {
     private final PerspectiveCamera camera = new PerspectiveCamera(true);
     private final Translate camPivot = new Translate(0, 0, 0);
     private final Rotate camYaw = new Rotate(0, Rotate.Y_AXIS);
-    private final Rotate camPitch = new Rotate(-44, Rotate.X_AXIS);
+    private final Rotate camPitch = new Rotate(-48, Rotate.X_AXIS);
     private final Translate camDistance = new Translate(0, 0, -960);
 
     private final AmbientLight ambientLight = new AmbientLight();
@@ -73,11 +78,16 @@ public class WarMap3DView extends StackPane {
     private TerrainGrid currentGrid;
     private WarMapLayout.MapProfile currentProfile = WarMapLayout.MapProfile.OTTOMAN_GRAND;
     private EraTheme currentTheme = EraTheme.OTTOMAN_GOLDEN;
+    private String currentChapterId = "ch1";
     private String currentCapital = "Istanbul";
     private String activeFocusRegion;
 
     private final Map<String, RegionPin3D> pins = new LinkedHashMap<>();
     private final List<Particle3D> particles = new ArrayList<>();
+    private final List<Ship3D> ships = new ArrayList<>();
+    private Sphere expeditionCourier;
+    private double[] arcStart;
+    private double[] arcEnd;
     private final AnimationTimer animTimer;
     private double elapsedSec = 0;
     private boolean idleOrbit = true;
@@ -88,27 +98,27 @@ public class WarMap3DView extends StackPane {
     private Timeline cameraFlight;
 
     public WarMap3DView() {
-        setStyle("-fx-background-color: #100d0b;");
+        setStyle("-fx-background-color: #0f0c0a;");
         labelOverlay.setPickOnBounds(false);
         labelOverlay.setMouseTransparent(true);
 
         camera.setNearClip(10);
-        camera.setFarClip(4000);
+        camera.setFarClip(4500);
         camera.setFieldOfView(42);
         camera.getTransforms().addAll(camPivot, camYaw, camPitch, camDistance);
 
-        keyLight.setTranslateX(-320);
-        keyLight.setTranslateY(-520);
-        keyLight.setTranslateZ(-360);
+        keyLight.setTranslateX(-380);
+        keyLight.setTranslateY(-560);
+        keyLight.setTranslateZ(420);
 
         crisisLight.setTranslateX(260);
         crisisLight.setTranslateY(-240);
-        crisisLight.setTranslateZ(180);
+        crisisLight.setTranslateZ(-120);
 
-        worldRoot.getChildren().addAll(mapGroup, pinGroup, routeArcGroup, particleGroup, compassGroup,
+        worldRoot.getChildren().addAll(mapGroup, fleetGroup, pinGroup, routeArcGroup, particleGroup, compassGroup,
                 ambientLight, keyLight, crisisLight);
 
-        subScene = new SubScene(worldRoot, 1100, 620, true, SceneAntialiasing.BALANCED);
+        subScene = new SubScene(worldRoot, 1180, 660, true, SceneAntialiasing.BALANCED);
         subScene.setFill(Color.web("#0f0c0a"));
         subScene.setCamera(camera);
         subScene.widthProperty().bind(widthProperty());
@@ -117,10 +127,10 @@ public class WarMap3DView extends StackPane {
         buildWarTableFrame();
         buildCompassRose();
         buildParticles();
-        rebuildTerrain(WarMapLayout.MapProfile.OTTOMAN_GRAND, EraTheme.OTTOMAN_GOLDEN);
+        buildFleet();
+        rebuildTerrain("ch1", WarMapLayout.MapProfile.OTTOMAN_GRAND, EraTheme.OTTOMAN_GOLDEN);
 
         getChildren().addAll(subScene, labelOverlay);
-
         installCameraControls();
 
         animTimer = new AnimationTimer() {
@@ -159,21 +169,22 @@ public class WarMap3DView extends StackPane {
 
     public void previewChapter(String chapterId, EraTheme theme) {
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(chapterId);
-        if (profile != currentProfile || theme != currentTheme) {
-            rebuildTerrain(profile, theme);
+        if (!chapterId.equalsIgnoreCase(currentChapterId) || profile != currentProfile || theme != currentTheme) {
+            rebuildTerrain(chapterId, profile, theme);
         }
         currentCapital = WarMapLayout.capitalFor(chapterId);
-        updateLighting(theme, 0.25);
-        String target = WarMapLayout.capitalFor(chapterId);
-        flyToRegion(target, -720, -40);
+        updateLighting(theme, 0.2);
+        flyToRegion(currentCapital, -680, -44);
     }
 
     public void applySnapshot(HudSnapshot snapshot) {
         if (snapshot == null) {
             return;
         }
-        if (snapshot.mapProfile() != currentProfile || snapshot.theme() != currentTheme) {
-            rebuildTerrain(snapshot.mapProfile(), snapshot.theme());
+        if (!snapshot.chapterId().equalsIgnoreCase(currentChapterId)
+                || snapshot.mapProfile() != currentProfile
+                || snapshot.theme() != currentTheme) {
+            rebuildTerrain(snapshot.chapterId(), snapshot.mapProfile(), snapshot.theme());
         }
         currentCapital = WarMapLayout.capitalFor(snapshot.chapterId());
         updateLighting(snapshot.theme(), snapshot.crisisLevel());
@@ -181,7 +192,7 @@ public class WarMap3DView extends StackPane {
         rebuildCampaignArc(currentCapital, snapshot.focusRegion());
         if (snapshot.focusRegion() != null && !snapshot.focusRegion().equals(activeFocusRegion)) {
             activeFocusRegion = snapshot.focusRegion();
-            flyToRegion(snapshot.focusRegion(), -760, -42);
+            flyToRegion(snapshot.focusRegion(), snapshot.mapProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? -680 : -720, -44);
         }
     }
 
@@ -189,15 +200,24 @@ public class WarMap3DView extends StackPane {
         if (cameraFlight != null) {
             cameraFlight.stop();
         }
-        cameraFlight = new Timeline(new KeyFrame(Duration.millis(650),
+        double targetZ = currentProfile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 0 : 100;
+        cameraFlight = new Timeline(new KeyFrame(Duration.millis(700),
                 new KeyValue(camPivot.xProperty(), 0),
-                new KeyValue(camPivot.yProperty(), 0),
-                new KeyValue(camPivot.zProperty(), 0),
+                new KeyValue(camPivot.yProperty(), -12),
+                new KeyValue(camPivot.zProperty(), targetZ),
                 new KeyValue(camYaw.angleProperty(), 0),
-                new KeyValue(camPitch.angleProperty(), -44),
-                new KeyValue(camDistance.zProperty(), -960)
+                new KeyValue(camPitch.angleProperty(), -48),
+                new KeyValue(camDistance.zProperty(), -920)
         ));
         cameraFlight.play();
+    }
+
+    public void flyToActiveFocus() {
+        if (activeFocusRegion != null) {
+            flyToRegion(activeFocusRegion, -620, -42);
+        } else {
+            flyToRegion(currentCapital, -640, -42);
+        }
     }
 
     public void flyToRegion(String regionName, double targetDist, double targetPitch) {
@@ -205,15 +225,16 @@ public class WarMap3DView extends StackPane {
         if (coord == null || currentGrid == null) {
             return;
         }
-        double wx = coord.nx() * (MAP_WIDTH * 0.48);
-        double wz = -coord.nz() * (MAP_DEPTH * 0.48); // Kuzey (+Z = üstte)
-        double wy = -currentGrid.sampleHeightNormalized(coord.nx(), coord.nz()) * MAX_HEIGHT * 0.6;
-        double yawHint = -coord.nx() * 14.0;
+        double maxH = currentMaxHeight();
+        double wx = coord.nx() * (MAP_WIDTH * 0.5);
+        double wz = -coord.nz() * (MAP_DEPTH * 0.5);
+        double wy = -currentGrid.sampleHeightNormalized(coord.nx(), coord.nz()) * maxH * 0.65;
+        double yawHint = -coord.nx() * 11.0;
 
         if (cameraFlight != null) {
             cameraFlight.stop();
         }
-        cameraFlight = new Timeline(new KeyFrame(Duration.millis(850),
+        cameraFlight = new Timeline(new KeyFrame(Duration.millis(880),
                 new KeyValue(camPivot.xProperty(), wx),
                 new KeyValue(camPivot.yProperty(), wy),
                 new KeyValue(camPivot.zProperty(), wz),
@@ -224,34 +245,44 @@ public class WarMap3DView extends StackPane {
         cameraFlight.play();
     }
 
-    private void rebuildTerrain(WarMapLayout.MapProfile profile, EraTheme theme) {
+    private double currentMaxHeight() {
+        return currentProfile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? MAX_HEIGHT_HAKKARI : MAX_HEIGHT_OTTOMAN;
+    }
+
+    private void rebuildTerrain(String chapterId, WarMapLayout.MapProfile profile, EraTheme theme) {
+        currentChapterId = chapterId;
         currentProfile = profile;
         currentTheme = theme;
         mapGroup.getChildren().removeIf(n -> n == terrainView || n == seaPlane);
 
-        currentGrid = TerrainMeshBuilder.buildHeightmap(profile, 72, 48);
-        TriangleMesh mesh = TerrainMeshBuilder.toTriangleMesh(currentGrid, MAP_WIDTH, MAP_DEPTH, MAX_HEIGHT);
-        WritableImage texture = TerrainMeshBuilder.buildReliefTexture(currentGrid, theme, 512, 340);
+        currentGrid = TerrainMeshBuilder.loadDigitalTwinOrFallback(profile);
+        double maxH = currentMaxHeight();
+        TriangleMesh mesh = TerrainMeshBuilder.toTriangleMesh(currentGrid, MAP_WIDTH, MAP_DEPTH, maxH);
 
         PhongMaterial mat = new PhongMaterial();
-        mat.setDiffuseMap(texture);
-        mat.setSpecularColor(Color.web(theme.getAccentHex(), 0.25));
-        mat.setSpecularPower(26);
+        Image bakedTex = loadBakedTexture(chapterId);
+        if (bakedTex != null) {
+            mat.setDiffuseMap(bakedTex);
+        } else {
+            mat.setDiffuseMap(TerrainMeshBuilder.buildReliefTexture(currentGrid, theme, 512, 384));
+        }
+        mat.setSpecularColor(Color.web(theme.getAccentHex(), 0.16));
+        mat.setSpecularPower(28);
 
         terrainView = new MeshView(mesh);
         terrainView.setMaterial(mat);
         terrainView.setDrawMode(DrawMode.FILL);
         terrainView.setCullFace(CullFace.NONE);
 
-        // Yarı saydam 3D deniz düzlemi
-        PhongMaterial seaMat = new PhongMaterial(Color.web(theme.getSeaHex(), profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 0.0 : 0.62));
-        seaMat.setSpecularColor(Color.web(theme.getHighlightHex(), 0.35));
-        seaMat.setSpecularPower(48);
-        seaPlane = new Box(MAP_WIDTH - 4, 4, MAP_DEPTH - 4);
+        PhongMaterial seaMat = new PhongMaterial(Color.web(theme.getSeaHex(), profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 0.0 : 0.42));
+        seaMat.setSpecularColor(Color.web(theme.getHighlightHex(), 0.30));
+        seaMat.setSpecularPower(54);
+        seaPlane = new Box(MAP_WIDTH - 2, 3, MAP_DEPTH - 2);
         seaPlane.setMaterial(seaMat);
-        seaPlane.setTranslateY(-2.0);
+        seaPlane.setTranslateY(-1.2);
         seaPlane.setVisible(profile != WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
 
+        fleetGroup.setVisible(profile == WarMapLayout.MapProfile.OTTOMAN_GRAND);
         mapGroup.getChildren().addAll(terrainView, seaPlane);
         if (subScene != null) {
             subScene.setFill(Color.web(theme.getBackgroundHex()));
@@ -259,41 +290,59 @@ public class WarMap3DView extends StackPane {
         updateLighting(theme, 0.2);
     }
 
-    private void buildWarTableFrame() {
-        PhongMaterial wood = new PhongMaterial(Color.web("#2b1e14"));
-        wood.setSpecularColor(Color.web("#5c4028"));
-        PhongMaterial brass = new PhongMaterial(Color.web("#c69c46"));
-        brass.setSpecularColor(Color.web("#fff0b8"));
-        brass.setSpecularPower(50);
+    private Image loadBakedTexture(String chapterId) {
+        String path = DigitalTwinTerrainLoader.textureResourceFor(chapterId);
+        try (InputStream in = getClass().getResourceAsStream(path)) {
+            return in == null ? null : new Image(in);
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
-        double thick = 34;
-        double h = 42;
+    private void buildWarTableFrame() {
+        PhongMaterial wood = new PhongMaterial(Color.web("#2a1c12"));
+        wood.setSpecularColor(Color.web("#66472c"));
+        PhongMaterial brass = new PhongMaterial(Color.web("#c9a049"));
+        brass.setSpecularColor(Color.web("#fff2c2"));
+        brass.setSpecularPower(55);
+
+        double thick = 36;
+        double h = 44;
         Box north = new Box(MAP_WIDTH + thick * 2, h, thick);
-        north.setTranslateZ(-(MAP_DEPTH * 0.5 + thick * 0.5));
-        north.setTranslateY(14);
+        north.setTranslateZ(MAP_DEPTH * 0.5 + thick * 0.5);
+        north.setTranslateY(16);
         north.setMaterial(wood);
 
         Box south = new Box(MAP_WIDTH + thick * 2, h, thick);
-        south.setTranslateZ(MAP_DEPTH * 0.5 + thick * 0.5);
-        south.setTranslateY(14);
+        south.setTranslateZ(-(MAP_DEPTH * 0.5 + thick * 0.5));
+        south.setTranslateY(16);
         south.setMaterial(wood);
 
         Box west = new Box(thick, h, MAP_DEPTH);
         west.setTranslateX(-(MAP_WIDTH * 0.5 + thick * 0.5));
-        west.setTranslateY(14);
+        west.setTranslateY(16);
         west.setMaterial(wood);
 
         Box east = new Box(thick, h, MAP_DEPTH);
         east.setTranslateX(MAP_WIDTH * 0.5 + thick * 0.5);
-        east.setTranslateY(14);
+        east.setTranslateY(16);
         east.setMaterial(wood);
 
-        // Pirinç köşe rozetleri
+        // İnce pirinç çerçeve çıtası
+        Box trimN = new Box(MAP_WIDTH + 6, 4, 4);
+        trimN.setTranslateZ(MAP_DEPTH * 0.5 + 1);
+        trimN.setTranslateY(-6);
+        trimN.setMaterial(brass);
+        Box trimS = new Box(MAP_WIDTH + 6, 4, 4);
+        trimS.setTranslateZ(-(MAP_DEPTH * 0.5 + 1));
+        trimS.setTranslateY(-6);
+        trimS.setMaterial(brass);
+
         double[] xs = {-MAP_WIDTH * 0.5 - thick * 0.5, MAP_WIDTH * 0.5 + thick * 0.5};
         double[] zs = {-MAP_DEPTH * 0.5 - thick * 0.5, MAP_DEPTH * 0.5 + thick * 0.5};
         for (double cx : xs) {
             for (double cz : zs) {
-                Cylinder finial = new Cylinder(14, 52);
+                Cylinder finial = new Cylinder(15, 56);
                 finial.setMaterial(brass);
                 finial.setTranslateX(cx);
                 finial.setTranslateY(10);
@@ -302,59 +351,94 @@ public class WarMap3DView extends StackPane {
             }
         }
 
-        // Alt masa tablası
-        Box tableBase = new Box(MAP_WIDTH + thick * 2 + 12, 16, MAP_DEPTH + thick * 2 + 12);
-        tableBase.setMaterial(new PhongMaterial(Color.web("#17100b")));
-        tableBase.setTranslateY(36);
+        Box tableBase = new Box(MAP_WIDTH + thick * 2 + 16, 18, MAP_DEPTH + thick * 2 + 16);
+        tableBase.setMaterial(new PhongMaterial(Color.web("#140d09")));
+        tableBase.setTranslateY(39);
 
-        mapGroup.getChildren().addAll(north, south, west, east, tableBase);
+        mapGroup.getChildren().addAll(north, south, west, east, trimN, trimS, tableBase);
     }
 
     private void buildCompassRose() {
         PhongMaterial brass = new PhongMaterial(Color.web("#d4a843"));
         brass.setSpecularColor(Color.web("#fff3c4"));
-        Cylinder ring = new Cylinder(36, 4);
+        Cylinder ring = new Cylinder(34, 4);
         ring.setMaterial(brass);
-        Box nsNeedle = new Box(6, 6, 84);
+        Box nsNeedle = new Box(5, 6, 78);
         nsNeedle.setMaterial(new PhongMaterial(Color.web("#c83e37")));
-        Box ewNeedle = new Box(84, 5, 6);
+        Box ewNeedle = new Box(78, 5, 5);
         ewNeedle.setMaterial(brass);
-        Sphere center = new Sphere(8);
+        Sphere center = new Sphere(7.5);
         center.setMaterial(new PhongMaterial(Color.web("#f7e3a1")));
         center.setTranslateY(-5);
 
         compassGroup.getChildren().addAll(ring, nsNeedle, ewNeedle, center);
-        compassGroup.setTranslateX(-MAP_WIDTH * 0.41);
-        compassGroup.setTranslateZ(-MAP_DEPTH * 0.38);
-        compassGroup.setTranslateY(-22);
+        compassGroup.setTranslateX(-MAP_WIDTH * 0.42);
+        compassGroup.setTranslateZ(-MAP_DEPTH * 0.36);
+        compassGroup.setTranslateY(-24);
+    }
+
+    private void buildFleet() {
+        // Akdeniz & Ege & Karadeniz üzerinde zarif 3D donanma silüetleri (kadırga/zırhlı)
+        double[][] shipCoords = {
+                {24.8, 36.2},   // Girit–Ege
+                {31.4, 34.4},   // Doğu Akdeniz
+                {33.2, 43.2},   // Karadeniz
+                {18.2, 35.6}    // Orta Akdeniz
+        };
+        PhongMaterial hullMat = new PhongMaterial(Color.web("#5a3b24"));
+        PhongMaterial sailMat = new PhongMaterial(Color.web("#f2e6cc"));
+        for (int i = 0; i < shipCoords.length; i++) {
+            double nx = ((shipCoords[i][0] - DigitalTwinTerrainLoader.OTTOMAN_MIN_LON)
+                    / (DigitalTwinTerrainLoader.OTTOMAN_MAX_LON - DigitalTwinTerrainLoader.OTTOMAN_MIN_LON)) * 2.0 - 1.0;
+            double nz = ((DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT - shipCoords[i][1])
+                    / (DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT - DigitalTwinTerrainLoader.OTTOMAN_MIN_LAT)) * 2.0 - 1.0;
+
+            Group ship = new Group();
+            Box hull = new Box(16, 4.5, 6);
+            hull.setMaterial(hullMat);
+            Cylinder mast = new Cylinder(0.7, 14);
+            mast.setMaterial(new PhongMaterial(Color.web("#d4a843")));
+            mast.setTranslateY(-8);
+            Box sail = new Box(1.2, 9, 9);
+            sail.setMaterial(sailMat);
+            sail.setTranslateY(-9);
+            ship.getChildren().addAll(hull, mast, sail);
+            double bx = nx * (MAP_WIDTH * 0.5);
+            double bz = -nz * (MAP_DEPTH * 0.5);
+            ship.setTranslateX(bx);
+            ship.setTranslateY(-6);
+            ship.setTranslateZ(bz);
+            fleetGroup.getChildren().add(ship);
+            ships.add(new Ship3D(ship, bx, bz, i * 1.7));
+        }
     }
 
     private void buildParticles() {
         Random rnd = new Random(1923L);
-        for (int i = 0; i < 42; i++) {
-            Sphere s = new Sphere(1.6 + rnd.nextDouble() * 1.8);
-            s.setMaterial(new PhongMaterial(Color.web("#f3d98f", 0.65)));
+        for (int i = 0; i < 40; i++) {
+            Sphere s = new Sphere(1.4 + rnd.nextDouble() * 1.6);
+            s.setMaterial(new PhongMaterial(Color.web("#f3d98f", 0.62)));
             double x = (rnd.nextDouble() - 0.5) * MAP_WIDTH;
             double z = (rnd.nextDouble() - 0.5) * MAP_DEPTH;
-            double y = -30 - rnd.nextDouble() * 180;
+            double y = -35 - rnd.nextDouble() * 185;
             s.setTranslateX(x);
             s.setTranslateY(y);
             s.setTranslateZ(z);
             particleGroup.getChildren().add(s);
-            particles.add(new Particle3D(s, 8 + rnd.nextDouble() * 20, rnd.nextDouble() * Math.PI * 2));
+            particles.add(new Particle3D(s, 7 + rnd.nextDouble() * 18, rnd.nextDouble() * Math.PI * 2));
         }
     }
 
     private void updateLighting(EraTheme theme, double crisisLevel) {
-        double clampedCrisis = Math.max(0.0, Math.min(1.0, crisisLevel));
-        ambientLight.setColor(Color.web(theme.getLightHex()).interpolate(Color.rgb(95, 85, 80), 0.55));
+        double c = Math.max(0.0, Math.min(1.0, crisisLevel));
+        ambientLight.setColor(Color.web(theme.getLightHex()).interpolate(Color.rgb(120, 112, 108), 0.62));
         keyLight.setColor(Color.web(theme.getLightHex()));
-        crisisLight.setColor(Color.web("#ff3b30").interpolate(Color.web(theme.getAccentHex()), 1.0 - clampedCrisis));
+        crisisLight.setColor(Color.web("#ff3b30").interpolate(Color.web(theme.getAccentHex()), 1.0 - c * 0.78));
 
         Color particleColor = switch (theme.getParticleKind()) {
-            case GOLD_DUST -> Color.web("#f5d77f", 0.72);
-            case EMBERS -> Color.web("#ff7a33", 0.85);
-            case SNOW -> Color.web("#eaf6ff", 0.78);
+            case GOLD_DUST -> Color.web("#f5d77f", 0.68);
+            case EMBERS -> Color.web("#ff7a33", 0.80);
+            case SNOW -> Color.web("#eaf6ff", 0.76);
         };
         for (Particle3D p : particles) {
             ((PhongMaterial) p.node.getMaterial()).setDiffuseColor(particleColor);
@@ -365,10 +449,11 @@ public class WarMap3DView extends StackPane {
         pinGroup.getChildren().clear();
         labelOverlay.getChildren().clear();
         pins.clear();
-
         if (regions == null || currentGrid == null) {
             return;
         }
+        double maxH = currentMaxHeight();
+
         for (Map.Entry<String, HudSnapshot.RegionSnapshot> e : regions.entrySet()) {
             String name = e.getKey();
             HudSnapshot.RegionSnapshot snap = e.getValue();
@@ -376,62 +461,105 @@ public class WarMap3DView extends StackPane {
             if (coord == null) {
                 continue;
             }
-            double wx = coord.nx() * (MAP_WIDTH * 0.48);
-            double wz = -coord.nz() * (MAP_DEPTH * 0.48);
-            double terrainY = -currentGrid.sampleHeightNormalized(coord.nx(), coord.nz()) * MAX_HEIGHT;
+            HistoricalGazetteer.GeoPlace place = HistoricalGazetteer.find(currentProfile, name);
+            double wx = coord.nx() * (MAP_WIDTH * 0.5);
+            double wz = -coord.nz() * (MAP_DEPTH * 0.5);
+            double terrainY = -currentGrid.sampleHeightNormalized(coord.nx(), coord.nz()) * maxH;
             boolean focused = name.equalsIgnoreCase(focusRegion);
 
             Color statusColor = snap.ratio() >= 0.66
                     ? Color.web("#2ecc71")
                     : (snap.ratio() >= 0.34 ? Color.web("#f1c40f") : Color.web("#e74c3c"));
             if (focused) {
-                statusColor = Color.web("#fff09c");
+                statusColor = Color.web("#ffe98a");
             }
 
             Group marker = new Group();
-            double towerHeight = 14 + snap.ratio() * 28 + (coord.capital() ? 14 : 0);
-
-            Cylinder baseRing = new Cylinder(focused ? 16 : 11, 3);
+            double topOffset;
+            Cylinder baseRing = new Cylinder(focused ? 17 : (coord.capital() ? 15 : 10.5), 3);
             baseRing.setMaterial(new PhongMaterial(statusColor));
             baseRing.setTranslateY(-1.5);
+            marker.getChildren().add(baseRing);
 
-            Cylinder tower = new Cylinder(coord.capital() ? 6.5 : 4.5, towerHeight);
-            PhongMaterial towerMat = new PhongMaterial(coord.capital() ? Color.web("#e0b958") : statusColor.darker());
-            towerMat.setSpecularColor(Color.WHITE);
-            tower.setMaterial(towerMat);
-            tower.setTranslateY(-towerHeight * 0.5);
+            Sphere beacon;
+            if (coord.capital()) {
+                // Kubbeli başkent sarayı / karargâhı
+                PhongMaterial stone = new PhongMaterial(Color.web("#e8d6b0"));
+                PhongMaterial gold = new PhongMaterial(Color.web("#e0b958"));
+                gold.setSpecularColor(Color.WHITE);
+                Box hall = new Box(18, 15, 18);
+                hall.setMaterial(stone);
+                hall.setTranslateY(-9);
+                Sphere dome = new Sphere(9.5);
+                dome.setMaterial(gold);
+                dome.setTranslateY(-18);
+                Cylinder minL = new Cylinder(1.8, 30);
+                minL.setMaterial(stone);
+                minL.setTranslateX(-10);
+                minL.setTranslateY(-15);
+                Cylinder minR = new Cylinder(1.8, 30);
+                minR.setMaterial(stone);
+                minR.setTranslateX(10);
+                minR.setTranslateY(-15);
+                Cylinder pole = new Cylinder(0.9, 18);
+                pole.setMaterial(gold);
+                pole.setTranslateY(-34);
+                Box flag = new Box(13, 7, 0.8);
+                flag.setMaterial(new PhongMaterial(Color.web("#c83e37")));
+                flag.setTranslateX(6.5);
+                flag.setTranslateY(-39);
+                beacon = new Sphere(4.5);
+                beacon.setMaterial(new PhongMaterial(statusColor));
+                beacon.setTranslateY(-44);
+                marker.getChildren().addAll(hall, dome, minL, minR, pole, flag, beacon);
+                topOffset = 58;
+            } else {
+                // Burçlu cephe kalesi
+                double towerHeight = 12 + snap.ratio() * 20;
+                Cylinder tower = new Cylinder(4.4, towerHeight);
+                PhongMaterial towerMat = new PhongMaterial(statusColor.darker());
+                towerMat.setSpecularColor(Color.WHITE);
+                tower.setMaterial(towerMat);
+                tower.setTranslateY(-towerHeight * 0.5);
+                Box crown = new Box(10.5, 3.8, 10.5);
+                crown.setMaterial(towerMat);
+                crown.setTranslateY(-towerHeight - 1);
+                double poleH = 12;
+                Cylinder pole = new Cylinder(0.8, poleH);
+                pole.setMaterial(new PhongMaterial(Color.web("#f3e3b8")));
+                pole.setTranslateY(-towerHeight - 3 - poleH * 0.5);
+                Box flag = new Box(8.5, 4.8, 0.8);
+                flag.setMaterial(new PhongMaterial(statusColor));
+                flag.setTranslateX(4.4);
+                flag.setTranslateY(-towerHeight - 3 - poleH + 2.4);
+                beacon = new Sphere(focused ? 5.2 : 3.2);
+                beacon.setMaterial(new PhongMaterial(statusColor));
+                beacon.setTranslateY(-towerHeight - 3 - poleH - 2.5);
+                marker.getChildren().addAll(tower, crown, pole, flag, beacon);
+                topOffset = towerHeight + poleH + 18;
+            }
 
-            // Kale burcu / taç başlık
-            Box crown = new Box(coord.capital() ? 15 : 10, 4, coord.capital() ? 15 : 10);
-            crown.setMaterial(towerMat);
-            crown.setTranslateY(-towerHeight - 1);
+            if (focused) {
+                Cylinder beam = new Cylinder(2.2, 130);
+                beam.setMaterial(new PhongMaterial(Color.web("#ffe98a", 0.30)));
+                beam.setTranslateY(-68);
+                marker.getChildren().add(beam);
+            }
 
-            // Bayrak direği ve sancak flaması
-            double poleH = coord.capital() ? 18 : 11;
-            Cylinder flagPole = new Cylinder(0.9, poleH);
-            flagPole.setMaterial(new PhongMaterial(Color.web("#f3e3b8")));
-            flagPole.setTranslateY(-towerHeight - 3 - poleH * 0.5);
-
-            Box pennant = new Box(coord.capital() ? 12 : 8, coord.capital() ? 6.5 : 4.5, 0.8);
-            pennant.setMaterial(new PhongMaterial(coord.capital() ? Color.web("#c83e37") : statusColor));
-            pennant.setTranslateX(coord.capital() ? 6.2 : 4.2);
-            pennant.setTranslateY(-towerHeight - 3 - poleH + 3.2);
-
-            Sphere beacon = new Sphere(focused ? 5.8 : (coord.capital() ? 4.4 : 3.2));
-            beacon.setMaterial(new PhongMaterial(statusColor));
-            beacon.setTranslateY(-towerHeight - 3 - poleH - 2.5);
-
-            marker.getChildren().addAll(baseRing, tower, crown, flagPole, pennant, beacon);
             marker.setTranslateX(wx);
             marker.setTranslateY(terrainY);
             marker.setTranslateZ(wz);
             marker.setOnMouseClicked(ev -> {
-                flyToRegion(name, -680, -40);
+                UiSoundEffects.playSealClick();
+                flyToRegion(name, -600, -40);
                 if (onRegionClicked != null) {
                     onRegionClicked.accept(name);
                 }
             });
-            Tooltip.install(marker, new Tooltip(coord.displayName() + " (" + snap.value() + "/" + snap.max() + ")"));
+            String tip = place != null
+                    ? place.displayName() + " (" + snap.value() + "/" + snap.max() + ")\n" + place.formattedCoords()
+                    : coord.displayName() + " (" + snap.value() + "/" + snap.max() + ")";
+            Tooltip.install(marker, new Tooltip(tip));
 
             Label tag = new Label(coord.displayName() + " " + snap.value());
             tag.getStyleClass().add(focused ? "map-pin-label-focus" : "map-pin-label");
@@ -439,12 +567,15 @@ public class WarMap3DView extends StackPane {
 
             pinGroup.getChildren().add(marker);
             labelOverlay.getChildren().add(tag);
-            pins.put(name, new RegionPin3D(name, wx, terrainY - towerHeight - poleH - 18, wz, marker, baseRing, beacon, tag));
+            pins.put(name, new RegionPin3D(name, -topOffset, marker, baseRing, beacon, tag));
         }
     }
 
     private void rebuildCampaignArc(String fromRegion, String toRegion) {
         routeArcGroup.getChildren().clear();
+        expeditionCourier = null;
+        arcStart = null;
+        arcEnd = null;
         if (fromRegion == null || toRegion == null || fromRegion.equalsIgnoreCase(toRegion) || currentGrid == null) {
             return;
         }
@@ -453,41 +584,71 @@ public class WarMap3DView extends StackPane {
         if (a == null || b == null) {
             return;
         }
-        double ax = a.nx() * (MAP_WIDTH * 0.48);
-        double az = -a.nz() * (MAP_DEPTH * 0.48);
-        double ay = -currentGrid.sampleHeightNormalized(a.nx(), a.nz()) * MAX_HEIGHT - 16;
+        double maxH = currentMaxHeight();
+        double ax = a.nx() * (MAP_WIDTH * 0.5);
+        double az = -a.nz() * (MAP_DEPTH * 0.5);
+        double ay = -currentGrid.sampleHeightNormalized(a.nx(), a.nz()) * maxH - 20;
 
-        double bx = b.nx() * (MAP_WIDTH * 0.48);
-        double bz = -b.nz() * (MAP_DEPTH * 0.48);
-        double by = -currentGrid.sampleHeightNormalized(b.nx(), b.nz()) * MAX_HEIGHT - 16;
+        double bx = b.nx() * (MAP_WIDTH * 0.5);
+        double bz = -b.nz() * (MAP_DEPTH * 0.5);
+        double by = -currentGrid.sampleHeightNormalized(b.nx(), b.nz()) * maxH - 20;
 
-        int steps = 18;
-        PhongMaterial arcMat = new PhongMaterial(Color.web(currentTheme.getHighlightHex()));
-        arcMat.setSpecularColor(Color.WHITE);
+        arcStart = new double[]{ax, ay, az};
+        arcEnd = new double[]{bx, by, bz};
+
+        int steps = 20;
+        PhongMaterial arcMat = new PhongMaterial(Color.web(currentTheme.getHighlightHex(), 0.85));
         for (int i = 1; i < steps; i++) {
             double t = i / (double) steps;
             double x = ax + (bx - ax) * t;
             double z = az + (bz - az) * t;
-            double lift = Math.sin(t * Math.PI) * 95.0;
+            double lift = Math.sin(t * Math.PI) * 90.0;
             double y = ay + (by - ay) * t - lift;
 
-            Sphere dot = new Sphere(i % 3 == 0 ? 4.2 : 2.8);
+            Sphere dot = new Sphere(i % 3 == 0 ? 3.5 : 2.1);
             dot.setMaterial(arcMat);
             dot.setTranslateX(x);
             dot.setTranslateY(y);
             dot.setTranslateZ(z);
             routeArcGroup.getChildren().add(dot);
         }
+
+        // Hareketli 3D sefer birliği / ulak küresi
+        expeditionCourier = new Sphere(6.0);
+        PhongMaterial courierMat = new PhongMaterial(Color.web("#ffdd66"));
+        courierMat.setSpecularColor(Color.WHITE);
+        expeditionCourier.setMaterial(courierMat);
+        routeArcGroup.getChildren().add(expeditionCourier);
     }
 
     private void updateAnimations(double dt) {
         if (idleOrbit && (cameraFlight == null || cameraFlight.getStatus() != Timeline.Status.RUNNING)) {
-            camYaw.setAngle(camYaw.getAngle() + dt * 6.5);
+            camYaw.setAngle(Math.sin(elapsedSec * 0.16) * 18.0);
         }
-        compassGroup.setRotate(elapsedSec * 12.0);
+        compassGroup.setRotate(elapsedSec * 11.0);
         compassGroup.setRotationAxis(Rotate.Y_AXIS);
 
-        double pulse = 1.0 + Math.sin(elapsedSec * 3.8) * 0.14;
+        if (expeditionCourier != null && arcStart != null && arcEnd != null) {
+            double t = (elapsedSec * 0.32) % 1.0;
+            double x = arcStart[0] + (arcEnd[0] - arcStart[0]) * t;
+            double z = arcStart[2] + (arcEnd[2] - arcStart[2]) * t;
+            double lift = Math.sin(t * Math.PI) * 90.0;
+            double y = arcStart[1] + (arcEnd[1] - arcStart[1]) * t - lift;
+            expeditionCourier.setTranslateX(x);
+            expeditionCourier.setTranslateY(y);
+            expeditionCourier.setTranslateZ(z);
+        }
+
+        if (fleetGroup.isVisible()) {
+            for (Ship3D s : ships) {
+                s.node.setTranslateY(-6.0 + Math.sin(elapsedSec * 1.6 + s.phase) * 1.1);
+                s.node.setTranslateX(s.baseX + Math.sin(elapsedSec * 0.25 + s.phase) * 14.0);
+                s.node.setRotate(Math.sin(elapsedSec * 0.8 + s.phase) * 5.0);
+                s.node.setRotationAxis(Rotate.Z_AXIS);
+            }
+        }
+
+        double pulse = 1.0 + Math.sin(elapsedSec * 3.8) * 0.15;
         for (RegionPin3D pin : pins.values()) {
             if (pin.name.equalsIgnoreCase(activeFocusRegion)) {
                 pin.ring.setScaleX(pulse);
@@ -500,13 +661,10 @@ public class WarMap3DView extends StackPane {
 
         boolean fallDown = currentTheme.getParticleKind() == EraTheme.ParticleKind.SNOW;
         for (Particle3D p : particles) {
-            double y = p.node.getTranslateY() + (fallDown ? p.speed * dt : -p.speed * dt * 0.55);
-            double x = p.node.getTranslateX() + Math.sin(elapsedSec * 0.8 + p.phase) * dt * 8.0;
-            if (fallDown && y > -8) {
-                y = -210;
-            } else if (!fallDown && y < -220) {
-                y = -18;
-            }
+            double y = p.node.getTranslateY() + (fallDown ? p.speed * dt : -p.speed * dt * 0.5);
+            double x = p.node.getTranslateX() + Math.sin(elapsedSec * 0.75 + p.phase) * dt * 7.0;
+            if (fallDown && y > -10) y = -220;
+            else if (!fallDown && y < -225) y = -22;
             p.node.setTranslateY(y);
             p.node.setTranslateX(x);
         }
@@ -526,7 +684,7 @@ public class WarMap3DView extends StackPane {
             }
             double x = localPt.getX();
             double y = localPt.getY();
-            boolean inside = x > 16 && x < getWidth() - 16 && y > 10 && y < getHeight() - 10;
+            boolean inside = x > 18 && x < getWidth() - 18 && y > 10 && y < getHeight() - 10;
             pin.label.setVisible(inside);
             if (inside) {
                 pin.label.setLayoutX(x - pin.label.getWidth() * 0.5);
@@ -550,18 +708,18 @@ public class WarMap3DView extends StackPane {
 
             if (ev.getButton() == MouseButton.PRIMARY) {
                 camYaw.setAngle(camYaw.getAngle() + dx * 0.35);
-                double nextPitch = Math.max(-80, Math.min(-16, camPitch.getAngle() + dy * 0.25));
+                double nextPitch = Math.max(-82, Math.min(-18, camPitch.getAngle() + dy * 0.25));
                 camPitch.setAngle(nextPitch);
             } else if (ev.getButton() == MouseButton.SECONDARY || ev.getButton() == MouseButton.MIDDLE) {
                 double rad = Math.toRadians(camYaw.getAngle());
                 double scale = Math.abs(camDistance.getZ()) / 700.0;
                 camPivot.setX(camPivot.getX() - (dx * Math.cos(rad) + dy * Math.sin(rad)) * scale * 0.8);
-                camPivot.setZ(camPivot.getZ() - (-dx * Math.sin(rad) + dy * Math.cos(rad)) * scale * 0.8);
+                camPivot.setZ(camPivot.getZ() + (-dx * Math.sin(rad) + dy * Math.cos(rad)) * scale * 0.8);
             }
         });
         subScene.addEventHandler(ScrollEvent.SCROLL, ev -> {
             double next = camDistance.getZ() + ev.getDeltaY() * 1.4;
-            camDistance.setZ(Math.max(-1550, Math.min(-340, next)));
+            camDistance.setZ(Math.max(-1600, Math.min(-320, next)));
         });
         subScene.setOnMouseClicked(ev -> {
             if (ev.getClickCount() == 2 && ev.getButton() == MouseButton.PRIMARY) {
@@ -570,28 +728,7 @@ public class WarMap3DView extends StackPane {
         });
     }
 
-    private record Particle3D(Sphere node, double speed, double phase) {
-    }
-
-    private static class RegionPin3D {
-        final String name;
-        final double wx;
-        final double labelLocalY;
-        final double wz;
-        final Group marker;
-        final Cylinder ring;
-        final Sphere beacon;
-        final Label label;
-
-        RegionPin3D(String name, double wx, double topY, double wz, Group marker, Cylinder ring, Sphere beacon, Label label) {
-            this.name = name;
-            this.wx = wx;
-            this.labelLocalY = topY - marker.getTranslateY();
-            this.wz = wz;
-            this.marker = marker;
-            this.ring = ring;
-            this.beacon = beacon;
-            this.label = label;
-        }
-    }
+    private record Particle3D(Sphere node, double speed, double phase) {}
+    private record Ship3D(Group node, double baseX, double baseZ, double phase) {}
+    private record RegionPin3D(String name, double labelLocalY, Group marker, Cylinder ring, Sphere beacon, Label label) {}
 }

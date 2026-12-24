@@ -8,6 +8,8 @@ public class ScenarioEvent {
     private String title;
     private String speaker;
     private String focusRegion;
+    private String historicalDate;
+    private String historicalNote;
     private String text;
     private String audio;
     private ScenarioCondition condition;
@@ -24,6 +26,10 @@ public class ScenarioEvent {
     public void setSpeaker(String speaker) { this.speaker = speaker; }
     public String getFocusRegion() { return focusRegion; }
     public void setFocusRegion(String focusRegion) { this.focusRegion = focusRegion; }
+    public String getHistoricalDate() { return historicalDate; }
+    public void setHistoricalDate(String historicalDate) { this.historicalDate = historicalDate; }
+    public String getHistoricalNote() { return historicalNote; }
+    public void setHistoricalNote(String historicalNote) { this.historicalNote = historicalNote; }
     public String getText() { return text; }
     public void setText(String text) { this.text = text; }
     public String getAudio() { return audio; }

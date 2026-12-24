@@ -1,4 +1,4 @@
-# VATAN: Tarihsel Strateji Simülasyonu (`v4.4`)
+# VATAN: Tarihsel Strateji Simülasyonu (`v4.5`)
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
@@ -98,10 +98,10 @@ Yeni bir bölüm eklemek için Java sınıfı kopyalamaya gerek yoktur. `src/mai
 ./mvnw clean package     # Windows: .\mvnw.cmd clean package
 
 # 3D Harekat Odası (varsayılan masaüstü modu)
-java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.4.0.jar
+java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.5.0.jar
 
 # Klasik renkli terminal modu
-java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.4.0.jar --cli
+java -Dfile.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -jar target/vatan-4.5.0.jar --cli
 ```
 
 Dağıtım paketleri (`vatan-<sürüm>.jar`, `vatan.bat`, `vatan-cli.bat`, `vatan.sh`, `Vatan-<sürüm>-windows-x64.zip` ve `SHA256SUMS.txt`) MediaFire yerine **GitHub Actions + GitHub Releases** üzerinden otomatik üretilir.
@@ -128,6 +128,7 @@ Bu dallara ve etikete asla commit atılmaz veya değiştirilmez; tüm modern gel
 - **`v4.2`**: Veri odaklı JSON `ScenarioEngine` + **Chapter 1 (Şehzade Mustafa)**, **Chapter 2 (II. Abdülhamid)** ve **Chapter 4 (Kazım Karabekir)** — 5/5 bölüm aktif.
 - **`v4.3`**: JavaFX 21 donanım hızlandırmalı **3D Harekat Odası**, 3D kabartma harita, etkileşimli kamera, 5 dönem teması, canlı 3D işaretçiler ve `--cli` uyumluluğu.
 - **`v4.4`**: GitHub Actions CI/Release workflow'ları (JAR + Windows portable `jpackage`), başlatıcı betikler ve güncel dokümantasyon.
+- **`v4.5`**: **Gerçek Uydu DEM (NASA SRTM/GEBCO) + Natural Earth 1:50m** dijital ikiz 3D haritaları, WGS84 `HistoricalGazetteer`, döneme özel 5 kartografya dokusu, kubbeli başkent sarayları & donanma silüetleri, `HeraldryCanvas` hanedan armaları, **Tarihî Arşiv (Codex)** ve saf PCM `UiSoundEffects`.
 
 ---
 

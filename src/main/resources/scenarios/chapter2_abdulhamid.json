@@ -14,11 +14,46 @@
   },
   "initialRoute": "DENGE_SIYASETI",
   "stats": [
-    { "id": "diplomasiDengesi", "label": "Diplomasi Dengesi", "initial": 15, "min": 0, "max": 30, "inverted": false },
-    { "id": "hazineDurumu", "label": "Hazine & Altyapı", "initial": 10, "min": 0, "max": 30, "inverted": false },
-    { "id": "istihbaratGucu", "label": "İstihbarat & Hafiye", "initial": 14, "min": 0, "max": 30, "inverted": false },
-    { "id": "orduVeDonanma", "label": "Ordu & Savunma", "initial": 12, "min": 0, "max": 30, "inverted": false },
-    { "id": "icHuzursuzluk", "label": "İç Huzursuzluk", "initial": 8, "min": 0, "max": 20, "inverted": true }
+    {
+      "id": "diplomasiDengesi",
+      "label": "Diplomasi Dengesi",
+      "initial": 15,
+      "min": 0,
+      "max": 30,
+      "inverted": false
+    },
+    {
+      "id": "hazineDurumu",
+      "label": "Hazine & Altyapı",
+      "initial": 10,
+      "min": 0,
+      "max": 30,
+      "inverted": false
+    },
+    {
+      "id": "istihbaratGucu",
+      "label": "İstihbarat & Hafiye",
+      "initial": 14,
+      "min": 0,
+      "max": 30,
+      "inverted": false
+    },
+    {
+      "id": "orduVeDonanma",
+      "label": "Ordu & Savunma",
+      "initial": 12,
+      "min": 0,
+      "max": 30,
+      "inverted": false
+    },
+    {
+      "id": "icHuzursuzluk",
+      "label": "İç Huzursuzluk",
+      "initial": 8,
+      "min": 0,
+      "max": 20,
+      "inverted": true
+    }
   ],
   "initialRegions": {
     "Istanbul": 18,
@@ -41,25 +76,50 @@
           "text": "Kanun-ı Esasi'yi ilan et ama devletin selameti için tatil yetkisini saklı tut.",
           "resultTitle": "Kontrollü Meşrutiyet",
           "resultText": "İlk Osmanlı Anayasası top atışlarıyla ilan edildi. Avrupa şaşırdı, devlet merkeziyetini korudu.",
-          "statChanges": { "diplomasiDengesi": 3, "icHuzursuzluk": -2, "istihbaratGucu": 1 },
-          "regionChanges": { "Istanbul": 2, "Balkanlar": 1 }
+          "statChanges": {
+            "diplomasiDengesi": 3,
+            "icHuzursuzluk": -2,
+            "istihbaratGucu": 1
+          },
+          "regionChanges": {
+            "Istanbul": 2,
+            "Balkanlar": 1
+          }
         },
         {
           "text": "Geniş yetkili meclis kurarak iç uzlaşıyı ve reformları hızlandır.",
           "resultTitle": "Meclis-i Mebusan'a Güven",
           "resultText": "Aydınlar ve genç subaylar büyük ümit besledi; lakin imparatorluğun farklı unsurları arasındaki tartışmalar alevlendi.",
-          "statChanges": { "diplomasiDengesi": 2, "icHuzursuzluk": -1, "hazineDurumu": 1 },
-          "regionChanges": { "Selanik": 2, "Balkanlar": 2 },
-          "setFlags": ["guclu_meclis"]
+          "statChanges": {
+            "diplomasiDengesi": 2,
+            "icHuzursuzluk": -1,
+            "hazineDurumu": 1
+          },
+          "regionChanges": {
+            "Selanik": 2,
+            "Balkanlar": 2
+          },
+          "setFlags": [
+            "guclu_meclis"
+          ]
         },
         {
           "text": "Anayasayı ertele; önce Yıldız'da güçlü bir merkezî otorite kur.",
           "resultTitle": "Sıkı Merkezîleşme",
           "resultText": "Kararlar hızlı alınıyor ancak iç muhalefet ve Avrupa baskısı ilk günden sertleşti.",
-          "statChanges": { "istihbaratGucu": 3, "diplomasiDengesi": -2, "icHuzursuzluk": 3 },
-          "regionChanges": { "Istanbul": 2, "Selanik": -2 }
+          "statChanges": {
+            "istihbaratGucu": 3,
+            "diplomasiDengesi": -2,
+            "icHuzursuzluk": 3
+          },
+          "regionChanges": {
+            "Istanbul": 2,
+            "Selanik": -2
+          }
         }
-      ]
+      ],
+      "historicalDate": "23 Aralık 1876",
+      "historicalNote": "II. Abdülhamid 31 Ağustos 1876'da tahta çıktı; 23 Aralık 1876'da ilk Osmanlı Anayasası olan Kanun-ı Esasi ilan edildi ve I. Meşrutiyet dönemi başladı."
     },
     {
       "id": "ch2_02_93_harbi",
@@ -72,17 +132,33 @@
           "text": "Plevne'ye takviye ve mühimmat gönder, telgrafla cepheyi bizzat sevk et.",
           "resultTitle": "Plevne Destanı",
           "resultText": "Gazi Osman Paşa aylarca Rus ordusunu kilitledi; ağır kayıplara rağmen imparatorluğun şerefi ve zamanı korundu.",
-          "statChanges": { "orduVeDonanma": 3, "hazineDurumu": -2, "diplomasiDengesi": 1 },
-          "regionChanges": { "Balkanlar": 2, "Kafkas": 1 }
+          "statChanges": {
+            "orduVeDonanma": 3,
+            "hazineDurumu": -2,
+            "diplomasiDengesi": 1
+          },
+          "regionChanges": {
+            "Balkanlar": 2,
+            "Kafkas": 1
+          }
         },
         {
           "text": "İstanbul savunma hattını güçlendir ve İngiliz-Avusturya dengesini devreye sok.",
           "resultTitle": "Payitahtı Koruma Stratejisi",
           "resultText": "Rus ilerleyişi Yeşilköy'de durduruldu; diplomasi masası için zemin hazırlandı.",
-          "statChanges": { "diplomasiDengesi": 3, "orduVeDonanma": 1, "hazineDurumu": -1 },
-          "regionChanges": { "Istanbul": 3, "Balkanlar": -2 }
+          "statChanges": {
+            "diplomasiDengesi": 3,
+            "orduVeDonanma": 1,
+            "hazineDurumu": -1
+          },
+          "regionChanges": {
+            "Istanbul": 3,
+            "Balkanlar": -2
+          }
         }
-      ]
+      ],
+      "historicalDate": "1877–1878",
+      "historicalNote": "93 Harbi sırasında Gazi Osman Paşa'nın 145 günlük Plevne Müdafaası dünya harp tarihine geçti. Doğu'da Erzurum'da Aziziye Tabyası halkın desteğiyle savunuldu."
     },
     {
       "id": "ch2_03_berlin_kibris",
@@ -95,17 +171,34 @@
           "text": "Kıbrıs'ın mülkiyeti Osmanlı'da kalmak şartıyla geçici ittifak yap ve Berlin'e git.",
           "resultTitle": "Acı Taviz, Kazanılan Ömür",
           "resultText": "Ayastefanos'un ağır maddeleri hafifletildi, ancak Kıbrıs'ta İngiliz bayrağı dalgalanmaya başladı.",
-          "statChanges": { "diplomasiDengesi": 4, "icHuzursuzluk": 1 },
-          "regionChanges": { "Kibris": -6, "Balkanlar": 2, "Istanbul": 2 }
+          "statChanges": {
+            "diplomasiDengesi": 4,
+            "icHuzursuzluk": 1
+          },
+          "regionChanges": {
+            "Kibris": -6,
+            "Balkanlar": 2,
+            "Istanbul": 2
+          }
         },
         {
           "text": "Kıbrıs'ı vermeyiz; Berlin'de tüm büyük devletleri birbirine karşı oynayalım.",
           "resultTitle": "Riskli Rest",
           "resultText": "Egemenlik onuru korundu fakat İngiltere desteğini çekince Kafkas ve Balkan sınırları ağır baskı yedi.",
-          "statChanges": { "diplomasiDengesi": -2, "orduVeDonanma": 1, "icHuzursuzluk": -1 },
-          "regionChanges": { "Kibris": 2, "Kafkas": -4, "Balkanlar": -2 }
+          "statChanges": {
+            "diplomasiDengesi": -2,
+            "orduVeDonanma": 1,
+            "icHuzursuzluk": -1
+          },
+          "regionChanges": {
+            "Kibris": 2,
+            "Kafkas": -4,
+            "Balkanlar": -2
+          }
         }
-      ]
+      ],
+      "historicalDate": "4 Haziran – 13 Temmuz 1878",
+      "historicalNote": "İngiltere ile yapılan Kıbrıs Sözleşmesi (4 Haziran 1878) sonrası Berlin Kongresi'nde Ayastefanos Antlaşması'nın ağır şartları kısmen yumuşatıldı; Kıbrıs'ın geçici idaresi İngiltere'ye bırakıldı."
     },
     {
       "id": "ch2_04_duyun_umumiye",
@@ -118,17 +211,31 @@
           "text": "Borçları yapılandır, disiplinli maliye kur ve şahsi tasarrufla örnek ol.",
           "resultTitle": "Mali İtibar Yeniden Doğdu",
           "resultText": "Faiz yükü yarıya indi; devletin uluslararası kredi itibarı toparlandı, ancak yabancı denetimi egemenliğe gölge düşürdü.",
-          "statChanges": { "hazineDurumu": 5, "diplomasiDengesi": 2, "icHuzursuzluk": 1 },
-          "regionChanges": { "Istanbul": 1 }
+          "statChanges": {
+            "hazineDurumu": 5,
+            "diplomasiDengesi": 2,
+            "icHuzursuzluk": 1
+          },
+          "regionChanges": {
+            "Istanbul": 1
+          }
         },
         {
           "text": "Yabancı denetimini reddet, iç borçlanma ve yeni vergilerle diren.",
           "resultTitle": "Ağır İç Yük",
           "resultText": "Bağımsızlık korundu fakat halk ve memur maaşları aksadı, hoşnutsuzluk arttı.",
-          "statChanges": { "hazineDurumu": -1, "icHuzursuzluk": 3, "diplomasiDengesi": -2 },
-          "regionChanges": { "Istanbul": -2 }
+          "statChanges": {
+            "hazineDurumu": -1,
+            "icHuzursuzluk": 3,
+            "diplomasiDengesi": -2
+          },
+          "regionChanges": {
+            "Istanbul": -2
+          }
         }
-      ]
+      ],
+      "historicalDate": "20 Aralık 1881",
+      "historicalNote": "Muharrem Kararnamesi ile Osmanlı dış borçları yeniden yapılandırıldı ve alacaklı devletlerin temsilcilerinden oluşan Düyun-ı Umumiye İdaresi kuruldu."
     },
     {
       "id": "ch2_05_maarif_telgraf",
@@ -141,18 +248,36 @@
           "text": "Eğitim, sağlık ve telgraf hatlarına tam destek ver!",
           "resultTitle": "Sessiz Modernleşme",
           "resultText": "İmparatorluğun en uzak köşesi bile saatler içinde Yıldız'a bağlandı. Yeni bir nesil doktor, mühendis ve subay yetişiyor.",
-          "statChanges": { "hazineDurumu": 2, "istihbaratGucu": 3, "icHuzursuzluk": -2 },
-          "regionChanges": { "Istanbul": 2, "Bagdat": 2, "Hicaz": 2 },
-          "setFlags": ["modern_telgraf"]
+          "statChanges": {
+            "hazineDurumu": 2,
+            "istihbaratGucu": 3,
+            "icHuzursuzluk": -2
+          },
+          "regionChanges": {
+            "Istanbul": 2,
+            "Bagdat": 2,
+            "Hicaz": 2
+          },
+          "setFlags": [
+            "modern_telgraf"
+          ]
         },
         {
           "text": "Bütçenin çoğunu yalnızca ordu modernizasyonu ve tersaneye aktar.",
           "resultTitle": "Çelik Önceliği",
           "resultText": "Tüfek ve top alımları hızlandı ancak sivil kalkınma ve okul yatırımları geri kaldı.",
-          "statChanges": { "orduVeDonanma": 4, "hazineDurumu": -2, "icHuzursuzluk": 1 },
-          "regionChanges": { "Balkanlar": 2 }
+          "statChanges": {
+            "orduVeDonanma": 4,
+            "hazineDurumu": -2,
+            "icHuzursuzluk": 1
+          },
+          "regionChanges": {
+            "Balkanlar": 2
+          }
         }
-      ]
+      ],
+      "historicalDate": "1882–1900",
+      "historicalNote": "II. Abdülhamid döneminde ülke genelinde binlerce rüştiye/idadi, Mekteb-i Tıbbiye, Sanayi-i Nefise, Hamidiye Etfal Hastanesi ve yaklaşık 30.000 km telgraf hattı inşa edildi."
     },
     {
       "id": "ch2_06_bagdat_demiryolu",
@@ -165,18 +290,34 @@
           "text": "İmtiyazı Almanlara ver; Anadolu'dan Mezopotamya'ya çelik omurga kur.",
           "resultTitle": "Berlin-Bağdat Hattı",
           "resultText": "Alman sermayesiyle dev demiryolu projesi başladı; İngilizlere karşı stratejik bir denge kartı kazandınız.",
-          "statChanges": { "hazineDurumu": 4, "orduVeDonanma": 2, "diplomasiDengesi": 1 },
-          "regionChanges": { "Bagdat": 4, "Hicaz": 2 },
-          "setFlags": ["alman_yakinlasma"]
+          "statChanges": {
+            "hazineDurumu": 4,
+            "orduVeDonanma": 2,
+            "diplomasiDengesi": 1
+          },
+          "regionChanges": {
+            "Bagdat": 4,
+            "Hicaz": 2
+          },
+          "setFlags": [
+            "alman_yakinlasma"
+          ]
         },
         {
           "text": "İhaleyi paylaştırarak hem Almanya'yı hem Fransa-İngiltere'yi masada tut.",
           "resultTitle": "Usta Denge Hamlesi",
           "resultText": "Hiçbir büyük güç tek başına düşmanlaşmadı, proje daha yavaş ama güvenli ilerledi.",
-          "statChanges": { "diplomasiDengesi": 4, "hazineDurumu": 2 },
-          "regionChanges": { "Bagdat": 2 }
+          "statChanges": {
+            "diplomasiDengesi": 4,
+            "hazineDurumu": 2
+          },
+          "regionChanges": {
+            "Bagdat": 2
+          }
         }
-      ]
+      ],
+      "historicalDate": "1898–1903",
+      "historicalNote": "Alman İmparatoru II. Wilhelm'in 1898 İstanbul ziyareti sonrasında Berlin–Bağdat Demiryolu imtiyazı 1903'te onaylandı; bu hat Avrupa ve Mezopotamya dengelerini kökten etkiledi."
     },
     {
       "id": "ch2_07_filistin_herzl",
@@ -189,17 +330,32 @@
           "text": "Kesin olarak reddet: 'Ben bir karış dahi olsa vatan toprağını satmam!'",
           "resultTitle": "Tarihî Red",
           "resultText": "Cevabınız tüm İslam âleminde büyük saygı uyandırdı; lakin mali baskı sürdü ve uluslararası lobi karşı cepheye geçti.",
-          "statChanges": { "icHuzursuzluk": -3, "diplomasiDengesi": -1, "istihbaratGucu": 2 },
-          "regionChanges": { "Hicaz": 4, "Bagdat": 2 },
-          "setFlags": ["filistin_ret"]
+          "statChanges": {
+            "icHuzursuzluk": -3,
+            "diplomasiDengesi": -1,
+            "istihbaratGucu": 2
+          },
+          "regionChanges": {
+            "Hicaz": 4,
+            "Bagdat": 2
+          },
+          "setFlags": [
+            "filistin_ret"
+          ]
         },
         {
           "text": "Teklifi doğrudan reddetmeden diplomatik olarak oyala ve Avrupa bankalarından vakit kazan.",
           "resultTitle": "Diplomatik Zaman Kazanma",
           "resultText": "Toprak verilmedi ama sert kırılma da geciktirildi.",
-          "statChanges": { "diplomasiDengesi": 2, "hazineDurumu": 1, "icHuzursuzluk": 1 }
+          "statChanges": {
+            "diplomasiDengesi": 2,
+            "hazineDurumu": 1,
+            "icHuzursuzluk": 1
+          }
         }
-      ]
+      ],
+      "historicalDate": "19 Mayıs 1901",
+      "historicalNote": "Theodor Herzl'in Yıldız Sarayı'ndaki kabulünde dış borçların kapatılması karşılığında Filistin'e yerleşim talebi Sultan II. Abdülhamid tarafından kesin biçimde reddedildi."
     },
     {
       "id": "ch2_08_domeke_zaferi",
@@ -212,17 +368,34 @@
           "text": "Zaferi diplomatik kazanca çevir, savaş tazminatı ve stratejik sınırlarla barış imzala.",
           "resultTitle": "Akıllı Zafer",
           "resultText": "Ordu moral buldu, hazineye tazminat girdi ve Batı'yla gereksiz bir genel savaş önlendi.",
-          "statChanges": { "orduVeDonanma": 3, "hazineDurumu": 3, "diplomasiDengesi": 2, "icHuzursuzluk": -2 },
-          "regionChanges": { "Balkanlar": 4, "Selanik": 2 }
+          "statChanges": {
+            "orduVeDonanma": 3,
+            "hazineDurumu": 3,
+            "diplomasiDengesi": 2,
+            "icHuzursuzluk": -2
+          },
+          "regionChanges": {
+            "Balkanlar": 4,
+            "Selanik": 2
+          }
         },
         {
           "text": "Atina üzerine yürü; büyük devletlere meydan oku.",
           "resultTitle": "Riskli İlerleyiş",
           "resultText": "Orduda büyük gurur doğdu ama Rusya ve İngiltere donanmaları Akdeniz'de harekete geçti.",
-          "statChanges": { "orduVeDonanma": 2, "diplomasiDengesi": -4, "icHuzursuzluk": -1 },
-          "regionChanges": { "Balkanlar": 5, "Kibris": -2 }
+          "statChanges": {
+            "orduVeDonanma": 2,
+            "diplomasiDengesi": -4,
+            "icHuzursuzluk": -1
+          },
+          "regionChanges": {
+            "Balkanlar": 5,
+            "Kibris": -2
+          }
         }
-      ]
+      ],
+      "historicalDate": "17 Mayıs 1897",
+      "historicalNote": "1897 Osmanlı–Yunan Savaşı'nda Müşir Edhem Paşa komutasındaki Osmanlı ordusu Dömeke'de kesin zafer kazandı; büyük devletlerin araya girmesiyle İstanbul Antlaşması imzalandı."
     },
     {
       "id": "ch2_09_hicaz_demiryolu",
@@ -235,18 +408,35 @@
           "text": "Hattı tamamen yerli imkân ve İslam âlemi bağışlarıyla inşa ettir!",
           "resultTitle": "Borçsuz Dev Eser",
           "resultText": "Yabancı sermayeye boyun eğmeden Hicaz Demiryolu yükseldi. İslam dünyasında halifelik prestiji zirveye çıktı.",
-          "statChanges": { "hazineDurumu": 3, "orduVeDonanma": 2, "diplomasiDengesi": 2, "icHuzursuzluk": -2 },
-          "regionChanges": { "Hicaz": 5, "Bagdat": 3 },
-          "setFlags": ["hicaz_tamam"]
+          "statChanges": {
+            "hazineDurumu": 3,
+            "orduVeDonanma": 2,
+            "diplomasiDengesi": 2,
+            "icHuzursuzluk": -2
+          },
+          "regionChanges": {
+            "Hicaz": 5,
+            "Bagdat": 3
+          },
+          "setFlags": [
+            "hicaz_tamam"
+          ]
         },
         {
           "text": "İnşaatı hızlandırmak için sınırlı dış kredi kullan.",
           "resultTitle": "Hızlı Tamamlanış",
           "resultText": "Hat erken açıldı, lakin dış borç kalemleri bir nebze kabardı.",
-          "statChanges": { "orduVeDonanma": 3, "hazineDurumu": -1 },
-          "regionChanges": { "Hicaz": 3 }
+          "statChanges": {
+            "orduVeDonanma": 3,
+            "hazineDurumu": -1
+          },
+          "regionChanges": {
+            "Hicaz": 3
+          }
         }
-      ]
+      ],
+      "historicalDate": "1 Eylül 1900 – 1 Eylül 1908",
+      "historicalNote": "Hicaz Demiryolu yabancı sermaye ve borç alınmadan, tamamen Osmanlı mühendisleri ve İslam dünyasından gelen bağışlarla Şam'dan Medine'ye kadar inşa edildi."
     },
     {
       "id": "ch2_10_yildiz_suikasti_selanik",
@@ -259,27 +449,50 @@
           "text": "Jurnal ağını sıkılaştır, muhalifleri sertçe dağıt (Demir Yumruk).",
           "resultTitle": "Demir Yumruk Yolu",
           "resultText": "Payitaht kısa süreliğine sustu; ancak yeraltındaki öfke ve genç subayların tepkisi çığ gibi büyüdü.",
-          "statChanges": { "istihbaratGucu": 4, "icHuzursuzluk": 4, "diplomasiDengesi": -2 },
-          "regionChanges": { "Istanbul": 2, "Selanik": -4 },
+          "statChanges": {
+            "istihbaratGucu": 4,
+            "icHuzursuzluk": 4,
+            "diplomasiDengesi": -2
+          },
+          "regionChanges": {
+            "Istanbul": 2,
+            "Selanik": -4
+          },
           "setRoute": "DEMIR_YUMRUK"
         },
         {
           "text": "Genç subay ve aydınlarla uzlaş, aşamalı Meşrutiyet reformuna kapı arala.",
           "resultTitle": "Meşrutiyet ve Reform Yolu",
           "resultText": "Selanik'te tansiyon düştü; ordu içinde isyan ateşi yerini anayasal beklentiye bıraktı.",
-          "statChanges": { "icHuzursuzluk": -4, "diplomasiDengesi": 2, "istihbaratGucu": -1 },
-          "regionChanges": { "Selanik": 4, "Balkanlar": 2 },
+          "statChanges": {
+            "icHuzursuzluk": -4,
+            "diplomasiDengesi": 2,
+            "istihbaratGucu": -1
+          },
+          "regionChanges": {
+            "Selanik": 4,
+            "Balkanlar": 2
+          },
           "setRoute": "MESRUTIYET_REFORMU"
         },
         {
           "text": "Aynı anda hem diplomaside hem istihbaratta sabırlı denge siyasetini sürdür.",
           "resultTitle": "Sabırlı Denge Yolu",
           "resultText": "Ne tamamen sertleştiniz ne de dizginleri bıraktınız. Her hamleniz saat gibi işliyor.",
-          "statChanges": { "diplomasiDengesi": 3, "istihbaratGucu": 2, "icHuzursuzluk": -1 },
-          "regionChanges": { "Istanbul": 2, "Selanik": 1 },
+          "statChanges": {
+            "diplomasiDengesi": 3,
+            "istihbaratGucu": 2,
+            "icHuzursuzluk": -1
+          },
+          "regionChanges": {
+            "Istanbul": 2,
+            "Selanik": 1
+          },
           "setRoute": "DENGE_SIYASETI"
         }
-      ]
+      ],
+      "historicalDate": "21 Temmuz 1905",
+      "historicalNote": "Yıldız Camii çıkışındaki bombalı suikasttan Sultan II. Abdülhamid 1 dakika 42 saniyelik gecikmeyle kurtuldu; aynı yıllarda Selanik'te İttihat ve Terakki örgütlenmesi hız kazandı."
     },
     {
       "id": "ch2_11_reval_gorusmesi",
@@ -292,26 +505,54 @@
           "text": "Kardeş kanı dökülmeden Meşrutiyet'i yeniden ilan etmeye hazırlan.",
           "resultTitle": "İtidal ve Anayasa Hazırlığı",
           "resultText": "Ordunun ikiye bölünmesi engellendi; Rumeli'de silahlar sustu.",
-          "condition": { "anyRoutes": ["MESRUTIYET_REFORMU", "DENGE_SIYASETI"] },
-          "statChanges": { "icHuzursuzluk": -3, "diplomasiDengesi": 2, "orduVeDonanma": 1 },
-          "regionChanges": { "Selanik": 3, "Balkanlar": 2 }
+          "condition": {
+            "anyRoutes": [
+              "MESRUTIYET_REFORMU",
+              "DENGE_SIYASETI"
+            ]
+          },
+          "statChanges": {
+            "icHuzursuzluk": -3,
+            "diplomasiDengesi": 2,
+            "orduVeDonanma": 1
+          },
+          "regionChanges": {
+            "Selanik": 3,
+            "Balkanlar": 2
+          }
         },
         {
           "text": "Anadolu'dan sadık birlikleri İstanbul'a çağır ve bastırma harekâtı başlat.",
           "resultTitle": "Tehlikeli Tırmanış",
           "resultText": "Anadolu ve Rumeli birlikleri karşı karşıya geldi. Gerilim kırılma noktasında.",
-          "condition": { "route": "DEMIR_YUMRUK" },
-          "statChanges": { "orduVeDonanma": -3, "icHuzursuzluk": 5, "istihbaratGucu": 1 },
-          "regionChanges": { "Balkanlar": -4, "Selanik": -4 }
+          "condition": {
+            "route": "DEMIR_YUMRUK"
+          },
+          "statChanges": {
+            "orduVeDonanma": -3,
+            "icHuzursuzluk": 5,
+            "istihbaratGucu": 1
+          },
+          "regionChanges": {
+            "Balkanlar": -4,
+            "Selanik": -4
+          }
         },
         {
           "text": "Telgraf ağı ve diplomasiyle isyanı bölgesel tut, büyük güçleri dışarıda bırak.",
           "resultTitle": "Dış Müdahale Engellendi",
           "resultText": "Reval kararlarının Makedonya'ya hemen uygulanması engellendi.",
-          "statChanges": { "diplomasiDengesi": 3, "icHuzursuzluk": -1 },
-          "regionChanges": { "Balkanlar": 2 }
+          "statChanges": {
+            "diplomasiDengesi": 3,
+            "icHuzursuzluk": -1
+          },
+          "regionChanges": {
+            "Balkanlar": 2
+          }
         }
-      ]
+      ],
+      "historicalDate": "9–10 Haziran 1908",
+      "historicalNote": "İngiltere Kralı VII. Edward ile Rus Çarı II. Nikolay'ın Estonya'nın Reval limanında buluşması, Makedonya'nın paylaşılacağı endişesiyle Rumeli'deki subayları harekete geçirdi."
     },
     {
       "id": "ch2_12_yildiz_gecesi",
@@ -332,7 +573,9 @@
           "resultText": "Gece bitti, şafak İmparatorluğun yeni dönemine doğdu.",
           "endGame": true
         }
-      ]
+      ],
+      "historicalDate": "23 Temmuz 1908",
+      "historicalNote": "Telgrafların yoğun baskısı altında Sultan II. Abdülhamid, kardeş kanı dökülmesini önlemek amacıyla 23/24 Temmuz 1908'de Kanun-ı Esasi'yi ve Meşrutiyet'i yeniden ilan etti."
     }
   ],
   "endings": [
@@ -344,7 +587,9 @@
       "text": "Genç subaylarla kanlı bir çatışmayı önleyip Kanun-ı Esasi'yi kurumsal bir zemine taşıdınız. Ne Yıldız'ın tecrübesi heba oldu ne de Meclis'in sesi kısıldı. İmparatorluk yeni yüzyıla birlik içinde adım attı.",
       "condition": {
         "route": "MESRUTIYET_REFORMU",
-        "maxStats": { "icHuzursuzluk": 10 }
+        "maxStats": {
+          "icHuzursuzluk": 10
+        }
       }
     },
     {
@@ -355,8 +600,13 @@
       "text": "İmparatorluğu 33 yıl boyunca büyük bir savaştan uzak tuttunuz, Hicaz ve Bağdat demiryollarını kurdunuz, eğitim ve sağlıkta devrim yarattınız ve iç barışı korudunuz. Düvel-i Muazzama'nın masasında Osmanlı'nın ömrünü uzatan büyük bir devlet adamı olarak anıldınız.",
       "condition": {
         "route": "DENGE_SIYASETI",
-        "minStats": { "diplomasiDengesi": 22, "hazineDurumu": 16 },
-        "maxStats": { "icHuzursuzluk": 8 }
+        "minStats": {
+          "diplomasiDengesi": 22,
+          "hazineDurumu": 16
+        },
+        "maxStats": {
+          "icHuzursuzluk": 8
+        }
       }
     },
     {
@@ -366,7 +616,9 @@
       "tone": "NEUTRAL",
       "text": "Büyük eserler, telgraf hatları ve zeki diplomasi hamleleriyle imparatorluğu ayakta tuttunuz; ancak Rumeli'deki fırtına ve iç ayrışmalar büyüdü. Yıldız'ın ışıkları sönerken tarih sizin için bitmeyen tartışmalarını başlattı.",
       "condition": {
-        "minStats": { "diplomasiDengesi": 14 }
+        "minStats": {
+          "diplomasiDengesi": 14
+        }
       }
     },
     {
