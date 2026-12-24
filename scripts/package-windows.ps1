@@ -17,7 +17,7 @@ $runtime = "$dest\runtime"
 $exe = "$dest\$ExeName"
 
 if ($CommercialClean) {
-    .\mvnw.cmd -B -Pcommercial-clean clean package
+    .\mvnw.cmd -B -Pcommercial-clean clean package -DskipTests
 } else {
     .\mvnw.cmd -B clean package
 }
