@@ -64,9 +64,19 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private static final int MAX_SAMPLES = 360;
 
     private final ImageView outputView = new ImageView();
-    private final GpuResourceRegistry registry = new GpuResourceRegistry();
+    private final GpuResourceRegistry globalRegistry = new GpuResourceRegistry();
+    private final GpuResourceRegistry targetRegistry = new GpuResourceRegistry();
+    private final GpuResourceRegistry shadowRegistry = new GpuResourceRegistry();
+    private final GpuResourceRegistry eraRegistry = new GpuResourceRegistry();
+    private final GpuResourceRegistry forestRegistry = new GpuResourceRegistry();
     private final ShaderProgramCache shaderCache = new ShaderProgramCache();
     private final FrustumCuller frustum = new FrustumCuller();
+
+    // Reusable per-frame buffers (zero heap churn inside render loop)
+    private final FloatBuffer vpBuf = BufferUtils.createFloatBuffer(16);
+    private final FloatBuffer lsBuf = BufferUtils.createFloatBuffer(16);
+    private final FloatBuffer idBuf = BufferUtils.createFloatBuffer(16);
+    private int[] pboRowBuf = new int[0];
 
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicBoolean initialized = new AtomicBoolean(false);
@@ -109,12 +119,16 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private int skyProg, shadowProg, shadowInstProg, pbrProg, pbrInstProg, waterProg, particleProg;
     private int shadowFbo, shadowTex, activeShadowSize = 0;
     private int colorFbo, colorTex, depthRbo;
+    private int msaaFbo, msaaColorRbo, msaaDepthRbo, activeMsaaSamples = 0;
+    private int maxHardwareSamples = 0;
     private int pboWidth = 0, pboHeight = 0;
     private int[] pboIds = new int[2];
     private int pboIndex = 0;
     private boolean pboPrimed = false;
     private PixelBuffer<IntBuffer> fxPixelBuffer;
     private IntBuffer fxBackingBuffer;
+    private IntBuffer glStagingBuffer;
+    private final Object pixelCopyLock = new Object();
 
     private int terrainTex = 0, terrainNormalTex = 0, terrainRoughTex = 0;
     private int skyVao = 0, particleVao = 0;
@@ -367,20 +381,23 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
             glEnable(GL_DEPTH_TEST);
             glEnable(GL_CULL_FACE);
+            try { maxHardwareSamples = Math.max(0, glGetInteger(GL_MAX_SAMPLES)); } catch (Throwable ignored) { maxHardwareSamples = 0; }
+            idBuf.clear(); idBuf.put(identity()).flip();
 
             // Shaders (cached via SHA-256)
-            skyProg = shaderCache.getOrCompile("sky", SKY_VS, SKY_FS, loadedRendererHint, registry);
-            shadowProg = shaderCache.getOrCompile("shadow", SHADOW_VS, SHADOW_FS, loadedRendererHint, registry);
-            shadowInstProg = shaderCache.getOrCompile("shadow_inst", SHADOW_INST_VS, SHADOW_FS, loadedRendererHint, registry);
-            pbrProg = shaderCache.getOrCompile("pbr", PBR_VS, PBR_FS, loadedRendererHint, registry);
-            pbrInstProg = shaderCache.getOrCompile("pbr_inst", PBR_INST_VS, PBR_FS, loadedRendererHint, registry);
-            waterProg = shaderCache.getOrCompile("water", WATER_VS, WATER_FS, loadedRendererHint, registry);
-            particleProg = shaderCache.getOrCompile("particle", PARTICLE_VS, PARTICLE_FS, loadedRendererHint, registry);
+            skyProg = shaderCache.getOrCompile("sky", SKY_VS, SKY_FS, loadedRendererHint, globalRegistry);
+            shadowProg = shaderCache.getOrCompile("shadow", SHADOW_VS, SHADOW_FS, loadedRendererHint, globalRegistry);
+            shadowInstProg = shaderCache.getOrCompile("shadow_inst", SHADOW_INST_VS, SHADOW_FS, loadedRendererHint, globalRegistry);
+            pbrProg = shaderCache.getOrCompile("pbr", PBR_VS, PBR_FS, loadedRendererHint, globalRegistry);
+            pbrInstProg = shaderCache.getOrCompile("pbr_inst", PBR_INST_VS, PBR_FS, loadedRendererHint, globalRegistry);
+            waterProg = shaderCache.getOrCompile("water", WATER_VS, WATER_FS, loadedRendererHint, globalRegistry);
+            particleProg = shaderCache.getOrCompile("particle", PARTICLE_VS, PARTICLE_FS, loadedRendererHint, globalRegistry);
 
-            skyVao = registry.trackVao(glGenVertexArrays());
-            particleVao = registry.trackVao(glGenVertexArrays());
+            skyVao = globalRegistry.trackVao(glGenVertexArrays());
+            particleVao = globalRegistry.trackVao(glGenVertexArrays());
             waterMesh = buildWaterGpu();
 
+            activeMsaaSamples = clampMsaa(settingsRef.get().antiAliasing());
             rebuildRenderTargets(targetW, targetH);
             ensureShadowTarget(Math.max(0, settingsRef.get().shadowResolution()));
             updateGpuContextReport();
@@ -420,8 +437,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 }
 
                 GraphicsSettings gs = settingsRef.get();
-                if (resizeRequested) {
+                int wantedMsaa = clampMsaa(gs.antiAliasing());
+                if (resizeRequested || wantedMsaa != activeMsaaSamples) {
                     resizeRequested = false;
+                    activeMsaaSamples = wantedMsaa;
                     rebuildRenderTargets(targetW, targetH);
                 }
                 ensureShadowTarget(gs.shadowResolution());
@@ -478,9 +497,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 float[] lightView = lookAt(lightPos, new float[]{0f, 2f, 0f}, new float[]{0f, 1f, 0f});
                 float[] lightSpace = multiply(lightProj, lightView);
 
-                FloatBuffer vpBuf = BufferUtils.createFloatBuffer(16).put(vp).flip();
-                FloatBuffer lsBuf = BufferUtils.createFloatBuffer(16).put(lightSpace).flip();
-                FloatBuffer idBuf = BufferUtils.createFloatBuffer(16).put(identity()).flip();
+                vpBuf.clear(); vpBuf.put(vp).flip();
+                lsBuf.clear(); lsBuf.put(lightSpace).flip();
 
                 // PASS 1: Shadow Map
                 if (activeShadowSize > 0 && !terrainChunks.isEmpty()) {
@@ -512,8 +530,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glCullFace(GL_BACK);
                 }
 
-                // PASS 2: Main Offscreen HDR + PBR + Fresnel Water + GPU Particles
-                glBindFramebuffer(GL_FRAMEBUFFER, colorFbo);
+                // PASS 2: Main Offscreen HDR + PBR + Fresnel Water + GPU Particles (with optional hardware MSAA)
+                glBindFramebuffer(GL_FRAMEBUFFER, msaaFbo != 0 ? msaaFbo : colorFbo);
                 glViewport(0, 0, pboWidth, pboHeight);
                 glClearColor(lit.fogColor()[0], lit.fogColor()[1], lit.fogColor()[2], 1.0f);
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -644,6 +662,13 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     drawCalls++;
                 }
 
+                // Resolve MSAA -> colorFbo before PBO readback
+                if (msaaFbo != 0) {
+                    glBindFramebuffer(GL_READ_FRAMEBUFFER, msaaFbo);
+                    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, colorFbo);
+                    glBlitFramebuffer(0, 0, pboWidth, pboHeight, 0, 0, pboWidth, pboHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                }
+
                 // Double-buffered async PBO readback -> JavaFX PixelBuffer
                 performAsyncPboReadback();
 
@@ -683,10 +708,15 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                         p99 = sorted[Math.min(sampleCount - 1, (int) Math.floor(sampleCount * 0.99))];
                         low1 = p99 > 0.01 ? (1000.0 / p99) : fps;
                     }
+                    int activeHandles = globalRegistry.activeResourceCount()
+                            + targetRegistry.activeResourceCount()
+                            + shadowRegistry.activeResourceCount()
+                            + eraRegistry.activeResourceCount()
+                            + forestRegistry.activeResourceCount();
                     statsRef.set(new RenderStats(
                             name(), framesInWindow, fps, low1, avg, p95, p99, lastLoadTimeMs,
                             drawCalls, tris, culledChunks, activeTrees, activeParticles,
-                            shaderCache.getCacheHits(), registry.activeResourceCount()
+                            shaderCache.getCacheHits(), activeHandles
                     ));
                     updateGpuContextReport();
                 }
@@ -697,14 +727,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             initLatch.countDown();
         } finally {
             try {
-                registry.disposeAll(
-                        id -> glDeleteVertexArrays(id),
-                        id -> glDeleteBuffers(id),
-                        id -> glDeleteTextures(id),
-                        id -> glDeleteFramebuffers(id),
-                        id -> glDeleteRenderbuffers(id),
-                        id -> glDeleteProgram(id)
-                );
+                disposeRegistry(forestRegistry);
+                disposeRegistry(eraRegistry);
+                disposeRegistry(shadowRegistry);
+                disposeRegistry(targetRegistry);
+                disposeRegistry(globalRegistry);
                 shaderCache.clearMemoryMap();
                 if (window != MemoryUtil.NULL) {
                     glfwDestroyWindow(window);
@@ -775,36 +802,71 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         activePointLightCount = count;
     }
 
+    private void disposeRegistry(GpuResourceRegistry reg) {
+        reg.disposeAll(
+                id -> glDeleteVertexArrays(id),
+                id -> glDeleteBuffers(id),
+                id -> glDeleteTextures(id),
+                id -> glDeleteFramebuffers(id),
+                id -> glDeleteRenderbuffers(id),
+                id -> glDeleteProgram(id)
+        );
+    }
+
+    private int clampMsaa(int requested) {
+        if (requested < 2 || maxHardwareSamples < 2) return 0;
+        int capped = Math.min(requested, Math.min(8, maxHardwareSamples));
+        return capped >= 4 ? 4 : 2;
+    }
+
     private void rebuildRenderTargets(int w, int h) {
         pboWidth = clampDim(w);
         pboHeight = clampDim(h);
-        if (colorFbo != 0) glDeleteFramebuffers(colorFbo);
-        if (colorTex != 0) glDeleteTextures(colorTex);
-        if (depthRbo != 0) glDeleteRenderbuffers(depthRbo);
-        if (pboIds[0] != 0) glDeleteBuffers(pboIds);
+        disposeRegistry(targetRegistry);
+        colorFbo = 0; colorTex = 0; depthRbo = 0;
+        msaaFbo = 0; msaaColorRbo = 0; msaaDepthRbo = 0;
+        pboIds[0] = 0; pboIds[1] = 0;
 
-        colorTex = registry.trackTexture(glGenTextures());
+        colorTex = targetRegistry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, colorTex);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, pboWidth, pboHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, (ByteBuffer) null);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-        depthRbo = registry.trackRenderbuffer(glGenRenderbuffers());
+        depthRbo = targetRegistry.trackRenderbuffer(glGenRenderbuffers());
         glBindRenderbuffer(GL_RENDERBUFFER, depthRbo);
         glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, pboWidth, pboHeight);
 
-        colorFbo = registry.trackFramebuffer(glGenFramebuffers());
+        colorFbo = targetRegistry.trackFramebuffer(glGenFramebuffers());
         glBindFramebuffer(GL_FRAMEBUFFER, colorFbo);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colorTex, 0);
         glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthRbo);
         if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
             throw new IllegalStateException("Offscreen color FBO eksik!");
         }
+
+        if (activeMsaaSamples >= 2) {
+            msaaColorRbo = targetRegistry.trackRenderbuffer(glGenRenderbuffers());
+            glBindRenderbuffer(GL_RENDERBUFFER, msaaColorRbo);
+            glRenderbufferStorageMultisample(GL_RENDERBUFFER, activeMsaaSamples, GL_RGBA8, pboWidth, pboHeight);
+
+            msaaDepthRbo = targetRegistry.trackRenderbuffer(glGenRenderbuffers());
+            glBindRenderbuffer(GL_RENDERBUFFER, msaaDepthRbo);
+            glRenderbufferStorageMultisample(GL_RENDERBUFFER, activeMsaaSamples, GL_DEPTH_COMPONENT24, pboWidth, pboHeight);
+
+            msaaFbo = targetRegistry.trackFramebuffer(glGenFramebuffers());
+            glBindFramebuffer(GL_FRAMEBUFFER, msaaFbo);
+            glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, msaaColorRbo);
+            glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, msaaDepthRbo);
+            if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+                msaaFbo = 0;
+            }
+        }
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
         long byteSize = (long) pboWidth * pboHeight * 4L;
-        pboIds[0] = registry.trackBuffer(glGenBuffers());
-        pboIds[1] = registry.trackBuffer(glGenBuffers());
+        pboIds[0] = targetRegistry.trackBuffer(glGenBuffers());
+        pboIds[1] = targetRegistry.trackBuffer(glGenBuffers());
         for (int pbo : pboIds) {
             glBindBuffer(GL_PIXEL_PACK_BUFFER, pbo);
             glBufferData(GL_PIXEL_PACK_BUFFER, byteSize, GL_STREAM_READ);
@@ -812,12 +874,19 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
         pboIndex = 0;
         pboPrimed = false;
+        if (pboRowBuf.length != pboWidth) {
+            pboRowBuf = new int[pboWidth];
+        }
 
-        final IntBuffer backing = BufferUtils.createIntBuffer(pboWidth * pboHeight);
+        final IntBuffer fxBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
+        final IntBuffer glBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
         final int rw = pboWidth, rh = pboHeight;
-        fxBackingBuffer = backing;
+        synchronized (pixelCopyLock) {
+            fxBackingBuffer = fxBuf;
+            glStagingBuffer = glBuf;
+        }
         Platform.runLater(() -> {
-            fxPixelBuffer = new PixelBuffer<>(rw, rh, backing, PixelFormat.getIntArgbPreInstance());
+            fxPixelBuffer = new PixelBuffer<>(rw, rh, fxBuf, PixelFormat.getIntArgbPreInstance());
             outputView.setImage(new WritableImage(fxPixelBuffer));
         });
     }
@@ -825,12 +894,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private void ensureShadowTarget(int size) {
         int resolved = (size <= 0) ? 0 : Math.min(4096, Math.max(512, size));
         if (resolved == activeShadowSize) return;
-        if (shadowFbo != 0) { glDeleteFramebuffers(shadowFbo); shadowFbo = 0; }
-        if (shadowTex != 0) { glDeleteTextures(shadowTex); shadowTex = 0; }
+        disposeRegistry(shadowRegistry);
+        shadowFbo = 0; shadowTex = 0;
         activeShadowSize = resolved;
         if (resolved == 0) return;
 
-        shadowTex = registry.trackTexture(glGenTextures());
+        shadowTex = shadowRegistry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, shadowTex);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, resolved, resolved, 0, GL_DEPTH_COMPONENT, GL_FLOAT, (ByteBuffer) null);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -841,7 +910,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
 
-        shadowFbo = registry.trackFramebuffer(glGenFramebuffers());
+        shadowFbo = shadowRegistry.trackFramebuffer(glGenFramebuffers());
         glBindFramebuffer(GL_FRAMEBUFFER, shadowFbo);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowTex, 0);
         glDrawBuffer(GL_NONE);
@@ -860,28 +929,47 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[writeIdx]);
         glReadPixels(0, 0, pboWidth, pboHeight, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, 0L);
 
-        if (pboPrimed && fxPixelBuffer != null && fxBackingBuffer != null && !uploadPending.get()) {
+        if (pboPrimed && fxPixelBuffer != null && glStagingBuffer != null && !uploadPending.get()) {
             glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[readIdx]);
             ByteBuffer mapped = glMapBuffer(GL_PIXEL_PACK_BUFFER, GL_READ_ONLY);
             if (mapped != null) {
                 IntBuffer src = mapped.asIntBuffer();
                 int w = pboWidth, h = pboHeight;
-                int[] row = new int[w];
-                for (int y = 0; y < h; y++) {
-                    int srcOff = (h - 1 - y) * w;
-                    src.position(srcOff);
-                    src.get(row, 0, w);
-                    fxBackingBuffer.position(y * w);
-                    fxBackingBuffer.put(row, 0, w);
+                int[] row = pboRowBuf;
+                final IntBuffer dstStage;
+                synchronized (pixelCopyLock) {
+                    dstStage = glStagingBuffer;
+                    if (dstStage != null && dstStage.capacity() == w * h) {
+                        for (int y = 0; y < h; y++) {
+                            int srcOff = (h - 1 - y) * w;
+                            src.position(srcOff);
+                            src.get(row, 0, w);
+                            dstStage.position(y * w);
+                            dstStage.put(row, 0, w);
+                        }
+                        dstStage.position(0).limit(w * h);
+                    }
                 }
-                fxBackingBuffer.rewind();
                 glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
-                if (uploadPending.compareAndSet(false, true)) {
-                    PixelBuffer<IntBuffer> pb = fxPixelBuffer;
+                if (dstStage != null && dstStage.capacity() == w * h && uploadPending.compareAndSet(false, true)) {
+                    final PixelBuffer<IntBuffer> pb = fxPixelBuffer;
+                    final IntBuffer fxTarget = fxBackingBuffer;
+                    final int expected = w * h;
                     Platform.runLater(() -> {
                         try {
-                            if (pb != null && !disposed.get()) {
-                                pb.updateBuffer(b -> null);
+                            if (pb != null && fxTarget != null && !disposed.get() && fxTarget.capacity() == expected) {
+                                pb.updateBuffer(b -> {
+                                    synchronized (pixelCopyLock) {
+                                        if (glStagingBuffer != null && glStagingBuffer.capacity() == expected && b.getBuffer() == fxTarget) {
+                                            glStagingBuffer.position(0).limit(expected);
+                                            fxTarget.position(0).limit(expected);
+                                            fxTarget.put(glStagingBuffer);
+                                            fxTarget.position(0).limit(expected);
+                                            glStagingBuffer.position(0).limit(expected);
+                                        }
+                                    }
+                                    return null;
+                                });
                             }
                         } finally {
                             uploadPending.set(false);
@@ -897,9 +985,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     }
 
     private void uploadEraResources(PendingEra era, GraphicsSettings gs) {
-        if (terrainTex != 0) { glDeleteTextures(terrainTex); terrainTex = 0; }
-        if (terrainNormalTex != 0) { glDeleteTextures(terrainNormalTex); terrainNormalTex = 0; }
-        if (terrainRoughTex != 0) { glDeleteTextures(terrainRoughTex); terrainRoughTex = 0; }
+        disposeRegistry(forestRegistry);
+        disposeRegistry(eraRegistry);
+        terrainTex = 0; terrainNormalTex = 0; terrainRoughTex = 0;
+        archMesh = null; forestMesh = null;
         terrainChunks.clear();
 
         if (era.textureResource != null) {
@@ -911,14 +1000,15 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             terrainChunks = buildChunkedTerrain(era.grid, era.profile);
         }
         EraWorldBuilder.MeshCpuData archCpu = EraWorldBuilder.buildArchitectureAndRoads(era.chapterId, era.profile, era.grid);
-        archMesh = uploadMesh(archCpu);
+        archMesh = uploadMesh(archCpu, eraRegistry);
         rebuildForestOnly(era, gs);
     }
 
     private void rebuildForestOnly(PendingEra era, GraphicsSettings gs) {
+        disposeRegistry(forestRegistry);
+        forestMesh = null;
         int trees = gs.effectiveTreeCount();
         if (era.grid == null || trees <= 0) {
-            forestMesh = null;
             return;
         }
         EraWorldBuilder.EraLighting lit = EraWorldBuilder.lightingFor(era.chapterId, era.theme, crisisLevel, seasonOverride, timeOfDay);
@@ -926,20 +1016,19 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         float[] instances = EraWorldBuilder.buildForestInstances(era.chapterId, era.profile, era.grid, trees);
         int placed = instances.length / 4;
         if (placed <= 0) {
-            forestMesh = null;
             return;
         }
-        int vao = registry.trackVao(glGenVertexArrays());
+        int vao = forestRegistry.trackVao(glGenVertexArrays());
         glBindVertexArray(vao);
-        uploadAttrib(0, 3, pine.pos());
-        uploadAttrib(1, 3, pine.nrm());
-        uploadAttrib(2, 2, pine.uv());
-        uploadAttrib(3, 3, pine.col());
-        int ibo = registry.trackBuffer(glGenBuffers());
+        uploadAttrib(0, 3, pine.pos(), forestRegistry);
+        uploadAttrib(1, 3, pine.nrm(), forestRegistry);
+        uploadAttrib(2, 2, pine.uv(), forestRegistry);
+        uploadAttrib(3, 3, pine.col(), forestRegistry);
+        int ibo = forestRegistry.trackBuffer(glGenBuffers());
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, BufferUtils.createIntBuffer(pine.idx().length).put(pine.idx()).flip(), GL_STATIC_DRAW);
 
-        int instVbo = registry.trackBuffer(glGenBuffers());
+        int instVbo = forestRegistry.trackBuffer(glGenBuffers());
         glBindBuffer(GL_ARRAY_BUFFER, instVbo);
         glBufferData(GL_ARRAY_BUFFER, BufferUtils.createFloatBuffer(instances.length).put(instances).flip(), GL_STATIC_DRAW);
         glEnableVertexAttribArray(4);
@@ -1013,13 +1102,13 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 System.arraycopy(lod1, 0, allIdx, offsets[1], lod1.length);
                 System.arraycopy(lod2, 0, allIdx, offsets[2], lod2.length);
 
-                int vao = registry.trackVao(glGenVertexArrays());
+                int vao = eraRegistry.trackVao(glGenVertexArrays());
                 glBindVertexArray(vao);
-                uploadAttrib(0, 3, pos);
-                uploadAttrib(1, 3, nrm);
-                uploadAttrib(2, 2, uv);
-                uploadAttrib(3, 3, col);
-                int ibo = registry.trackBuffer(glGenBuffers());
+                uploadAttrib(0, 3, pos, eraRegistry);
+                uploadAttrib(1, 3, nrm, eraRegistry);
+                uploadAttrib(2, 2, uv, eraRegistry);
+                uploadAttrib(3, 3, col, eraRegistry);
+                int ibo = eraRegistry.trackBuffer(glGenBuffers());
                 glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
                 glBufferData(GL_ELEMENT_ARRAY_BUFFER, BufferUtils.createIntBuffer(allIdx.length).put(allIdx).flip(), GL_STATIC_DRAW);
                 glBindVertexArray(0);
@@ -1067,7 +1156,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             }
         }
         buf.flip();
-        int tex = registry.trackTexture(glGenTextures());
+        int tex = eraRegistry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, tex);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, cols, rows, 0, GL_RGB, GL_UNSIGNED_BYTE, buf);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -1087,7 +1176,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             }
         }
         buf.flip();
-        int tex = registry.trackTexture(glGenTextures());
+        int tex = eraRegistry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, tex);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, cols, rows, 0, GL_RED, GL_UNSIGNED_BYTE, buf);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -1113,7 +1202,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 }
             }
             buf.flip();
-            int tex = registry.trackTexture(glGenTextures());
+            int tex = eraRegistry.trackTexture(glGenTextures());
             glBindTexture(GL_TEXTURE_2D, tex);
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
             glGenerateMipmap(GL_TEXTURE_2D);
@@ -1135,25 +1224,25 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 new float[]{0, 0, 1, 0, 1, 1, 0, 1},
                 new float[]{0.06f, 0.19f, 0.25f, 0.06f, 0.19f, 0.25f, 0.06f, 0.19f, 0.25f, 0.06f, 0.19f, 0.25f},
                 new int[]{0, 2, 1, 0, 3, 2}
-        ));
+        ), globalRegistry);
     }
 
-    private MeshGpu uploadMesh(EraWorldBuilder.MeshCpuData data) {
-        int vao = registry.trackVao(glGenVertexArrays());
+    private MeshGpu uploadMesh(EraWorldBuilder.MeshCpuData data, GpuResourceRegistry reg) {
+        int vao = reg.trackVao(glGenVertexArrays());
         glBindVertexArray(vao);
-        uploadAttrib(0, 3, data.pos());
-        uploadAttrib(1, 3, data.nrm());
-        uploadAttrib(2, 2, data.uv());
-        uploadAttrib(3, 3, data.col());
-        int ibo = registry.trackBuffer(glGenBuffers());
+        uploadAttrib(0, 3, data.pos(), reg);
+        uploadAttrib(1, 3, data.nrm(), reg);
+        uploadAttrib(2, 2, data.uv(), reg);
+        uploadAttrib(3, 3, data.col(), reg);
+        int ibo = reg.trackBuffer(glGenBuffers());
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, BufferUtils.createIntBuffer(data.idx().length).put(data.idx()).flip(), GL_STATIC_DRAW);
         glBindVertexArray(0);
         return new MeshGpu(vao, data.triangleCount() * 3);
     }
 
-    private void uploadAttrib(int loc, int size, float[] data) {
-        int vbo = registry.trackBuffer(glGenBuffers());
+    private void uploadAttrib(int loc, int size, float[] data, GpuResourceRegistry reg) {
+        int vbo = reg.trackBuffer(glGenBuffers());
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
         glBufferData(GL_ARRAY_BUFFER, BufferUtils.createFloatBuffer(data.length).put(data).flip(), GL_STATIC_DRAW);
         glEnableVertexAttribArray(loc);
@@ -1367,7 +1456,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 vec3 N = normalize(vNrm);
                 if (uUseNormalMap == 1) {
                     vec3 mn = texture(uNormalMap, vUv).rgb * 2.0 - 1.0;
-                    N = normalize(mix(N, normalize(vec3(mn.x, 1.0, mn.y)), 0.48));
+                    N = normalize(mix(N, normalize(vec3(mn.x, 1.0, mn.y)), 0.62));
                 }
                 float rough = uUseNormalMap == 1 ? mix(uRoughness, texture(uRoughMap, vUv).r, 0.65) : uRoughness;
                 vec3 V = normalize(uCamPos - vWorldPos);

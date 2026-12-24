@@ -1,6 +1,7 @@
 package com.vatan.gpu;
 
 import org.lwjgl.PointerBuffer;
+import org.lwjgl.system.Configuration;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK10;
 import org.lwjgl.vulkan.VkApplicationInfo;
@@ -71,68 +72,81 @@ public final class GpuDiscoveryService {
     private static List<GpuAdapterInfo> enumerateViaVulkan() {
         List<GpuAdapterInfo> result = new ArrayList<>();
         VkInstance instance = null;
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VkApplicationInfo appInfo = VkApplicationInfo.calloc(stack)
+        VkApplicationInfo appInfo = null;
+        VkInstanceCreateInfo ci = null;
+        org.lwjgl.system.MemoryUtil.MemoryAllocator alloc = null;
+        java.nio.ByteBuffer appNameBuf = null;
+        java.nio.ByteBuffer engNameBuf = null;
+        try {
+            // Blackwell (RTX 5080) & modern drivers expose 250+ extensions, overflowing default 64 KB MemoryStack.
+            Integer curSize = Configuration.STACK_SIZE.get();
+            if (curSize == null || curSize < 512) {
+                Configuration.STACK_SIZE.set(512);
+            }
+            appNameBuf = org.lwjgl.system.MemoryUtil.memUTF8("VATAN-GpuProbe");
+            engNameBuf = org.lwjgl.system.MemoryUtil.memUTF8("VATAN-Engine");
+            appInfo = VkApplicationInfo.calloc()
                     .sType(VK10.VK_STRUCTURE_TYPE_APPLICATION_INFO)
-                    .pApplicationName(stack.UTF8("VATAN-GpuProbe"))
+                    .pApplicationName(appNameBuf)
                     .applicationVersion(VK10.VK_MAKE_VERSION(6, 0, 0))
-                    .pEngineName(stack.UTF8("VATAN-Engine"))
+                    .pEngineName(engNameBuf)
                     .engineVersion(VK10.VK_MAKE_VERSION(6, 0, 0))
                     .apiVersion(VK10.VK_API_VERSION_1_0);
-
-            VkInstanceCreateInfo ci = VkInstanceCreateInfo.calloc(stack)
+            ci = VkInstanceCreateInfo.calloc()
                     .sType(VK10.VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO)
                     .pApplicationInfo(appInfo);
 
-            PointerBuffer pInst = stack.mallocPointer(1);
-            int rc = VK10.vkCreateInstance(ci, null, pInst);
-            if (rc != VK10.VK_SUCCESS || pInst.get(0) == 0L) {
-                return List.of();
-            }
-            instance = new VkInstance(pInst.get(0), ci);
-
-            IntBuffer countBuf = stack.mallocInt(1);
-            rc = VK10.vkEnumeratePhysicalDevices(instance, countBuf, null);
-            int count = (rc == VK10.VK_SUCCESS) ? countBuf.get(0) : 0;
-            if (count <= 0) {
-                return List.of();
-            }
-            PointerBuffer devices = stack.mallocPointer(count);
-            rc = VK10.vkEnumeratePhysicalDevices(instance, countBuf, devices);
-            if (rc != VK10.VK_SUCCESS) {
-                return List.of();
-            }
-
-            VkPhysicalDeviceProperties props = VkPhysicalDeviceProperties.calloc(stack);
-            VkPhysicalDeviceMemoryProperties memProps = VkPhysicalDeviceMemoryProperties.calloc(stack);
-            for (int i = 0; i < count; i++) {
-                VkPhysicalDevice dev = new VkPhysicalDevice(devices.get(i), instance);
-                VK10.vkGetPhysicalDeviceProperties(dev, props);
-                VK10.vkGetPhysicalDeviceMemoryProperties(dev, memProps);
-
-                String name = props.deviceNameString();
-                int vendorId = props.vendorID();
-                String vendor = GpuAdapterInfo.vendorFromPciId(vendorId);
-                GpuAdapterInfo.AdapterKind kind = switch (props.deviceType()) {
-                    case VK10.VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU -> GpuAdapterInfo.AdapterKind.DISCRETE;
-                    case VK10.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU -> GpuAdapterInfo.AdapterKind.INTEGRATED;
-                    case VK10.VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU -> GpuAdapterInfo.AdapterKind.VIRTUAL;
-                    case VK10.VK_PHYSICAL_DEVICE_TYPE_CPU -> GpuAdapterInfo.AdapterKind.SOFTWARE;
-                    default -> GpuAdapterInfo.AdapterKind.UNKNOWN;
-                };
-
-                long vramBytes = 0L;
-                int heapCount = memProps.memoryHeapCount();
-                for (int h = 0; h < heapCount; h++) {
-                    VkMemoryHeap heap = memProps.memoryHeaps(h);
-                    if ((heap.flags() & VK10.VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0) {
-                        vramBytes += heap.size();
-                    }
+            try (MemoryStack stack = MemoryStack.create(1024 * 1024).push()) {
+                PointerBuffer pInst = stack.mallocPointer(1);
+                int rc = VK10.vkCreateInstance(ci, null, pInst);
+                if (rc != VK10.VK_SUCCESS || pInst.get(0) == 0L) {
+                    return List.of();
                 }
-                long vramMb = vramBytes / (1024L * 1024L);
-                String drv = formatVulkanDriverVersion(vendorId, props.driverVersion());
-                String id = String.format(Locale.ROOT, "vk:%04x:%04x:%d", vendorId, props.deviceID(), i);
-                result.add(new GpuAdapterInfo(id, name, vendor, kind, vramMb, drv, "", i == 0));
+                instance = new VkInstance(pInst.get(0), ci);
+
+                IntBuffer countBuf = stack.mallocInt(1);
+                rc = VK10.vkEnumeratePhysicalDevices(instance, countBuf, null);
+                int count = (rc == VK10.VK_SUCCESS) ? countBuf.get(0) : 0;
+                if (count <= 0) {
+                    return List.of();
+                }
+                PointerBuffer devices = stack.mallocPointer(count);
+                rc = VK10.vkEnumeratePhysicalDevices(instance, countBuf, devices);
+                if (rc != VK10.VK_SUCCESS) {
+                    return List.of();
+                }
+
+                VkPhysicalDeviceProperties props = VkPhysicalDeviceProperties.calloc(stack);
+                VkPhysicalDeviceMemoryProperties memProps = VkPhysicalDeviceMemoryProperties.calloc(stack);
+                for (int i = 0; i < count; i++) {
+                    VkPhysicalDevice dev = new VkPhysicalDevice(devices.get(i), instance);
+                    VK10.vkGetPhysicalDeviceProperties(dev, props);
+                    VK10.vkGetPhysicalDeviceMemoryProperties(dev, memProps);
+
+                    String name = props.deviceNameString();
+                    int vendorId = props.vendorID();
+                    String vendor = GpuAdapterInfo.vendorFromPciId(vendorId);
+                    GpuAdapterInfo.AdapterKind kind = switch (props.deviceType()) {
+                        case VK10.VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU -> GpuAdapterInfo.AdapterKind.DISCRETE;
+                        case VK10.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU -> GpuAdapterInfo.AdapterKind.INTEGRATED;
+                        case VK10.VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU -> GpuAdapterInfo.AdapterKind.VIRTUAL;
+                        case VK10.VK_PHYSICAL_DEVICE_TYPE_CPU -> GpuAdapterInfo.AdapterKind.SOFTWARE;
+                        default -> GpuAdapterInfo.AdapterKind.UNKNOWN;
+                    };
+
+                    long vramBytes = 0L;
+                    int heapCount = memProps.memoryHeapCount();
+                    for (int h = 0; h < heapCount; h++) {
+                        VkMemoryHeap heap = memProps.memoryHeaps(h);
+                        if ((heap.flags() & VK10.VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0) {
+                            vramBytes += heap.size();
+                        }
+                    }
+                    long vramMb = vramBytes / (1024L * 1024L);
+                    String drv = formatVulkanDriverVersion(vendorId, props.driverVersion());
+                    String id = String.format(Locale.ROOT, "vk:%04x:%04x:%d", vendorId, props.deviceID(), i);
+                    result.add(new GpuAdapterInfo(id, name, vendor, kind, vramMb, drv, "", i == 0));
+                }
             }
         } catch (Throwable ignored) {
             return List.of();
@@ -142,6 +156,10 @@ public final class GpuDiscoveryService {
                     VK10.vkDestroyInstance(instance, null);
                 } catch (Throwable ignored) { }
             }
+            if (ci != null) ci.free();
+            if (appInfo != null) appInfo.free();
+            if (appNameBuf != null) org.lwjgl.system.MemoryUtil.memFree(appNameBuf);
+            if (engNameBuf != null) org.lwjgl.system.MemoryUtil.memFree(engNameBuf);
         }
         return result;
     }

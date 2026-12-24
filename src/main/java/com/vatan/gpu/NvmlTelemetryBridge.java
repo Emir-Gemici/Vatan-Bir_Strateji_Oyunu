@@ -107,14 +107,16 @@ public final class NvmlTelemetryBridge {
             if (fnGetName != 0) {
                 ByteBuffer buf = stack.calloc(96);
                 if (JNI.callPPI(deviceHandle, MemoryUtil.memAddress(buf), 96, fnGetName) == 0) {
-                    name = MemoryUtil.memASCII(buf);
+                    String s = MemoryUtil.memASCIISafe(MemoryUtil.memAddress(buf));
+                    if (s != null && !s.isBlank()) name = s.trim();
                 }
             }
             String driver = "Unknown";
             if (fnGetDriver != 0) {
                 ByteBuffer buf = stack.calloc(80);
                 if (JNI.callPI(MemoryUtil.memAddress(buf), 80, fnGetDriver) == 0) {
-                    driver = MemoryUtil.memASCII(buf);
+                    String s = MemoryUtil.memASCIISafe(MemoryUtil.memAddress(buf));
+                    if (s != null && !s.isBlank()) driver = s.trim();
                 }
             }
             long totalMb = -1;
