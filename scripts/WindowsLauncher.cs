@@ -2,53 +2,104 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Reflection;
+using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("VATAN 3D")]
 [assembly: AssemblyProduct("VATAN")]
-[assembly: AssemblyVersion("4.7.0.0")]
+[assembly: AssemblyVersion("4.8.0.0")]
 
 class WindowsLauncher {
     [STAThread]
     static int Main(string[] args) {
         bool verify = args.Length == 2 && args[0] == "--extract";
+        string staging = null;
         try {
             var assembly = Assembly.GetExecutingAssembly();
-            string root = verify ? Path.GetFullPath(args[1]) : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "VATAN", assembly.ManifestModule.ModuleVersionId.ToString("N"));
+            string rawRoot = verify
+                ? Path.GetFullPath(args[1])
+                : Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "VATAN",
+                    assembly.ManifestModule.ModuleVersionId.ToString("N"));
+            string root = rawRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             string game = Path.Combine(root, "VATAN.exe");
+
             if (verify || !File.Exists(game)) {
                 if (Directory.Exists(root)) throw new IOException("Hedef klasör zaten var: " + root);
-                string staging = root + "." + Guid.NewGuid().ToString("N");
+                staging = root + "." + Guid.NewGuid().ToString("N");
                 Directory.CreateDirectory(staging);
-                using (var progress = new Form { Text = "VATAN  •  Oyun dosyaları hazırlanıyor",
-                    StartPosition = FormStartPosition.CenterScreen, Width = 440, Height = 90,
-                    ControlBox = false, FormBorderStyle = FormBorderStyle.FixedDialog })
-                using (var stream = assembly.GetManifestResourceStream("game.zip"))
-                using (var archive = new ZipArchive(stream, ZipArchiveMode.Read)) {
-                    var bar = new ProgressBar { Dock = DockStyle.Fill, Maximum = archive.Entries.Count };
-                    progress.Controls.Add(bar);
-                    if (!verify) progress.Show();
-                    foreach (var entry in archive.Entries) {
-                        string file = Path.GetFullPath(Path.Combine(staging, entry.FullName));
-                        if (!file.StartsWith(staging + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                            throw new InvalidDataException(entry.FullName);
-                        Directory.CreateDirectory(Path.GetDirectoryName(file));
-                        if (entry.Name.Length > 0) entry.ExtractToFile(file);
-                        bar.Value++;
-                        Application.DoEvents();
+
+                using (var stream = assembly.GetManifestResourceStream("game.zip")) {
+                    if (stream == null) throw new InvalidDataException("Gömülü game.zip kaynağı bulunamadı.");
+                    using (var progress = new Form {
+                        Text = "VATAN  •  Oyun dosyaları hazırlanıyor",
+                        StartPosition = FormStartPosition.CenterScreen,
+                        Width = 440, Height = 90,
+                        ControlBox = false, FormBorderStyle = FormBorderStyle.FixedDialog
+                    })
+                    using (var archive = new ZipArchive(stream, ZipArchiveMode.Read)) {
+                        var bar = new ProgressBar { Dock = DockStyle.Fill, Maximum = Math.Max(1, archive.Entries.Count) };
+                        progress.Controls.Add(bar);
+                        if (!verify) progress.Show();
+                        string stagingPrefix = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
+                        foreach (var entry in archive.Entries) {
+                            string file = Path.GetFullPath(Path.Combine(staging, entry.FullName));
+                            if (!file.StartsWith(stagingPrefix, StringComparison.OrdinalIgnoreCase))
+                                throw new InvalidDataException("Geçersiz arşiv yolu: " + entry.FullName);
+                            Directory.CreateDirectory(Path.GetDirectoryName(file));
+                            if (entry.Name.Length > 0) entry.ExtractToFile(file, true);
+                            if (bar.Value < bar.Maximum) bar.Value++;
+                            Application.DoEvents();
+                        }
                     }
                 }
-                Directory.Move(staging, root);
+
+                bool moved = false;
+                Exception lastErr = null;
+                for (int attempt = 0; attempt < 5; attempt++) {
+                    try {
+                        Directory.Move(staging, root);
+                        staging = null;
+                        moved = true;
+                        break;
+                    } catch (Exception ex) {
+                        if (!(ex is IOException || ex is UnauthorizedAccessException)) throw;
+                        if (File.Exists(game)) {
+                            moved = true;
+                            break;
+                        }
+                        lastErr = ex;
+                        Thread.Sleep(250 * (attempt + 1));
+                    }
+                }
+                if (!moved && lastErr != null) throw lastErr;
             }
+
             if (!File.Exists(game)) throw new FileNotFoundException(game);
-            if (!verify) Process.Start(new ProcessStartInfo(game) { WorkingDirectory = root });
+            if (!verify) {
+                var psi = new ProcessStartInfo(game) {
+                    WorkingDirectory = root,
+                    Arguments = string.Join(" ", args.Select(QuoteArg))
+                };
+                using (Process.Start(psi)) { }
+            }
             return 0;
         } catch (Exception e) {
             if (!verify) MessageBox.Show(e.Message, "VATAN başlatılamadı");
             return 1;
+        } finally {
+            if (!string.IsNullOrEmpty(staging) && Directory.Exists(staging)) {
+                try { Directory.Delete(staging, true); } catch { }
+            }
         }
+    }
+
+    static string QuoteArg(string arg) {
+        if (string.IsNullOrEmpty(arg)) return "\"\"";
+        if (arg.IndexOfAny(new[] { ' ', '\t', '"' }) < 0) return arg;
+        return "\"" + arg.Replace("\"", "\\\"") + "\"";
     }
 }

@@ -26,6 +26,16 @@ public interface GameUI {
         GameUIHolder.active = CliGameUI.INSTANCE;
     }
 
+    static boolean resetIfActive(GameUI expected) {
+        synchronized (GameUIHolder.class) {
+            if (GameUIHolder.active == expected) {
+                GameUIHolder.active = CliGameUI.INSTANCE;
+                return true;
+            }
+            return false;
+        }
+    }
+
     final class GameUIHolder {
         private static volatile GameUI active = CliGameUI.INSTANCE;
 

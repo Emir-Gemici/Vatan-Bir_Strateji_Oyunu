@@ -9,6 +9,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -35,6 +36,10 @@ public class DecisionFlowchartView extends BorderPane {
     private final ProgressBar progressBar = new ProgressBar(0);
     private final ScrollPane scrollPane = new ScrollPane();
     private final Pane canvasPane = new Pane();
+    private final VBox inspectorPane = new VBox(8);
+    private final Label inspectorTitle = new Label("Düğüm İnceleyici");
+    private final Label inspectorBody = new Label("Ayrıntıları görmek için şemadaki herhangi bir düğüme tıklayın.");
+    private final Label inspectorBadge = new Label("DETAY");
     private String activeChapterId = "ch1";
     private Map<String, Set<String>> runNodesByChapter = Map.of();
 
@@ -85,6 +90,23 @@ public class DecisionFlowchartView extends BorderPane {
         scrollPane.setContent(new StackPane(canvasPane));
         canvasPane.setStyle("-fx-background-color: radial-gradient(center 50% 50%, radius 75%, #161b24, #0a0c10);");
         setCenter(scrollPane);
+
+        // Right Detroit-style Node Inspector Drawer
+        inspectorPane.getStyleClass().add("flow-inspector");
+        inspectorPane.setPrefWidth(300);
+        inspectorPane.setMinWidth(260);
+        inspectorPane.setMaxWidth(320);
+        inspectorBadge.getStyleClass().add("era-badge");
+        inspectorTitle.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 13.5px; -fx-font-weight: bold;");
+        inspectorTitle.setWrapText(true);
+        inspectorBody.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 11.8px; -fx-line-spacing: 3px;");
+        inspectorBody.setWrapText(true);
+        ScrollPane inspectorScroll = new ScrollPane(inspectorBody);
+        inspectorScroll.setFitToWidth(true);
+        inspectorScroll.getStyleClass().add("transparent-scroll");
+        VBox.setVgrow(inspectorScroll, Priority.ALWAYS);
+        inspectorPane.getChildren().addAll(inspectorBadge, inspectorTitle, new Separator(), inspectorScroll);
+        setRight(inspectorPane);
 
         // Bottom Legend
         HBox legend = new HBox(18);
@@ -194,7 +216,22 @@ public class DecisionFlowchartView extends BorderPane {
                 Tooltip.install(card, new Tooltip(n.discovered() ? n.label() + "\nKoşul: " + n.lockedHint() : "Kilitli Yol\nKoşul: " + n.lockedHint()));
             }
             else Tooltip.install(card, new Tooltip(n.label() + " • " + n.sublabel()));
+            card.setStyle("-fx-cursor: hand;");
+            card.setOnMouseClicked(ev -> {
+                UiSoundEffects.playSealClick();
+                inspectNode(n);
+            });
             nodeLayer.getChildren().add(card);
+        }
+
+        // İlk keşfedilen düğümü otomatik seçerek sağ paneli dolu göster
+        FlowchartModel.FlowNode initialNode = graph.nodes().stream()
+                .filter(FlowchartModel.FlowNode::visitedThisRun)
+                .findFirst()
+                .orElseGet(() -> graph.nodes().stream().filter(FlowchartModel.FlowNode::discovered).findFirst()
+                        .orElse(graph.nodes().isEmpty() ? null : graph.nodes().get(0)));
+        if (initialNode != null) {
+            inspectNode(initialNode);
         }
 
         canvasPane.setPrefWidth(PAD_X * 2 + (maxCol + 1) * COL_W);
@@ -204,5 +241,12 @@ public class DecisionFlowchartView extends BorderPane {
                 .mapToInt(FlowchartModel.FlowNode::column).max().orElse(0);
         scrollPane.setHvalue(maxCol == 0 ? 0 : (double) latest / maxCol);
         scrollPane.setVvalue(0);
+    }
+
+    private void inspectNode(FlowchartModel.FlowNode n) {
+        if (n == null) return;
+        inspectorBadge.setText(n.visitedThisRun() ? "BU OTURUM" : (n.discovered() ? "KEŞFEDİLDİ" : "KİLİTLİ (?)"));
+        inspectorTitle.setText(n.label());
+        inspectorBody.setText(FlowchartModel.describeNode(activeChapterId, n));
     }
 }

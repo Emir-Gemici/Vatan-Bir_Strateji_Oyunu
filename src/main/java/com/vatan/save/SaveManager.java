@@ -5,12 +5,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -44,25 +46,28 @@ public class SaveManager {
         if (veri == null) {
             throw new IllegalArgumentException("Kayıt verisi null olamaz.");
         }
+        String safeName = sanitizeSlotName(slotAdi);
+        Path hedef = saveDir.resolve(safeName + ".json");
+        Path gecici = null;
         try {
             Files.createDirectories(saveDir);
             veri.stampNow();
-            Path hedef = slotPath(slotAdi);
-            Path gecici = saveDir.resolve(hedef.getFileName() + ".tmp");
+            gecici = Files.createTempFile(saveDir, safeName + ".", ".tmp");
             mapper.writeValue(gecici.toFile(), veri);
-            Files.move(gecici, hedef, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException e) {
-            // ATOMIC_MOVE desteklemeyen dosya sistemlerinde normal taşıma dene
             try {
-                Path hedef = slotPath(slotAdi);
-                Path gecici = saveDir.resolve(hedef.getFileName() + ".tmp");
-                if (Files.exists(gecici)) {
-                    Files.move(gecici, hedef, StandardCopyOption.REPLACE_EXISTING);
-                } else {
-                    mapper.writeValue(hedef.toFile(), veri);
+                Files.move(gecici, hedef, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(gecici, hedef, StandardCopyOption.REPLACE_EXISTING);
+            }
+            gecici = null;
+        } catch (IOException ex) {
+            throw new RuntimeException("Kayıt yazılamadı (" + slotAdi + "): " + ex.getMessage(), ex);
+        } finally {
+            if (gecici != null) {
+                try {
+                    Files.deleteIfExists(gecici);
+                } catch (IOException ignored) {
                 }
-            } catch (IOException ex) {
-                throw new RuntimeException("Kayıt yazılamadı (" + slotAdi + "): " + ex.getMessage(), ex);
             }
         }
     }
@@ -138,7 +143,7 @@ public class SaveManager {
     ) {
         public String displayLine() {
             String yol = (oyunYolu == null || oyunYolu.isBlank()) ? "" : " | Yol: " + oyunYolu;
-            return String.format("[%s] %s - Tur %d%s (%s)", slotAdi, chapterTitle, turNo, yol, savedAt);
+            return String.format(Locale.ROOT, "[%s] %s - Tur %d%s (%s)", slotAdi, chapterTitle, turNo, yol, savedAt);
         }
     }
 }

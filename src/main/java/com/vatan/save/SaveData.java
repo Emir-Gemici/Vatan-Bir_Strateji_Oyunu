@@ -225,45 +225,48 @@ public class SaveData {
         public IndikatorlerCh3 toIndikatorler() {
             IndikatorlerCh3 ind = new IndikatorlerCh3();
             ind.setSessizMod(true);
-            ind.getBolgeler().clear();
-            ind.getBolgeler().putAll(bolgeler);
-            for (Map.Entry<String, Integer> e : ilkBolgeler.entrySet()) {
-                ind.setIlkBolgePuan(e.getKey(), e.getValue());
+            try {
+                ind.getBolgeler().clear();
+                ind.getBolgeler().putAll(bolgeler);
+                for (Map.Entry<String, Integer> e : ilkBolgeler.entrySet()) {
+                    ind.setIlkBolgePuan(e.getKey(), e.getValue());
+                }
+                ind.setIlkItilafIliskisi(ilkItilafIliskisi);
+                ind.setIlkIttifakIliskisi(ilkIttifakIliskisi);
+                ind.setIlkBalkanGucu(ilkBalkanGucu);
+                ind.setIlkItilafGucu(ilkItilafGucu);
+                ind.setIlkIttifakGucu(ilkIttifakGucu);
+                ind.setIlkOrduGucu(ilkOrduGucu);
+                ind.setIlkIkmalDurumu(ilkIkmalDurumu);
+                ind.setIlkSavasTehlikesi(ilkSavasTehlikesi);
+                ind.setIlkPadisahDestegi(ilkPadisahDestegi);
+                ind.setIlkHalkDestegi(ilkHalkDestegi);
+                ind.setIlkSubayDestegi(ilkSubayDestegi);
+                ind.setIlkAskerMorali(ilkAskerMorali);
+
+                ind.setItilafIliskisi(itilafIliskisi);
+                ind.setIttifakIliskisi(ittifakIliskisi);
+                ind.setBalkanGucu(balkanGucu);
+                ind.setItilafGucu(itilafGucu);
+                ind.setIttifakGucu(ittifakGucu);
+                ind.setOrduGucu(orduGucu);
+                ind.setIkmalDurumu(ikmalDurumu);
+                ind.setSavasTehlikesi(savasTehlikesi);
+                ind.setAskerMorali(askerMorali);
+                ind.setPadisahDestegi(padisahDestegi);
+                ind.setHalkDestegi(halkDestegi);
+                ind.setSubayDestegi(subayDestegi);
+
+                ind.setonBirinciSorudaSecilenSik(onBirinciSorudaSecilenSik);
+                ind.setOyunYolu((oyunYolu == null || oyunYolu.isBlank()) ? "UNLEYEN" : oyunYolu);
+                ind.setEskiOyunYolu("UNLEYEN"); // Yüklemede müziğin yeniden başlaması için
+                ind.setTuran(turan);
+                ind.setOyunDevamEdiyor(oyunDevamEdiyor);
+                ind.setMuhbirBasarisi(muhbirBasarisi);
+                ind.setAtlanacakSoruIndex(atlanacakSoruIndex);
+            } finally {
+                ind.setSessizMod(false);
             }
-            ind.setIlkItilafIliskisi(ilkItilafIliskisi);
-            ind.setIlkIttifakIliskisi(ilkIttifakIliskisi);
-            ind.setIlkBalkanGucu(ilkBalkanGucu);
-            ind.setIlkItilafGucu(ilkItilafGucu);
-            ind.setIlkIttifakGucu(ilkIttifakGucu);
-            ind.setIlkOrduGucu(ilkOrduGucu);
-            ind.setIlkIkmalDurumu(ilkIkmalDurumu);
-            ind.setIlkSavasTehlikesi(ilkSavasTehlikesi);
-            ind.setIlkPadisahDestegi(ilkPadisahDestegi);
-            ind.setIlkHalkDestegi(ilkHalkDestegi);
-            ind.setIlkSubayDestegi(ilkSubayDestegi);
-            ind.setIlkAskerMorali(ilkAskerMorali);
-
-            ind.setItilafIliskisi(itilafIliskisi);
-            ind.setIttifakIliskisi(ittifakIliskisi);
-            ind.setBalkanGucu(balkanGucu);
-            ind.setItilafGucu(itilafGucu);
-            ind.setIttifakGucu(ittifakGucu);
-            ind.setOrduGucu(orduGucu);
-            ind.setIkmalDurumu(ikmalDurumu);
-            ind.setSavasTehlikesi(savasTehlikesi);
-            ind.setAskerMorali(askerMorali);
-            ind.setPadisahDestegi(padisahDestegi);
-            ind.setHalkDestegi(halkDestegi);
-            ind.setSubayDestegi(subayDestegi);
-
-            ind.setonBirinciSorudaSecilenSik(onBirinciSorudaSecilenSik);
-            ind.setOyunYolu(oyunYolu);
-            ind.setEskiOyunYolu("UNLEYEN"); // Yüklemede müziğin yeniden başlaması için
-            ind.setTuran(turan);
-            ind.setOyunDevamEdiyor(oyunDevamEdiyor);
-            ind.setMuhbirBasarisi(muhbirBasarisi);
-            ind.setAtlanacakSoruIndex(atlanacakSoruIndex);
-            ind.setSessizMod(false);
             return ind;
         }
 
@@ -322,7 +325,7 @@ public class SaveData {
         public int getOnBirinciSorudaSecilenSik() { return onBirinciSorudaSecilenSik; }
         public void setOnBirinciSorudaSecilenSik(int onBirinciSorudaSecilenSik) { this.onBirinciSorudaSecilenSik = onBirinciSorudaSecilenSik; }
         public String getOyunYolu() { return oyunYolu; }
-        public void setOyunYolu(String oyunYolu) { this.oyunYolu = oyunYolu; }
+        public void setOyunYolu(String oyunYolu) { this.oyunYolu = (oyunYolu == null || oyunYolu.isBlank()) ? "UNLEYEN" : oyunYolu; }
         public String getEskiOyunYolu() { return eskiOyunYolu; }
         public void setEskiOyunYolu(String eskiOyunYolu) { this.eskiOyunYolu = eskiOyunYolu; }
         public boolean isTuran() { return turan; }

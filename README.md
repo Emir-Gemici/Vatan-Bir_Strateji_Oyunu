@@ -1,10 +1,10 @@
 🇹🇷 **Türkçe** | [🇬🇧 English](README.en.md)
 
-# VATAN: Tarihsel Strateji Simülasyonu (`v4.7`)
+# VATAN: Tarihsel Strateji Simülasyonu (`v4.8`)
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
-**VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine yön verdiğiniz tarihsel strateji simülasyonu oyunudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden `orijinal-v3` dalı ve `v3.0-orijinal` etiketinde anı olarak korunmaktadır. **`v4.x`** hattı bu özgün mirası bozmadan Java 21 LTS, JavaFX 21 donanım hızlandırmalı 3D arayüz, veri odaklı senaryo motoru, otomatik testler ve gerçek uydu dijital ikiz haritalarıyla modern bir mimariye taşır.
+**VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine yön verdiğiniz tarihsel strateji simülasyonu oyunudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden `orijinal-v3` dalı, `v3.0-orijinal` etiketi ve `VatanBetaV3.0.exe` arşivinde anı olarak korunmaktadır. **`v4.8`** hattı bu özgün mirası bozmadan Java 21 LTS, JavaFX 21 donanım hızlandırmalı 3D arayüz, *Bannerlord × Detroit: Become Human* esintili stratejik ve anlatısal derinlik, veri odaklı senaryo motoru, otomatik testler ve gerçek uydu dijital ikiz haritalarıyla modern bir AAA mimarisine taşır.
 
 ---
 
@@ -14,31 +14,32 @@
 |---|---|
 | ![Ana Menü](docs/screenshots/menu.png) | ![Chapter 1](docs/screenshots/ch1_warroom.png) |
 
-| Chapter 3: Enver Paşa (12 Stat + 10 Bölge) | Chapter 5: Hakkari SRTM Dağları |
+| Chapter 3: Enver Paşa (3D Sefer Alayı & 12 Stat) | Chapter 5: Hakkari SRTM Dağları |
 |---|---|
 | ![Chapter 3](docs/screenshots/ch3_warroom.png) | ![Chapter 5](docs/screenshots/ch5_hakkari.png) |
 
-| Karar Akış Şeması (Flowchart) | 3D Tarihî Atlas (WGS84 & Rakım) |
+| Karar Akış Şeması & Düğüm İnceleyici | 3D Tarihî Atlas (WGS84 & Rakım) |
 |---|---|
 | ![Karar Akış Şeması](docs/screenshots/flowchart.png) | ![3D Tarihî Atlas](docs/screenshots/atlas3d.png) |
 
 ---
 
-## Orijinal `v3.0` vs Güncel `v4.7`
+## Orijinal `v3.0` vs Güncel `v4.8`
 
-| Özellik | Orijinal `Beta V3.0` (`orijinal-v3`) | Güncel `v4.7` (`v4`) |
+| Özellik | Orijinal `Beta V3.0` (`orijinal-v3`) | Güncel `v4.8` (`v4`) |
 |---|---|---|
 | Geliştirme Yöntemi | %100 el emeği (AI öncesi) | Orijinal çekirdek korundu + modernizasyon |
 | Oynanabilir Bölüm | 2 / 5 (Ch3, Ch5) | **5 / 5** (Ch1, Ch2, Ch3, Ch4, Ch5 — **127 olay**) |
 | Arayüz | ANSI renkli terminal | **JavaFX 21 3D Harekat Odası** + `--cli` modu |
-| Harita | Metin tabanlı bölge puanları | **NASA SRTM / GEBCO DEM + Natural Earth 1:50m/1:10m** |
-| Karar Ağacı & `% Keşif` | Yok | Etkileşimli **Karar Akış Şeması** + kalıcı keşif takibi |
-| Seslendirme | Ch3 ve Ch5 | Ch3/Ch5 + **45 yeni seslendirme** (Ch1/Ch2/Ch4) |
-| Kaydet / Yükle | Yok | **JSON Save/Load** (`slot1`–`slot3`, `autosave`) + Vekayiname |
-| Grafik Kalite Ayarı | Yok | **Düşük / Orta / Yüksek** (kalıcı profil ayarı) |
-| Yeni Bölüm Ekleme | Ayrı `.java` sınıfı kopyalama | Veri odaklı **JSON `ScenarioEngine`** |
-| Otomatik Test & CI | Yok | **71 JUnit 5 testi** + Linux/Windows GitHub Actions |
-| Dağıtım | Haricî bağlantı | **GitHub Releases** (Fat JAR + tek dosya Windows EXE + SHA-256) |
+| Harita | Metin tabanlı bölge puanları | **NASA SRTM / GEBCO DEM + Natural Earth 1:50m/1:10m** + 3D Sefer Alayı & kritik cephe halkası |
+| Karar Ağacı & `% Keşif` | Yok | Etkileşimli **Karar Akış Şeması + Düğüm İnceleyici** + kalıcı keşif takibi |
+| Kontroller & Ayarlar | Yalnız klavye numara | `WASD`/Ok kamera, `R`/`F`, `F3` telemetri, `F10` Ayarlar, `Hedef Cephe` komuta seçici |
+| Seslendirme | Ch3 ve Ch5 | Ch3/Ch5 + **45 yeni seslendirme** (Ch1/Ch2/Ch4) + tekil daemon SFX işçisi |
+| Kaydet / Yükle | Yok | **Atomik JSON Save/Load** (`slot1`–`slot3`, `autosave`) + Vekayiname |
+| Grafik Kalite Ayarı | Yok | **Düşük / Orta / Yüksek** (kalıcı profil ayarı + materyal/ağ/doku havuzu) |
+| Kalıcı Uzman Ajanlar | Yok | **4 kalıcı stüdyo ajanı** (`denetçi`, `senaryo`, `seslendirme`, `yazılım`) |
+| Otomatik Test & CI | Yok | **72 JUnit 5 testi** (`en_US` + `tr-TR` + Linux/Windows GitHub Actions matrisi) |
+| Dağıtım | Haricî bağlantı | **GitHub Releases** (Fat JAR + tek dosya Windows EXE + BOM'suz SHA-256) |
 
 ---
 
@@ -58,15 +59,15 @@
 
 ```mermaid
 flowchart TD
-    UI["VatanFxApplication (JavaFX 21 3D)<br/>ReadingPane • DecisionFlowchartView • Atlas"]
+    UI["VatanFxApplication (JavaFX 21 3D)<br/>ReadingPane • DecisionFlowchartView • Atlas • Settings (F10) • Telemetry (F3)"]
     CLI["CliGameUI (--cli / Jansi)"]
-    BRIDGE["GameUI Soyutlama Katmanı"]
+    BRIDGE["GameUI Soyutlama Katmanı (CAS resetIfActive)"]
     ENGINE["ScenarioEngine (Ch1, Ch2, Ch4 JSON)"]
     CLASSIC["Orijinal Bölümler (Ch3: 65 olay, Ch5: 17 olay)"]
-    MAP["WarMap3DView • GraphicsQuality<br/>DigitalTwinTerrainLoader (Önbellekli) • TerrainMeshBuilder"]
+    MAP["WarMap3DView • GraphicsQuality • MaterialPool<br/>DigitalTwinTerrainLoader (Önbellekli) • TerrainMeshBuilder"]
     GEO["HistoricalGazetteer (WGS84 / PlaceRole)<br/>WarMapLayout (Locale-Bağımsız) • RegionFocusDetector"]
-    GAMEPLAY["FlowchartModel • AdvisorCouncil<br/>CommandActionEngine • HistoricalQuizBank"]
-    PERSIST["SaveManager (JSON) • ProfileManager<br/>MuzikKutusu (MP3SPI / Async + Leak-Free)"]
+    GAMEPLAY["FlowchartModel (describeNode) • AdvisorCouncil<br/>CommandActionEngine • HistoricalQuizBank"]
+    PERSIST["SaveManager (Atomik JSON) • ProfileManager (Thread-Safe)<br/>MuzikKutusu (Tekil Executor) • UiSoundEffects (Tekil Executor)"]
 
     UI --> BRIDGE
     CLI --> BRIDGE
@@ -83,24 +84,24 @@ flowchart TD
 
 ---
 
-## Ölçülen Test ve Performans Sonuçları
+## Ölçülen Test ve Performans Sonuçları (`v4.8.0`)
 
-### JUnit 5 Doğrulama (`en_US` Locale Simülasyonu Dahil)
-- **Toplam:** `71 / 71` test **BAŞARILI** (`0` başarısız, `0` hata, `0` atlandı).
-- **Kapsam:** Tarih/coğrafya/mantık denetimi (`HistoricalGeoLogicAuditTest`), dijital ikiz DEM & WGS84 (`DigitalTwinGeoTest`), Türkçe `İ/ı` yerel ayar regresyonları (`WarMapLayoutTest` — `en_US`, `Locale.ROOT`, `tr-TR`), 5 bölümde tüm sonların/koşullu seçimlerin ulaşılabilirliği ve çıkmaz kontrolü (`StoryIntegrityTest`), karar akış şeması & `% Keşif` matematiği (`FlowchartModelTest`), Save/Load bütünlüğü (`SaveManagerTest`), arazi seyreltme (`TerrainMeshBuilderTest`), kaynak/MP3 bütünlüğü (`ResourceIntegrityTest`, 360 ses kaynağı).
+### JUnit 5 Doğrulama (`en_US` ve `tr-TR` Locale Matrisi)
+- **Toplam:** `72 / 72` test **BAŞARILI** (`0` başarısız, `0` hata, `0` atlandı) — hem `en_US` hem `tr-TR` locale altında.
+- **Kapsam:** Tarih/coğrafya/mantık denetimi (`HistoricalGeoLogicAuditTest`), dijital ikiz DEM & WGS84 (`DigitalTwinGeoTest`), Türkçe `İ/ı` yerel ayar regresyonları (`WarMapLayoutTest`), 5 bölümde tüm sonların/koşullu seçimlerin ulaşılabilirliği ve çıkmaz kontrolü (`StoryIntegrityTest`), karar akış şeması + düğüm inceleyici & `% Keşif` matematiği (`FlowchartModelTest`), Save/Load bütünlüğü (`SaveManagerTest`), arazi seyreltme (`TerrainMeshBuilderTest`), kaynak/MP3 bütünlüğü (`ResourceIntegrityTest`, 360 ses kaynağı).
 
-### 3D Harekat Odası Gerçek Ölçümleri (`--perf-probe`)
+### 3D Harekat Odası Kararlı-Durum Ölçümleri (`--perf-probe`, 1,5 sn JIT Isınma Sonrası)
 **Ortam:** Windows 11 • JDK `21.0.11` • JavaFX `21.0.5` • **`com.sun.prism.d3d.D3DPipeline`** (donanım hızlandırmalı Direct3D).
 
-| Bölüm | Kalite | Köşe (Vertices) | Üçgen (Triangles) | FPS | Ort. Kare (ms) | p95 Kare (ms) | Arazi İnşa (ms) | JVM Heap (MB) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| Ch1 | `LOW` *(soğuk JIT)* | 2.928 | 5.640 | 18,06 | 58,59 | 72,58 | 0,44 | 101,31 |
-| Ch1 | `MEDIUM` *(45 FPS sınırı)* | 6.461 | 12.600 | 34,34 | 29,27 | 32,86 | 0,08 *(önbellek)* | 111,90 |
-| Ch1 | `HIGH` | 25.200 | 49.762 | **62,77** | **16,11** | **16,81** | **0,07** *(önbellek)* | 114,91 |
-| Ch5 | `HIGH` | 17.600 | 34.662 | **62,44** | **16,33** | **16,90** | 40,95 *(ilk yükleme)* | 118,51 |
+| Bölüm | Kalite | Köşe (Vertices) | Üçgen (Triangles) | FPS | Ort. Kare (ms) | p95 Kare (ms) | Arazi İnşa (ms) | JVM Heap (MB) | CPU (ms / 2,4s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ch1 | `LOW` *(30 FPS sınırı)* | 2.928 | 5.640 | 31,47 | 31,99 | 35,17 | 0,19 *(önbellek)* | 132,92 | 1.437 |
+| Ch1 | `MEDIUM` *(4× az üçgen)* | 6.461 | 12.600 | **62,44** | **16,11** | 17,94 | 0,07 *(önbellek)* | 115,24 | 1.218 |
+| Ch1 | `HIGH` | 25.200 | 49.762 | **62,75** | **16,00** | **16,90** | **0,04** *(önbellek)* | **111,44** | **781** |
+| Ch5 | `HIGH` | 17.600 | 34.662 | **62,13** | **16,44** | 17,45 | 46,37 *(ilk yükleme)* | 117,37 | 1.000 |
 
-- **Tepe İşletim Sistemi Bellek Kullanımı (Working Set RSS):** `703,23 MB` (JavaFX D3D sürücüsü, gömülü harita dokuları ve ses motoru dahil).
-- **Not:** `LOW` profili ilk 2,4 saniyelik soğuk JVM/JIT ısınma penceresinde ölçülmüştür; `MEDIUM` (45 FPS hedefi) 60 Hz VSync kuantizasyonu nedeniyle yaklaşık 34 FPS civarında seyretmiştir.
+- **Tepe İşletim Sistemi Bellek Kullanımı (Working Set RSS):** **`678,14 MB`** (`v4.7`: `703,23 MB` → **`-25,09 MB` iyileşme**).
+- **`v4.7` → `v4.8` CPU İyileşmesi (`Ch1 HIGH`):** `1.312 ms` → **`781 ms`** (**~%40 daha düşük CPU** — paylaşılan `PhongMaterial` havuzu, tekil `particleMaterial` ve kare dışı `setRotationAxis` sayesinde).
 
 ---
 
@@ -113,19 +114,19 @@ flowchart TD
 .\mvnw.cmd -B clean test package
 
 # 3D Harekat Odası (varsayılan masaüstü modu)
-java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-4.7.0.jar
+java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-4.8.0.jar
 
 # Klasik renkli terminal modu
-java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-4.7.0.jar --cli
+java "-Dfile.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -jar target/vatan-4.8.0.jar --cli
 
-# Kendi kendini doğrulayan Windows x64 tek dosya EXE + SHA-256 üretimi
+# Kendi kendini doğrulayan Windows x64 tek dosya EXE + BOM'suz SHA-256 üretimi
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1
 ```
 
-### SHA-256 ve Kod İmzalama Bildirimi
-- `scripts/package-windows.ps1`, gömülü `jlink` Java 21 çalışma zamanı içeren **`VATAN-3D-Windows-x64.exe`** dosyasını üretir, tüm içeriği geçici bir klasöre çıkarıp her dosyanın SHA-256 özetini doğrular ve **`VATAN-3D-Windows-x64.exe.sha256`** dosyasını yazar.
+### SHA-256, Sürüm Arşivi ve Kod İmzalama Bildirimi
+- `scripts/package-windows.ps1`, gömülü `jlink` Java 21 çalışma zamanı (`jdk.management` dahil) içeren **`VATAN-3D-Windows-x64.exe`** dosyasını üretir, tüm içeriği geçici bir klasöre çıkarıp her dosyanın SHA-256 özetini doğrular ve BOM'suz **`.sha256`** dosyasını yazar.
+- Yerel tüm sürüm EXE'leri (`v3.0-orijinal` + `v4.0`–`v4.8.0`) Git deposu dışında **`O:\Vatan\Exeler\`** klasöründe arşivlenir; orijinal `O:\Vatan\out\artifacts\Vatan_jar\VatanBetaV3.0.exe` dosyasına asla dokunulmaz.
 - **Kod imzası yoktur (unsigned):** Paket şu an EV/OV kod imzalama sertifikasıyla imzalanmadığı için Windows SmartScreen **"Bilinmeyen yayımcı"** uyarısı gösterebilir. Çalıştırmadan önce SHA-256 özetini doğrulayın.
-- **Kayıtlar:** Oyun kayıtları ve keşif profili kullanıcı dizininde `~/.vatan/` altında tutulur.
 
 ---
 
@@ -139,11 +140,20 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-window
 
 ---
 
+## Kalıcı 4 Uzman Ajan (`AGENTS.md` + `.agents/`)
+1. **`vatan-denetci-ajan`** — Tarih, coğrafya/WGS84, mantık ve sıfır propaganda denetçisi.
+2. **`vatan-senaryo-yazari-ajani`** — Orijinal Ch3/Ch5 üslubu ve gerçek tarih araştırmasıyla senaryo yazarı.
+3. **`vatan-seslendirme-ajani`** — Karakter bazlı özgün ses kastı, prosodi ve mastering yönetmeni.
+4. **`vatan-yazilim-denetcisi`** — Yazılım mimarisi, JavaFX thread-safety, bellek/performans, Locale/CI ve paketleme güvenliği denetçisi.
+
+---
+
 ## Sürüm Geçmişi
 - **`v3.0-orijinal`**: Orijinal el emeği Beta V3.0 (Ch3 & Ch5).
 - **`v4.0`–`v4.5`**: Maven + JUnit 5, JSON Save/Load, 5/5 oynanabilir bölüm (`ScenarioEngine`), JavaFX 21 3D Harekat Odası, NASA SRTM/GEBCO & Natural Earth 1:50m/1:10m dijital ikiz haritaları.
-- **`v4.6`**: 3 kalıcı uzman ajan (`AGENTS.md` + `.agents/`), 45 duygusal Türkçe seslendirme, Payitaht/Sancak/Karargâh 3D ayrımı ve tam Ch3/Ch5 parametre paritesi.
-- **`v4.7`**: Karar Akış Şeması + `% Keşif`, `ReadingPane`, locale-bağımsız Türkçe normalizasyon (`en_US` Linux CI düzeltmesi), `StoryIntegrityTest` (71/71 test), `GraphicsQuality` (Düşük/Orta/Yüksek), önbellekleme, ses klip sızıntısı önlemi, Windows+Linux CI matrisi, SHA-256 doğrulamalı tek-EXE paketleyici ve çift dilli portföy dokümantasyonu.
+- **`v4.6`**: Kalıcı ajan altyapısı, 45 duygusal Türkçe seslendirme, Payitaht/Sancak/Karargâh 3D ayrımı ve tam Ch3/Ch5 parametre paritesi.
+- **`v4.7`**: Karar Akış Şeması + `% Keşif`, `ReadingPane`, locale-bağımsız Türkçe normalizasyon, `StoryIntegrityTest`, grafik kalite katmanları, önbellekleme, Windows+Linux CI matrisi ve çift dilli README.
+- **`v4.8`**: *Bannerlord × Detroit* yükseltmesi (3D Sefer Alayı, kritik cephe kızıl halkaları, Karar Akış Şeması Düğüm İnceleyici, `Hedef Cephe` komuta seçici, `F10` Ayarlar, `F3` Canlı Telemetri, `WASD`/Ok kamera), 4. kalıcı ajan (`vatan-yazilim-denetcisi`), çift denetçi doğrulaması, atomik Save/Load & ProfileManager, `PhongMaterial` havuzu (`-%40` CPU, `-25 MB` tepe RSS), en az yetkili `en_US`+`tr-TR` CI matrisi ve **`72/72` test**.
 
 ---
 

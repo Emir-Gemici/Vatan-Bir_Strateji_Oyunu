@@ -254,10 +254,16 @@ class StoryIntegrityTest {
         }
         assertEquals(100, pm.discoveryPercent("ch1", empty.totalDiscoverable()));
 
-        // Grafik kalite tercihi kalıcı kaydedilmeli
+        // Grafik kalite, SFX ve telemetri tercihleri kalıcı kaydedilmeli
         pm.setGraphicsQuality(GraphicsQuality.LOW);
+        pm.setSfxEnabled(false);
+        pm.setTelemetryOverlay(true);
         ProfileManager pm2 = new ProfileManager(tempDir.resolve("profile.json"));
         assertEquals(GraphicsQuality.LOW, pm2.getGraphicsQuality());
+        assertFalse(pm2.isSfxEnabled());
+        assertTrue(pm2.isTelemetryOverlay());
+        assertEquals(60, GraphicsQuality.MEDIUM.getTargetFps());
+        assertEquals(30, GraphicsQuality.LOW.getTargetFps());
     }
 
     @Test

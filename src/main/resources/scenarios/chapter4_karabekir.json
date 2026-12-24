@@ -224,7 +224,7 @@
           "text": "Yerel halkın tepkisine güven; birlikleri Erzurum'da yedekte tut.",
           "resultTitle": "İHTİYATLI BEKLEYİŞ",
           "resultText": "Kongre toplandı lakin Doğu ile Batı arasındaki koordinasyon geçici olarak yavaşladı.",
-          "posture": "DIPLOMASI",
+          "posture": "ASKERI",
           "statChanges": {
             "kolorduGucu": 1,
             "ankaraBirligi": -1
@@ -238,8 +238,8 @@
       "speaker": "Yetimhane Başöğretmeni",
       "audio": "voice/ch4/ch4_04_gurbuz_cocuklar.mp3",
       "focusRegion": "Erzurum",
-      "historicalDate": "1919–1922",
-      "historicalNote": "Kazım Karabekir Paşa, Doğu Anadolu'da 4.000'i aşkın (farklı kaynaklarda 6.000'e varan) savaş ve şehit yetimine sahip çıkarak okullar, sanat evleri ve 'Gürbüz Çocuklar Ordusu'nu kurdu.",
+      "historicalDate": "1919–1921",
+      "historicalNote": "Kazım Karabekir Paşa, 1919–1921 döneminde (1922'ye kadar süren çalışmalarla) Doğu Anadolu'da 4.000'i aşkın (farklı kaynaklarda 6.000'e varan) savaş ve şehit yetimine sahip çıkarak okullar, sanat evleri ve 'Gürbüz Çocuklar Ordusu'nu kurdu.",
       "text": "Paşam, sokaklar yalınayak şehit yavrularıyla doldu. Kış kapıyı çalıyor, yüreklerimiz dağlanıyor. Bu çocuklara sıcak bir çatı, defter ve zanaat vermemize izin buyurun; kolordu ambarından pay ayırırsak hem bir nesli kurtarırız hem de Erzurum'un duasını kazanırız.",
       "choices": [
         {
@@ -489,8 +489,8 @@
       "audio": "voice/ch4/ch4_09_kars_kalesi.mp3",
       "focusRegion": "Kars",
       "historicalDate": "30 Ekim 1920",
-      "historicalNote": "Kazım Karabekir Paşa komutasındaki Türk birlikleri, 30 Ekim 1920 sabahı Kars Kalesi'ne ay yıldızlı bayrağı çekerek kırk yıllık esarete son verdi.",
-      "text": "Paşam, Kars Kalesi ufukta göründü! Kırk yıldır hasretle beklenen ay yıldızlı bayrak yeniden burçlara çekilecek. Düşman çekilirken kargaşa çıkmasından korkulur; şehre nasıl girelim?",
+      "historicalNote": "Kazım Karabekir Paşa komutasındaki Türk birlikleri, 30 Ekim 1920 sabahı Kars Kalesi'ne ay yıldızlı bayrağı çekerek 1878'den itibaren 40 yılı Rus idaresinde geçen toplam 42 yıllık ayrılığa son verdi.",
+      "text": "Paşam, Kars Kalesi ufukta göründü! Kırk yılı aşkın süredir hasretle beklenen ay yıldızlı bayrak yeniden burçlara çekilecek. Düşman çekilirken kargaşa çıkmasından korkulur; şehre nasıl girelim?",
       "choices": [
         {
           "text": "Sivillere tek bir zarar vermeden şehri teslim al ve ganimetleri eksiksiz kayıt altına geçir.",
@@ -537,7 +537,7 @@
       "audio": "voice/ch4/ch4_09b_igdir_nahcivan.mp3",
       "focusRegion": "Kars",
       "historicalDate": "14 Kasım 1920",
-      "historicalNote": "Kars'ın kurtuluşunun hemen ardından 14 Kasım 1920'de Iğdır ve Tuzluca kurtarıldı; Nahçıvan ile Türkiye arasında tarihsel bir kara bağlantısı ve güvenlik koridoru oluşturuldu.",
+      "historicalNote": "Tuzluca (7 Ekim 1920) ve Kars'ın (30 Ekim 1920) ardından 14 Kasım 1920'de Iğdır da kurtarılarak Nahçıvan ile Türkiye arasında tarihsel bir kara bağlantısı ve güvenlik koridoru oluşturuldu.",
       "text": "Paşam, Kars'tan esen zafer yeli Aras boyuna ulaştı! Önümüzde Iğdır ve Nahçıvan'a açılan tarihî kapı duruyor. Birlikleri ileri sürüp bu kardeşlik koridorunu güvenceye alalım mı, yoksa soluklanıp doğrudan barış masasına mı oturalım?",
       "choices": [
         {
@@ -615,7 +615,7 @@
           "text": "Kafkasya ve Batum hattında çelik bir askerî duruş tutarak baskıyı sürdür.",
           "resultTitle": "KAFKAS DENGE HATTI",
           "resultText": "Sınırda tavizsiz bir duvar kuruldu. Moskova heyeti Ankara ile artık çok daha ciddi şartlarla masaya oturmak zorunda kaldı.",
-          "posture": "ISTIHBARAT",
+          "posture": "ASKERI",
           "statChanges": {
             "kolorduGucu": 3,
             "isgalTehdidi": 1,

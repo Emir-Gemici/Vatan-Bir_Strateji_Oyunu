@@ -77,6 +77,11 @@
     -fx-padding: 5 8.5 5 8.5;
 }
 
+.menu-overlay .toolbar-btn {
+    -fx-font-size: 11px;
+    -fx-padding: 5 10 5 10;
+}
+
 .hud-top-bar .action-btn {
     -fx-font-size: 11px;
     -fx-padding: 5 9 5 9;
@@ -460,4 +465,29 @@
     -fx-background-color: transparent;
     -fx-background: transparent;
     -fx-border-color: transparent;
+}
+
+.hud-crisis-vignette {
+    -fx-border-color: rgba(220, 38, 38, 0.55);
+    -fx-border-width: 3;
+    -fx-effect: innershadow(gaussian, rgba(185, 28, 28, 0.52), 48, 0.25, 0, 0);
+}
+
+.telemetry-badge {
+    -fx-background-color: rgba(10, 14, 20, 0.86);
+    -fx-border-color: rgba(86, 197, 232, 0.65);
+    -fx-border-width: 1;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-padding: 4 9 4 9;
+    -fx-font-family: "Consolas", "Monospaced", monospace;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #9be8ff;
+}
+
+.flow-inspector {
+    -fx-background-color: rgba(14, 18, 26, 0.96);
+    -fx-border-color: transparent transparent transparent rgba(212, 168, 67, 0.45);
+    -fx-border-width: 0 0 0 1.2;
+    -fx-padding: 14 14 14 14;
 }

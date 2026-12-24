@@ -21,6 +21,9 @@ final class ReadingPane extends VBox {
     private final List<String> pages = new ArrayList<>();
     private final StackPane area = new StackPane(body);
     private final HBox controls = new HBox(12, back, count, next);
+    private final Text measure = new Text();
+    private double lastW = -1;
+    private double lastH = -1;
     private String text = "";
     private int page;
 
@@ -47,6 +50,8 @@ final class ReadingPane extends VBox {
     void setText(String value) {
         text = value;
         page = 0;
+        lastW = -1;
+        lastH = -1;
         paginate();
     }
 
@@ -58,16 +63,23 @@ final class ReadingPane extends VBox {
         body.setText(pages.get(page));
         count.setText((page + 1) + " / " + pages.size());
         controls.setVisible(pages.size() > 1);
+        controls.setManaged(pages.size() > 1);
         back.setDisable(page == 0);
         next.setDisable(page == pages.size() - 1);
     }
 
     private void paginate() {
-        if (area.getWidth() < 80 || area.getHeight() < 40) return;
-        Text measure = new Text();
+        double w = area.getWidth();
+        double h = area.getHeight();
+        if (w < 80 || h < 40) return;
+        if (Math.abs(w - lastW) < 2.0 && Math.abs(h - lastH) < 2.0 && !pages.isEmpty() && body.getFont().equals(measure.getFont())) {
+            return;
+        }
+        lastW = w;
+        lastH = h;
         measure.setFont(body.getFont());
         measure.setLineSpacing(body.getLineSpacing());
-        measure.setWrappingWidth(area.getWidth() - 6);
+        measure.setWrappingWidth(w - 6);
         pages.clear();
         String rest = text;
         do {

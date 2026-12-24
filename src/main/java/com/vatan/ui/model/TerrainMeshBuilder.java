@@ -46,15 +46,8 @@ public final class TerrainMeshBuilder {
             }
         }
         if (elev != null) {
-            double minLon = grid.getProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
-                    ? DigitalTwinTerrainLoader.HAKKARI_MIN_LON : DigitalTwinTerrainLoader.OTTOMAN_MIN_LON;
-            double maxLon = grid.getProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
-                    ? DigitalTwinTerrainLoader.HAKKARI_MAX_LON : DigitalTwinTerrainLoader.OTTOMAN_MAX_LON;
-            double minLat = grid.getProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
-                    ? DigitalTwinTerrainLoader.HAKKARI_MIN_LAT : DigitalTwinTerrainLoader.OTTOMAN_MIN_LAT;
-            double maxLat = grid.getProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
-                    ? DigitalTwinTerrainLoader.HAKKARI_MAX_LAT : DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT;
-            return new TerrainGrid(grid.getProfile(), newCols, newRows, heights, land, elev, minLon, maxLon, minLat, maxLat);
+            return new TerrainGrid(grid.getProfile(), newCols, newRows, heights, land, elev,
+                    grid.getMinLon(), grid.getMaxLon(), grid.getMinLat(), grid.getMaxLat());
         }
         return new TerrainGrid(grid.getProfile(), newCols, newRows, heights, land);
     }

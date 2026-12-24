@@ -5,14 +5,35 @@ import com.vatan.core.MuzikKutusu;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.SourceDataLine;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Harici ses dosyası eklemeden saf PCM senteziyle zarif arayüz efektleri (mühür tıklaması, onay akoru) üretir.
+ * Tekil daemon ExecutorService kullanarak hızlı tıklamalarda gereksiz thread birikimini önler.
  */
 public final class UiSoundEffects {
     private static final float SAMPLE_RATE = 44100.0f;
+    private static volatile boolean sfxEnabled = true;
+    private static final ExecutorService SFX_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "vatan-sfx-worker");
+        t.setDaemon(true);
+        return t;
+    });
 
     private UiSoundEffects() {
+    }
+
+    public static void setSfxEnabled(boolean enabled) {
+        sfxEnabled = enabled;
+    }
+
+    public static boolean isSfxEnabled() {
+        return sfxEnabled;
+    }
+
+    public static void shutdown() {
+        SFX_EXECUTOR.shutdownNow();
     }
 
     public static void playSealClick() {
@@ -29,8 +50,9 @@ public final class UiSoundEffects {
     }
 
     private static void playAsync(double[] freqs, int[] durationsMs, double volume) {
-        if (!MuzikKutusu.isSesEtkin()) return;
-        Thread t = new Thread(() -> {
+        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
+        SFX_EXECUTOR.submit(() -> {
+            if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
             try {
                 AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
                 try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
@@ -52,14 +74,13 @@ public final class UiSoundEffects {
                 }
             } catch (Exception ignored) {
             }
-        }, "vatan-sfx");
-        t.setDaemon(true);
-        t.start();
+        });
     }
 
     private static void playChordAsync(double[] freqs, int durationMs, double volume) {
-        if (!MuzikKutusu.isSesEtkin()) return;
-        Thread t = new Thread(() -> {
+        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
+        SFX_EXECUTOR.submit(() -> {
+            if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
             try {
                 AudioFormat fmt = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
                 try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
@@ -82,8 +103,6 @@ public final class UiSoundEffects {
                 }
             } catch (Exception ignored) {
             }
-        }, "vatan-sfx-chord");
-        t.setDaemon(true);
-        t.start();
+        });
     }
 }

@@ -57,6 +57,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private StackPane modalLayer;
     private StackPane toastLayer;
     private VBox pulseStack;
+    private Label telemetryLabel;
+    private javafx.animation.Timeline telemetryTimeline;
+    private Button menuQualityBtn;
 
     // HUD controls
     private Label eraBadge;
@@ -99,6 +102,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private String atlasEraId = "ch1";
 
     // Runtime state
+    private static final Object CONSOLE_LOCK = new Object();
     private final SaveManager saveManager = new SaveManager();
     private final ProfileManager profileManager = new ProfileManager();
     private final List<KararKaydi> activeHistory = Collections.synchronizedList(new ArrayList<>());
@@ -145,6 +149,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         this.primaryStage = stage;
         stage.setTitle(GameVersion.bannerTitle() + " — 3D Harekat Odası");
 
+        UiSoundEffects.setSfxEnabled(profileManager.isSfxEnabled());
         mapView = new WarMap3DView();
         String qualityParam = getParameters().getNamed().get("quality");
         GraphicsQuality initialQuality = (qualityParam != null && !qualityParam.isBlank())
@@ -208,7 +213,28 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 initH = Double.parseDouble(parts[1].trim());
             } catch (NumberFormatException ignored) { }
         }
-        rootStack = new StackPane(mapView, hudPane, atlasPane, flowchartPane, menuOverlay, modalLayer, pulseStack, toastLayer);
+        telemetryLabel = new Label("FPS -- • D3D • -- MB");
+        telemetryLabel.getStyleClass().add("telemetry-badge");
+        telemetryLabel.setMouseTransparent(true);
+        telemetryLabel.setVisible(profileManager.isTelemetryOverlay());
+        StackPane.setAlignment(telemetryLabel, Pos.TOP_RIGHT);
+        StackPane.setMargin(telemetryLabel, new Insets(10, 14, 0, 0));
+
+        telemetryTimeline = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(Duration.millis(500), e -> {
+                    if (telemetryLabel.isVisible()) {
+                        WarMap3DView.PerformanceSnapshot ps = mapView.snapshotPerf();
+                        Runtime rt = Runtime.getRuntime();
+                        double heapMb = (rt.totalMemory() - rt.freeMemory()) / (1024.0 * 1024.0);
+                        telemetryLabel.setText(String.format(Locale.US, "%s • %s • %.0f FPS • %,d üçgen • %.0f MB",
+                                mapView.getPipelineName(), ps.quality().getLabel(), ps.fps(), ps.meshTriangles(), heapMb));
+                    }
+                })
+        );
+        telemetryTimeline.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        if (telemetryLabel.isVisible()) telemetryTimeline.play();
+
+        rootStack = new StackPane(mapView, hudPane, atlasPane, flowchartPane, menuOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel);
         Scene scene = new Scene(rootStack, initW, initH);
         var cssUrl = getClass().getResource("/styles/vatan-theme.css");
         if (cssUrl != null) {
@@ -216,6 +242,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
 
         scene.setOnKeyPressed(ev -> {
+            if (ev.getCode() == KeyCode.F3) {
+                toggleTelemetryOverlay();
+                ev.consume();
+                return;
+            }
+            if (ev.getCode() == KeyCode.F10) {
+                if (!modalLayer.isVisible()) showSettingsModal();
+                ev.consume();
+                return;
+            }
             if (modalLayer.isVisible()) {
                 if (ev.getCode() == KeyCode.ESCAPE) closeModal();
                 return;
@@ -223,6 +259,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (flowchartPane.isVisible()) {
                 if (ev.getCode() == KeyCode.ESCAPE) flowchartPane.closeChart();
                 return;
+            }
+            if (atlasPane.isVisible() || hudPane.isVisible()) {
+                switch (ev.getCode()) {
+                    case W, UP -> { mapView.panByKey(0, 36); ev.consume(); return; }
+                    case S, DOWN -> { mapView.panByKey(0, -36); ev.consume(); return; }
+                    case A, LEFT -> { mapView.panByKey(-36, 0); ev.consume(); return; }
+                    case D, RIGHT -> { mapView.panByKey(36, 0); ev.consume(); return; }
+                    case ADD, EQUALS -> { mapView.zoomByKey(65); ev.consume(); return; }
+                    case SUBTRACT, MINUS -> { mapView.zoomByKey(-65); ev.consume(); return; }
+                    case R -> { mapView.resetCamera(); ev.consume(); return; }
+                    case F -> { mapView.flyToActiveFocus(); ev.consume(); return; }
+                    default -> { }
+                }
             }
             if (!hudPane.isVisible()) return;
             if (ev.getCode() == KeyCode.PAGE_DOWN || ev.getCode() == KeyCode.PAGE_UP) {
@@ -260,6 +309,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         stage.setScene(scene);
         stage.setOnCloseRequest(ev -> {
             stopActiveGame();
+            if (telemetryTimeline != null) telemetryTimeline.stop();
             MuzikKutusu.herseyiSustur();
             mapView.dispose();
             Platform.exit();
@@ -329,6 +379,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
     }
 
+    @Override
+    public void stop() {
+        stopActiveGame();
+        if (telemetryTimeline != null) telemetryTimeline.stop();
+        if (tensionTimeline != null) tensionTimeline.stop();
+        MuzikKutusu.herseyiSustur();
+        if (mapView != null) mapView.dispose();
+        UiSoundEffects.shutdown();
+    }
+
     private void saveSnapshot(Scene scene, String outputPath) {
         try {
             WritableImage fxImg = scene.snapshot(null);
@@ -361,6 +421,17 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     Object inst = gp.getMethod("getPipeline").invoke(null);
                     if (inst != null) pipeline = inst.getClass().getName();
                 } catch (Throwable ignored) { }
+
+                // 1.5s JIT/D3D ısınma fazı — tüm kalite seviyelerini kararlı durumda karşılaştır
+                Platform.runLater(() -> {
+                    mapView.setGraphicsQuality(GraphicsQuality.HIGH);
+                    mapView.loadAtlasEra("ch1");
+                    mapView.setIdleOrbit(true);
+                    menuOverlay.setVisible(false);
+                    hudPane.setVisible(false);
+                    atlasPane.setVisible(false);
+                });
+                Thread.sleep(1500);
 
                 List<String> entries = new ArrayList<>();
                 String[][] cases = {
@@ -461,9 +532,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         infoCard.getChildren().addAll(icTitle, icDesc);
         cards.add(infoCard, 2, 1);
 
-        FlowPane actionRow = new FlowPane(8, 8);
+        FlowPane actionRow = new FlowPane(7, 7);
         actionRow.setAlignment(Pos.CENTER);
-        actionRow.setPrefWrapLength(1120);
+        actionRow.setPrefWrapLength(1220);
 
         Button loadBtn = new Button("Kayıtlı Oyunu Yükle");
         loadBtn.getStyleClass().add("continue-btn");
@@ -489,14 +560,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         creditsBtn.getStyleClass().add("toolbar-btn");
         creditsBtn.setOnAction(e -> showCreditsModal());
 
-        Button qualityBtn = new Button("Grafik: " + mapView.getGraphicsQuality().getLabel());
-        qualityBtn.getStyleClass().add("toolbar-btn");
-        qualityBtn.setOnAction(e -> {
+        menuQualityBtn = new Button("Grafik: " + mapView.getGraphicsQuality().getLabel());
+        menuQualityBtn.getStyleClass().add("toolbar-btn");
+        menuQualityBtn.setOnAction(e -> {
             GraphicsQuality next = mapView.getGraphicsQuality().next();
-            mapView.setGraphicsQuality(next);
-            profileManager.setGraphicsQuality(next);
-            qualityBtn.setText("Grafik: " + next.getLabel());
+            applyGraphicsQuality(next);
         });
+
+        Button settingsBtn = new Button("Ayarlar");
+        settingsBtn.getStyleClass().add("toolbar-btn");
+        settingsBtn.setOnAction(e -> showSettingsModal());
 
         Button toggleAudio = new Button(MuzikKutusu.isSesEtkin() ? "Ses: Açık" : "Ses: Kapalı");
         toggleAudio.getStyleClass().add("toolbar-btn");
@@ -510,13 +583,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         exitBtn.getStyleClass().add("toolbar-btn");
         exitBtn.setOnAction(e -> {
             stopActiveGame();
+            if (telemetryTimeline != null) telemetryTimeline.stop();
             MuzikKutusu.herseyiSustur();
             mapView.dispose();
             primaryStage.close();
             Platform.exit();
         });
 
-        actionRow.getChildren().addAll(loadBtn, flowBtn, atlasBtn, quizBtn, medalsBtn, creditsBtn, qualityBtn, toggleAudio, exitBtn);
+        actionRow.getChildren().addAll(loadBtn, flowBtn, atlasBtn, quizBtn, medalsBtn, settingsBtn, creditsBtn, menuQualityBtn, toggleAudio, exitBtn);
         content.getChildren().addAll(versionTag, brand, subtitle, cards, actionRow);
         ScrollPane menuScroll = new ScrollPane(content);
         menuScroll.setFitToWidth(true);
@@ -754,7 +828,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         menuBtn.getStyleClass().add("toolbar-btn");
         menuBtn.setOnAction(e -> returnToMainMenu());
 
-        Button[] hudButtons = { commandBtn, councilBtn, flowHudBtn, saveBtn, historyBtn, archiveBtn, focusBtn, resetCamBtn, timerToggleBtn, audioBtn, cheatBtn, menuBtn };
+        Button[] hudButtons = { commandBtn, councilBtn, flowHudBtn, saveBtn, historyBtn, archiveBtn, focusBtn, resetCamBtn, timerToggleBtn, audioBtn, cheatBtn, settingsHudBtn(), menuBtn };
         for (Button b : hudButtons) {
             b.setMinWidth(Region.USE_PREF_SIZE);
         }
@@ -880,7 +954,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             String path = activeVoiceAudio;
             MuzikKutusu vp = activeVoicePlayer;
             if (vp != null && path != null && !path.isBlank()) {
-                vp.oynatTekSefer(path, 0.0f);
+                vp.oynatTekSeferAsync(path, 0.0f);
             }
         });
         headerRow.getChildren().addAll(portraitCanvas, heraldryCanvas, titleMetaBox, hdrSpacer, outcomeBanner, replayVoiceBtn);
@@ -1018,8 +1092,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 t.printStackTrace();
                 fxUI.showError("Beklenmeyen hata: " + t.getMessage());
             } finally {
-                MuzikKutusu.herseyiSustur();
-                GameUI.resetCli();
+                if (activeFxUI == fxUI) {
+                    MuzikKutusu.herseyiSustur();
+                }
+                GameUI.resetIfActive(fxUI);
             }
         }, "vatan-game-engine");
         gameThread.setDaemon(true);
@@ -1054,20 +1130,29 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         };
 
         try {
-            Set<String> runNodes = activeRunNodesByChapter.computeIfAbsent(chapterId, k -> Collections.synchronizedSet(new LinkedHashSet<>()));
+            Set<String> runNodes = activeRunNodesByChapter.computeIfAbsent(chapterId, k -> java.util.concurrent.ConcurrentHashMap.newKeySet());
             runNodes.clear();
-            for (KararKaydi item : activeHistory) {
+            List<String> restoredBatch = new ArrayList<>();
+            List<KararKaydi> historyCopy;
+            synchronized (activeHistory) {
+                historyCopy = new ArrayList<>(activeHistory);
+            }
+            for (KararKaydi item : historyCopy) {
                 if (item.getTur() < 1 || item.getTur() > def.getEvents().size()) continue;
                 ScenarioEvent past = def.getEvents().get(item.getTur() - 1);
                 runNodes.add(past.getId());
-                profileManager.recordNodeVisited(chapterId, past.getId());
+                restoredBatch.add(past.getId());
                 for (int k = 0; k < past.getChoices().size(); k++) {
                     if (Objects.equals(past.getChoices().get(k).getText(), item.getSecilenCevap())) {
-                        runNodes.add(past.getId() + "#" + (k + 1));
-                        profileManager.recordChoicePicked(chapterId, past.getId(), k + 1);
+                        String cid = past.getId() + "#" + (k + 1);
+                        runNodes.add(cid);
+                        restoredBatch.add(cid);
                         break;
                     }
                 }
+            }
+            if (!restoredBatch.isEmpty()) {
+                profileManager.recordNodesVisitedBatch(chapterId, restoredBatch);
             }
             currentTrack = updateScenarioMusic(def, state, bgMusic, currentTrack);
             for (int i = startIndex; i < def.getEvents().size(); i++) {
@@ -1237,11 +1322,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     if (i < 5) {
                         sarki.durdur();
                         sarki.oynatOpsiyonel("yenilgi.mp3", -8.0f);
+                    } else if (displayTurn == 23) {
+                        endOutput = "TESLİMİYET — 23. turda erken sona ulaşıldı.\n\n" + output;
                     } else if (i < storyTotal) {
                         endOutput = captureConsole(() -> events.get(storyTotal).oynat(ind));
                     }
                     String endType = parseCh3Tone(ind, idx, endOutput);
-                    String endTitle = idx < 5 ? "Erken Son" : parseEndingTitle(endOutput, "Bölüm Finali");
+                    String endTitle = idx < 5 ? "Erken Son" : (displayTurn == 23 ? "Teslimiyet (Erken Final)" : parseEndingTitle(endOutput, "Bölüm Finali"));
                     List<Achievement> unlocked = idx >= 5
                             ? profileManager.recordChapterCompletion("ch3", endType, -1)
                             : List.of();
@@ -1564,6 +1651,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         frontStripBox.getChildren().addAll(legSep, legHdr, legBody);
 
         mapView.applySnapshot(snapshot);
+        if (snapshot.crisisLevel() >= 0.65) {
+            if (!hudPane.getStyleClass().contains("hud-crisis-vignette")) {
+                hudPane.getStyleClass().add("hud-crisis-vignette");
+            }
+        } else {
+            hudPane.getStyleClass().remove("hud-crisis-vignette");
+        }
     }
 
     @Override
@@ -1873,14 +1967,133 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         regionIntelCard.setManaged(true);
     }
 
+    private Button settingsHudBtn() {
+        Button b = new Button("⚙");
+        b.getStyleClass().add("toolbar-btn");
+        b.setTooltip(new Tooltip("Ayarlar (F10)"));
+        b.setOnAction(e -> showSettingsModal());
+        return b;
+    }
+
+    private void applyGraphicsQuality(GraphicsQuality q) {
+        mapView.setGraphicsQuality(q);
+        profileManager.setGraphicsQuality(q);
+        if (menuQualityBtn != null) {
+            menuQualityBtn.setText("Grafik: " + q.getLabel());
+        }
+    }
+
+    private void toggleTelemetryOverlay() {
+        boolean next = telemetryLabel == null || !telemetryLabel.isVisible();
+        if (telemetryLabel != null) {
+            telemetryLabel.setVisible(next);
+        }
+        profileManager.setTelemetryOverlay(next);
+        if (telemetryTimeline != null) {
+            if (next) {
+                mapView.resetPerfStats();
+                telemetryTimeline.play();
+            } else {
+                telemetryTimeline.pause();
+            }
+        }
+    }
+
+    private void showSettingsModal() {
+        VBox card = new VBox(12);
+        Label h = new Label("Ayarlar — Grafik, Ses ve Performans");
+        h.getStyleClass().add("event-title");
+
+        ComboBox<GraphicsQuality> qBox = new ComboBox<>();
+        qBox.getItems().addAll(GraphicsQuality.values());
+        qBox.setValue(mapView.getGraphicsQuality());
+        qBox.setCellFactory(lv -> new ListCell<>() {
+            @Override protected void updateItem(GraphicsQuality item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : item.getLabel() + " (" + item.getTargetFps() + " FPS • stride " + item.getTerrainStride() + ")");
+            }
+        });
+        qBox.setButtonCell(qBox.getCellFactory().call(null));
+        qBox.setOnAction(e -> {
+            if (qBox.getValue() != null) applyGraphicsQuality(qBox.getValue());
+        });
+
+        CheckBox musicCb = new CheckBox("Müzik ve Seslendirme Açık");
+        musicCb.setSelected(MuzikKutusu.isSesEtkin());
+        musicCb.setStyle("-fx-text-fill: #f5ebd7;");
+        musicCb.setOnAction(e -> {
+            MuzikKutusu.setSesEtkin(musicCb.isSelected());
+            syncAudioButtonText();
+        });
+
+        CheckBox sfxCb = new CheckBox("Arayüz Ses Efektleri (Mühür & Onay)");
+        sfxCb.setSelected(UiSoundEffects.isSfxEnabled());
+        sfxCb.setStyle("-fx-text-fill: #f5ebd7;");
+        sfxCb.setOnAction(e -> {
+            UiSoundEffects.setSfxEnabled(sfxCb.isSelected());
+            profileManager.setSfxEnabled(sfxCb.isSelected());
+        });
+
+        CheckBox timerCb = new CheckBox("Kriz Karar Sayacı (25 sn)");
+        timerCb.setSelected(tensionTimerEnabled);
+        timerCb.setStyle("-fx-text-fill: #f5ebd7;");
+        timerCb.setOnAction(e -> {
+            tensionTimerEnabled = timerCb.isSelected();
+            if (timerToggleBtn != null) timerToggleBtn.setText(tensionTimerEnabled ? "Süre: Açık" : "Süre: Kapalı");
+            if (!tensionTimerEnabled) stopTensionTimer();
+        });
+
+        CheckBox teleCb = new CheckBox("Canlı Performans Göstergesi (F3: FPS / Üçgen / Bellek)");
+        teleCb.setSelected(telemetryLabel != null && telemetryLabel.isVisible());
+        teleCb.setStyle("-fx-text-fill: #f5ebd7;");
+        teleCb.setOnAction(e -> {
+            if ((telemetryLabel != null && telemetryLabel.isVisible()) != teleCb.isSelected()) {
+                toggleTelemetryOverlay();
+            }
+        });
+
+        Label keys = new Label("Klavye: WASD / Ok Tuşları (Kaydır) • +/- (Yakınlaştır) • R (Kamera Sıfırla) • F (Cephe Odak) • F3 (Telemetri) • F10 (Ayarlar)");
+        keys.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 11px;");
+        keys.setWrapText(true);
+
+        Button close = new Button("Tamam");
+        close.getStyleClass().add("continue-btn");
+        close.setOnAction(e -> closeModal());
+        card.getChildren().addAll(h, labeledRow("3D Grafik Kalitesi:", qBox), musicCb, sfxCb, timerCb, teleCb, new Separator(), keys, close);
+        showModal(card, 620, 440);
+    }
+
     private void showCommandModal() {
         VBox card = new VBox(10);
         Label h = new Label("Stratejik Harekât Emirleri (Emir Puanı: " + commandPoints + "/2)");
         h.getStyleClass().add("event-title");
-        Label info = new Label("Her 3 turda +1 Emir Puanı kazanırsınız. 3D harita üzerindeki kalelere tıklayarak da doğrudan tahkimat yapabilirsiniz.");
+        Label info = new Label("Her 3 turda +1 Emir Puanı kazanırsınız. Hedef cepheyi aşağıdan seçebilir veya 3D haritadaki bir kaleye tıklayabilirsiniz.");
         info.getStyleClass().add("event-text");
         info.setWrapText(true);
+
+        ComboBox<String> targetBox = new ComboBox<>();
+        Map<String, String> displayToKey = new LinkedHashMap<>();
+        String defaultDisplay = null;
+        if (lastSnapshot != null && lastSnapshot.regions() != null && !lastSnapshot.regions().isEmpty()) {
+            List<HudSnapshot.RegionSnapshot> sorted = new ArrayList<>(lastSnapshot.regions().values());
+            sorted.sort(java.util.Comparator.comparingInt(HudSnapshot.RegionSnapshot::value));
+            String preKey = !selectedIntelRegion.isBlank() ? selectedIntelRegion
+                    : (!activeFocusRegionName.isBlank() ? activeFocusRegionName : sorted.get(0).name());
+            for (HudSnapshot.RegionSnapshot r : sorted) {
+                HistoricalGazetteer.GeoPlace gp = HistoricalGazetteer.find(lastSnapshot.mapProfile(), r.name());
+                String disp = (gp != null ? gp.displayName() : r.name()) + " (" + r.value() + "/" + r.max()
+                        + (r.value() <= 8 ? " • KRİTİK" : "") + ")";
+                displayToKey.put(disp, r.name());
+                targetBox.getItems().add(disp);
+                if (r.name().equalsIgnoreCase(preKey)) defaultDisplay = disp;
+            }
+            if (defaultDisplay == null && !targetBox.getItems().isEmpty()) defaultDisplay = targetBox.getItems().get(0);
+            targetBox.setValue(defaultDisplay);
+        }
         card.getChildren().addAll(h, info);
+        if (!targetBox.getItems().isEmpty()) {
+            card.getChildren().add(labeledRow("Hedef Cephe:", targetBox));
+        }
         for (CommandActionEngine.ActionType act : CommandActionEngine.ActionType.values()) {
             Button b = new Button(act.getLabel() + "  —  " + act.getDescription());
             b.getStyleClass().add("choice-card");
@@ -1888,7 +2101,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             b.setWrapText(true);
             b.setDisable(commandPoints < act.getCost());
             b.setOnAction(e -> {
-                String reg = selectedIntelRegion.isBlank() ? activeFocusRegionName : selectedIntelRegion;
+                String pickedKey = targetBox.getValue() != null ? displayToKey.get(targetBox.getValue()) : null;
+                String reg = pickedKey != null ? pickedKey : (selectedIntelRegion.isBlank() ? activeFocusRegionName : selectedIntelRegion);
                 executeCommand(act, reg);
                 closeModal();
             });
@@ -2114,7 +2328,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         data.setCommandPoints(commandPoints);
         data.setHistoricalChoiceCount(historicalChoiceCount);
         data.setHistoricalDecisionTotal(historicalDecisionTotal);
-        data.setKararGecmisi(new ArrayList<>(activeHistory));
+        List<KararKaydi> histCopy;
+        synchronized (activeHistory) {
+            histCopy = new ArrayList<>(activeHistory);
+        }
+        data.setKararGecmisi(histCopy);
         data.setScenarioState(state.copy());
         saveManager.kaydet(activeSaveSlot, data);
         Platform.runLater(() -> onOutcome("Kayıt Başarılı", "Oyun '" + activeSaveSlot + "' slotuna kaydedildi."));
@@ -2127,7 +2345,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         data.setCurrentQuestionIndex(index);
         data.setCommandPoints(commandPoints);
         data.setLastRandomEventIndex(lastRandomIdx);
-        data.setKararGecmisi(new ArrayList<>(activeHistory));
+        List<KararKaydi> histCopy;
+        synchronized (activeHistory) {
+            histCopy = new ArrayList<>(activeHistory);
+        }
+        data.setKararGecmisi(histCopy);
         data.setCh3State(SaveData.Ch3State.from(ind));
         saveManager.kaydet(activeSaveSlot, data);
         Platform.runLater(() -> onOutcome("Kayıt Başarılı", "Oyun '" + activeSaveSlot + "' slotuna kaydedildi."));
@@ -2140,7 +2362,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         data.setCurrentQuestionIndex(index);
         data.setCommandPoints(commandPoints);
         data.setLastRandomEventIndex(lastRandomIdx);
-        data.setKararGecmisi(new ArrayList<>(activeHistory));
+        List<KararKaydi> histCopy;
+        synchronized (activeHistory) {
+            histCopy = new ArrayList<>(activeHistory);
+        }
+        data.setKararGecmisi(histCopy);
         data.setCh5State(SaveData.Ch5State.from(ind));
         saveManager.kaydet(activeSaveSlot, data);
         Platform.runLater(() -> onOutcome("Kayıt Başarılı", "Oyun '" + activeSaveSlot + "' slotuna kaydedildi."));
@@ -2455,7 +2681,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private void showEndingModal(String chapterTitle, String endingTitle, String rank, String body,
                                  String realHistory, String alignmentText, String tribute, String tone,
                                  List<Achievement> unlocked) {
-        UiSoundEffects.playEndingChord(!"BAD".equalsIgnoreCase(tone));
+        showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, true);
+    }
+
+    private void showEndingModal(String chapterTitle, String endingTitle, String rank, String body,
+                                 String realHistory, String alignmentText, String tribute, String tone,
+                                 List<Achievement> unlocked, boolean playSound) {
+        if (playSound) {
+            UiSoundEffects.playEndingChord(!"BAD".equalsIgnoreCase(tone));
+        }
         VBox card = new VBox(11);
         card.setAlignment(Pos.CENTER);
         Label ch = new Label(chapterTitle + "  •  " + alignmentText);
@@ -2512,7 +2746,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         pendingModalReturn = () -> {
             pendingModalReturn = null;
-            showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked);
+            showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, false);
         };
         Button menuBtn = new Button("Ana Menüye Dön");
         menuBtn.getStyleClass().add("continue-btn");
@@ -2526,7 +2760,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Button flowEndBtn = new Button("Akış Şemasını Gör");
         flowEndBtn.getStyleClass().add("toolbar-btn");
         flowEndBtn.setOnAction(e -> openFlowchartMode(activeChapterId == null ? "ch1" : activeChapterId,
-                () -> showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked)));
+                () -> showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, false)));
         card.getChildren().addAll(tribLbl, new HBox(10, menuBtn, flowEndBtn, histBtn, medalBtn));
         showModal(card, 860, 660);
     }
@@ -2693,24 +2927,28 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private String captureConsole(Runnable action) {
-        PrintStream old = System.out;
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try (PrintStream ps = new PrintStream(baos, true, StandardCharsets.UTF_8)) {
-            System.setOut(ps);
-            action.run();
-        } finally {
-            System.setOut(old);
+        synchronized (CONSOLE_LOCK) {
+            PrintStream old = System.out;
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            try (PrintStream ps = new PrintStream(baos, true, StandardCharsets.UTF_8)) {
+                System.setOut(ps);
+                action.run();
+            } finally {
+                System.setOut(old);
+            }
+            return FxGameUI.stripAnsi(baos.toString(StandardCharsets.UTF_8));
         }
-        return FxGameUI.stripAnsi(baos.toString(StandardCharsets.UTF_8));
     }
 
     private void captureSilently(Runnable action) {
-        PrintStream old = System.out;
-        try {
-            System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
-            action.run();
-        } finally {
-            System.setOut(old);
+        synchronized (CONSOLE_LOCK) {
+            PrintStream old = System.out;
+            try (PrintStream devNull = new PrintStream(java.io.OutputStream.nullOutputStream())) {
+                System.setOut(devNull);
+                action.run();
+            } finally {
+                System.setOut(old);
+            }
         }
     }
 }

@@ -199,7 +199,7 @@
           "text": "Kıbrıs'tan vazgeçmeyiz; Berlin'de tüm büyük güçleri birbirine karşı oyna.",
           "resultTitle": "RİSKLİ REST",
           "resultText": "Egemenlik onurunuz ayakta kaldı lakin İngiltere desteğini çekince Kafkas ve Balkan hudutları çok daha sert baskı altında kaldı.",
-          "posture": "ASKERI",
+          "posture": "DIPLOMASI",
           "statChanges": {
             "diplomasiDengesi": -2,
             "orduVeDonanma": 1,
@@ -242,7 +242,7 @@
           "text": "Yabancı denetimini reddet; iç borçlanma ve yeni vergilerle diren.",
           "resultTitle": "AĞIR İÇ YÜK",
           "resultText": "Mali bağımsızlık korundu fakat memur maaşları ve kışla iaşesi tıkandı; sokaklardaki hoşnutsuzluk hızla tırmandı.",
-          "posture": "ASKERI",
+          "posture": "EKONOMI",
           "statChanges": {
             "hazineDurumu": -1,
             "icHuzursuzluk": 3,
@@ -634,8 +634,8 @@
       "audio": "voice/ch2/ch2_10_yildiz_suikasti_selanik.mp3",
       "focusRegion": "Selanik",
       "historicalDate": "21 Temmuz 1905",
-      "historicalNote": "21 Temmuz 1905'te Yıldız Camii çıkışındaki bombalı suikasttan II. Abdülhamid 1 dakika 42 saniyelik gecikmeyle sağ kurtuldu. Aynı dönemde Selanik ve Manastır'da İttihat ve Terakki örgütlenmesi hız kazandı.",
-      "text": "Hünkarım, Allah sizi devlete bağışladı! Yıldız Camii çıkışında infilak eden bomba kırk sekiz saniyeyle değil, bir dakika kırk iki saniyeyle ıskaladı. Tam bu sırada Selanik ve Manastır'dan gelen jurnaller de fena: genç subaylar gizli cemiyetlerde yemin ediyor. Artık yönünüzü tayin etme vaktidir!",
+      "historicalNote": "21 Temmuz 1905'te Yıldız Camii çıkışındaki bombalı suikastta saatli bomba arabanın binek taşından dış kapıya varış süresi olan 1 dakika 42 saniyeye ayarlanmıştı; II. Abdülhamid'in cami çıkışında Şeyhülislam Cemaleddin Efendi ile kısa bir görüşme yapması nedeniyle bomba hedefine ulaşmadan infilak etti ve padişah yara almadan kurtuldu. Aynı dönemde Selanik ve Manastır'da İttihat ve Terakki örgütlenmesi hız kazandı.",
+      "text": "Hünkarım, Allah sizi devlete bağışladı! Yıldız Camii çıkışında kurulan saatli bombanın ayarlandığı bir dakika kırk iki saniye, Şeyhülislam'la edilen birkaç dakikalık kelama takıldı ve tuzak boşluğa patladı. Tam bu sırada Selanik ve Manastır'dan gelen jurnaller de fena: genç subaylar gizli cemiyetlerde yemin ediyor. Artık yönünüzü tayin etme vaktidir!",
       "choices": [
         {
           "text": "Jurnal ağını sıkılaştır, muhalifleri sertçe dağıt (Demir Yumruk).",

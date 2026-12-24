@@ -76,7 +76,7 @@ public final class HistoricalGazetteer {
         o.put("Sarikamis", new GeoPlace("Sarikamis", "Sarıkamış", 42.59, 40.33, 2100, PlaceRole.FORTRESS,
                 "Allahuekber Dağları eteğinde 1914–1915 kış faciasının ve Eylül 1920 kurtuluş zaferinin mekânı."));
         o.put("Kars", new GeoPlace("Kars", "Kars", 43.09, 40.60, 1768, PlaceRole.FORTRESS,
-                "40 yıllık esaretin ardından 30 Ekim 1920'de Kazım Karabekir'in 15. Kolordusu'nca kurtarılan serhat şehri."));
+                "1878'den itibaren 40 yılı Rus idaresinde geçen toplam 42 yıllık ayrılığın ardından 30 Ekim 1920'de Kazım Karabekir'in 15. Kolordusu'nca kurtarılan serhat şehri."));
         o.put("Batum", new GeoPlace("Batum", "Batum", 41.64, 41.62, 10, PlaceRole.FORTRESS,
                 "Doğu Karadeniz'in Kafkasya'ya açılan stratejik liman kapısı."));
         o.put("Kafkas", new GeoPlace("Kafkas", "Kafkas", 44.83, 41.72, 540, PlaceRole.FORTRESS,

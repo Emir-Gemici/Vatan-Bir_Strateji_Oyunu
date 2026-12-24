@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+  contents: read
+
 on:
   push:
     branches: [v4, main]
@@ -19,19 +22,31 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup JDK 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
           cache: maven
 
-      - name: Build and run JUnit 5 tests (Linux)
+      - name: Build and run JUnit 5 tests (Linux en_US)
         if: runner.os == 'Linux'
-        run: ./mvnw -B clean verify
+        run: ./mvnw -B clean verify "-DargLine=-Dfile.encoding=UTF-8 -Duser.language=en -Duser.country=US"
+
+      - name: Run regression tests (Linux tr-TR)
+        if: runner.os == 'Linux'
+        run: ./mvnw -B test "-DargLine=-Dfile.encoding=UTF-8 -Duser.language=tr -Duser.country=TR"
 
       - name: Build and run JUnit 5 tests (Windows)
         if: runner.os == 'Windows'
-        run: .\mvnw.cmd -B clean verify
+        run: .\mvnw.cmd -B clean verify "-DargLine=-Dfile.encoding=UTF-8 -Duser.language=en -Duser.country=US"
+
+      - name: Verify WindowsLauncher.cs compiles (.NET Framework csc)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/out:$env:TEMP\launcher-check.exe" scripts\WindowsLauncher.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Upload shaded JAR artifact
         if: runner.os == 'Linux'

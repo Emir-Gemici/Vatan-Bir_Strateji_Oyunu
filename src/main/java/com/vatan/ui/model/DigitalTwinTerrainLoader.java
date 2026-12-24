@@ -74,6 +74,9 @@ public final class DigitalTwinTerrainLoader {
                 }
                 int cols = in.readInt();
                 int rows = in.readInt();
+                if (cols < 2 || rows < 2 || cols > 4096 || rows > 4096) {
+                    throw new IOException("Geçersiz DEM boyutları: " + cols + "x" + rows);
+                }
                 double minLon = in.readDouble();
                 double maxLon = in.readDouble();
                 double minLat = in.readDouble();

@@ -53,7 +53,8 @@ def main() -> None:
         f"JSON Senaryo: {scenario_count} | Yeni Bölüm Seslendirme MP3: {voice_count}. "
         "Aktif Skill'ler: vatan-denetci-ajan (tarih/coğrafya/mantık/parametre denetimi), "
         "vatan-senaryo-yazari-ajani (Ch3/Ch5 stili & gerçek tarih senaryoları), "
-        "vatan-seslendirme-ajani (karakter bazlı duygusal seslendirme & mastering). "
+        "vatan-seslendirme-ajani (karakter bazlı duygusal seslendirme & mastering), "
+        "vatan-yazilim-denetcisi (mimari/JavaFX/performans/bellek/CI/güvenlik denetimi). "
         "Kural: AGENTS.md yönergelerine uy, JDK 21 ($env:USERPROFILE\\.jdks\\ms-21.0.11) ile "
         "`.\\mvnw.cmd -B test` yeşil olmadan görevi kapatma."
     )

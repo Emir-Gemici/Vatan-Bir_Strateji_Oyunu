@@ -124,8 +124,9 @@ public final class FlowchartModel {
             if (prevEventId != null) {
                 for (int k = 1; k <= events.get(col - 1).getChoices().size(); k++) {
                     String prevChoice = prevEventId + "#" + k;
-                    edges.add(new FlowEdge(prevChoice, ev.getId(), evRun && runN.contains(prevChoice),
-                            evDisc && discN.contains(prevChoice)));
+                    boolean activeEdge = evRun && runN.contains(prevChoice);
+                    edges.add(new FlowEdge(prevChoice, ev.getId(), activeEdge,
+                            activeEdge || (evDisc && discN.contains(prevChoice))));
                 }
             }
             if (evRun) {
@@ -178,8 +179,9 @@ public final class FlowchartModel {
             if (prevEventId != null) {
                 for (int k = 1; k <= events.getLast().getChoices().size(); k++) {
                     String choice = prevEventId + "#" + k;
-                    edges.add(new FlowEdge(choice, "END:" + end.getId(), endRun && runN.contains(choice),
-                            endDisc && discN.contains(choice)));
+                    boolean activeEdge = endRun && runN.contains(choice);
+                    edges.add(new FlowEdge(choice, "END:" + end.getId(), activeEdge,
+                            activeEdge || (endDisc && discN.contains(choice))));
                 }
             }
         }
@@ -270,6 +272,63 @@ public final class FlowchartModel {
         for (int i = 0; i < CH5_ENDINGS.size(); i++)
             b.add("END:" + CH5_ENDINGS.get(i), CH5_ENDINGS.get(i), "Harekât sonucu", 3, i, "ch5_end");
         return b.graph("ch5", "Chapter 5: Osman Pamukoğlu");
+    }
+
+    public static String describeNode(String chapterId, FlowNode node) {
+        if (node == null) return "";
+        if (!node.discovered()) {
+            String hint = (node.lockedHint() == null || node.lockedHint().isBlank())
+                    ? "Bu düğüme ulaşmak için ilgili tarihî kararı ve rotayı keşfetmelisiniz."
+                    : "Açılma Koşulu: " + node.lockedHint();
+            return "DURUM: Kilitli / Henüz keşfedilmedi\n\n" + hint;
+        }
+        String cid = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
+        if (cid.equals("ch1") || cid.equals("ch2") || cid.equals("ch4")) {
+            ScenarioDefinition def = ScenarioRegistry.load(cid);
+            if (node.kind() == NodeKind.ENDING && node.id().startsWith("END:")) {
+                ScenarioEnding end = def.findEnding(node.id().substring(4));
+                if (end != null) {
+                    return "FİNAL • " + (end.getRank() == null ? "" : end.getRank())
+                            + "\n\n" + end.getTitle()
+                            + "\n\n" + (end.getText() == null ? "" : end.getText())
+                            + (node.lockedHint().isBlank() ? "" : "\n\nKoşul: " + node.lockedHint());
+                }
+            } else if (node.kind() == NodeKind.CHOICE && node.id().contains("#")) {
+                String[] parts = node.id().split("#", 2);
+                int idx = Integer.parseInt(parts[1]) - 1;
+                for (ScenarioEvent ev : def.getEvents()) {
+                    if (ev.getId().equals(parts[0]) && idx >= 0 && idx < ev.getChoices().size()) {
+                        ScenarioChoice c = ev.getChoices().get(idx);
+                        String res = (c.getResultTitle() == null ? "" : c.getResultTitle() + "\n")
+                                + (c.getResultText() == null ? "" : c.getResultText());
+                        return "KARAR • " + (c.getPosture() == null ? "SEÇİM" : c.getPosture())
+                                + (c.isHistoricalChoice() ? " • Tarihî Seçim" : "")
+                                + "\n\n" + c.getText()
+                                + (res.isBlank() ? "" : "\n\nSonuç: " + res)
+                                + (node.lockedHint().isBlank() ? "" : "\n\nÖzel Koşul: " + node.lockedHint());
+                    }
+                }
+            } else {
+                for (ScenarioEvent ev : def.getEvents()) {
+                    if (ev.getId().equals(node.id())) {
+                        return (ev.getHistoricalDate() == null ? "" : ev.getHistoricalDate() + "\n")
+                                + (ev.getSpeaker() == null ? "" : "Konuşan: " + ev.getSpeaker() + "\n")
+                                + "\n" + ev.getTitle()
+                                + "\n\n" + ev.getText()
+                                + (ev.getHistoricalNote() == null ? "" : "\n\nTarihî Not: " + ev.getHistoricalNote());
+                    }
+                }
+            }
+        }
+        String status = node.visitedThisRun() ? "Bu Oturumda İzlenen Yol" : "Önceki Oturumda Keşfedildi";
+        String originLabel = switch (cid) {
+            case "ch3" -> "Chapter 3 (Enver Paşa, 1912–1922) orijinal olay akışının";
+            case "ch5" -> "Chapter 5 (Osman Pamukoğlu, 1993–1995) orijinal olay akışının";
+            default -> "Tarihsel senaryo akışının";
+        };
+        return status + "\n\n" + node.label()
+                + (node.sublabel() == null || node.sublabel().isBlank() ? "" : "\nAşama: " + node.sublabel())
+                + "\n\nBu düğüm " + originLabel + " kritik bir dönüm noktasıdır.";
     }
 
     private static String shorten(String text, int max) {

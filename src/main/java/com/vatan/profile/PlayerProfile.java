@@ -11,6 +11,8 @@ public class PlayerProfile {
     private Map<String, Set<String>> discoveredNodes = new LinkedHashMap<>();
     private Map<String, Set<String>> discoveredEndings = new LinkedHashMap<>();
     private String graphicsQuality = "HIGH";
+    private boolean sfxEnabled = true;
+    private boolean telemetryOverlay = false;
     private int bestQuizScore;
     private int totalQuizQuestions;
     private int commandActionsUsed;
@@ -39,18 +41,38 @@ public class PlayerProfile {
 
     public Map<String, Set<String>> getDiscoveredNodes() { return discoveredNodes; }
     public void setDiscoveredNodes(Map<String, Set<String>> discoveredNodes) {
-        this.discoveredNodes = discoveredNodes == null ? new LinkedHashMap<>() : new LinkedHashMap<>(discoveredNodes);
+        this.discoveredNodes = sanitizeNodeMap(discoveredNodes);
     }
 
     public Map<String, Set<String>> getDiscoveredEndings() { return discoveredEndings; }
     public void setDiscoveredEndings(Map<String, Set<String>> discoveredEndings) {
-        this.discoveredEndings = discoveredEndings == null ? new LinkedHashMap<>() : new LinkedHashMap<>(discoveredEndings);
+        this.discoveredEndings = sanitizeNodeMap(discoveredEndings);
+    }
+
+    private static Map<String, Set<String>> sanitizeNodeMap(Map<String, Set<String>> raw) {
+        Map<String, Set<String>> out = new LinkedHashMap<>();
+        if (raw == null) return out;
+        for (Map.Entry<String, Set<String>> e : raw.entrySet()) {
+            if (e.getKey() == null || e.getValue() == null) continue;
+            Set<String> clean = new LinkedHashSet<>();
+            for (String v : e.getValue()) {
+                if (v != null && !v.isBlank()) clean.add(v);
+            }
+            out.put(e.getKey(), clean);
+        }
+        return out;
     }
 
     public String getGraphicsQuality() { return graphicsQuality; }
     public void setGraphicsQuality(String graphicsQuality) {
         this.graphicsQuality = (graphicsQuality == null || graphicsQuality.isBlank()) ? "HIGH" : graphicsQuality;
     }
+
+    public boolean isSfxEnabled() { return sfxEnabled; }
+    public void setSfxEnabled(boolean sfxEnabled) { this.sfxEnabled = sfxEnabled; }
+
+    public boolean isTelemetryOverlay() { return telemetryOverlay; }
+    public void setTelemetryOverlay(boolean telemetryOverlay) { this.telemetryOverlay = telemetryOverlay; }
 
     public int getBestQuizScore() { return bestQuizScore; }
     public void setBestQuizScore(int bestQuizScore) { this.bestQuizScore = bestQuizScore; }

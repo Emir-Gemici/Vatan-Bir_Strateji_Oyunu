@@ -105,8 +105,7 @@ public final class RegionFocusDetector {
                                 || w.startsWith("kars'")
                                 || w.equals("karsa")
                                 || w.equals("karsta")
-                                || w.equals("karstan")
-                                || w.equals("karsin");
+                                || w.equals("karstan");
                     });
         }
         String suffix = token.length() <= 4 ? "(?:'[a-z]+)?(?![a-z0-9])" : "(?:'?[a-z]{0,5})?(?![a-z0-9])";

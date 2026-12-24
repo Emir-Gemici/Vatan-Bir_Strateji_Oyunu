@@ -7,10 +7,14 @@ import com.vatan.gameplay.FlowchartModel;
 import com.vatan.ui.model.GraphicsQuality;
 
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -35,7 +39,7 @@ public class ProfileManager {
         return profilePath;
     }
 
-    public PlayerProfile load() {
+    public synchronized PlayerProfile load() {
         if (cached != null) {
             return cached;
         }
@@ -54,20 +58,36 @@ public class ProfileManager {
         return cached;
     }
 
-    public void save(PlayerProfile profile) {
+    public synchronized void save(PlayerProfile profile) {
         this.cached = profile == null ? new PlayerProfile() : profile;
+        Path tmp = null;
         try {
             Path parent = profilePath.getParent();
             if (parent != null) {
                 Files.createDirectories(parent);
             }
-            mapper.writeValue(profilePath.toFile(), this.cached);
+            Path dir = parent == null ? Path.of(".") : parent;
+            tmp = Files.createTempFile(dir, "profile.", ".tmp");
+            mapper.writeValue(tmp.toFile(), this.cached);
+            try {
+                Files.move(tmp, profilePath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tmp, profilePath, StandardCopyOption.REPLACE_EXISTING);
+            }
+            tmp = null;
         } catch (IOException e) {
             System.err.println("Profil kaydedilemedi: " + e.getMessage());
+        } finally {
+            if (tmp != null) {
+                try {
+                    Files.deleteIfExists(tmp);
+                } catch (IOException ignored) {
+                }
+            }
         }
     }
 
-    public List<Achievement> recordChapterCompletion(String chapterId, String tone, int historicalPct) {
+    public synchronized List<Achievement> recordChapterCompletion(String chapterId, String tone, int historicalPct) {
         PlayerProfile p = load();
         List<Achievement> newly = new ArrayList<>();
         if (chapterId != null) {
@@ -100,7 +120,7 @@ public class ProfileManager {
         return newly;
     }
 
-    public boolean recordCommandAction() {
+    public synchronized boolean recordCommandAction() {
         PlayerProfile p = load();
         p.setCommandActionsUsed(p.getCommandActionsUsed() + 1);
         boolean unlocked = p.unlock(Achievement.MAP_COMMANDER);
@@ -108,7 +128,7 @@ public class ProfileManager {
         return unlocked;
     }
 
-    public boolean recordCouncilConsult() {
+    public synchronized boolean recordCouncilConsult() {
         PlayerProfile p = load();
         p.setCouncilConsultations(p.getCouncilConsultations() + 1);
         boolean unlocked = p.unlock(Achievement.COUNCIL_LISTENER);
@@ -116,7 +136,7 @@ public class ProfileManager {
         return unlocked;
     }
 
-    public boolean recordQuizResult(int score, int total) {
+    public synchronized boolean recordQuizResult(int score, int total) {
         PlayerProfile p = load();
         int prevTotal = p.getTotalQuizQuestions();
         int prevScore = p.getBestQuizScore();
@@ -129,39 +149,55 @@ public class ProfileManager {
         return unlocked;
     }
 
-    public void recordNodeVisited(String chapterId, String nodeId) {
+    public synchronized void recordNodeVisited(String chapterId, String nodeId) {
         if (chapterId == null || nodeId == null || nodeId.isBlank()) return;
         PlayerProfile p = load();
-        p.getDiscoveredNodes()
-                .computeIfAbsent(chapterId.toLowerCase(Locale.ROOT), k -> new java.util.LinkedHashSet<>())
-                .add(nodeId);
-        save(p);
+        if (p.getDiscoveredNodes()
+                .computeIfAbsent(chapterId.toLowerCase(Locale.ROOT), k -> new LinkedHashSet<>())
+                .add(nodeId)) {
+            save(p);
+        }
     }
 
-    public void recordChoicePicked(String chapterId, String eventId, int choiceIndexOneBased) {
+    public synchronized void recordNodesVisitedBatch(String chapterId, Collection<String> nodeIds) {
+        if (chapterId == null || nodeIds == null || nodeIds.isEmpty()) return;
+        PlayerProfile p = load();
+        Set<String> set = p.getDiscoveredNodes()
+                .computeIfAbsent(chapterId.toLowerCase(Locale.ROOT), k -> new LinkedHashSet<>());
+        boolean changed = false;
+        for (String id : nodeIds) {
+            if (id != null && !id.isBlank() && set.add(id)) changed = true;
+        }
+        if (changed) save(p);
+    }
+
+    public synchronized void recordChoicePicked(String chapterId, String eventId, int choiceIndexOneBased) {
         recordNodeVisited(chapterId, eventId + "#" + choiceIndexOneBased);
     }
 
-    public void recordEndingReached(String chapterId, String endingId) {
+    public synchronized void recordEndingReached(String chapterId, String endingId) {
         if (chapterId == null || endingId == null || endingId.isBlank()) return;
         PlayerProfile p = load();
-        p.getDiscoveredEndings()
-                .computeIfAbsent(chapterId.toLowerCase(Locale.ROOT), k -> new java.util.LinkedHashSet<>())
-                .add(endingId);
-        save(p);
+        if (p.getDiscoveredEndings()
+                .computeIfAbsent(chapterId.toLowerCase(Locale.ROOT), k -> new LinkedHashSet<>())
+                .add(endingId)) {
+            save(p);
+        }
     }
 
-    public Set<String> discoveredNodesFor(String chapterId) {
+    public synchronized Set<String> discoveredNodesFor(String chapterId) {
         if (chapterId == null) return Set.of();
-        return load().getDiscoveredNodes().getOrDefault(chapterId.toLowerCase(Locale.ROOT), Set.of());
+        Set<String> s = load().getDiscoveredNodes().get(chapterId.toLowerCase(Locale.ROOT));
+        return s == null ? Set.of() : Set.copyOf(s);
     }
 
-    public Set<String> discoveredEndingsFor(String chapterId) {
+    public synchronized Set<String> discoveredEndingsFor(String chapterId) {
         if (chapterId == null) return Set.of();
-        return load().getDiscoveredEndings().getOrDefault(chapterId.toLowerCase(Locale.ROOT), Set.of());
+        Set<String> s = load().getDiscoveredEndings().get(chapterId.toLowerCase(Locale.ROOT));
+        return s == null ? Set.of() : Set.copyOf(s);
     }
 
-    public int discoveryPercent(String chapterId, int totalNodes) {
+    public synchronized int discoveryPercent(String chapterId, int totalNodes) {
         if (chapterId != null) {
             String cid = chapterId.toLowerCase(Locale.ROOT);
             if (cid.equals("ch1") || cid.equals("ch2") || cid.equals("ch3") || cid.equals("ch4") || cid.equals("ch5")) {
@@ -173,13 +209,33 @@ public class ProfileManager {
         return Math.min(100, (int) Math.round((100.0 * found) / totalNodes));
     }
 
-    public GraphicsQuality getGraphicsQuality() {
+    public synchronized GraphicsQuality getGraphicsQuality() {
         return GraphicsQuality.fromString(load().getGraphicsQuality());
     }
 
-    public void setGraphicsQuality(GraphicsQuality quality) {
+    public synchronized void setGraphicsQuality(GraphicsQuality quality) {
         PlayerProfile p = load();
         p.setGraphicsQuality((quality == null ? GraphicsQuality.HIGH : quality).name());
+        save(p);
+    }
+
+    public synchronized boolean isSfxEnabled() {
+        return load().isSfxEnabled();
+    }
+
+    public synchronized void setSfxEnabled(boolean enabled) {
+        PlayerProfile p = load();
+        p.setSfxEnabled(enabled);
+        save(p);
+    }
+
+    public synchronized boolean isTelemetryOverlay() {
+        return load().isTelemetryOverlay();
+    }
+
+    public synchronized void setTelemetryOverlay(boolean enabled) {
+        PlayerProfile p = load();
+        p.setTelemetryOverlay(enabled);
         save(p);
     }
 }

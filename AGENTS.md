@@ -1,6 +1,6 @@
-# VATAN — Kalıcı 3 Ajanlı AAA Stüdyo Kuralları
+# VATAN — Kalıcı 4 Ajanlı AAA Stüdyo Kuralları
 
-Bu proje açıldığında (yeni CLI oturumu, yeniden başlatma veya kota sıfırlaması sonrasında) **VATAN: Tarihsel Strateji Simülasyonu** geliştirme hattı aşağıda tanımlanan kalıcı kurallar ve 3 uzman ajanla çalışır.
+Bu proje açıldığında (yeni CLI oturumu, yeniden başlatma veya kota sıfırlaması sonrasında) **VATAN: Tarihsel Strateji Simülasyonu** geliştirme hattı aşağıda tanımlanan kalıcı kurallar ve 4 uzman ajanla çalışır.
 
 ## Zorunlu Dal, Ortam ve Kırmızı Çizgiler
 - **Dokunulmaz Anı Dalları:** `orijinal-v3`, `v3.0-orijinal` (`b9b9fe5609671a2201d80b189338a0b78a78c91b`) ve `origin/master` (`e74def636773279a18eef31e0892c3fa15a5711f`) **asla** değiştirilmez, silinmez, rebase veya force-push yapılmaz. `main` (varsayılan dal) kullanıcı onayıyla 24 Aralık 2026'da yalnızca **fast-forward** ile güncel `v4` hattına taşındı; eski hâli `orijinal-v3` dalında saklıdır. `main` üzerinde force-push yapılmaz.
@@ -11,7 +11,7 @@ Bu proje açıldığında (yeni CLI oturumu, yeniden başlatma veya kota sıfır
   - PowerShell 5.1'de `&&`/`||` yerine `;` kullan ve `-D` parametrelerini tırnakla (`"-Dfile.encoding=UTF-8"`).
 - **Kırmızı Çizgiler:** Büyük ikili çıktılar (`.jar`, `.exe`, `target/`, `build/`, `tools/.geo_cache/`) Git'e eklenmez. Chapter 3 (65 olay) ve Chapter 5 (17 olay) orijinal hikâye akışı ve stat dengesi korunur.
 
-## Kalıcı 3 Uzman Ajan (Otomatik İş Akışı)
+## Kalıcı 4 Uzman Ajan (Otomatik İş Akışı)
 İlgili bir göreve başlarken mutlaka aşağıdaki Workspace Skill dosyasını oku (`read_file`), gerekirse aynı sistem promptuyla `define_subagent` + `invoke_subagent` çağır:
 
 1. **Tarih, Coğrafya, Mantık & Orijinal Parametre Denetçisi (`vatan-denetci-ajan`)**
@@ -23,6 +23,9 @@ Bu proje açıldığında (yeni CLI oturumu, yeniden başlatma veya kota sıfır
 3. **Seslendirme Yönetmeni & Mastering Ajanı (`vatan-seslendirme-ajani`)**
    - Skill: [SKILL.md](.agents/skills/vatan-seslendirme-ajani/SKILL.md)
    - Ne zaman: Yeni olaylara karakter bazlı benzersiz ses kastı, duygusal prosodi ve dönem akustikli MP3 seslendirme (`src/main/resources/voice/chX/*.mp3`) üretilirken veya güncellenirken.
+4. **Yazılım Mimarisi, Performans & Güvenlik Denetçisi (`vatan-yazilim-denetcisi`)**
+   - Skill: [SKILL.md](.agents/skills/vatan-yazilim-denetcisi/SKILL.md)
+   - Ne zaman: Her Java/JavaFX/C#/CI değişikliğinden sonra iş parçacığı güvenliği, bellek/kaynak sızıntısı, GPU optimizasyonu, `Locale.ROOT` uyumu, Save/Load güvenliği ve paketleme bütünlüğü için.
 
 ## Bitiş Doğrulama Standardı
 Hiçbir iş `.\mvnw.cmd -B test` (özellikle `HistoricalGeoLogicAuditTest`, `DigitalTwinGeoTest`, `ScenarioEngineTest`, `ScenarioLoaderTest`, `ResourceIntegrityTest`) yeşil olmadan tamamlanmış sayılmaz.

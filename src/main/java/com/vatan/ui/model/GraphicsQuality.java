@@ -7,7 +7,7 @@ import java.util.Locale;
  */
 public enum GraphicsQuality {
     LOW("Düşük", 3, 0, 30, false),
-    MEDIUM("Orta", 2, 18, 45, true),
+    MEDIUM("Orta", 2, 18, 60, true),
     HIGH("Yüksek", 1, 40, 60, true);
 
     private final String label;

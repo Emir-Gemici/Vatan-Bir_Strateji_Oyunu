@@ -1,13 +1,13 @@
 name: Release
 
+permissions:
+  contents: read
+
 on:
   push:
     tags:
       - "v4*"
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build-jar:
@@ -19,19 +19,23 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup JDK 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
           cache: maven
 
-      - name: Determine release version
+      - name: Determine release version & verify tag matches pom.xml
         id: meta
         run: |
+          POM_VER="$(./mvnw -q -DforceStdout help:evaluate -Dexpression=project.version)"
           if [[ "${{ github.ref_type }}" == "tag" ]]; then
             echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            if [[ "${GITHUB_REF_NAME}" != "v${POM_VER}" && "${GITHUB_REF_NAME}" != v${POM_VER}.* ]]; then
+              echo "::warning::Tag ${GITHUB_REF_NAME} differs from pom.xml version v${POM_VER}"
+            fi
           else
-            echo "version=v$(./mvnw -q -DforceStdout help:evaluate -Dexpression=project.version)" >> "$GITHUB_OUTPUT"
+            echo "version=v${POM_VER}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build and test fat JAR
@@ -58,7 +62,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup JDK 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -68,17 +72,12 @@ jobs:
         shell: pwsh
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1
-          $exe = Get-ChildItem -Path target\windows-* -Filter "VATAN-3D-Windows-x64.exe" -Recurse | Select-Object -First 1
+          $exe = Get-ChildItem -Path target\windows-* -Filter "VATAN-3D-Windows-x64.exe" -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
           if (-not $exe) { throw "VATAN-3D-Windows-x64.exe not produced" }
           New-Item -ItemType Directory -Force release-win | Out-Null
           Copy-Item -LiteralPath $exe.FullName -Destination "release-win\VATAN-3D-Windows-x64.exe"
-          $shaFile = "$($exe.FullName).sha256"
-          if (Test-Path -LiteralPath $shaFile) {
-            Copy-Item -LiteralPath $shaFile -Destination "release-win\VATAN-3D-Windows-x64.exe.sha256"
-          } else {
-            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "release-win\VATAN-3D-Windows-x64.exe").Hash.ToLowerInvariant()
-            "$hash  VATAN-3D-Windows-x64.exe" | Set-Content -Encoding UTF8 -Path "release-win\VATAN-3D-Windows-x64.exe.sha256"
-          }
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath "release-win\VATAN-3D-Windows-x64.exe").Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path $PWD "release-win\VATAN-3D-Windows-x64.exe.sha256"), "$sha  VATAN-3D-Windows-x64.exe`n", (New-Object Text.UTF8Encoding($false)))
 
       - name: Upload Windows package
         uses: actions/upload-artifact@v4
@@ -88,6 +87,8 @@ jobs:
 
   publish-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs: [build-jar, package-windows]
     if: startsWith(github.ref, 'refs/tags/v4')
     steps:

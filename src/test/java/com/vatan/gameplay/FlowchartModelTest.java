@@ -101,4 +101,18 @@ class FlowchartModelTest {
             }
         }
     }
+
+    @Test
+    void dugumInceleyiciTumBolumlerdeAciklamaUretir() {
+        for (String id : List.of("ch1", "ch2", "ch3", "ch4", "ch5")) {
+            var graph = FlowchartModel.build(id, Set.of(), Set.of(), Set.of());
+            var locked = graph.nodes().stream().filter(n -> !n.discovered()).findFirst().orElseThrow();
+            String lockedText = FlowchartModel.describeNode(id, locked);
+            assertTrue(lockedText.contains("Kilitli"), id + " kilitli düğüm açıklaması eksik");
+
+            var discoveredGraph = FlowchartModel.build(id, Set.of(graph.nodes().get(0).id()), Set.of(), Set.of());
+            String discText = FlowchartModel.describeNode(id, discoveredGraph.nodes().get(0));
+            assertFalse(discText.isBlank(), id + " keşfedilen düğüm açıklaması boş olmamalı");
+        }
+    }
 }

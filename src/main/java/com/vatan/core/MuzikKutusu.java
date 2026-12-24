@@ -9,11 +9,25 @@ import java.lang.reflect.Method;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class MuzikKutusu {
-    private Clip clip;
+    private volatile Clip clip;
     private static final List<Clip> acikKlipler = new ArrayList<>();
     private static volatile boolean sesEtkin = true;
+    private static final AtomicLong GLOBAL_GEN = new AtomicLong(0);
+    private static final ExecutorService AUDIO_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "vatan-audio-worker");
+        t.setDaemon(true);
+        return t;
+    });
+    private static final ExecutorService CLOSE_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "vatan-audio-closer");
+        t.setDaemon(true);
+        return t;
+    });
 
     public static void setSesEtkin(boolean etkin) {
         sesEtkin = etkin;
@@ -53,14 +67,27 @@ public class MuzikKutusu {
         oynat(dosyaAdi, desibel);
     }
 
-    /** JavaFX ana iş parçacığını MP3 çözme ile bloke etmeden arka planda çalar. */
+    /** JavaFX ana iş parçacığını MP3 çözme ile bloke etmeden tekil arka plan işçide çalar. */
     public void oynatOpsiyonelAsync(String dosyaAdi, float desibel) {
         if (!sesEtkin || !kaynakVarMi(dosyaAdi)) {
             return;
         }
-        Thread t = new Thread(() -> oynatOpsiyonel(dosyaAdi, desibel), "vatan-audio-loader");
-        t.setDaemon(true);
-        t.start();
+        long gen = GLOBAL_GEN.get();
+        AUDIO_EXECUTOR.submit(() -> {
+            if (!sesEtkin || gen != GLOBAL_GEN.get()) return;
+            oynatInternal(dosyaAdi, desibel, true, gen);
+        });
+    }
+
+    public void oynatTekSeferAsync(String dosyaAdi, float desibel) {
+        if (!sesEtkin || !kaynakVarMi(dosyaAdi)) {
+            return;
+        }
+        long gen = GLOBAL_GEN.get();
+        AUDIO_EXECUTOR.submit(() -> {
+            if (!sesEtkin || gen != GLOBAL_GEN.get()) return;
+            oynatInternal(dosyaAdi, desibel, false, gen);
+        });
     }
 
     public void oynatTekSefer(String dosyaAdi) {
@@ -71,15 +98,15 @@ public class MuzikKutusu {
         if (!sesEtkin || !kaynakVarMi(dosyaAdi)) {
             return;
         }
-        oynatInternal(dosyaAdi, desibel, false);
+        oynatInternal(dosyaAdi, desibel, false, GLOBAL_GEN.get());
     }
 
     public void oynat(String dosyaAdi, float desibel) {
-        oynatInternal(dosyaAdi, desibel, true);
+        oynatInternal(dosyaAdi, desibel, true, GLOBAL_GEN.get());
     }
 
-    private void oynatInternal(String dosyaAdi, float desibel, boolean loop) {
-        if (!sesEtkin) {
+    private void oynatInternal(String dosyaAdi, float desibel, boolean loop, long expectedGen) {
+        if (!sesEtkin || expectedGen != GLOBAL_GEN.get()) {
             return;
         }
         try {
@@ -150,8 +177,19 @@ public class MuzikKutusu {
                     decodedIn = in;
                 }
 
+                if (!sesEtkin || expectedGen != GLOBAL_GEN.get()) {
+                    return;
+                }
                 Clip newClip = AudioSystem.getClip();
-                newClip.open(decodedIn);
+                boolean opened = false;
+                try {
+                    newClip.open(decodedIn);
+                    opened = true;
+                } finally {
+                    if (!opened) {
+                        try { newClip.close(); } catch (Exception ignored) { }
+                    }
+                }
 
                 if (newClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
                     FloatControl gainControl = (FloatControl) newClip.getControl(FloatControl.Type.MASTER_GAIN);
@@ -168,20 +206,25 @@ public class MuzikKutusu {
                                     clip = null;
                                 }
                             }
-                            try {
-                                newClip.close();
-                            } catch (Exception ignored) {
-                            }
+                            CLOSE_EXECUTOR.submit(() -> {
+                                try { newClip.close(); } catch (Exception ignored) { }
+                            });
                         }
                     });
+                }
+                synchronized (acikKlipler) {
+                    if (!sesEtkin || expectedGen != GLOBAL_GEN.get()) {
+                        CLOSE_EXECUTOR.submit(() -> {
+                            try { newClip.close(); } catch (Exception ignored) { }
+                        });
+                        return;
+                    }
+                    clip = newClip;
+                    acikKlipler.add(newClip);
                 }
                 newClip.start();
                 if (loop) {
                     newClip.loop(Clip.LOOP_CONTINUOUSLY);
-                }
-                synchronized (acikKlipler) {
-                    clip = newClip;
-                    acikKlipler.add(newClip);
                 }
             } finally {
                 if (decodedIn != null && decodedIn != in) {
@@ -221,21 +264,24 @@ public class MuzikKutusu {
     }
 
     public static void herseyiSustur() {
+        GLOBAL_GEN.incrementAndGet();
+        List<Clip> toClose;
         synchronized (acikKlipler) {
-            for (Clip c : acikKlipler) {
-                if (c != null) {
-                    try {
-                        if (c.isRunning()) {
-                            c.stop();
-                        }
-                        if (c.isOpen()) {
-                            c.close();
-                        }
-                    } catch (Exception ignored) {
+            toClose = new ArrayList<>(acikKlipler);
+            acikKlipler.clear();
+        }
+        for (Clip c : toClose) {
+            if (c != null) {
+                try {
+                    if (c.isRunning()) {
+                        c.stop();
                     }
+                    if (c.isOpen()) {
+                        c.close();
+                    }
+                } catch (Exception ignored) {
                 }
             }
-            acikKlipler.clear();
         }
     }
 }

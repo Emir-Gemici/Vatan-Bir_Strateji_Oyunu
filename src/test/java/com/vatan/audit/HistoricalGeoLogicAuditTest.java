@@ -111,6 +111,7 @@ class HistoricalGeoLogicAuditTest {
     @Test
     void regionFocusDetectorTurkceKelimeSinirlariniKorur() {
         assertNull(RegionFocusDetector.detect("Karar", "İtilaf bize karşı cephe aldı.", null, WarMapLayout.MapProfile.OTTOMAN_GRAND));
+        assertNull(RegionFocusDetector.detect("Karar", "Tüm zorluklara karşın direndik.", null, WarMapLayout.MapProfile.OTTOMAN_GRAND));
         assertNull(RegionFocusDetector.detect("Karar", "Bu işi bırak artık.", null, WarMapLayout.MapProfile.OTTOMAN_GRAND));
         assertEquals("Kars", RegionFocusDetector.detect("Zafer", "15. Kolordu Kars'a girdi.", null, WarMapLayout.MapProfile.OTTOMAN_GRAND));
         assertEquals("Canakkale", RegionFocusDetector.detect("Cephe", "Çanakkale Boğazı savunuluyor.", null, WarMapLayout.MapProfile.OTTOMAN_GRAND));
