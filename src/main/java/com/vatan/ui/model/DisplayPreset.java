@@ -175,4 +175,27 @@ public final class DisplayPreset {
         int h = Math.max(600, Math.min(reqH, safeMaxH));
         return new int[]{w, h};
     }
+
+    /**
+     * Modal pencere boyutlarını aktif sahne sınırlarına (48px nefes payıyla) sığdırır;
+     * küçük pencereleri gereksiz yere büyütmez.
+     */
+    public static double[] clampModalSize(double requestedW, double requestedH, double sceneW, double sceneH) {
+        double safeSceneW = sceneW > 100.0 ? sceneW : 1280.0;
+        double safeSceneH = sceneH > 100.0 ? sceneH : 720.0;
+        double capW = Math.min(requestedW, Math.max(320.0, safeSceneW - 48.0));
+        double capH = Math.min(requestedH, Math.max(240.0, safeSceneH - 48.0));
+        return new double[]{capW, capH};
+    }
+
+    /**
+     * F11 kısayolu için pencere modu geçişi: hem Tam Ekran hem Çerçevesiz Tam Ekran
+     * modundan Pencereli moda döner; aksi hâlde Tam Ekran moduna geçer.
+     */
+    public static WindowMode toggleFullscreenKey(WindowMode current) {
+        if (current == WindowMode.FULLSCREEN || current == WindowMode.BORDERLESS) {
+            return WindowMode.WINDOWED;
+        }
+        return WindowMode.FULLSCREEN;
+    }
 }

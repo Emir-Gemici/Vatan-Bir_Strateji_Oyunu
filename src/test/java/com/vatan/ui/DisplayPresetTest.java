@@ -76,4 +76,26 @@ class DisplayPresetTest {
         assertEquals("BORDERLESS", reloaded.getWindowMode());
         assertEquals("125%", reloaded.getUiScaleMode());
     }
+
+    @Test
+    void clampModalSizeFits720pAndNeverInflatesCompactDialogs() {
+        double[] clampedLarge = DisplayPreset.clampModalSize(880, 680, 1280, 720);
+        assertEquals(880.0, clampedLarge[0], 1e-4);
+        assertEquals(672.0, clampedLarge[1], 1e-4);
+
+        double[] clampedNarrow = DisplayPreset.clampModalSize(880, 680, 960, 600);
+        assertEquals(880.0, clampedNarrow[0], 1e-4);
+        assertEquals(552.0, clampedNarrow[1], 1e-4);
+
+        double[] compact = DisplayPreset.clampModalSize(460, 320, 2560, 1600);
+        assertEquals(460.0, compact[0], 1e-4);
+        assertEquals(320.0, compact[1], 1e-4);
+    }
+
+    @Test
+    void toggleFullscreenKeyExitsBothFullscreenAndBorderless() {
+        assertEquals(DisplayPreset.WindowMode.FULLSCREEN, DisplayPreset.toggleFullscreenKey(DisplayPreset.WindowMode.WINDOWED));
+        assertEquals(DisplayPreset.WindowMode.WINDOWED, DisplayPreset.toggleFullscreenKey(DisplayPreset.WindowMode.FULLSCREEN));
+        assertEquals(DisplayPreset.WindowMode.WINDOWED, DisplayPreset.toggleFullscreenKey(DisplayPreset.WindowMode.BORDERLESS));
+    }
 }

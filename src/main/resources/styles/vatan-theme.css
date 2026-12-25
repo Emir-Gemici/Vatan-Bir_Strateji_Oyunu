@@ -808,3 +808,106 @@
     -fx-background-color: rgba(68, 49, 24, 0.96);
     -fx-text-fill: #ffe699;
 }
+
+/* Dark-bronze ContextMenu / MenuItem (fixes Karargâh ▾ white popup) */
+.context-menu {
+    -fx-background-color: rgba(20, 15, 11, 0.98);
+    -fx-border-color: rgba(212, 168, 67, 0.65);
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 4 2 4 2;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.72), 14, 0.35, 0, 4);
+}
+.menu-item {
+    -fx-background-color: transparent;
+    -fx-padding: 6 14 6 14;
+}
+.menu-item .label {
+    -fx-text-fill: #f0e4ca;
+    -fx-font-size: 12px;
+}
+.menu-item:focused, .menu-item:hover {
+    -fx-background-color: rgba(74, 52, 24, 0.95);
+    -fx-background-radius: 4;
+}
+.menu-item:focused .label, .menu-item:hover .label {
+    -fx-text-fill: #ffe699;
+}
+.separator-menu-item .line {
+    -fx-border-color: rgba(212, 168, 67, 0.25);
+}
+
+/* Dark-bronze TextField / TextArea / Spinner / CheckBox / Slider */
+.text-field, .text-area {
+    -fx-background-color: rgba(16, 12, 9, 0.96);
+    -fx-border-color: rgba(212, 168, 67, 0.45);
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-text-fill: #f5ebd7;
+    -fx-prompt-text-fill: #8f7e65;
+    -fx-highlight-fill: rgba(212, 168, 67, 0.42);
+    -fx-highlight-text-fill: #fff8e8;
+}
+.text-field:focused, .text-area:focused {
+    -fx-border-color: #f6dc93;
+}
+.text-area .content {
+    -fx-background-color: rgba(16, 12, 9, 0.96);
+}
+
+.spinner {
+    -fx-background-color: rgba(16, 12, 9, 0.96);
+    -fx-border-color: rgba(212, 168, 67, 0.48);
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+.spinner .text-field {
+    -fx-border-width: 0;
+    -fx-background-color: transparent;
+    -fx-text-fill: #f5ebd7;
+}
+.spinner .increment-arrow-button, .spinner .decrement-arrow-button {
+    -fx-background-color: rgba(44, 33, 22, 0.95);
+    -fx-border-color: rgba(212, 168, 67, 0.28);
+}
+.spinner .increment-arrow-button:hover, .spinner .decrement-arrow-button:hover {
+    -fx-background-color: rgba(96, 70, 34, 0.95);
+}
+.spinner .increment-arrow-button .increment-arrow,
+.spinner .decrement-arrow-button .decrement-arrow {
+    -fx-background-color: #f0cf7b;
+}
+
+.check-box {
+    -fx-text-fill: #f0e4ca;
+}
+.check-box .box {
+    -fx-background-color: rgba(18, 14, 10, 0.96);
+    -fx-border-color: rgba(212, 168, 67, 0.55);
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+.check-box:selected .box {
+    -fx-background-color: rgba(180, 134, 48, 0.92);
+    -fx-border-color: #f6dc93;
+}
+.check-box:selected .mark {
+    -fx-background-color: #16100a;
+}
+
+.slider .track {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+    -fx-background-radius: 3;
+}
+.slider .thumb {
+    -fx-background-color: #e6bc5c;
+    -fx-border-color: #fff2c6;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+.slider .thumb:hover {
+    -fx-background-color: #f8dd8f;
+}
