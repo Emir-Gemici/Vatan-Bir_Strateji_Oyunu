@@ -1,6 +1,7 @@
 package com.vatan.gameplay;
 
 import com.vatan.engine.*;
+import com.vatan.ui.StoryLocalization;
 import com.vatan.ui.UiI18n;
 
 import java.util.*;
@@ -160,15 +161,18 @@ public final class FlowchartModel {
         List<ScenarioEvent> events = def.getEvents();
         for (int col = 0; col < events.size(); col++) {
             ScenarioEvent ev = events.get(col);
+            StoryLocalization.EventTranslation evTr = StoryLocalization.translateEvent(def.getId(), ev.getId());
             boolean evRun = runN.contains(ev.getId());
             boolean evDisc = evRun || discN.contains(ev.getId());
             totalDisc++;
             if (evDisc) foundDisc++;
 
-            String shortTitle = shorten(ev.getTitle(), 24);
+            String rawEvTitle = pick(evTr == null ? null : evTr.title(), ev.getTitle());
+            String rawEvDate = pick(evTr == null ? null : evTr.historicalDate(), ev.getHistoricalDate());
+            String shortTitle = shorten(rawEvTitle, 24);
             nodes.add(new FlowNode(
                     ev.getId(), NodeKind.EVENT, shortTitle,
-                    ev.getHistoricalDate() == null ? UiI18n.t("Tur " + (col + 1), "Turn " + (col + 1)) : ev.getHistoricalDate(),
+                    rawEvDate == null ? UiI18n.t("Tur " + (col + 1), "Turn " + (col + 1)) : rawEvDate,
                     col * 2, 1, evDisc, evRun, "", "SPECIAL"
             ));
             if (prevEventId != null) {
@@ -196,8 +200,11 @@ public final class FlowchartModel {
                 totalDisc++;
                 if (chDisc) foundDisc++;
 
+                String rawChoiceText = pick(
+                        (evTr != null && r < evTr.choices().length) ? evTr.choices()[r] : null,
+                        ch.getText());
                 String hint = conditionHint(ch.getCondition());
-                String label = chDisc ? shorten(ch.getText(), 24) : UiI18n.t("? Keşfedilmemiş Karar", "? Undiscovered Choice");
+                String label = chDisc ? shorten(rawChoiceText, 24) : UiI18n.t("? Keşfedilmemiş Karar", "? Undiscovered Choice");
                 String sub = localizePosture(ch.getPosture());
                 if (!hint.isBlank()) sub = (chDisc ? "🔓 " : "🔒 ") + sub;
                 nodes.add(new FlowNode(
@@ -213,15 +220,18 @@ public final class FlowchartModel {
         List<ScenarioEnding> endings = def.getEndings();
         for (int r = 0; r < endings.size(); r++) {
             ScenarioEnding end = endings.get(r);
+            StoryLocalization.EndingTranslation endTr = StoryLocalization.translateEnding(def.getId(), end.getId());
             boolean endRun = runN.contains("END:" + end.getId());
             boolean endDisc = endRun || discE.contains(end.getId());
             totalDisc++;
             if (endDisc) foundDisc++;
 
+            String rawEndTitle = pick(endTr == null ? null : endTr.title(), end.getTitle());
+            String rawEndRank = pick(endTr == null ? null : endTr.rank(), end.getRank());
             nodes.add(new FlowNode(
                     "END:" + end.getId(), NodeKind.ENDING,
-                    endDisc ? shorten(end.getTitle(), 24) : UiI18n.t("? Gizli Final", "? Hidden Ending"),
-                    endDisc ? end.getRank() : conditionHint(end.getCondition()),
+                    endDisc ? shorten(rawEndTitle, 24) : UiI18n.t("? Gizli Final", "? Hidden Ending"),
+                    endDisc ? rawEndRank : conditionHint(end.getCondition()),
                     endCol, r, endDisc, endRun, conditionHint(end.getCondition()), end.getTone()
             ));
             if (endRun && lastPlayed != null && !lastPlayed.startsWith(prevEventId + "#"))
@@ -381,9 +391,13 @@ public final class FlowchartModel {
             if (node.kind() == NodeKind.ENDING && node.id().startsWith("END:")) {
                 ScenarioEnding end = def.findEnding(node.id().substring(4));
                 if (end != null) {
-                    return UiI18n.t("FİNAL • ", "ENDING • ") + (end.getRank() == null ? "" : end.getRank())
-                            + "\n\n" + end.getTitle()
-                            + "\n\n" + (end.getText() == null ? "" : end.getText())
+                    StoryLocalization.EndingTranslation endTr = StoryLocalization.translateEnding(cid, end.getId());
+                    String endRank = pick(endTr == null ? null : endTr.rank(), end.getRank());
+                    String endTitle = pick(endTr == null ? null : endTr.title(), end.getTitle());
+                    String endText = pick(endTr == null ? null : endTr.text(), end.getText());
+                    return UiI18n.t("FİNAL • ", "ENDING • ") + (endRank == null ? "" : endRank)
+                            + "\n\n" + endTitle
+                            + "\n\n" + (endText == null ? "" : endText)
                             + (node.lockedHint().isBlank() ? "" : UiI18n.t("\n\nKoşul: ", "\n\nCondition: ") + node.lockedHint());
                 }
             } else if (node.kind() == NodeKind.CHOICE && node.id().contains("#")) {
@@ -392,11 +406,15 @@ public final class FlowchartModel {
                 for (ScenarioEvent ev : def.getEvents()) {
                     if (ev.getId().equals(parts[0]) && idx >= 0 && idx < ev.getChoices().size()) {
                         ScenarioChoice c = ev.getChoices().get(idx);
-                        String res = (c.getResultTitle() == null ? "" : c.getResultTitle() + "\n")
-                                + (c.getResultText() == null ? "" : c.getResultText());
+                        StoryLocalization.EventTranslation evTr = StoryLocalization.translateEvent(cid, ev.getId());
+                        String cText = pick((evTr != null && idx < evTr.choices().length) ? evTr.choices()[idx] : null, c.getText());
+                        String rTitle = pick((evTr != null && idx < evTr.resultTitles().length) ? evTr.resultTitles()[idx] : null, c.getResultTitle());
+                        String rText = pick((evTr != null && idx < evTr.resultTexts().length) ? evTr.resultTexts()[idx] : null, c.getResultText());
+                        String res = (rTitle == null ? "" : rTitle + "\n")
+                                + (rText == null ? "" : rText);
                         return UiI18n.t("KARAR • ", "CHOICE • ") + localizePosture(c.getPosture())
                                 + (c.isHistoricalChoice() ? UiI18n.t(" • Tarihî Seçim", " • Historical Choice") : "")
-                                + "\n\n" + c.getText()
+                                + "\n\n" + cText
                                 + (res.isBlank() ? "" : UiI18n.t("\n\nSonuç: ", "\n\nOutcome: ") + res)
                                 + (node.lockedHint().isBlank() ? "" : UiI18n.t("\n\nÖzel Koşul: ", "\n\nSpecial Condition: ") + node.lockedHint());
                     }
@@ -404,11 +422,17 @@ public final class FlowchartModel {
             } else {
                 for (ScenarioEvent ev : def.getEvents()) {
                     if (ev.getId().equals(node.id())) {
-                        return (ev.getHistoricalDate() == null ? "" : ev.getHistoricalDate() + "\n")
-                                + (ev.getSpeaker() == null ? "" : UiI18n.t("Konuşan: ", "Speaker: ") + ev.getSpeaker() + "\n")
-                                + "\n" + ev.getTitle()
-                                + "\n\n" + ev.getText()
-                                + (ev.getHistoricalNote() == null ? "" : UiI18n.t("\n\nTarihî Not: ", "\n\nHistorical Note: ") + ev.getHistoricalNote());
+                        StoryLocalization.EventTranslation evTr = StoryLocalization.translateEvent(cid, ev.getId());
+                        String evDate = pick(evTr == null ? null : evTr.historicalDate(), ev.getHistoricalDate());
+                        String evSpeaker = pick(evTr == null ? null : evTr.speaker(), ev.getSpeaker());
+                        String evTitle = pick(evTr == null ? null : evTr.title(), ev.getTitle());
+                        String evText = pick(evTr == null ? null : evTr.text(), ev.getText());
+                        String evNote = pick(evTr == null ? null : evTr.historicalNote(), ev.getHistoricalNote());
+                        return (evDate == null ? "" : evDate + "\n")
+                                + (evSpeaker == null ? "" : UiI18n.t("Konuşan: ", "Speaker: ") + evSpeaker + "\n")
+                                + "\n" + evTitle
+                                + "\n\n" + evText
+                                + (evNote == null ? "" : UiI18n.t("\n\nTarihî Not: ", "\n\nHistorical Note: ") + evNote);
                     }
                 }
             }
@@ -430,6 +454,10 @@ public final class FlowchartModel {
         return status + "\n\n" + node.label()
                 + (node.sublabel() == null || node.sublabel().isBlank() ? "" : UiI18n.t("\nAşama: ", "\nStage: ") + node.sublabel())
                 + UiI18n.t("\n\nBu düğüm ", "\n\nThis node is ") + originLabel;
+    }
+
+    private static String pick(String translated, String fallback) {
+        return (translated != null && !translated.isBlank()) ? translated : fallback;
     }
 
     private static String shorten(String text, int max) {
