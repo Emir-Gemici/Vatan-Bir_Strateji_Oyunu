@@ -5,9 +5,9 @@ permissions:
 
 on:
   push:
-    branches: [main, v5-cinematic, v6-definitive]
+    branches: [main]
   pull_request:
-    branches: [main, v5-cinematic, v6-definitive]
+    branches: [main]
 
 jobs:
   build-and-test:

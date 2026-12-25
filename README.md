@@ -4,73 +4,78 @@
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
-**VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine, karakter psikolojisine ve dünya dengelerine yön verdiğiniz tarihsel strateji simülasyonudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden `orijinal-v3` dalı, `v3.0-orijinal` etiketi ve `VatanBetaV3.0.exe` arşivinde anı olarak korunmaktadır. Kararlı **`v4.8.0`** (`main` dalı) ve **`v5.2.0`** (`v5-cinematic` dalı, `7d16411`) de dokunulmadan saklanmıştır.
-
-**`v6.0.0 — Definitive Edition`** (`v6-definitive` dalı) ile oyun:
-- **PE32+ `.vgpu` Çift-Ana Bilgisayar GPU Yönlendirmesi** (`VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU**),
-- **Birincil LWJGL 3.3.4 / OpenGL 3.3 Core PBR Benzeri 3D Motor** (`2560×1600 ULTRA`: **`109,46 FPS`**, 60s soak **`109,20 FPS`**, güvenli JavaFX 3D fallback),
-- **6 Kademeli Grafik Profili** (`POTATO`, `LOW`, `MEDIUM`, `HIGH`, `ULTRA`, `CINEMATIC`),
-- **20 Derin Karakter Profili + Fail-Closed Epistemik Bilgi Sınırları**, **5 Bölümde Sahne Yönetmeni**, **9 Eksenli Dinamik Dünya**,
-- **Tam 5 Bölüm İngilizce Yerelleştirme** (`en_ch1`, `en_ch2`, `en_ch3`, `en_ch4`, `en_ch5`),
-- **5 Sekmeli `F10` Ayarlar**, yeniden atanabilir tuşlar, 5 renk körlüğü paleti, GLFW gamepad köprüsü,
-- ve **`176 / 176` çift yerel ayarlı (`en_US` + `tr-TR`) JUnit 5 testi** ile olgunlaştırılmıştır.
+**VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine, karakter psikolojisine ve dünya dengelerine yön verdiğiniz tarihsel strateji simülasyonudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden **`orijinal-v3`** dalı, **`v3.0-orijinal`** etiketi ve `VatanBetaV3.0.exe` arşivinde anı olarak korunmaktadır. Depoda yalnızca **`main`** (en güncel sürüm) ve **`orijinal-v3`** dalları tutulur.
 
 ---
 
-## Ekran Görüntüleri (`v6.0.0 — Definitive Edition`, PE-Yamalı RTX 5080)
+## İndirme Bağlantıları (Windows x64 — Java Kurulumu Gerekmez)
 
-| Ana Menü (`2560×1600`, 16:10) | İngilizce Arayüz & Rozetler (`--lang=en`) |
-|---|---|
-| ![Ana Menü 2560x1600](docs/screenshots/v6_menu_2560x1600.png) | ![İngilizce Menü](docs/screenshots/v6_menu_en_clean.png) |
+- **GitHub Releases (En Güncel `v6.0.0` — Tüm 8 Dosya):** [v6.0.0 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) · [Tüm Sürümler](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
+- **Google Drive Sürüm Arşivi (`v3.0` – `v6.0.0-RC`):** [VATAN Drive Klasörü](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [`SHA256SUMS-v6.0.0-RC.txt`](https://drive.google.com/file/d/16MavBb5A4g8KyK2XM7XMp1kFWXMY1iAV/view?usp=sharing)
 
-| LWJGL Ch1: Amasya & Payitaht (`ULTRA`, RTX 5080) | LWJGL Ch4: Erzurum / Kars Kış (`ULTRA`, RTX 5080) |
-|---|---|
-| ![LWJGL Ch1 Amasya](docs/screenshots/v6_lwjgl_ch1_amasya_rtx5080.png) | ![LWJGL Ch4 Erzurum](docs/screenshots/v6_lwjgl_ch4_erzurum_snow.png) |
+| Sürüm | Tür | Boyut | GitHub Releases | Google Drive | SHA-256 (İlk 8) |
+|---|---|---:|---|---|---|
+| **`v6.0.0-RC Definitive`** *(En Güncel)* | Tam sürüm (remaster ses + 5 bölüm + LWJGL 3D) | `165,1 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | [Drive](https://drive.google.com/file/d/1ZNN_kDN4gNd8c1nnJiuA8v1nCnbuTKGF/view?usp=sharing) | `248e9af0` |
+| **`v6.0.0-RC CommercialClean`** | Kapalı beta adayı (`MP3=0`, `LGPL=0`) | `60,9 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `28ee4d84` |
+| **`v6.0.0-RC Demo`** | Ücretsiz Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `60,9 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `560ac2e9` |
+| `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | `211,7 MB` | — | [Drive](https://drive.google.com/file/d/11MfJbYt_SYV54o0pLqSDrNbcIV3cnAyA/view?usp=sharing) | `4a3e6d66` |
+| `v4.8.0 3D` | JavaFX 3D kararlı sürüm | `210,7 MB` | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive](https://drive.google.com/file/d/1-tuBWontVc6_1SAXZDr4D1QJy-ZY7Mfc/view?usp=sharing) | `eae0c089` |
+| `Beta V3.0` *(AI öncesi orijinal)* | El emeği ANSI terminal sürümü (`orijinal-v3`) | `154,4 MB` | — | [Drive](https://drive.google.com/file/d/12SRjKAN3Olch9SBLG1yLFT0rWKcQoQzY/view?usp=sharing) | `a5a1ab94` |
 
-| LWJGL Ch5: Hakkari Dağları (`ULTRA`, RTX 5080) | Ch3 İngilizce Harekat Odası (`--lang=en`) |
-|---|---|
-| ![LWJGL Ch5 Hakkari](docs/screenshots/v6_lwjgl_ch5_hakkari_night.png) | ![Ch3 EN Harekat](docs/screenshots/v6_ch3_en_warroom.png) |
+> **Kod İmzası / SmartScreen Notu:** EXE dosyaları **imzasızdır (EV/OV Authenticode sertifikası yoktur)**; Windows SmartScreen "Bilinmeyen yayıncı" uyarısı gösterebilir. Çalıştırmadan önce `SHA256SUMS.txt` ile bütünlük doğrulaması yapmanız önerilir.
 
-| 5 Sekmeli Ayarlar (`Ekran & Canlı RTX 5080 Kanıtı`) | Sinematik Sahne Yönetmeni (Ch1 Açılış) |
+---
+
+## Öne Çıkan Özellikler (`v6.0.0 — Definitive Edition`)
+
+- **PE32+ `.vgpu` Çift-Ana Bilgisayar GPU Yönlendirmesi:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (Java'sız 3 RC EXE'nin tamamında doğrulandı).
+- **Birincil LWJGL 3.3.4 / OpenGL 3.3 Core 3D Motor:** Billboard parçacıklar, temel etekli 6 dönem mimarisi, 3 katmanlı köklü çamlar, 12 noktalı Poisson PCF gölge, ACES kıyı köpüklü su, kuzey-yukarı SRTM hizalaması (**0 deniz ağacı**) ve güvenli JavaFX 3D fallback.
+- **Doğal Ch3 & Ch5 Yayın Ses Remaster + Mikser Düzeltmesi:** 302 orijinal insan seslendirmesi TTS ile değiştirilmeden dengelendi (`35,00 LU → 2,72 LU`, medyan `-17,42 LUFS`, `TP max = -1,02 dBTP`, `0` kırpılma), 13 stereo müzik/SFX `0,34 LU` aralığına (`-18,44 LUFS`) indirildi; `MuzikKutusu` konuşma kanalı/döngü hatası ve `0,30×` arka plan kısma (ducking) düzeltildi. Ham orijinaller `orijinal-v3` dalında korunur.
+- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **20 Derin Karakter Profili + Fail-Closed Epistemik Sınırlar**, **5 Bölümde Sahne Yönetmeni**, **9 Eksenli Dinamik Dünya**, **Tam 5 Bölüm İngilizce Yerelleştirme (`en_ch1`–`en_ch5`)**, **5 Sekmeli `F10` Ayarlar**, GLFW gamepad ve **`184 / 184` çift yerel ayarlı (`en_US` + `tr-TR`) JUnit 5 testi**.
+
+---
+
+## Ekran Görüntüleri (`v6.0.0-RC`, Kuzey-Yukarı SRTM & RTX 5080)
+
+| 3B Tarihî Atlas (`1920×1080`) | Ch1: Amasya & Payitaht (`2560×1600`, 16:10) |
 |---|---|
-| ![Ayarlar Ekran ve GPU](docs/screenshots/v6_settings_gpu_graphics.png) | ![Sahne Yönetmeni Ch1](docs/screenshots/v6_director_cinematic.png) |
+| ![3B Tarihî Atlas](docs/screenshots/rc/rc_atlas_1920x1080.png) | ![Ch1 Amasya](docs/screenshots/rc/rc_ch1_amasya_2560x1600.png) |
+
+| Ch4: Erzurum / Kars Kış (`1920×1080`) | Ch5: Hakkâri Dağları Gece (`1920×1080`) |
+|---|---|
+| ![Ch4 Erzurum Kış](docs/screenshots/rc/rc_ch4_erzurum_snow_1920x1080.png) | ![Ch5 Hakkâri Gece](docs/screenshots/rc/rc_ch5_hakkari_night_1920x1080.png) |
+
+| Ch3 İngilizce Harekat Odası (`--lang=en`) | 5 Sekmeli Ayarlar (`Ekran & Canlı RTX 5080`) |
+|---|---|
+| ![Ch3 EN Harekat](docs/screenshots/rc/rc_ch3_en_warroom_1920x1080.png) | ![Ayarlar](docs/screenshots/rc/rc_settings_2560x1600.png) |
 
 ---
 
 ## Sürüm Karşılaştırması: `v3.0` → `v4.8.0` → `v5.2.0` → `v6.0.0`
 
-| Özellik | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` (`main`) | `v5.2.0` (`v5-cinematic`) | Güncel `v6.0.0` (`v6-definitive`) |
+| Özellik | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` | `v5.2.0` | Güncel `v6.0.0` (`main`) |
 |---|---|---|---|---|
 | Bölüm / Olay | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 olay) | 5 / 5 (127 olay) | **5 / 5 (127 olay)** — Ch3/Ch5 klasik sınıfları dokunulmadı |
-| Birincil 3D Motor | ANSI terminal | JavaFX 3D | JavaFX 3D (+izole prototip) | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D güvenli fallback |
-| Harici GPU Yönlendirme | Yok | Yok (iGPU'ya düşüyordu) | Yok (iGPU'ya düşüyordu) | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `VATAN-PowerSave.exe` → Intel)** |
-| Grafik Profilleri | Yok | 3 (`LOW`/`MED`/`HIGH`) | 3 (`LOW`/`MED`/`HIGH`) | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4096² gölge, 3.600 ağaç |
-| Karakter Psikolojisi | Sabit | Basit güven | 16 profil | **20 profil**, özerklik itirazı, fail-closed bilgi sınırları |
-| Dünya Simülasyonu | Temel statlar | Temel + Save/Load | 8 eksen | **9 eksen** (`socialTensionRatio` + şeffaflık notu) |
-| İngilizce Hikâye | Yalnız TR | Yalnız TR | Ch1/2/4 | **Tam 5 Bölüm** (`en_ch1`–`en_ch5` + TR/EN rozetler) |
-| Erişilebilirlik & Kontroller | Klavye | Klavye + Fare | Çözünürlük filtreleri | **5 sekmeli `F10`**, 10 atanabilir tuş, 5 renk körlüğü paleti, GLFW gamepad |
-| Otomatik Testler | 0 | 72 | 152 | **`176 / 176` (`en_US` + `tr-TR`)** |
+| Birincil 3D Motor | ANSI terminal | JavaFX 3D | JavaFX 3D (+prototip) | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D fallback |
+| Harici GPU Yönlendirme | Yok | Yok | Yok | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
+| Ch3/Ch5 Ses Kalitesi | Ham (`35 LU` fark, 274 clip) | Ham | Ham | **Remaster (`2,72 LU`, `0` clip, `0,30×` ducking)** |
+| Grafik Profilleri | Yok | 3 | 3 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K gölge, 3.600 ağaç |
+| Otomatik Testler | 0 | 72 | 152 | **`184 / 184` (`en_US` + `tr-TR`)** |
 
 ---
 
-## Gerçek RTX 5080 Benchmark Özeti (`2560×1600`, Aynı Süreç, Sürücü `621.47`)
+## Gerçek RTX 5080 Benchmark Özeti (`2560×1600`, 3 Tekrar Medyan, Sürücü `621.47`)
 
-| Backend | Sahne / Profil | Ort. FPS | 1% Low | Ort. (ms) | Üçgen | Ağaç | GPU % | VRAM (MiB) | Güç (W) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (kilitsiz) | **109,46** | **92,14** | **9,15** | **126.232** | **3.600** | 44 | 682 / 16.303 | 60,70 |
-| **LWJGL OpenGL 3.3** | `ch5` `ULTRA` (kilitsiz) | **106,21** | **90,06** | **9,10** | **118.270** | **3.600** | 41 | 682 / 16.303 | 58,46 |
-| **LWJGL OpenGL 3.3** | `ch1` `CINEMATIC` (VSync 60, 4K gölge) | **57,77** | 52,85 | 17,42 | 123.944 | 3.600 | 26 | 731 / 16.303 | 35,95 |
-| JavaFX-3D (Prism) | `ch1` `ULTRA` | 73,71 | 59,13 | 13,65 | 49.762 | 2.400 | N/A | N/A | N/A |
-| JavaFX-3D (Prism) | `ch5` `ULTRA` | 70,43 | 59,26 | 14,25 | 34.662 | 2.400 | N/A | N/A | N/A |
-| **60 sn Soak Testi** | `ch1` `ULTRA` (`LWJGL`) | **109,20** | **92,39** | **9,15** | Heap `476,5→270,9 MB` | — | 44 | 1.074 | 59,92 |
+| Backend | Sahne / Profil | Medyan FPS | Ort. (ms) | DC / Üçgen | VRAM (MiB) | Sıcaklık |
+|---|---|---:|---:|---:|---:|---:|
+| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (kilitsiz) | **`140,03`** (`133,72–144,33`) | `7,15` | `38 / 158.396` | `682 / 16.303` | `58 °C` |
+| **LWJGL OpenGL 3.3** | `ch5` `ULTRA` (kilitsiz) | **`135,74`** (`134,27–138,83`) | `7,11` | `39 / 143.686` | `682 / 16.303` | `59 °C` |
+| **LWJGL OpenGL 3.3** | `ch1` `CINEMATIC` (VSync 60, 4K gölge) | **`60,36`** (kilitli 60) | `16,67` | `38 / 156.108` | `731 / 16.303` | `53 °C` |
+| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (`1920×1080`) | **`144,31`** (kilitli 144) | `6,94` | `39 / 161.546` | `648 / 16.303` | `59 °C` |
+| JavaFX-3D (Prism) | `ch1` `ULTRA` (`2560×1600`) | `76,24` | `13,15` | `1 / 49.762` | N/A | N/A |
+| **30 dk Soak Testi** | 5 bölüm / kalite / Save-Load (`60 FPS` tavan) | **`59,95`** (`p99 16,92–17,35 ms`) | — | `gpuHandles=137` sabit | `547,9` ort. | `50,6 °C` |
 
-Ayrıntılı raporlar:
-- [PERFORMANCE_BENCHMARK_V6.md](docs/PERFORMANCE_BENCHMARK_V6.md)
-- [GRAPHICS_ENGINE_V6.md](docs/GRAPHICS_ENGINE_V6.md)
-- [GPU_ROUTING_VERIFICATION_V6.md](docs/GPU_ROUTING_VERIFICATION_V6.md)
-- [REALISM_AUDIT.md](docs/REALISM_AUDIT.md)
-- [PLAYTEST_PROTOCOL.md](docs/PLAYTEST_PROTOCOL.md)
-- [HANDOFF.md](HANDOFF.md) *(sıfır bağlamlı geliştirici devir kılavuzu)*
+Raporlar: [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) · [PERFORMANCE_FINAL.md](PERFORMANCE_FINAL.md) · [GPU_VERIFICATION_FINAL.md](GPU_VERIFICATION_FINAL.md) · [VISUAL_QA_FINAL.md](VISUAL_QA_FINAL.md) · [STORY_AUDIT_FINAL.md](STORY_AUDIT_FINAL.md) · [COMMERCIAL_READINESS.md](COMMERCIAL_READINESS.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [HANDOFF.md](HANDOFF.md)
 
 ---
 
@@ -79,20 +84,21 @@ Ayrıntılı raporlar:
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
-# Çift yerel ayarlı testler (en_US ve tr-TR)
-.\mvnw.cmd -B test "-DargLine=-Dfile.encoding=UTF-8 -Duser.language=en -Duser.country=US"
-.\mvnw.cmd -B test "-DargLine=-Dfile.encoding=UTF-8 -Duser.language=tr -Duser.country=TR"
+# Çift yerel ayarlı testler (en_US ve tr-TR — 184/184)
+.\mvnw.cmd -B test "-Duser.language=en" "-Duser.country=US"
+.\mvnw.cmd -B test "-Duser.language=tr" "-Duser.country=TR"
 
-# Bağımsız Windows x64 tek EXE (PE32+ .vgpu yamalı + VATAN-PowerSave.exe + SHA-256)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -ExeName "VATAN-v6.0.0-Definitive-Windows-x64.exe"
+# Bağımsız Windows x64 tek EXE (mutlak -OutDir kullanın!)
+.\scripts\package-windows.ps1 -OutDir "$PWD\target\rc-definitive" -ExeName "VATAN-v6.0.0-Definitive-RC-Windows-x64.exe"
 
-# Ticari temiz paket (MP3=0, THIRD_PARTY_NOTICES.txt, commercial.clean=true)
-.\mvnw.cmd -B -Pcommercial-clean clean package -DskipTests
+# Ticari temiz / Demo paket (MP3=0, LGPL=0)
+.\scripts\package-windows.ps1 -CommercialClean -OutDir "$PWD\target\rc-commercial" -ExeName "VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe"
+.\scripts\package-windows.ps1 -DemoBuild -OutDir "$PWD\target\rc-demo" -ExeName "VATAN-v6.0.0-Demo-RC-Windows-x64.exe"
 ```
 
 ---
 
 ## Dürüst Yayın ve Lisans Sınırları
-- **EXE kod imzasızdır** (EV/OV sertifikası gerektirir).
-- **Ticari temiz paket (`-Pcommercial-clean`)** eski `v3.0` `.mp3` ve `voice/**` dosyalarını tamamen çıkarır (`MP3_COUNT=0`).
-- **Doğrulanmamış dış koşullar:** Harici insan kapalı beta testi, canlı Steamworks native SDK bağlantısı, fiziksel **4K** monitör ve canlı **Linux** GPU koşusu henüz yapılmamıştır ([HANDOFF.md](HANDOFF.md)).
+- **EXE dosyaları kod imzasızdır** (EV/OV Authenticode sertifikası gerektirir).
+- **`-Pcommercial-clean` ve `-DemoBuild`** eski `.mp3`/`voice/**` dosyalarını ve LGPL-2.1 MP3 kütüphanelerini (`mp3spi`/`jlayer`/`tritonus-share`) tamamen çıkarır (`MP3=0`, `LGPL=0`).
+- **Henüz yapılmayan dış doğrulamalar:** Harici insan kapalı beta, canlı Steamworks native SDK, fiziksel 4K monitör ve canlı Linux/AMD GPU testleri ([KNOWN_ISSUES.md](KNOWN_ISSUES.md)).

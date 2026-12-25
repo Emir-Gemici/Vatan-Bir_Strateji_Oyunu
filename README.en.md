@@ -4,73 +4,78 @@
 
 > **"Don't just read history — make the decisions yourself."**
 
-**VATAN** is a historical strategy simulation exploring defining turning points of Turkish history where your choices reshape events, character psychology, and interconnected world dynamics. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in branch `orijinal-v3`, tag `v3.0-orijinal`, and `VatanBetaV3.0.exe`. Stable **`v4.8.0`** (`main`) and **`v5.2.0`** (`v5-cinematic`, `7d16411`) remain untouched.
-
-**`v6.0.0 — Definitive Edition`** (branch `v6-definitive`) delivers:
-- **PE32+ `.vgpu` Dual-Host GPU Routing** (`VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU**),
-- **Primary LWJGL 3.3.4 / OpenGL 3.3 Core 3D Engine** (`2560×1600 ULTRA`: **`109.46 FPS`**, 60 s soak **`109.20 FPS`**, safe JavaFX 3D fallback),
-- **6 Graphics Quality Tiers** (`POTATO`, `LOW`, `MEDIUM`, `HIGH`, `ULTRA`, `CINEMATIC`),
-- **20 Deep Character Profiles with Fail-Closed Epistemic Bounds**, **5-Chapter Scene Director**, **9-Axis World Dynamics**,
-- **Full 5-Chapter English Localization** (`en_ch1`–`en_ch5`),
-- **5-Tab `F10` Settings**, rebindable keys, 5 colorblind palettes, GLFW gamepad bridge,
-- and **`176 / 176` dual-locale (`en_US` + `tr-TR`) JUnit 5 tests**.
+**VATAN** is a historical strategy simulation exploring defining turning points of Turkish history where your choices reshape events, character psychology, and interconnected world dynamics. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in branch **`orijinal-v3`**, tag **`v3.0-orijinal`**, and `VatanBetaV3.0.exe`. The repository intentionally keeps only two branches: **`main`** (always the latest release) and **`orijinal-v3`**.
 
 ---
 
-## Screenshots (`v6.0.0 — Definitive Edition`, PE-Patched RTX 5080)
+## Downloads (Windows x64 — No Java Installation Required)
 
-| Main Menu (`2560×1600`, 16:10) | English UI & Badges (`--lang=en`) |
-|---|---|
-| ![Main Menu 2560x1600](docs/screenshots/v6_menu_2560x1600.png) | ![English Menu](docs/screenshots/v6_menu_en_clean.png) |
+- **GitHub Releases (Latest `v6.0.0` — All 8 Assets):** [v6.0.0 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) · [All Releases](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
+- **Google Drive Archive (`v3.0` – `v6.0.0-RC`):** [VATAN Drive Folder](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [`SHA256SUMS-v6.0.0-RC.txt`](https://drive.google.com/file/d/16MavBb5A4g8KyK2XM7XMp1kFWXMY1iAV/view?usp=sharing)
 
-| LWJGL Ch1: Amasya & Payitaht (`ULTRA`, RTX 5080) | LWJGL Ch4: Erzurum / Kars Winter (`ULTRA`, RTX 5080) |
-|---|---|
-| ![LWJGL Ch1 Amasya](docs/screenshots/v6_lwjgl_ch1_amasya_rtx5080.png) | ![LWJGL Ch4 Erzurum](docs/screenshots/v6_lwjgl_ch4_erzurum_snow.png) |
+| Version | Type | Size | GitHub Releases | Google Drive | SHA-256 (First 8) |
+|---|---|---:|---|---|---|
+| **`v6.0.0-RC Definitive`** *(Latest)* | Full build (remastered voice + 5 chapters + LWJGL 3D) | `165.1 MB` | [Download (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | [Drive](https://drive.google.com/file/d/1ZNN_kDN4gNd8c1nnJiuA8v1nCnbuTKGF/view?usp=sharing) | `248e9af0` |
+| **`v6.0.0-RC CommercialClean`** | Closed-beta candidate (`MP3=0`, `LGPL=0`) | `60.9 MB` | [Download (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `28ee4d84` |
+| **`v6.0.0-RC Demo`** | Free Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `60.9 MB` | [Download (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `560ac2e9` |
+| `v5.2.0 Director's Cut` | JavaFX 3D + Scene Director | `211.7 MB` | — | [Drive](https://drive.google.com/file/d/11MfJbYt_SYV54o0pLqSDrNbcIV3cnAyA/view?usp=sharing) | `4a3e6d66` |
+| `v4.8.0 3D` | JavaFX 3D stable release | `210.7 MB` | [Download (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive](https://drive.google.com/file/d/1-tuBWontVc6_1SAXZDr4D1QJy-ZY7Mfc/view?usp=sharing) | `eae0c089` |
+| `Beta V3.0` *(Original pre-AI)* | Hand-crafted ANSI terminal build (`orijinal-v3`) | `154.4 MB` | — | [Drive](https://drive.google.com/file/d/12SRjKAN3Olch9SBLG1yLFT0rWKcQoQzY/view?usp=sharing) | `a5a1ab94` |
 
-| LWJGL Ch5: Hakkari Mountains (`ULTRA`, RTX 5080) | Ch3 English War Room (`--lang=en`) |
-|---|---|
-| ![LWJGL Ch5 Hakkari](docs/screenshots/v6_lwjgl_ch5_hakkari_night.png) | ![Ch3 EN War Room](docs/screenshots/v6_ch3_en_warroom.png) |
+> **Code Signing / SmartScreen Notice:** Executables are **unsigned (no EV/OV Authenticode certificate)**; Windows SmartScreen may show an "Unknown publisher" warning. Please verify hashes with `SHA256SUMS.txt` before running.
 
-| 5-Tab Settings (`Display & Live RTX 5080 Proof`) | Cinematic Scene Director (Ch1 Opening) |
+---
+
+## Highlights (`v6.0.0 — Definitive Edition`)
+
+- **PE32+ `.vgpu` Dual-Host GPU Routing:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (verified Java-free across all 3 RC EXEs).
+- **Primary LWJGL 3.3.4 / OpenGL 3.3 Core 3D Engine:** Soft billboard particles, grounded 6-era architecture, 3-tier root-seated pine forests, 12-tap Poisson PCF shadows, ACES coastal-foam water, North-up SRTM alignment (**0 sea trees**), and safe JavaFX 3D fallback.
+- **Natural Ch3 & Ch5 Broadcast Audio Remaster + Mixer Fix:** All 302 original human voiceovers balanced without any TTS replacement (`35.00 LU → 2.72 LU`, median `-17.42 LUFS`, `TP max -1.02 dBTP`, `0` clipping), 13 stereo BGM/SFX tracks narrowed to `0.34 LU` (`-18.44 LUFS`); fixed `MuzikKutusu` voice-channel/looping bug and added `0.30×` music ducking. Raw originals remain preserved on `orijinal-v3`.
+- **6 Graphics Tiers (`POTATO` → `CINEMATIC`)**, **20 Deep Character Profiles with Fail-Closed Epistemic Bounds**, **5-Chapter Scene Director**, **9-Axis World Dynamics**, **Full 5-Chapter English Localization (`en_ch1`–`en_ch5`)**, **5-Tab `F10` Settings**, GLFW gamepad, and **`184 / 184` dual-locale (`en_US` + `tr-TR`) JUnit 5 tests**.
+
+---
+
+## Screenshots (`v6.0.0-RC`, North-Up SRTM & RTX 5080)
+
+| 3D Historical Atlas (`1920×1080`) | Ch1: Amasya & Payitaht (`2560×1600`, 16:10) |
 |---|---|
-| ![Settings Display & GPU](docs/screenshots/v6_settings_gpu_graphics.png) | ![Scene Director Ch1](docs/screenshots/v6_director_cinematic.png) |
+| ![3D Historical Atlas](docs/screenshots/rc/rc_atlas_1920x1080.png) | ![Ch1 Amasya](docs/screenshots/rc/rc_ch1_amasya_2560x1600.png) |
+
+| Ch4: Erzurum / Kars Winter (`1920×1080`) | Ch5: Hakkari Mountains Night (`1920×1080`) |
+|---|---|
+| ![Ch4 Erzurum Winter](docs/screenshots/rc/rc_ch4_erzurum_snow_1920x1080.png) | ![Ch5 Hakkari Night](docs/screenshots/rc/rc_ch5_hakkari_night_1920x1080.png) |
+
+| Ch3 English War Room (`--lang=en`) | 5-Tab Settings (`Display & Live RTX 5080`) |
+|---|---|
+| ![Ch3 EN War Room](docs/screenshots/rc/rc_ch3_en_warroom_1920x1080.png) | ![Settings](docs/screenshots/rc/rc_settings_2560x1600.png) |
 
 ---
 
 ## Release Comparison: `v3.0` → `v4.8.0` → `v5.2.0` → `v6.0.0`
 
-| Feature | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` (`main`) | `v5.2.0` (`v5-cinematic`) | Current `v6.0.0` (`v6-definitive`) |
+| Feature | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` | `v5.2.0` | Current `v6.0.0` (`main`) |
 |---|---|---|---|---|
 | Chapters / Events | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 events) | 5 / 5 (127 events) | **5 / 5 (127 events)** — legacy Ch3/Ch5 untouched |
-| Primary 3D Renderer | ANSI terminal | JavaFX 3D | JavaFX 3D (+isolated prototype) | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D safe fallback |
-| Discrete GPU Routing | None | None (iGPU fallback) | None (iGPU fallback) | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `VATAN-PowerSave.exe` → Intel)** |
-| Graphics Profiles | None | 3 (`LOW`/`MED`/`HIGH`) | 3 (`LOW`/`MED`/`HIGH`) | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4096² shadows, 3,600 trees |
-| Character Psychology | Static | Simple trust | 16 profiles | **20 profiles**, autonomy pushback, fail-closed epistemic bounds |
-| World Simulation | Basic stats | Basic + Save/Load | 8 axes | **9 axes** (`socialTensionRatio` + abstraction disclosure) |
-| English Story | TR only | TR only | Ch1/2/4 | **All 5 Chapters** (`en_ch1`–`en_ch5` + TR/EN menu pills) |
-| Accessibility & Input | Keyboard | Keyboard + Mouse | Resolution filters | **5-tab `F10`**, 10 rebindable keys, 5 colorblind palettes, GLFW gamepad |
-| Automated Tests | 0 | 72 | 152 | **`176 / 176` (`en_US` + `tr-TR`)** |
+| Primary 3D Renderer | ANSI terminal | JavaFX 3D | JavaFX 3D (+prototype) | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D fallback |
+| Discrete GPU Routing | None | None | None | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
+| Ch3/Ch5 Audio Quality | Raw (`35 LU` spread, 274 clip) | Raw | Raw | **Remastered (`2.72 LU`, `0` clip, `0.30×` ducking)** |
+| Graphics Profiles | None | 3 | 3 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K shadows, 3,600 trees |
+| Automated Tests | 0 | 72 | 152 | **`184 / 184` (`en_US` + `tr-TR`)** |
 
 ---
 
-## Real RTX 5080 Benchmark Summary (`2560×1600`, Same Process, Driver `621.47`)
+## Real RTX 5080 Benchmark Summary (`2560×1600`, 3-Repeat Median, Driver `621.47`)
 
-| Backend | Scene / Tier | Avg FPS | 1% Low | Avg (ms) | Tris | Trees | GPU % | VRAM (MiB) | Power (W) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (uncapped) | **109.46** | **92.14** | **9.15** | **126,232** | **3,600** | 44 | 682 / 16,303 | 60.70 |
-| **LWJGL OpenGL 3.3** | `ch5` `ULTRA` (uncapped) | **106.21** | **90.06** | **9.10** | **118,270** | **3,600** | 41 | 682 / 16,303 | 58.46 |
-| **LWJGL OpenGL 3.3** | `ch1` `CINEMATIC` (VSync 60, 4K shadow) | **57.77** | 52.85 | 17.42 | 123,944 | 3,600 | 26 | 731 / 16,303 | 35.95 |
-| JavaFX-3D (Prism) | `ch1` `ULTRA` | 73.71 | 59.13 | 13.65 | 49,762 | 2,400 | N/A | N/A | N/A |
-| JavaFX-3D (Prism) | `ch5` `ULTRA` | 70.43 | 59.26 | 14.25 | 34,662 | 2,400 | N/A | N/A | N/A |
-| **60 s Soak Test** | `ch1` `ULTRA` (`LWJGL`) | **109.20** | **92.39** | **9.15** | Heap `476.5→270.9 MB` | — | 44 | 1,074 | 59.92 |
+| Backend | Scene / Tier | Median FPS | Avg (ms) | DC / Tris | VRAM (MiB) | Temp |
+|---|---|---:|---:|---:|---:|---:|
+| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (uncapped) | **`140.03`** (`133.72–144.33`) | `7.15` | `38 / 158,396` | `682 / 16,303` | `58 °C` |
+| **LWJGL OpenGL 3.3** | `ch5` `ULTRA` (uncapped) | **`135.74`** (`134.27–138.83`) | `7.11` | `39 / 143,686` | `682 / 16,303` | `59 °C` |
+| **LWJGL OpenGL 3.3** | `ch1` `CINEMATIC` (VSync 60, 4K shadow) | **`60.36`** (locked 60) | `16.67` | `38 / 156,108` | `731 / 16,303` | `53 °C` |
+| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (`1920×1080`) | **`144.31`** (locked 144) | `6.94` | `39 / 161,546` | `648 / 16,303` | `59 °C` |
+| JavaFX-3D (Prism) | `ch1` `ULTRA` (`2560×1600`) | `76.24` | `13.15` | `1 / 49,762` | N/A | N/A |
+| **30-Min Soak Test** | 5-ch / tier / Save-Load (`60 FPS` cap) | **`59.95`** (`p99 16.92–17.35 ms`) | — | `gpuHandles=137` flat | `547.9` avg | `50.6 °C` |
 
-Technical documentation:
-- [PERFORMANCE_BENCHMARK_V6.md](docs/PERFORMANCE_BENCHMARK_V6.md)
-- [GRAPHICS_ENGINE_V6.md](docs/GRAPHICS_ENGINE_V6.md)
-- [GPU_ROUTING_VERIFICATION_V6.md](docs/GPU_ROUTING_VERIFICATION_V6.md)
-- [REALISM_AUDIT.md](docs/REALISM_AUDIT.md)
-- [PLAYTEST_PROTOCOL.md](docs/PLAYTEST_PROTOCOL.md)
-- [HANDOFF.md](HANDOFF.md) *(zero-context developer handoff guide)*
+Reports: [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) · [PERFORMANCE_FINAL.md](PERFORMANCE_FINAL.md) · [GPU_VERIFICATION_FINAL.md](GPU_VERIFICATION_FINAL.md) · [VISUAL_QA_FINAL.md](VISUAL_QA_FINAL.md) · [STORY_AUDIT_FINAL.md](STORY_AUDIT_FINAL.md) · [COMMERCIAL_READINESS.md](COMMERCIAL_READINESS.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [HANDOFF.md](HANDOFF.md)
 
 ---
 
@@ -79,20 +84,21 @@ Technical documentation:
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
-# Dual-locale automated tests (en_US and tr-TR)
-.\mvnw.cmd -B test "-DargLine=-Dfile.encoding=UTF-8 -Duser.language=en -Duser.country=US"
-.\mvnw.cmd -B test "-DargLine=-Dfile.encoding=UTF-8 -Duser.language=tr -Duser.country=TR"
+# Dual-locale automated tests (en_US and tr-TR — 184/184)
+.\mvnw.cmd -B test "-Duser.language=en" "-Duser.country=US"
+.\mvnw.cmd -B test "-Duser.language=tr" "-Duser.country=TR"
 
-# Self-contained Windows x64 single EXE (PE32+ .vgpu patched + VATAN-PowerSave.exe + SHA-256)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -ExeName "VATAN-v6.0.0-Definitive-Windows-x64.exe"
+# Self-contained Windows x64 single EXE (pass an absolute -OutDir!)
+.\scripts\package-windows.ps1 -OutDir "$PWD\target\rc-definitive" -ExeName "VATAN-v6.0.0-Definitive-RC-Windows-x64.exe"
 
-# Commercial-clean build (MP3=0, THIRD_PARTY_NOTICES.txt, commercial.clean=true)
-.\mvnw.cmd -B -Pcommercial-clean clean package -DskipTests
+# Commercial-clean / Demo packages (MP3=0, LGPL=0)
+.\scripts\package-windows.ps1 -CommercialClean -OutDir "$PWD\target\rc-commercial" -ExeName "VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe"
+.\scripts\package-windows.ps1 -DemoBuild -OutDir "$PWD\target\rc-demo" -ExeName "VATAN-v6.0.0-Demo-RC-Windows-x64.exe"
 ```
 
 ---
 
 ## Honest Disclosures
-- The Windows EXE is **unsigned** (requires an EV/OV code signing certificate).
-- The **`-Pcommercial-clean`** profile strips all legacy `v3.0` `.mp3` and `voice/**` assets (`MP3_COUNT=0`).
-- External human closed-beta testing, native Steamworks SDK linking, physical **4K** monitor testing, and live **Linux** GPU validation have **not** been executed yet (see [HANDOFF.md](HANDOFF.md)).
+- Executables are **unsigned** (requires an EV/OV Authenticode certificate).
+- **`-Pcommercial-clean` and `-DemoBuild`** strip all legacy `.mp3`/`voice/**` assets and LGPL-2.1 MP3 libraries (`mp3spi`/`jlayer`/`tritonus-share`) (`MP3=0`, `LGPL=0`).
+- External human closed-beta testing, native Steamworks SDK linking, physical **4K** monitor testing, and live **Linux/AMD** GPU validation have **not** been executed yet (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
