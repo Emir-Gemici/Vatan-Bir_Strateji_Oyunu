@@ -16,9 +16,15 @@ class ClassicRandomEventFormatterTest {
                 "Suriye'da büyük bir isyan çıktı!\nSuriye Hakimiyeti 5 azaldı! (20/25)\nİkmal Durumu 1 azaldı...",
                 "Kafkas'dan bir grup erkek orduya katılmak istiyor ve taşımacılık faaliyetlerinde de kadınlar hayvanlarıyla yardım etmek istiyor...\nKafkas Hakimiyeti 5 arttı! (25/25)\nOrdu Gücü 1 arttı...\nİkmal Durumu 3 arttı...",
                 "Rütbeli askerler arasında siyasi ve diplomatik sebeplerden kavga çıktı...\nSubay Desteği 1 düştü...\nOrdu Gücü 1 düştü...\nAsker Morali 1 düştü...",
-                "Naciye Sultan'dan size mektup geldi siz mutluysanız biz de mutluyuz paşam...\nAsker Morali 2 arttı...\nPadişah Desteği 2 arttı..."
+                "Naciye Sultan'dan size mektup geldi siz mutluysanız biz de mutluyuz paşam...\nAsker Morali 2 arttı...\nPadişah Desteği 2 arttı...",
+                "Hilal-i Ahmer Cemiyeti'nin seyyar sahra hastanesi ve ilaç kervanı cephe gerisine ulaştı; yaralı neferlerin bakımı hızlandı.\nAsker Morali 1 arttı...\nİkmal Durumu 1 iyileşti...",
+                "Payitaht basınındaki imalı sütun yazıları ve İttihat kulislerindeki homurtular başkentte huzursuzluk yarattı.\nHalk Desteği 1 düştü...\nSubay Desteği 1 düştü...",
+                "Alman askerî ataşesi demiryolu sevkiyatı ve topçu mühimmatı için ek protokol bildirdi.\nİttifak İlişkisi 1 iyileşti...\nİkmal Durumu 1 iyileşti...",
+                "Anadolu-Bağdat demiryolu hattındaki menfez onarımı nedeniyle cephe sevkiyatında kısa süreli aksama yaşandı.\nİkmal Durumu 1 kötüleşti...",
+                "Harbiye Şifre Kalemi, hasım karargâhların telgraf şifresini çözdü; cephe komutanları önceden uyarıldı.\nOrdu Gücü 1 arttı...\nSubay Desteği 1 arttı..."
         };
-        boolean[] expectedPositive = {true, false, true, false, true};
+        boolean[] expectedPositive = {true, false, true, false, true, true, false, true, false, true};
+        assertEquals(10, Chapter3Events.Events.length, "Ch3 should expose 10 field dispatches");
         for (int i = 0; i < Chapter3Events.Events.length; i++) {
             Chapter3Events ev = new Chapter3Events(i);
             var f = ClassicRandomEventFormatter.format("ch3", ev.getMetin(), outputs[i], false);
@@ -30,6 +36,12 @@ class ClassicRandomEventFormatterTest {
             assertFalse(f.body().contains("Yeni Olay!"), "Yeni Olay prefix leaked");
             assertFalse(f.effects().isEmpty(), "expected effect badges for idx=" + i);
             assertEquals(expectedPositive[i], f.positiveTone(), "tone mismatch for idx=" + i);
+
+            var fEn = ClassicRandomEventFormatter.format("ch3", ev.getMetin(), outputs[i], true);
+            assertFalse(fEn.headline().isBlank(), "EN headline blank for idx=" + i);
+            assertFalse(fEn.headline().contains("***"), "EN raw asterisks leaked: " + fEn.headline());
+            assertEquals(expectedPositive[i], fEn.positiveTone(), "EN tone mismatch for idx=" + i);
+            assertNotEquals(f.headline(), fEn.headline(), "EN headline should be translated for idx=" + i);
         }
 
         var disaster = ClassicRandomEventFormatter.format("ch3", new Chapter3Events(1).getMetin(), outputs[1], false);

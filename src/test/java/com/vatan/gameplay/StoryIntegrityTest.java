@@ -120,7 +120,7 @@ class StoryIntegrityTest {
         List<Olay<IndikatorlerCh3>> events = Vatan.chapter3OlaylariniOlustur();
         assertEquals(66, events.size()); // 65 olay + Chapter3StatHesapla
 
-        // 1) Erken son testi (Tur 2'de 1. şık %30 olasılıkla erken final tetikler — 40 deneme)
+        // 1) Erken son testi (Tur 2'de 1. şık artık kör zar yerine stat tabanlı: Padişah & Subay <= 8 ise tetiklenir)
         boolean earlyTriggered = false;
         for (int attempt = 0; attempt < 40 && !earlyTriggered; attempt++) {
             IndikatorlerCh3 earlyInd = new IndikatorlerCh3();
@@ -130,13 +130,15 @@ class StoryIntegrityTest {
                 earlyInd.setOyunYolu("TARIHSEL");
                 InputHandler.setInstance(new InputHandler(new ByteArrayInputStream("1\n1\n".getBytes(StandardCharsets.UTF_8))));
                 events.get(0).oynat(earlyInd);
+                earlyInd.setPadisahDestegi(8);
+                earlyInd.setSubayDestegi(8);
                 events.get(1).oynat(earlyInd);
             });
             if (!earlyInd.isOyunDevamEdiyor()) {
                 earlyTriggered = true;
             }
         }
-        assertTrue(earlyTriggered, "Tur 2'de erken son en az bir denemede tetiklenmeli");
+        assertTrue(earlyTriggered, "Tur 2'de kritik destek düşüklüğünde erken son en az bir denemede tetiklenmeli");
 
         // 2) Tam 65 olaylık oynanış testi (mümkünse 2. şık → İttifak / Tarihsel, tek şıklı olaylarda 1)
         IndikatorlerCh3 fullInd = new IndikatorlerCh3();

@@ -22,7 +22,7 @@ public final class ClassicRandomEventFormatter {
     private static final Pattern SEPARATOR_LINE = Pattern.compile("^[-=_*]{4,}$");
     private static final Pattern REGION_TOTAL_LINE = Pattern.compile("(?iu)^b[oö]lge\\s+hakimiyeti\\s*:\\s*\\d+\\s*/\\s*50$");
     private static final Pattern EFFECT_LINE = Pattern.compile(
-            "(?iu)(artt[ıi]|azald[ıi]|d[üu][şs]t[üu]|g[üu]ncellendi|y[üu]kseldi|hakimiyeti\\s+[+-]?\\d+|\\(\\d+/\\d+\\))");
+            "(?iu)(artt[ıi]|azald[ıi]|d[üu][şs]t[üu]|g[üu]ncellendi|y[üu]kseldi|iyile[şs]ti|k[oö]t[üu]le[şs]ti|hakimiyeti\\s+[+-]?\\d+|\\(\\d+/\\d+\\))");
 
     private ClassicRandomEventFormatter() {
     }
@@ -194,6 +194,9 @@ public final class ClassicRandomEventFormatter {
 
     private static String prettifyHeadline(String raw, boolean english) {
         String upper = raw.trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
+        if (upper.contains("CEPHEDEN MORAL")) {
+            return english ? "Morale Dispatch from the Front" : "CEPHEDEN MORAL HABERİ";
+        }
         if (upper.contains("FACIA")) {
             return english ? "Sudden Disaster" : "FACİA OLDU";
         }
@@ -205,6 +208,21 @@ public final class ClassicRandomEventFormatter {
         }
         if (upper.contains("HAYIRLI HABER")) {
             return english ? "Favorable Dispatch" : "HAYIRLI HABERLER GELDİ";
+        }
+        if (upper.contains("HİLAL-İ AHMER") || upper.contains("HILAL-I AHMER")) {
+            return english ? "Red Crescent Field Hospital" : "HİLAL-İ AHMER SAHRA RAPORU";
+        }
+        if (upper.contains("PAYİTAHT BASINI") || upper.contains("PAYITAHT BASINI")) {
+            return english ? "Capital Press & Political Pulse" : "PAYİTAHT BASINI VE KULİSLER";
+        }
+        if (upper.contains("ATAŞE") || upper.contains("ATASE")) {
+            return english ? "Military Attaché Note" : "ATAŞE ASKERÎ NOTASI";
+        }
+        if (upper.contains("DEMİRYOLU") || upper.contains("DEMIRYOLU")) {
+            return english ? "Anatolia-Baghdad Rail Supply" : "ANADOLU-BAĞDAT DEMİRYOLU";
+        }
+        if (upper.contains("ŞİFRE KALEMİ") || upper.contains("SIFRE KALEMI")) {
+            return english ? "War Ministry Cipher Bureau" : "HARBİYE ŞİFRE KALEMİ";
         }
         return raw.trim();
     }
@@ -235,9 +253,10 @@ public final class ClassicRandomEventFormatter {
         for (String ef : effects) {
             String el = ef.toLowerCase(Locale.ROOT);
             boolean isEnemy = el.contains("pkk");
-            if (el.contains("arttı") || el.contains("artti") || el.contains("yükseldi")) {
+            if (el.contains("arttı") || el.contains("artti") || el.contains("yükseldi") || el.contains("iyileşti") || el.contains("iyilesti")) {
                 score += isEnemy ? -1 : 1;
-            } else if (el.contains("azaldı") || el.contains("azaldi") || el.contains("düştü") || el.contains("dustu")) {
+            } else if (el.contains("azaldı") || el.contains("azaldi") || el.contains("düştü") || el.contains("dustu")
+                    || el.contains("kötüleşti") || el.contains("kotulesti")) {
                 score += isEnemy ? 1 : -1;
             }
         }

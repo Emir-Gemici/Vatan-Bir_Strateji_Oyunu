@@ -44,8 +44,7 @@ public class Chapter3_02 extends Olay<IndikatorlerCh3> {
                 indikatorlerCh3.setOrduGucu(indikatorlerCh3.getOrduGucu() - 2);
                 indikatorlerCh3.setSubayDestegi(indikatorlerCh3.getSubayDestegi() + 2);
             } else {
-                int ihtimal = zar.nextInt(100);
-                if (ihtimal < 50) {
+                if (indikatorlerCh3.getPadisahDestegi() <= 8 && indikatorlerCh3.getSubayDestegi() <= 8) {
                     kirmiziYaz("\n*** EMRE İTAATSİZLİK VE HÜSRAN ***\n");
                     System.out.println("Nazım Paşa, senin bu fevri çıkışını 'emre itaatsizlik' olarak gördü.");
                     System.out.println("Cephedeki kargaşa sırasında birliklerin koordinasyonu bozuldu.");
@@ -53,8 +52,7 @@ public class Chapter3_02 extends Olay<IndikatorlerCh3> {
                     System.out.println("Rütbelerin söküldü. Tarih seni 'Hürriyet Kahramanı' olarak değil,");
                     System.out.println("bir 'Hayalperest Yarbay' olarak, sessizce emekli etti...");
                     indikatorlerCh3.setOyunDevamEdiyor(false);
-                }
-                else {
+                } else {
                     kirmiziYaz("\n*** TAARRUZ BAŞARISIZ ***\n");
                     System.out.println("Düşman tahkimatı çok güçlüydü. Geri çekilmek zorunda kaldık.");
                     System.out.println("Osmanlı Devleti, Londra Mütarekesi'ni imzalamak zorunda kaldı...");

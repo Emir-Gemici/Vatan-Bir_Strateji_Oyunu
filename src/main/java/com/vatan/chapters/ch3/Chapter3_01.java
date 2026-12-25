@@ -12,7 +12,7 @@ public class Chapter3_01 extends Olay<IndikatorlerCh3> {
                         "Enver, kardeşim, zannediyorum ki patlayan harbi duymuşsundur. Korktuğumuz felaket başımıza geldi.\n" +
                         "Sırplar, Karadağlılar, Bulgarlar ve Yunan keferesi bir olmuşlar! Şimdiden Sırp orduları Kumanova'ya,\n" +
                         "Bulgarlar ise muhtemelen Makedonya tarafına ilerleyecek gibi.\n" +
-                        "Hükümet Trablusgarpı teslim etmeyi kabul etmiş olacak ki sana gelecek olan yedek subayları da Erkan-ı Harbiye'ye geri çağırmış.\n" +
+                        "Hükümet Trablusgarp'ı teslim etmeyi kabul etmiş olacak ki sana gelecek olan yedek subayları da Erkan-ı Harbiye'ye geri çağırmış.\n" +
                         "Sana da sözüm odur ki vatana dönesin aziz kardeşim...\n",
                 new String[]{
                         "Vatanın bağrına dönme vaktidir... (İstanbul'a Dönüş)"

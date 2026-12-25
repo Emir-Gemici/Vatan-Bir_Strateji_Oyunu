@@ -28,8 +28,8 @@ public class Chapter3_19 extends Olay<IndikatorlerCh3> {
         } else if (oncekiSecim == 2) {
             this.metin =
                     "Kuşçubaşı Eşref:\n" +
-                            "Enver, kardeşim biliyorum birçok sorunla uğraşıyorsun ancak şuan acil olan bir meselemiz daha var. Van'da Ermeniler direnişe başladılar.\n" +
-                            "Acilen bir şeyler yapmamız gerekiyor. Biz bunu önleyebilmek adına bir Ermeni Tehciri kanunu çıkardık ancak senin de sahaya gidip sahadaki Ermeni isyancılarla mücadele etmen gerekiyor.\n";
+                            "Enver, kardeşim biliyorum birçok sorunla uğraşıyorsun ancak şu an acil olan bir meselemiz daha var. Van'da Ermeniler direnişe başladılar.\n" +
+                            "Acilen bir şeyler yapmamız gerekiyor. Hükûmet cephe gerisi için sevk ve iskân tedbirleri tartışıyor, ancak senin de sahaya gidip sahadaki Ermeni isyancılarla mücadele etmen gerekiyor.\n";
 
             this.cevaplar = new String[]{
                     "Elbette kardeşim Eşref. Derhal bu Ermenilere hadlerini bildirmek üzere Van'a gidiyorum.",
