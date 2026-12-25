@@ -2,7 +2,7 @@
 
 Bu belge, projeyi ve aktif denetim/düzeltme sürecini hiçbir önceki konuşma bağlamı olmadan devralan hesabın/geliştiricinin tek bakışta kaldığı yerden devam edebilmesi için hazırlanmıştır.
 
-- **Güncelleme:** 25 Aralık 2026 (Wave 1 + Chapter 3 Cila — `1e7ea1e`)
+- **Güncelleme:** 25 Aralık 2026 (Living 3D + 277 Olay + 195/195 Ses — `98b1df6`)
 - **Gerçek Git Deposu:** `O:\Vatan\_diger_kaynaklar\GitHub_Clone` (üst `O:\Vatan\src\` salt okunurdur)
 
 ---
@@ -23,18 +23,23 @@ Bu belge, projeyi ve aktif denetim/düzeltme sürecini hiçbir önceki konuşma 
   4. **`88db531`** — `fix(content,audio,balance)`: `hangisi.mp3`/`geldikGidiyoruz.mp3` kaldırıldı, Ch3/Ch5 metin temizliği ve final denge düzeltmeleri, Ch1/Ch2 rota müzik düzeltmesi.
   5. **`78b3349`** — `fix(build,ci,docs)`: `-Pcommercial-clean` paketlemede test zorunluluğu, release workflow ve lisans/mağaza dokümanları.
   6. **`fda1b9b`** — `fix(ux,i18n,a11y)`: 50/50 bitiş modalı (`GridPane`, sıfır `"SENİN Y..."` kırpılması), deterministik şık karıştırma (`ChoiceOrderer`), EN ticker/HUD, renk körü & ses UX iyileştirmeleri.
-  7. **`1e7ea1e`** — `feat(ch3,advisor)`: `Chapter3_02` stat tabanlı Tur-2 kuralı (`padisah <= 8 && subay <= 8`), `Chapter3Events` 5→10 rota duyarlı saha telgrafı, `Chapter3_01` (`Trablusgarp'ı`), `Chapter3_19` (`şu an` + Nisan 1915 sevk/iskân ifadesi), `en_ch3.json` `ch3_12` (`14 November 1914`), `AdvisorCouncil` TR/EN + Ch3/Ch5 rota duyarlı tavsiyeler (`201/201` `default` + `tr-TR`; `-Pcommercial-clean`: `201` toplam / `5` atlanan MP3 testi, `0` hata).
+  7. **`1e7ea1e`** — `feat(ch3,advisor)`: `Chapter3_02` stat tabanlı Tur-2 kuralı (`padisah <= 8 && subay <= 8`), `Chapter3Events` 5→10 rota duyarlı saha telgrafı, `Chapter3_01` (`Trablusgarp'ı`), `Chapter3_19` (`şu an` + Nisan 1915 sevk/iskân ifadesi), `en_ch3.json` `ch3_12` (`14 November 1914`), `AdvisorCouncil` TR/EN + Ch3/Ch5 rota duyarlı tavsiyeler (`201/201`).
+  8. **`e89e9a7`** — `feat(ux)`: 60/30/10 HUD sadeleştirmesi, Miller Ch3 `6+çekmece`, opak brifing, `124px` portre, bağlamsal Tur 1–3 ipucu, `>=44px` seçimler, EN `ReadingPane`/`DisplayPreset`.
+  9. **`dbc17c1`, `1ba8af8`** — `feat(visual,i18n)`: yazısız kabartma `geo/*.png`, 7 yan modal/motor + `FlowchartModel` tam TR/EN (`0` sızıntı), `NAR-05`/`NAR-09`.
+  10. **`a53417d`, `0036b7e`** — `feat(3d)`: Yaşayan 3D Dünya (`AtmosphericSkyPass`, `Historical3DAssetBuilder`, `LivingWorldSceneBuilder`, `LivingWorldShaders`), safir batimetrik su, Ch5 modern karakol/helipad/radar/projektör, GL sefer yayı, `LivingWorld3DBuilderTest`.
+  11. **`98b1df6`** — `feat(content,audio,ux)`: 65 olaylı Ch1/Ch2/Ch4 (**277 toplam olay**: `65+65+65+65+17`), 150 yeni sinirsel seslendirme (**195/195 MP3**, `28,83 MB`, `-16,3 LUFS`), `mapView.setBottomOverlayInset(...)`, EN `eraLabel`/`route` düzeltmesi (**208/208** `default` + `tr-TR`; `-Pcommercial-clean`: `208` / `5` atlanan MP3 testi, `0` hata).
 - **Untracked dosyalar:** `denetim/` (aktif Aşama 1 bağımsız denetim çıktıları — commit'leme) ve `docs/screenshots/rc/rc_*_fix.png` (8 adet modal/borderless doğrulama görüntüsü).
 
 ---
 
-## 2. Yerel RC EXE Paketleri ve Yayımlı Bağlantılar (`1e7ea1e`)
+## 2. Yerel RC EXE Paketleri ve Yayımlı Bağlantılar (`98b1df6`)
 - **Klasör:** `O:\Vatan\Releases\v6.0.0-RC\` (`SHA256SUMS.txt` UTF-8 no BOM ile güncellendi):
-  - `VATAN-v6.0.0-Definitive-RC-Windows-x64.exe` (`168.534.016` B / `160,7 MB`, SHA-256 `212405ce...`, `DEFINITIVE_BAD_MP3_COUNT=0`) → **yalnız Google Drive**
-  - `VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe` (`63.880.704` B / `60,9 MB`, SHA-256 `d7da652c...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
-  - `VATAN-v6.0.0-Demo-RC-Windows-x64.exe` (`63.880.704` B / `60,9 MB`, SHA-256 `0d85fcba...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
-  - `vatan-6.0.0-commercial-clean.jar` (`32.243.844` B / `30,8 MB`, SHA-256 `af9c576a...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
-  - `vatan-6.0.0-demo.jar` (`32.243.844` B / `30,8 MB`, SHA-256 `c0934fa4...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
+  - `VATAN-v6.0.0-Definitive-RC-Windows-x64.exe` (`191.535.616` B / `182,7 MB`, SHA-256 `d9f7e6e0...`, `BAD_MP3=0`, `NEW_CH_VOICE=195/195`) → **yalnız Google Drive**
+  - `VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe` (`65.268.736` B / `62,2 MB`, SHA-256 `108963be...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
+  - `VATAN-v6.0.0-Demo-RC-Windows-x64.exe` (`65.268.736` B / `62,2 MB`, SHA-256 `970c9d03...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
+  - `vatan-6.0.0-commercial-clean.jar` (`33.633.004` B / `32,1 MB`, SHA-256 `8e0c0138...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
+  - `vatan-6.0.0-demo.jar` (`33.633.004` B / `32,1 MB`, SHA-256 `9319c2de...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
+- **Canlı RTX 5080 Ölçümü (`VATAN.exe`, `OpenGL 3.3.0 NVIDIA 621.47`):** `ch1 ULTRA 2560×1600`: **`144,28 FPS`** (`1% Low 122,84`, `380.864 tris`, `689 MiB`, `59 °C`); `ch5 ULTRA 2560×1600`: **`138,56 FPS`** (`1% Low 119,28`, `186.667 tris`, `689 MiB`, `60 °C`); `ch1 CINEMATIC`: `60,37 FPS` kilitli.
 - **Kanal Ayrımı:**
   - **GitHub Release `v6.0.0` (Public):** Yalnız ticari temiz & demo çıktıları (`CommercialClean-RC`, `Demo-RC`, 2 temiz JAR, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.txt`, `KNOWN_ISSUES.md`). Eski miras MP3 içeren `Definitive-RC` public GitHub Release'den kaldırıldı.
   - **Google Drive arşivi (`v3.0` – `v6.0.0-RC Definitive`):** `https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o` (`Definitive-RC` + `SHA256SUMS-v6.0.0-RC.txt`).

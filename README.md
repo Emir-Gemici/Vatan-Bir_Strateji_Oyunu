@@ -15,9 +15,9 @@
 
 | Sürüm | Tür | Boyut | GitHub Releases | Google Drive | SHA-256 (İlk 8) |
 |---|---|---:|---|---|---|
-| **`v6.0.0-RC Definitive`** *(En Güncel)* | Tam miras sürüm (`hangisi`/`geldikGidiyoruz` çıkarıldı + 5 bölüm + LWJGL 3D) | `160,7 MB` | — *(yalnız Drive)* | [Drive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `212405ce` |
-| **`v6.0.0-RC CommercialClean`** | Kapalı beta adayı (`MP3=0`, `LGPL=0`) | `60,9 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `d7da652c` |
-| **`v6.0.0-RC Demo`** | Ücretsiz Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `60,9 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `0d85fcba` |
+| **`v6.0.0-RC Definitive`** *(En Güncel)* | Yaşayan 3D + **277 olay** + **195/195 yeni ses** + 5 bölüm | `182,7 MB` | — *(yalnız Drive)* | [Drive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `d9f7e6e0` |
+| **`v6.0.0-RC CommercialClean`** | Yaşayan 3D + 277 olay kapalı beta (`MP3=0`, `LGPL=0`) | `62,2 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `108963be` |
+| **`v6.0.0-RC Demo`** | Ücretsiz 65-olaylı Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `62,2 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `970c9d03` |
 | `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | `211,7 MB` | — | [Drive](https://drive.google.com/file/d/11MfJbYt_SYV54o0pLqSDrNbcIV3cnAyA/view?usp=sharing) | `4a3e6d66` |
 | `v4.8.0 3D` | JavaFX 3D kararlı sürüm | `210,7 MB` | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive](https://drive.google.com/file/d/1-tuBWontVc6_1SAXZDr4D1QJy-ZY7Mfc/view?usp=sharing) | `eae0c089` |
 | `Beta V3.0` *(AI öncesi orijinal)* | El emeği ANSI terminal sürümü (`orijinal-v3`) | `154,4 MB` | — | [Drive](https://drive.google.com/file/d/12SRjKAN3Olch9SBLG1yLFT0rWKcQoQzY/view?usp=sharing) | `a5a1ab94` |
@@ -31,7 +31,7 @@
 - **PE32+ `.vgpu` Çift-Ana Bilgisayar GPU Yönlendirmesi:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (Java'sız 3 RC EXE'nin tamamında doğrulandı).
 - **Birincil LWJGL 3.3.4 / OpenGL 3.3 Core 3D Motor:** Billboard parçacıklar, temel etekli 6 dönem mimarisi, 3 katmanlı köklü çamlar, 12 noktalı Poisson PCF gölge, ACES kıyı köpüklü su, kuzey-yukarı SRTM hizalaması (**0 deniz ağacı**) ve güvenli JavaFX 3D fallback.
 - **Doğal Ch3 & Ch5 Yayın Ses Remaster + Mikser Düzeltmesi:** 302 orijinal insan seslendirmesi TTS ile değiştirilmeden dengelendi (`35,00 LU → 2,72 LU`, medyan `-17,42 LUFS`, `TP max = -1,02 dBTP`, `0` kırpılma), 13 stereo müzik/SFX `0,34 LU` aralığına (`-18,44 LUFS`) indirildi; `MuzikKutusu` konuşma kanalı/döngü hatası ve `0,30×` arka plan kısma (ducking) düzeltildi. Ham orijinaller `orijinal-v3` dalında korunur.
-- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **20 Derin Karakter Profili + Fail-Closed Epistemik Sınırlar**, **5 Bölümde Sahne Yönetmeni**, **9 Eksenli Dinamik Dünya**, **Tam 5 Bölüm İngilizce Yerelleştirme (`en_ch1`–`en_ch5`)**, **10 Adet Rota Duyarlı Ch3 Saha Telgrafı**, **Stat Tabanlı Tur-2 Kuralı**, **TR/EN Rota Duyarlı Divan**, **5 Sekmeli `F10` Ayarlar**, GLFW gamepad ve **`201 / 201` çift yerel ayarlı (`default` + `tr-TR`) JUnit 5 testi** (`-Pcommercial-clean`: `201` toplam / `5` atlanan MP3 testi, `0` hata).
+- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **Yaşayan 3D Dünya** (ters-VP atmosferik gökyüzü, ufuk eteği, kubbeli İstanbul/4 minare, surlu şehirler, kadırga/zırhlı filolar, dalgalanan sancaklar, modern Ch5 Hakkâri karakol/helipad/radar/projektör, safir batimetrik su, yazısız kabartma `geo/*.png`), **277 Olay** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **195/195 yeni bölüm seslendirmesi** (`-16,3 LUFS`, 4 sinirsel ses), **60/30/10 HUD UX** (Miller `6+çekmece` Ch3, `124px` portre, bağlamsal Tur 1–3 ipucu), **Tam TR/EN yerelleştirme** ve **`208 / 208` çift yerel ayarlı (`default` + `tr-TR`) JUnit 5 testi** (`-Pcommercial-clean`: `208` toplam / `5` atlanan MP3 testi, `0` hata).
 
 ---
 
@@ -55,25 +55,24 @@
 
 | Özellik | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` | `v5.2.0` | Güncel `v6.0.0` (`main`) |
 |---|---|---|---|---|
-| Bölüm / Olay | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 olay) | 5 / 5 (127 olay) | **5 / 5 (127 olay)** — Ch3/Ch5 klasik sınıfları dokunulmadı |
+| Bölüm / Olay | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 olay) | 5 / 5 (127 olay) | **5 / 5 (277 olay: 65+65+65+65+17)** — 195/195 yeni ses |
 | Birincil 3D Motor | ANSI terminal | JavaFX 3D | JavaFX 3D (+prototip) | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D fallback |
 | Harici GPU Yönlendirme | Yok | Yok | Yok | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
 | Ch3/Ch5 Ses Kalitesi | Ham (`35 LU` fark, 274 clip) | Ham | Ham | **Remaster (`2,72 LU`, `0` clip, `0,30×` ducking)** |
 | Grafik Profilleri | Yok | 3 | 3 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K gölge, 3.600 ağaç |
-| Otomatik Testler | 0 | 72 | 152 | **`201 / 201` (`default` + `tr-TR`, `0` hata)** |
+| Otomatik Testler | 0 | 72 | 152 | **`208 / 208` (`default` + `tr-TR`, `0` hata)** |
 
 ---
 
-## Gerçek RTX 5080 Benchmark Özeti (`2560×1600`, 3 Tekrar Medyan, Sürücü `621.47`)
+## Gerçek RTX 5080 Benchmark Özeti (`98b1df6` Yaşayan 3D, `2560×1600`, Sürücü `621.47`)
 
-| Backend | Sahne / Profil | Medyan FPS | Ort. (ms) | DC / Üçgen | VRAM (MiB) | Sıcaklık |
+| Backend | Sahne / Profil | FPS (`1% Low`) | Ort. (ms) | DC / Üçgen | VRAM (MiB) | Sıcaklık |
 |---|---|---:|---:|---:|---:|---:|
-| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (kilitsiz) | **`140,03`** (`133,72–144,33`) | `7,15` | `38 / 158.396` | `682 / 16.303` | `58 °C` |
-| **LWJGL OpenGL 3.3** | `ch5` `ULTRA` (kilitsiz) | **`135,74`** (`134,27–138,83`) | `7,11` | `39 / 143.686` | `682 / 16.303` | `59 °C` |
-| **LWJGL OpenGL 3.3** | `ch1` `CINEMATIC` (VSync 60, 4K gölge) | **`60,36`** (kilitli 60) | `16,67` | `38 / 156.108` | `731 / 16.303` | `53 °C` |
-| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (`1920×1080`) | **`144,31`** (kilitli 144) | `6,94` | `39 / 161.546` | `648 / 16.303` | `59 °C` |
-| JavaFX-3D (Prism) | `ch1` `ULTRA` (`2560×1600`) | `76,24` | `13,15` | `1 / 49.762` | N/A | N/A |
-| **30 dk Soak Testi** | 5 bölüm / kalite / Save-Load (`60 FPS` tavan) | **`59,95`** (`p99 16,92–17,35 ms`) | — | `gpuHandles=137` sabit | `547,9` ort. | `50,6 °C` |
+| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (`2560×1600`) | **`144,28`** (`122,84`) | `6,95` | `111 / 380.864` | `689 / 16.303` | `59 °C` |
+| **LWJGL OpenGL 3.3** | `ch5` `ULTRA` (`2560×1600`) | **`138,56`** (`119,28`) | `6,95` | `60 / 186.667` | `689 / 16.303` | `60 °C` |
+| **LWJGL OpenGL 3.3** | `ch1` `CINEMATIC` (VSync 60) | **`60,37`** (`55,12`) | `16,67` | `110 / 377.714` | `737 / 16.303` | `54 °C` |
+| **LWJGL OpenGL 3.3** | `ch1` `ULTRA` (`1920×1080`) | **`143,71`** (`119,63`) | `6,97` | `110 / 380.002` | `651 / 16.303` | `60 °C` |
+| JavaFX-3D (Prism) | `ch1` `ULTRA` (`2560×1600`) | `76,29` (`58,89`) | `13,15` | `1 / 49.762` | N/A | N/A |
 
 Raporlar: [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) · [PERFORMANCE_FINAL.md](PERFORMANCE_FINAL.md) · [GPU_VERIFICATION_FINAL.md](GPU_VERIFICATION_FINAL.md) · [VISUAL_QA_FINAL.md](VISUAL_QA_FINAL.md) · [STORY_AUDIT_FINAL.md](STORY_AUDIT_FINAL.md) · [COMMERCIAL_READINESS.md](COMMERCIAL_READINESS.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [HANDOFF.md](HANDOFF.md)
 
