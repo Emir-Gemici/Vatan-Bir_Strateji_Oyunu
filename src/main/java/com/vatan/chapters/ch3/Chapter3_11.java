@@ -20,13 +20,10 @@ public class Chapter3_11 extends Olay<IndikatorlerCh3> {
     @Override
     public void oynat(IndikatorlerCh3 indikatorlerCh3) {
         MuzikKutusu olayMuzigi = new MuzikKutusu();
-        MuzikKutusu olayMuzigi2 = new MuzikKutusu();
         olayMuzigi.oynat("Chapter3_11.mp3");
-        olayMuzigi2.oynat("hangisi.mp3",-50);
         soruSor();
         int secim = secimAl(this.cevaplar.length);
         olayMuzigi.durdur();
-        olayMuzigi2.durdur();
 
         indikatorlerCh3.setonBirinciSorudaSecilenSik(secim);
 

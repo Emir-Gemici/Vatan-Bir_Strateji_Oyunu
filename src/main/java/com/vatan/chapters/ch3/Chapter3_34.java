@@ -67,7 +67,7 @@ public class Chapter3_34 extends Olay<IndikatorlerCh3> {
                             "Düzenli asker gönderemiyoruz. Giresunlu Topal Osman Ağa, 'Bana yetki verin, Karadeniz'i temizleyeyim' diyor.\n" +
                             "Ama Osman Ağa'nın yöntemleri çok serttir, sivil-çete ayrımı yapmaz, Batı dünyasında aleyhimize kullanılabilir.\n";
             this.cevaplar = new String[]{
-                    "Merhamet vatana ihanettir! Topal Osman'a tam yetki verin. O dağları Rum çetelerine mezar etsin.",
+                    "Karadeniz'deki ikmal hatlarını korumak için mahalli milis komutanı Topal Osman Ağa'ya saha yetkisi verin; sert tedbirlerin siyasi bedelini göze alıyoruz.",
                     "Osman Ağa kontrolsüz güçtür, başımıza dert açar. Bölge halkını silahlandırın ama çetecilere yetki vermeyin."
             };
             olayMuzigi.oynat("5/Chapter3_34.mp3");

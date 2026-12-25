@@ -5,7 +5,7 @@ import com.vatan.core.*;
 public class Chapter3Events extends Olay<IndikatorlerCh3> {
 
     public static String[] Events = {
-            "Emir Ünleyen Beyefendinin makatını telhis eyleyeceksin sanırım...",
+            " *** CEPHEDEN MORAL HABERİ *** ",
             " *** FACIA OLDU *** ",
             " *** GUZEL HABERLER GELDI *** ",
             " *** BIR KARISIKLILIK MEYDANA GELDI *** ",
@@ -30,7 +30,7 @@ public class Chapter3Events extends Olay<IndikatorlerCh3> {
         soruSor();
         GameUI.getActive().awaitContinue(null);
         if (i == 0) {
-            kirmiziYaz("Emir İnleyenin makatını telhis eyledin\n");
+            yesilYaz("Anadolu'nun dört bir yanından genç gönüllüler ve yardım kervanları ordugâha ulaştı.\n");
             indikatorlerCh3.setAskerMorali(indikatorlerCh3.getAskerMorali() + 1);
         }
         if (i == 1) {
@@ -62,7 +62,7 @@ public class Chapter3Events extends Olay<IndikatorlerCh3> {
                 indikatorlerCh3.setAskerMorali(indikatorlerCh3.getAskerMorali() + 2);
                 indikatorlerCh3.setPadisahDestegi(indikatorlerCh3.getPadisahDestegi() + 2);
             } else {
-                System.out.println("Ünlü alim Yunus Emir Gemici, sizin hakkınızda geleceğiniz hakkında olumlu yorum yaptı siz mutluysanız bizde mutluyuz...");
+                System.out.println("Harbiye Mektebi hocaları ve erkan-ı harbiye zabitleri, cephedeki dirayetinizi takdir eden bir telgraf gönderdi.");
                 indikatorlerCh3.setAskerMorali(indikatorlerCh3.getAskerMorali() + 2);
                 indikatorlerCh3.setSubayDestegi(indikatorlerCh3.getSubayDestegi() + 1);
             }

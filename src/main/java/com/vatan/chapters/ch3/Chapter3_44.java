@@ -15,11 +15,11 @@ public class Chapter3_44 extends Olay<IndikatorlerCh3> {
         if (mevcutYol.equals("TARIHSEL")) {
             this.metin =
                     "Ahmet İzzet Paşa:\n" +
-                            "Enver, Azerbaycan'daki Müslüman kardeşlerimiz ırkçı Ermenilerin soykırım tehdidi altında.\n" +
+                            "Enver, Kafkasya'da silahlı çatışmalar büyüdü; Bakü ve çevresindeki sivil Azerbaycan Türkleri ağır saldırı tehdidi altında.\n" +
                             "Onları kurtarabilmek için bu Kafkas İslam Ordusu'yla Azerbaycan'ı kurtarmamız icap eder.\n" +
                             "Bunu nasıl yapmalıyız?\n";
             this.cevaplar = new String[]{
-                    "Bu insaniyetlerini yitirmiş Ermenilere Allah'ın verdiği cezanın yeryüzündeki boyutunu uygulayarak. (Bakü Fatihi)",
+                    "Kafkas İslam Ordusu'nu derhâl Bakü üzerine sevk edip sivil ahaliyi koruma altına alalım. (Bakü Harekâtı)",
                     "Burada aldığım duyumlara göre Lenin adında bir adam Komünist bir devrim yapmaya çalışıyor. Rus Hükümetinin kafasını karıştırıp Azerbaycan'ı kurtarmak için bu adama gizli destek verelim. (Taktiksel İttifak - Yol Değişmez)"
             };
             olayMuzigi.oynat("1/Chapter3_44.mp3");

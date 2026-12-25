@@ -11,7 +11,6 @@ public class Chapter3_49 extends Olay<IndikatorlerCh3> {
     public void oynat(IndikatorlerCh3 indikatorlerCh3) {
         String mevcutYol = indikatorlerCh3.getOyunYolu();
         MuzikKutusu olayMuzigi = new MuzikKutusu();
-        MuzikKutusu olayMuzigi2 = new MuzikKutusu();
 
         if (mevcutYol.equals("TARIHSEL")) {
             // U-Bot Denizaltı Sahnesi - 1918 Sonu
@@ -25,8 +24,6 @@ public class Chapter3_49 extends Olay<IndikatorlerCh3> {
                     "Varırız elbet kardeşim. Orada bir istirahat edip vaziyeti görelim. Eğer Anadolu'da ateş sönmezse, biz de küllerimizden doğar döneriz."
             };
 
-            // Özel Müzik
-            olayMuzigi2.oynat("geldikGidiyoruz.mp3", 6);
             olayMuzigi.oynat("1/Chapter3_49.mp3"); // 49 olarak güncellendi
 
         } else if (mevcutYol.equals("TURAN")) {
@@ -82,7 +79,6 @@ public class Chapter3_49 extends Olay<IndikatorlerCh3> {
 
         int secim = secimAl(this.cevaplar.length);
         olayMuzigi.durdur();
-        olayMuzigi2.durdur();
 
         if (mevcutYol.equals("TARIHSEL")) {
             if (secim == 1) {

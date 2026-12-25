@@ -14,7 +14,7 @@ public class Chapter5Events extends Olay<IndikatorlerCh5> {
                             "Bu da halkın arasında hala bölücü eşkıyayı destekleyenler var demek maalesef.\n",
 
                     "İstihbaratçı Teğmen: \n" +
-                            "Komutanım! Irak'taki muhbirlerimiz iyi haberler getirmedi.PKK Saddam'ın yaptıklarını propaganda aracına çevirerek Kuzey Irak'taki Kürtleri kendi amacı için devşiriyor.\n" +
+                            "Komutanım! Irak'taki muhbirlerimiz iyi haberler getirmedi. PKK Saddam'ın yaptıklarını propaganda aracına çevirerek Kuzey Irak'taki Kürtleri kendi amacı için devşiriyor.\n" +
                             "Talabani gibilerin de ses çıkarmaması işi iyice vahim hale sokmuş. Uyuşturucu ve fidyelerle kazandıkları parayla silahlanıyorlar. Ne yazık ki bir şey yapamıyoruz komutanım.\n",
 
                     "Kurmay Yüzbaşı:\n" +

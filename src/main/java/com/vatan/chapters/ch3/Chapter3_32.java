@@ -19,7 +19,7 @@ public class Chapter3_32 extends Olay<IndikatorlerCh3> {
                             "Rus ordusu bizi Ermenilerin desteği ile tarumar etti! Malazgirt'i kaybettik.\n" +
                             "Düşman Muş üzerinden Anadolu'ya inecek gibi duruyor. Ordumuzun hali yamandır efendim.\n";
             this.cevaplar = new String[]{
-                    "Allah kahretsin. Şu Ermenilerden kurtulun artık! (Tehcir Kararı)",
+                    "Cephe gerisi emniyeti için zorunlu sevk ve iskân (Tehcir) tedbirini yürürlüğe koyun.",
                     "Rusları durdurmanız imkansız gibi paşa. Trabzon-Erzurum-Ağrı hattına çekilmenizi icap edecektir."
             };
             olayMuzigi.oynat("1/Chapter3_32.mp3");
@@ -81,9 +81,8 @@ public class Chapter3_32 extends Olay<IndikatorlerCh3> {
 
         if (mevcutYol.equals("TARIHSEL")) {
             if (secim == 1) {
-                yesilYaz("\n*** TEHCİR KARARI ***\n");
-                System.out.println("Ermeni çetelerine karşı sert tedbirler alındı. Ordu arkasını sağlama aldı.");
-                System.out.println("Lakin bu karar dünyada büyük yankı uyandıracak.");
+                sariYaz("\n*** SEVK VE İSKÂN (TEHCİR) KARARI ***\n");
+                System.out.println("Cephe gerisinde sert güvenlik tedbirleri alındı; ancak ağır sivil kayıplar ve insani trajedi devletin vicdanında ve dünya kamuoyunda derin bir yara açtı.");
 
                 indikatorlerCh3.setHalkDestegi(indikatorlerCh3.getHalkDestegi() - 2);
                 indikatorlerCh3.setSubayDestegi(indikatorlerCh3.getSubayDestegi() + 3);

@@ -12,8 +12,6 @@ public class Chapter3_22 extends Olay<IndikatorlerCh3> {
     public void oynat(IndikatorlerCh3 indikatorlerCh3) {
         int oncekiSecim = indikatorlerCh3.getonBirinciSorudaSecilenSik();
         MuzikKutusu olayMuzigi = new MuzikKutusu();
-        MuzikKutusu olayMuzigi2 = new MuzikKutusu();
-        olayMuzigi2.oynat("hangisi.mp3",-50);
         int ESİK_DEGER = 600;
 
         if (oncekiSecim == 1) { // İTİLAF YOLU
@@ -59,7 +57,6 @@ public class Chapter3_22 extends Olay<IndikatorlerCh3> {
 
         int secim = secimAl(this.cevaplar.length);
         olayMuzigi.durdur();
-        olayMuzigi2.durdur();
 
         // --- NİHAİ STAT HESAPLAMA FORMÜLÜ (GÜNCELLENMİŞ) ---
         Random zar = new Random();

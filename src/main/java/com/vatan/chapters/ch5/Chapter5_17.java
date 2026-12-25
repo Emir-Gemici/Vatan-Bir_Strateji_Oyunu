@@ -57,9 +57,11 @@ public class Chapter5_17 extends Olay<IndikatorlerCh5> {
             } else if (ucuncuSorudaSecilenSik == 2) {
                 indikatorlerCh5.setAskerMorali(indikatorlerCh5.getAskerMorali() + 3);
             } else if (ucuncuSorudaSecilenSik == 3) {
-                indikatorlerCh5.setAskerMorali(100);
-                indikatorlerCh5.setKurmayDestegi(100);
-                indikatorlerCh5.setAnkaraDestegi(100);
+                indikatorlerCh5.setAskerMorali(indikatorlerCh5.getAskerMorali() + 5);
+                if (indikatorlerCh5.getPkkGucu() == 3 && indikatorlerCh5.getAnkaraDestegi() > 8 && indikatorlerCh5.getKurmayDestegi() > 8) {
+                    indikatorlerCh5.setKurmayDestegi(indikatorlerCh5.getKurmayDestegi() + 4);
+                    indikatorlerCh5.setAnkaraDestegi(indikatorlerCh5.getAnkaraDestegi() + 4);
+                }
             }
         }
     }

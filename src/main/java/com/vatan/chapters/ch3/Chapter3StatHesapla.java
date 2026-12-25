@@ -101,10 +101,11 @@ public class Chapter3StatHesapla extends Olay<IndikatorlerCh3> implements Renkli
         toplamPuan += hesaplaAsimetrik(ind.getSubayDestegi(), k_subay);
 
         if (k_padisah < 0) {
-            if (ind.getPadisahDestegi() > 50) {
-                toplamPuan -= (ind.getPadisahDestegi() - 50) * Math.abs(k_padisah) * 8;
+            double padScaled = Math.max(0.0, Math.min(100.0, ind.getPadisahDestegi() * (100.0 / 30.0)));
+            if (padScaled > 50.0) {
+                toplamPuan -= (padScaled - 50.0) * Math.abs(k_padisah) * 8.0;
             } else {
-                toplamPuan += (50 - ind.getPadisahDestegi()) * Math.abs(k_padisah) * 4;
+                toplamPuan += (50.0 - padScaled) * Math.abs(k_padisah) * 4.0;
             }
         } else {
             toplamPuan += hesaplaAsimetrik(ind.getPadisahDestegi(), k_padisah);
@@ -138,15 +139,14 @@ public class Chapter3StatHesapla extends Olay<IndikatorlerCh3> implements Renkli
     }
 
     private double hesaplaAsimetrik(int deger, double katsayi) {
-        double sonuc = 0;
-        double fark = deger - 50;
+        double scaled = Math.max(0.0, Math.min(100.0, deger * (100.0 / 30.0)));
+        double fark = scaled - 50.0;
 
-        if (fark >= 0) {
-            sonuc = fark * katsayi * 4; 
+        if (fark >= 0.0) {
+            return fark * katsayi * 4.0;
         } else {
-            sonuc = fark * katsayi * 8; 
+            return fark * katsayi * 8.0;
         }
-        return sonuc;
     }
 
     private void sonucTarihsel(double skor) {

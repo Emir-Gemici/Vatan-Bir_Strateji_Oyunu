@@ -9,7 +9,7 @@
   "backgroundMusic": "music3Seriat.mp3",
   "routeMusic": {
     "DENGE_SIYASETI": "music3Seriat.mp3",
-    "MESRUTIYET_REFORMU": "music3Cumhuriyet.mp3",
+    "MESRUTIYET_REFORMU": "secim.mp3",
     "DEMIR_YUMRUK": "music3Parcalanma.mp3"
   },
   "initialRoute": "DENGE_SIYASETI",

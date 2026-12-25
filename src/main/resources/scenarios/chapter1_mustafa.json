@@ -9,8 +9,8 @@
   "backgroundMusic": "secim.mp3",
   "routeMusic": {
     "SADAKAT": "secim.mp3",
-    "DIPLOMASI": "music3Cumhuriyet.mp3",
-    "TAHT_YURUYUSU": "music3Turan.mp3"
+    "DIPLOMASI": "secim.mp3",
+    "TAHT_YURUYUSU": "music3Seriat.mp3"
   },
   "initialRoute": "SADAKAT",
   "stats": [
