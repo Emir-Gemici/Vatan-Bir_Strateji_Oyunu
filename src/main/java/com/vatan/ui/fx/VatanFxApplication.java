@@ -2360,7 +2360,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             return r;
         };
 
-        sarki.oynatOpsiyonelAsync("music5.mp3", -14.0f);
+        sarki.oynatOpsiyonelAsync("music5.mp3", -22.0f);
         try {
             String lastOutput = "";
             for (int i = startIndex; i < events.size(); i++) {

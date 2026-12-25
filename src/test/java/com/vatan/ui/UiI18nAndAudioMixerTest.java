@@ -46,4 +46,22 @@ class UiI18nAndAudioMixerTest {
             UiSoundEffects.setSfxVolume(prevS);
         }
     }
+
+    @Test
+    void classifiesLegacyCh3Ch5VoicesAndNeutralizesLegacyGainBoosts() {
+        assertTrue(MuzikKutusu.isVoiceResource("Chapter3_01.mp3"));
+        assertTrue(MuzikKutusu.isVoiceResource("4/Chapter3_38.mp3"));
+        assertTrue(MuzikKutusu.isVoiceResource("2/Chapter5_07.mp3"));
+        assertTrue(MuzikKutusu.isVoiceResource("voice/ch1/ch1_01.mp3"));
+        assertFalse(MuzikKutusu.isVoiceResource("music5.mp3"));
+        assertFalse(MuzikKutusu.isVoiceResource("geldikGidiyoruz.mp3"));
+        assertFalse(MuzikKutusu.isVoiceResource("catisma.mp3"));
+
+        assertEquals(0.0f, MuzikKutusu.normalizedBaseDb("2/Chapter5_07.mp3", MuzikKutusu.AudioChannel.VOICE, 6.0f), 0.001f);
+        assertEquals(0.0f, MuzikKutusu.normalizedBaseDb("Chapter3_01.mp3", MuzikKutusu.AudioChannel.VOICE, 4.0f), 0.001f);
+        assertEquals(-3.0f, MuzikKutusu.normalizedBaseDb("Chapter3_01.mp3", MuzikKutusu.AudioChannel.VOICE, -3.0f), 0.001f);
+        assertEquals(-8.0f, MuzikKutusu.normalizedBaseDb("geldikGidiyoruz.mp3", MuzikKutusu.AudioChannel.MUSIC, 6.0f), 0.001f);
+        assertEquals(-22.0f, MuzikKutusu.normalizedBaseDb("music5.mp3", MuzikKutusu.AudioChannel.MUSIC, -22.0f), 0.001f);
+        assertEquals(-12.0f, MuzikKutusu.normalizedBaseDb("catisma.mp3", MuzikKutusu.AudioChannel.MUSIC, -12.0f), 0.001f);
+    }
 }

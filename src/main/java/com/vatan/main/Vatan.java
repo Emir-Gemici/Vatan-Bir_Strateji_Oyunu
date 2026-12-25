@@ -452,7 +452,7 @@ public class Vatan {
                 Chapter5_01.baslangic(yeniOyuncu);
             }
 
-            sarki.oynat("music5.mp3", -12.0f);
+            sarki.oynat("music5.mp3", -22.0f);
             boolean bolumTamamlandi = true;
 
             for (int i = baslangicIndex; i < chapter5.size(); i++) {

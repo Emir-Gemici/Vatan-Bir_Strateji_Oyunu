@@ -160,6 +160,37 @@ public class MuzikKutusu {
         return Math.max(0.0, Math.min(1.0, v));
     }
 
+    public static boolean isVoiceResource(String dosyaAdi) {
+        if (dosyaAdi == null || dosyaAdi.isBlank()) {
+            return false;
+        }
+        String norm = dosyaAdi.trim().replace('\\', '/').toLowerCase(java.util.Locale.ROOT);
+        if (norm.startsWith("/")) {
+            norm = norm.substring(1);
+        }
+        if (norm.startsWith("voice/")) {
+            return true;
+        }
+        int slash = norm.lastIndexOf('/');
+        String base = slash >= 0 ? norm.substring(slash + 1) : norm;
+        return base.startsWith("chapter3_") || base.startsWith("chapter5_");
+    }
+
+    public static float normalizedBaseDb(String dosyaAdi, AudioChannel channel, float requestedDb) {
+        if (channel == AudioChannel.VOICE && dosyaAdi != null) {
+            String norm = dosyaAdi.trim().replace('\\', '/').toLowerCase(java.util.Locale.ROOT);
+            int slash = norm.lastIndexOf('/');
+            String base = slash >= 0 ? norm.substring(slash + 1) : norm;
+            if (base.startsWith("chapter3_") || base.startsWith("chapter5_")) {
+                return Math.min(0.0f, requestedDb);
+            }
+        }
+        if (channel == AudioChannel.MUSIC && requestedDb > -6.0f) {
+            return -8.0f;
+        }
+        return requestedDb;
+    }
+
     private static void applyVolumeToActiveClips(AudioChannel targetChannel) {
         synchronized (acikKlipler) {
             for (Clip c : acikKlipler) {
@@ -169,7 +200,7 @@ public class MuzikKutusu {
                     if (c.isOpen() && c.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
                         FloatControl gc = (FloatControl) c.getControl(FloatControl.Type.MASTER_GAIN);
                         double chVol = targetChannel == AudioChannel.VOICE ? voiceVolume
-                                : (musicVolume * (isVoicePlaying() ? 0.38 : 1.0));
+                                : (musicVolume * (isVoicePlaying() ? 0.30 : 1.0));
                         float db = volumeToDecibel(meta.baseDb, chVol);
                         gc.setValue(Math.max(gc.getMinimum(), Math.min(gc.getMaximum(), db)));
                     }
@@ -249,7 +280,11 @@ public class MuzikKutusu {
         if (!sesEtkin || expectedGen != GLOBAL_GEN.get() || expectedLocalGen != instanceGen.get()) {
             return;
         }
-        if (loop && cleanAudioOnly) {
+        boolean voiceRes = isVoiceResource(dosyaAdi);
+        AudioChannel channel = (!loop || voiceRes) ? AudioChannel.VOICE : AudioChannel.MUSIC;
+        boolean effectiveLoop = loop && channel == AudioChannel.MUSIC;
+        float effectiveBaseDb = normalizedBaseDb(dosyaAdi, channel, desibel);
+        if (effectiveLoop && cleanAudioOnly) {
             return;
         }
         try {
@@ -326,17 +361,16 @@ public class MuzikKutusu {
                 boolean registered = false;
                 try {
                     newClip.open(decodedIn);
-                    AudioChannel channel = loop ? AudioChannel.MUSIC : AudioChannel.VOICE;
                     if (newClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
                         FloatControl gainControl = (FloatControl) newClip.getControl(FloatControl.Type.MASTER_GAIN);
                         double chVol = channel == AudioChannel.VOICE ? voiceVolume
-                                : (musicVolume * (isVoicePlaying() ? 0.38 : 1.0));
-                        float targetDb = volumeToDecibel(desibel, chVol);
+                                : (musicVolume * (isVoicePlaying() ? 0.30 : 1.0));
+                        float targetDb = volumeToDecibel(effectiveBaseDb, chVol);
                         float clamped = Math.max(gainControl.getMinimum(), Math.min(gainControl.getMaximum(), targetDb));
                         gainControl.setValue(clamped);
                     }
 
-                    if (!loop) {
+                    if (!effectiveLoop) {
                         newClip.addLineListener(ev -> {
                             if (ev.getType() == LineEvent.Type.STOP) {
                                 synchronized (acikKlipler) {
@@ -356,10 +390,10 @@ public class MuzikKutusu {
                             return;
                         }
                         clip = newClip;
-                        clipMeta.put(newClip, new ClipEntry(channel, desibel));
+                        clipMeta.put(newClip, new ClipEntry(channel, effectiveBaseDb));
                         acikKlipler.add(newClip);
                         newClip.start();
-                        if (loop) {
+                        if (effectiveLoop) {
                             newClip.loop(Clip.LOOP_CONTINUOUSLY);
                         }
                         registered = true;
