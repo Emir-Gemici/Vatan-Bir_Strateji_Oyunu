@@ -192,6 +192,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private final Set<Integer> shownClassicEchoTurns = Collections.synchronizedSet(new HashSet<>());
     private volatile String activeVoiceAudio = "";
     private volatile MuzikKutusu activeVoicePlayer;
+    private volatile MuzikKutusu activeBgMusicPlayer;
+    private volatile String activeBgMusicTrack = "secim.mp3";
+    private volatile float activeBgMusicDb = -12.0f;
     private volatile Runnable pendingModalReturn;
     private boolean modalBackdropDismissable = true;
     private javafx.stage.StageStyle activeStageStyle = javafx.stage.StageStyle.DECORATED;
@@ -439,6 +442,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 ev.consume();
                 return;
             }
+            if (tutorialOverlay != null && tutorialOverlay.isVisible()) {
+                if (ev.getCode() == KeyCode.ESCAPE) {
+                    tutorialOverlay.setVisible(false);
+                    tutorialOverlay.getChildren().clear();
+                    ev.consume();
+                }
+                return;
+            }
             if (modalLayer.isVisible()) {
                 if (ev.getCode() == KeyCode.ESCAPE && modalBackdropDismissable) dismissModal();
                 return;
@@ -561,9 +572,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
 
         if (MuzikKutusu.isCleanAudioOnly()) {
+            activeBgMusicTrack = "secim.mp3";
+            activeBgMusicDb = -12.0f;
             OriginalAmbientAudio.start("menu");
         } else {
-            new MuzikKutusu().oynatOpsiyonelAsync("secim.mp3", -12.0f);
+            playBackgroundTrack(new MuzikKutusu(), "secim.mp3", -12.0f);
         }
 
         String autoStart = getParameters().getNamed().get("auto-start");
@@ -711,6 +724,27 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     case "dispatch" -> {
                         activeChapterId = autoStart == null ? "ch1" : autoStart;
                         showDispatchChallengeModal();
+                    }
+                    case "history" -> {
+                        String cid = autoStart == null ? "ch1" : autoStart;
+                        startChapter(cid, null);
+                        PauseTransition pt = new PauseTransition(Duration.millis(950));
+                        pt.setOnFinished(ev -> showHistoryModal());
+                        pt.play();
+                    }
+                    case "advisor" -> {
+                        String cid = autoStart == null ? "ch1" : autoStart;
+                        startChapter(cid, null);
+                        PauseTransition pt = new PauseTransition(Duration.millis(950));
+                        pt.setOnFinished(ev -> showAdvisorModal());
+                        pt.play();
+                    }
+                    case "tutorial" -> {
+                        String cid = autoStart == null ? "ch1" : autoStart;
+                        startChapter(cid, null);
+                        PauseTransition pt = new PauseTransition(Duration.millis(950));
+                        pt.setOnFinished(ev -> showTutorialStep(0));
+                        pt.play();
                     }
                     default -> { }
                 }
@@ -1420,7 +1454,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         audioBtn.getStyleClass().add("toolbar-btn");
         audioBtn.setTooltip(new Tooltip(UiI18n.t("Ses Aç / Kapat", "Toggle Audio")));
         audioBtn.setOnAction(e -> {
-            MuzikKutusu.setSesEtkin(!MuzikKutusu.isSesEtkin());
+            boolean enable = !MuzikKutusu.isSesEtkin();
+            MuzikKutusu.setSesEtkin(enable);
+            if (enable) {
+                resumeBackgroundAudioIfEnabled();
+            } else {
+                OriginalAmbientAudio.stop();
+            }
             syncAudioButtonText();
         });
 
@@ -1742,7 +1782,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         VBox box = new VBox(12);
         box.getStyleClass().add("modal-card");
         box.setMaxWidth(520);
+        box.setMaxHeight(Region.USE_PREF_SIZE);
         box.setAlignment(Pos.CENTER);
+        StackPane.setAlignment(box, Pos.CENTER);
         Label badge = new Label(steps[step][0]);
         badge.getStyleClass().add("era-badge");
         Label body = new Label(steps[step][1]);
@@ -1759,7 +1801,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             tutorialOverlay.getChildren().clear();
             profileManager.setTutorialCompleted(true);
         });
-        box.getChildren().addAll(badge, body, new HBox(10, next, skip));
+        HBox btnRow = new HBox(10, next, skip);
+        btnRow.setAlignment(Pos.CENTER);
+        box.getChildren().addAll(badge, body, btnRow);
         tutorialOverlay.getChildren().add(box);
         tutorialOverlay.setVisible(true);
     }
@@ -2378,7 +2422,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             return r;
         };
 
-        sarki.oynatOpsiyonelAsync("music5.mp3", -22.0f);
+        playBackgroundTrack(sarki, "music5.mp3", -22.0f);
         try {
             String lastOutput = "";
             for (int i = startIndex; i < events.size(); i++) {
@@ -3544,7 +3588,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         masterCb.setOnAction(e -> {
             MuzikKutusu.setSesEtkin(masterCb.isSelected());
             if (!masterCb.isSelected()) OriginalAmbientAudio.stop();
-            else if (MuzikKutusu.isCleanAudioOnly()) OriginalAmbientAudio.start(activeChapterId == null ? "menu" : activeChapterId);
+            else resumeBackgroundAudioIfEnabled();
             syncAudioButtonText();
         });
         CheckBox cleanAudioCb = new CheckBox(UiI18n.t("Özgün Telifsiz Atmosfer (Temiz Ses Modu)", "Original Royalty-Free Ambient (Clean Audio)"));
@@ -3555,7 +3599,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             boolean clean = cleanAudioCb.isSelected();
             profileManager.setCleanAudioOnly(clean);
             MuzikKutusu.setCleanAudioOnly(clean);
-            if (clean && MuzikKutusu.isSesEtkin()) OriginalAmbientAudio.start(activeChapterId == null ? "menu" : activeChapterId);
+            if (MuzikKutusu.isSesEtkin()) resumeBackgroundAudioIfEnabled();
             else if (!clean) OriginalAmbientAudio.stop();
         });
         Slider musicSlider = makeVolumeSlider(profileManager.getMusicVolume(), v -> { MuzikKutusu.setMusicVolume(v); profileManager.setMusicVolume(v); });
@@ -3723,7 +3767,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Button close = new Button(UiI18n.t("Tamam", "Done"));
         close.getStyleClass().add("continue-btn");
         close.setOnAction(e -> closeModal());
-        root.getChildren().addAll(h, tabs, close);
+        HBox btnRow = new HBox(close);
+        btnRow.setAlignment(Pos.CENTER_RIGHT);
+        root.getChildren().addAll(h, tabs, btnRow);
         showModal(root, 780, 660);
     }
 
@@ -4428,7 +4474,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Button close = new Button(UiI18n.t("Kapat", "Close"));
         close.getStyleClass().add("continue-btn");
         close.setOnAction(e -> closeModal());
-        card.getChildren().addAll(sp, close);
+        HBox btnRow = new HBox(close);
+        btnRow.setAlignment(Pos.CENTER_RIGHT);
+        card.getChildren().addAll(sp, btnRow);
         showModal(card, 880, 660);
     }
 
@@ -4599,7 +4647,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Label h = new Label(UiI18n.t("Vekayiname — Karar Geçmişi", "Chronicle — Decision History"));
         h.getStyleClass().add("event-title");
         VBox list = new VBox(6);
+        boolean compact;
         synchronized (activeHistory) {
+            compact = activeHistory.size() <= 4 && causalityLedger.isEmpty();
             if (activeHistory.isEmpty()) {
                 Label empty = new Label(UiI18n.t("Henüz kaydedilmiş bir karar yok.", "No recorded decisions yet."));
                 empty.getStyleClass().add("event-text");
@@ -4627,16 +4677,20 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 }
             }
         }
-        ScrollPane sp = new ScrollPane(list);
-        sp.setFitToWidth(true);
-        sp.getStyleClass().add("transparent-scroll");
-        VBox.setVgrow(sp, Priority.ALWAYS);
         Button close = new Button(UiI18n.t("Kapat", "Close"));
         close.getStyleClass().add("toolbar-btn");
         close.setOnAction(e -> dismissModal());
         HBox btnRow = new HBox(close);
         btnRow.setAlignment(Pos.CENTER_RIGHT);
-        card.getChildren().addAll(h, sp, btnRow);
+        if (compact) {
+            card.getChildren().addAll(h, list, btnRow);
+        } else {
+            ScrollPane sp = new ScrollPane(list);
+            sp.setFitToWidth(true);
+            sp.getStyleClass().add("transparent-scroll");
+            VBox.setVgrow(sp, Priority.ALWAYS);
+            card.getChildren().addAll(h, sp, btnRow);
+        }
         showModal(card, 740, 560);
     }
 
@@ -5180,10 +5234,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         mapView.setIdleOrbit(true);
         mapView.resetCamera();
         if (MuzikKutusu.isCleanAudioOnly()) {
+            activeBgMusicTrack = "secim.mp3";
+            activeBgMusicDb = -12.0f;
             OriginalAmbientAudio.start("menu");
         } else {
             OriginalAmbientAudio.stop();
-            new MuzikKutusu().oynatOpsiyonelAsync("secim.mp3", -12.0f);
+            playBackgroundTrack(new MuzikKutusu(), "secim.mp3", -12.0f);
         }
     }
 
@@ -5506,14 +5562,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void showCharacterDossierModal(String chId, String preferredSpeaker) {
-        VBox card = new VBox(12);
         Label hdr = new Label(UiI18n.t("Karakter Dosyaları & Psikoloji", "Character Dossiers & Psychology"));
         hdr.getStyleClass().add("event-title");
-        card.getChildren().add(hdr);
+        VBox card = new VBox(12);
 
         List<CharacterProfile> list = CharacterPsychologyEngine.profilesForChapter(chId);
         if (list.isEmpty()) {
-            card.getChildren().add(new Label(UiI18n.t("Bu bölüm için ayrıntılı dosya kaydı bulunamadı.", "No dossiers available for this chapter.")));
+            Label empty = new Label(UiI18n.t("Bu bölüm için ayrıntılı dosya kaydı bulunamadı.", "No dossiers available for this chapter."));
+            empty.getStyleClass().add("event-text");
+            card.getChildren().add(empty);
         } else {
             for (CharacterProfile p : list) {
                 HBox box = new HBox(12);
@@ -5562,11 +5619,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Button close = new Button(UiI18n.t("Kapat", "Close"));
         close.getStyleClass().add("continue-btn");
         close.setOnAction(e -> closeModal());
-        ScrollPane sp = new ScrollPane(card);
-        sp.setFitToWidth(true);
-        sp.getStyleClass().add("transparent-scroll");
-        VBox wrap = new VBox(10, sp, close);
-        VBox.setVgrow(sp, Priority.ALWAYS);
+        HBox btnRow = new HBox(close);
+        btnRow.setAlignment(Pos.CENTER_RIGHT);
+        VBox wrap;
+        if (list.isEmpty()) {
+            wrap = new VBox(10, hdr, card, btnRow);
+        } else {
+            ScrollPane sp = new ScrollPane(card);
+            sp.setFitToWidth(true);
+            sp.getStyleClass().add("transparent-scroll");
+            wrap = new VBox(10, hdr, sp, btnRow);
+            VBox.setVgrow(sp, Priority.ALWAYS);
+        }
         showModal(wrap, 820, 620);
     }
 
@@ -5670,13 +5734,40 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (t != null && t.isAlive()) t.interrupt();
     }
 
+    private void playBackgroundTrack(MuzikKutusu player, String track, float db) {
+        MuzikKutusu p = player != null ? player : new MuzikKutusu();
+        activeBgMusicPlayer = p;
+        activeBgMusicTrack = track;
+        activeBgMusicDb = db;
+        if (!MuzikKutusu.isCleanAudioOnly() && MuzikKutusu.isSesEtkin() && track != null && !track.isBlank()) {
+            p.oynatOpsiyonelAsync(track, db);
+        }
+    }
+
+    private void resumeBackgroundAudioIfEnabled() {
+        if (!MuzikKutusu.isSesEtkin()) {
+            return;
+        }
+        if (MuzikKutusu.isCleanAudioOnly()) {
+            OriginalAmbientAudio.start(activeChapterId == null ? "menu" : activeChapterId);
+        } else {
+            OriginalAmbientAudio.stop();
+            String track = activeBgMusicTrack;
+            if (track != null && !track.isBlank()) {
+                MuzikKutusu p = activeBgMusicPlayer != null ? activeBgMusicPlayer : new MuzikKutusu();
+                activeBgMusicPlayer = p;
+                p.oynatOpsiyonelAsync(track, activeBgMusicDb);
+            }
+        }
+    }
+
     private String updateScenarioMusic(ScenarioDefinition def, ScenarioState state, MuzikKutusu music, String current) {
         String desired = def.getBackgroundMusic();
         if (def.getRouteMusic() != null && def.getRouteMusic().containsKey(state.getRoute())) {
             desired = def.getRouteMusic().get(state.getRoute());
         }
         if (desired == null || desired.isBlank() || Objects.equals(desired, current)) return current;
-        music.oynatOpsiyonelAsync(desired, -22.0f);
+        playBackgroundTrack(music, desired, -22.0f);
         return desired;
     }
 
@@ -5693,7 +5784,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         };
         if (desired == null || Objects.equals(desired, activeTrack)) return activeTrack;
         sarki.durdur();
-        sarki.oynatOpsiyonelAsync(desired, -26.0f);
+        playBackgroundTrack(sarki, desired, -26.0f);
         ind.setEskiOyunYolu(yeniYol);
         return desired;
     }

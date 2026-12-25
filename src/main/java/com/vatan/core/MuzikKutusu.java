@@ -71,12 +71,19 @@ public class MuzikKutusu {
         synchronized (acikKlipler) {
             for (Clip c : acikKlipler) {
                 ClipEntry meta = clipMeta.get(c);
-                if (c != null && meta != null && meta.channel == AudioChannel.VOICE && c.isRunning()) {
+                if (c != null && meta != null && meta.channel == AudioChannel.VOICE
+                        && c.isOpen() && (c.isRunning() || c.isActive() || c.getFramePosition() < Math.max(1, c.getFrameLength()))) {
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    public static int activeClipCount() {
+        synchronized (acikKlipler) {
+            return acikKlipler.size();
+        }
     }
 
     private static void safeCloseAsync(Clip c) {
@@ -288,7 +295,7 @@ public class MuzikKutusu {
             return;
         }
         try {
-            durdur();
+            stopCurrentClipAsync();
             String tamYol = dosyaAdi.startsWith("/") ? dosyaAdi : "/" + dosyaAdi;
 
             InputStream audioSrc = getClass().getResourceAsStream(tamYol);
@@ -372,7 +379,11 @@ public class MuzikKutusu {
 
                     if (!effectiveLoop) {
                         newClip.addLineListener(ev -> {
-                            if (ev.getType() == LineEvent.Type.STOP) {
+                            if (ev.getType() == LineEvent.Type.START) {
+                                if (channel == AudioChannel.VOICE) {
+                                    applyVolumeToActiveClips(AudioChannel.MUSIC);
+                                }
+                            } else if (ev.getType() == LineEvent.Type.STOP) {
                                 synchronized (acikKlipler) {
                                     acikKlipler.remove(newClip);
                                     clipMeta.remove(newClip);
@@ -430,6 +441,10 @@ public class MuzikKutusu {
 
     public void durdur() {
         instanceGen.incrementAndGet();
+        stopCurrentClipAsync();
+    }
+
+    private void stopCurrentClipAsync() {
         Clip toFade;
         long gen = GLOBAL_GEN.get();
         synchronized (acikKlipler) {
