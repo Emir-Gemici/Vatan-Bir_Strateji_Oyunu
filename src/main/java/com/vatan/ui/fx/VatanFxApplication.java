@@ -126,6 +126,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private Label hudSubtitle;
     private Label tickerLabel;
     private FlowPane statsFlow;
+    private FlowPane secondaryStatsDrawer;
+    private Button secondaryStatsToggleBtn;
+    private boolean secondaryStatsExpanded = false;
+    private boolean frontStripExpanded = false;
+    private boolean onboardingDismissed = false;
+    private HBox onboardingHintRow;
+    private Label onboardingHintLabel;
+    private String strategyHintMode = "ICON"; // OFF | ICON | TEXT
     private VBox frontStripBox;
     private Button audioBtn;
     private Button commandBtn;
@@ -779,6 +787,34 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                                     ClassicRandomEventFormatter.format("ch3", sample.getMetin(), sampleOut, UiI18n.isEnglish());
                             CompletableFuture<Void> previewFuture = new CompletableFuture<>();
                             showClassicRandomEventModal("ch3", formatted, previewFuture);
+                        });
+                        pt.play();
+                    }
+                    case "ch3-ux-expanded" -> {
+                        secondaryStatsExpanded = true;
+                        frontStripExpanded = true;
+                        startChapter("ch3", null);
+                        PauseTransition pt = new PauseTransition(Duration.millis(1100));
+                        pt.setOnFinished(ev -> {
+                            if (lastSnapshot != null) {
+                                renderStatsRow(lastSnapshot, false);
+                                renderFrontStrip(lastSnapshot);
+                                mapView.setRightOverlayInset(248.0, 0.0);
+                            }
+                        });
+                        pt.play();
+                    }
+                    case "ch1-onboarding-preview" -> {
+                        startChapter("ch1", null);
+                        PauseTransition pt = new PauseTransition(Duration.millis(1100));
+                        pt.setOnFinished(ev -> {
+                            if (onboardingHintRow != null && onboardingHintLabel != null) {
+                                onboardingHintLabel.setText(UiI18n.t(
+                                        "İpucu: Fermanı okuyun ve kararınızı tıklayarak ya da [1–3] tuşlarıyla verin.",
+                                        "Tip: Read the dispatch and decide by clicking or pressing [1–3]."));
+                                onboardingHintRow.setVisible(true);
+                                onboardingHintRow.setManaged(true);
+                            }
                         });
                         pt.play();
                     }
@@ -1559,6 +1595,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         miSettings.setOnAction(e -> showSettingsModal());
         MenuItem miCredits = new MenuItem(UiI18n.t("Yapım Ekibi", "Credits"));
         miCredits.setOnAction(e -> showCreditsModal());
+        MenuItem miGuide = new MenuItem(UiI18n.t("Hızlı Rehber", "Quick Guide"));
+        miGuide.setOnAction(e -> showTutorialStep(0));
         MenuItem miMenu = new MenuItem(UiI18n.t("Ana Menüye Dön", "Return to Menu"));
         miMenu.setOnAction(e -> returnToMainMenu());
         karargahBtn.getItems().addAll(miHistory, miArchive, new SeparatorMenuItem(),
@@ -1566,7 +1604,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (devMode) {
             karargahBtn.getItems().add(miCheat);
         }
-        karargahBtn.getItems().addAll(miSettings, miCredits, new SeparatorMenuItem(), miMenu);
+        karargahBtn.getItems().addAll(miGuide, miSettings, miCredits, new SeparatorMenuItem(), miMenu);
 
         Button cinematicBtn = new Button(UiI18n.cinematicButton());
         cinematicBtn.getStyleClass().add("toolbar-btn");
@@ -1589,19 +1627,25 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         statsFlow = new FlowPane(8, 5);
         statsFlow.setAlignment(Pos.CENTER_LEFT);
 
+        secondaryStatsDrawer = new FlowPane(6, 4);
+        secondaryStatsDrawer.getStyleClass().add("stats-secondary-drawer");
+        secondaryStatsDrawer.setAlignment(Pos.CENTER_LEFT);
+        secondaryStatsDrawer.setVisible(false);
+        secondaryStatsDrawer.setManaged(false);
+
         HBox tickerBox = new HBox();
         tickerBox.getStyleClass().add("ticker-bar");
-        tickerLabel = new Label("TARİHİ BÜLTEN  •  Hazırlanıyor...");
+        tickerLabel = new Label(UiI18n.t("TARİHİ BÜLTEN  •  Hazırlanıyor...", "HISTORICAL BULLETIN  •  Loading..."));
         tickerLabel.getStyleClass().add("ticker-text");
         tickerBox.getChildren().add(tickerLabel);
 
-        topWrap.getChildren().addAll(topRow, statsFlow, tickerBox);
+        topWrap.getChildren().addAll(topRow, statsFlow, secondaryStatsDrawer, tickerBox);
         hud.setTop(topWrap);
 
-        // Right floating front strip + Region Intelligence Card
+        // Right floating front strip (collapsible by default for 60/30/10 viewport budget) + Region Intelligence Card
         frontStripBox = new VBox(4);
         frontStripBox.getStyleClass().add("front-strip");
-        frontStripBox.setMaxWidth(216);
+        frontStripBox.setMaxWidth(234);
 
         regionIntelCard = new VBox(5);
         regionIntelCard.getStyleClass().add("front-strip");
@@ -1616,11 +1660,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         regionIntelNote.setStyle("-fx-text-fill: #e7dcc4; -fx-font-size: 10.5px;");
         regionIntelNote.setWrapText(true);
 
-        fortifyIntelBtn = new Button("Tahkim Et (+4 • 1 Emir)");
+        fortifyIntelBtn = new Button(UiI18n.t("Tahkim Et (+4 • 1 Emir)", "Fortify (+4 • 1 Order)"));
         fortifyIntelBtn.getStyleClass().add("action-btn");
         fortifyIntelBtn.setOnAction(e -> executeCommand(CommandActionEngine.ActionType.FORTIFY_REGION, selectedIntelRegion));
 
-        Button closeIntel = new Button("Gizle");
+        Button closeIntel = new Button(UiI18n.t("Gizle", "Hide"));
         closeIntel.getStyleClass().add("toolbar-btn");
         closeIntel.setStyle("-fx-padding: 3 8 3 8; -fx-font-size: 9.5px;");
         closeIntel.setOnAction(e -> {
@@ -1636,12 +1680,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         rightCol.setPickOnBounds(false);
         hud.setRight(rightCol);
 
-        // Bottom Suzerain-style briefing panel (compact, adaptive height — zero clipping!)
-        VBox briefing = new VBox(7);
+        // Bottom Suzerain-style briefing panel (60/30/10 adaptive compact height <= 28% viewport, 100% opaque)
+        VBox briefing = new VBox(6);
         briefing.getStyleClass().add("briefing-panel");
+        briefing.setMaxHeight(Region.USE_PREF_SIZE);
+        briefing.maxHeightProperty().bind(hud.heightProperty().multiply(0.34));
+        briefing.heightProperty().addListener((obs, oldH, newH) -> {
+            // TODO-3D-MERGE: mapView.setBottomOverlayInset(newH.doubleValue());
+        });
 
-
-        outcomeBanner = new Button("Son raporu oku");
+        outcomeBanner = new Button(UiI18n.t("Son raporu oku", "Read last report"));
 
         outcomeBanner.setVisible(false);
         outcomeBanner.setManaged(false);
@@ -1656,7 +1704,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             ReadingPane pages = new ReadingPane();
             pages.setText(outcomeText.getText());
             VBox.setVgrow(pages, Priority.ALWAYS);
-            Button done = new Button("Karara dön");
+            Button done = new Button(UiI18n.t("Karara dön", "Return to decision"));
             done.getStyleClass().add("continue-btn");
             done.setOnAction(ev -> closeModal());
             Label title = new Label(outcomeTitle.getText());
@@ -1668,11 +1716,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         HBox headerRow = new HBox(12);
         headerRow.setAlignment(Pos.CENTER_LEFT);
         heraldryCanvas = new HeraldryCanvas(34);
-        portraitCanvas = new CharacterPortraitCanvas(108);
+        portraitCanvas = new CharacterPortraitCanvas(124);
+        StackPane portraitFrame = new StackPane(portraitCanvas);
+        portraitFrame.getStyleClass().add("portrait-frame");
+        portraitFrame.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        portraitFrame.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         VBox titleMetaBox = new VBox(3);
         HBox titleLine = new HBox(10);
         titleLine.setAlignment(Pos.BASELINE_LEFT);
-        eventTitleLabel = new Label("Hazırlanıyor...");
+        eventTitleLabel = new Label(UiI18n.t("Hazırlanıyor...", "Loading..."));
         eventTitleLabel.getStyleClass().add("event-title");
         eventSpeakerLabel = new Label("");
         eventSpeakerLabel.getStyleClass().add("event-speaker");
@@ -1690,7 +1742,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         eventDateBadge.setVisible(false);
         eventDateBadge.setManaged(false);
         eventGeoBadge = new Label("");
-        eventGeoBadge.setStyle("-fx-text-fill: #9ecae1; -fx-font-size: 10.5px;");
+        eventGeoBadge.setStyle("-fx-text-fill: #9ecae1; -fx-font-size: 11px;");
         metaLine.getChildren().addAll(eventDateBadge, eventGeoBadge);
 
         subtitleStrip = new Label("");
@@ -1711,7 +1763,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 vp.oynatTekSeferAsync(path, 0.0f);
             }
         });
-        headerRow.getChildren().addAll(portraitCanvas, heraldryCanvas, titleMetaBox, hdrSpacer, outcomeBanner, replayVoiceBtn);
+        headerRow.getChildren().addAll(portraitFrame, heraldryCanvas, titleMetaBox, hdrSpacer, outcomeBanner, replayVoiceBtn);
 
         tensionTimerBar = new ProgressBar(1.0);
         tensionTimerBar.setMaxWidth(Double.MAX_VALUE);
@@ -1720,11 +1772,32 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         tensionTimerBar.setVisible(false);
         tensionTimerBar.setManaged(false);
 
+        onboardingHintRow = new HBox(8);
+        onboardingHintRow.getStyleClass().add("hud-onboarding-hint");
+        onboardingHintRow.setAlignment(Pos.CENTER_LEFT);
+        onboardingHintRow.setVisible(false);
+        onboardingHintRow.setManaged(false);
+        onboardingHintLabel = new Label("");
+        onboardingHintLabel.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 11.5px; -fx-font-style: italic;");
+        onboardingHintLabel.setWrapText(true);
+        HBox.setHgrow(onboardingHintLabel, Priority.ALWAYS);
+        Button dismissHintBtn = new Button("×");
+        dismissHintBtn.getStyleClass().add("front-toggle-btn");
+        dismissHintBtn.setOnAction(e -> {
+            onboardingDismissed = true;
+            profileManager.setTutorialCompleted(true);
+            onboardingHintRow.setVisible(false);
+            onboardingHintRow.setManaged(false);
+        });
+        onboardingHintRow.getChildren().addAll(onboardingHintLabel, dismissHintBtn);
+        onboardingHintRow.setMaxWidth(640);
+        titleMetaBox.getChildren().add(onboardingHintRow);
+
         eventTextLabel = new ReadingPane();
         eventTextLabel.setMinWidth(0);
         eventTextLabel.prefWidthProperty().bind(hud.widthProperty().multiply(0.42));
         eventTextLabel.prefHeightProperty().bind(javafx.beans.binding.Bindings
-                .min(245, javafx.beans.binding.Bindings.max(168, hud.heightProperty().multiply(0.23))));
+                .min(200, javafx.beans.binding.Bindings.max(150, hud.heightProperty().multiply(0.185))));
         choicesBox = new VBox(6);
         choicesBox.setMinWidth(0);
         ScrollPane choicesScroll = new ScrollPane(choicesBox);
@@ -1736,7 +1809,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         choicesScroll.setPrefWidth(0);
         choicesScroll.prefHeightProperty().bind(eventTextLabel.prefHeightProperty());
         HBox.setHgrow(choicesScroll, Priority.ALWAYS);
-        HBox decision = new HBox(22, eventTextLabel, choicesScroll);
+        HBox decision = new HBox(20, eventTextLabel, choicesScroll);
         briefing.getChildren().addAll(headerRow, tensionTimerBar, decision);
         hud.setBottom(briefing);
 
@@ -1750,10 +1823,29 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void applyReadingPreferences() {
-        if (eventTextLabel == null) return;
-        eventTextLabel.setFontSizePx(15.0 + profileManager.getFontSizeOffset());
-        eventTextLabel.setTextSpeed(profileManager.getTextSpeed());
-        eventTextLabel.setReducedMotion(profileManager.isReducedMotion());
+        int off = profileManager.getFontSizeOffset();
+        if (eventTextLabel != null) {
+            eventTextLabel.setFontSizePx(15.0 + off);
+            eventTextLabel.setTextSpeed(profileManager.getTextSpeed());
+            eventTextLabel.setReducedMotion(profileManager.isReducedMotion());
+        }
+        if (onboardingHintLabel != null) {
+            onboardingHintLabel.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: "
+                    + String.format(Locale.US, "%.1fpx", Math.max(10.5, 11.5 + off * 0.5))
+                    + "; -fx-font-style: italic;");
+        }
+        if (choicesBox != null && lastChoices != null && lastChoices.length > 0 && lastSnapshot != null) {
+            for (javafx.scene.Node n : choicesBox.getChildren()) {
+                if (n instanceof HBox row) {
+                    for (javafx.scene.Node c : row.getChildren()) {
+                        if (c instanceof Label l && l.isWrapText()) {
+                            l.setStyle("-fx-text-fill: #f5ebd7; -fx-font-size: "
+                                    + String.format(Locale.US, "%.1fpx", Math.max(12.0, 13.5 + off)) + ";");
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private void showChapterIntroOverlay(String chapterId, Runnable onDone) {
@@ -1836,10 +1928,32 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void showTutorialIfNeeded() {
-        if (skipIntroFlag || profileManager.isTutorialCompleted() || tutorialOverlay == null) {
+        // U7: Do NOT block fresh chapter starts with a 3-page modal wall; contextual 1-line Turns 1–3 hints live in briefing.
+        onboardingDismissed = false;
+        updateContextualOnboardingHint(lastSnapshot == null ? 1 : lastSnapshot.turn());
+    }
+
+    private void updateContextualOnboardingHint(int turn) {
+        if (onboardingHintRow == null || onboardingHintLabel == null) return;
+        if (skipIntroFlag || profileManager.isTutorialCompleted() || onboardingDismissed || turn > 3) {
+            onboardingHintRow.setVisible(false);
+            onboardingHintRow.setManaged(false);
             return;
         }
-        showTutorialStep(0);
+        String hint = switch (turn) {
+            case 1 -> UiI18n.t(
+                    "İpucu: Fermanı okuyun ve kararınızı tıklayarak ya da [1–3] tuşlarıyla verin.",
+                    "Tip: Read the dispatch and decide by clicking or pressing [1–3].");
+            case 2 -> UiI18n.t(
+                    "İpucu: Herhangi bir 3D şehre tıklayıp inceleyin veya [F] ile cepheye odaklanın.",
+                    "Tip: Click any 3D landmark to inspect it, or press [F] to focus the active front.");
+            default -> UiI18n.t(
+                    "İpucu: Kararlarınız dalları kalıcı değiştirir — Şema'dan kritik noktalara dönebilirsiniz.",
+                    "Tip: Choices reshape branches permanently — open Flowchart to revisit checkpoints.");
+        };
+        onboardingHintLabel.setText(hint);
+        onboardingHintRow.setVisible(true);
+        onboardingHintRow.setManaged(true);
     }
 
     private void showTutorialStep(int step) {
@@ -2637,7 +2751,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         double crisis = 0.25;
         for (StatDefinition s : def.getStats()) {
             int val = state.getStat(s.getId());
-            stats.add(new HudSnapshot.StatSnapshot(s.getId(), s.getLabel(), val, s.getMin(), s.getMax(), s.isInverted()));
+            stats.add(new HudSnapshot.StatSnapshot(s.getId(), localizeStatLabel(s.getId(), s.getLabel()), val, s.getMin(), s.getMax(), s.isInverted()));
             if (s.isInverted() && s.getMax() > s.getMin()) {
                 crisis = (double) (val - s.getMin()) / (s.getMax() - s.getMin());
             }
@@ -2648,6 +2762,53 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         return new HudSnapshot(def.getId(), def.getTitle(), def.getEraLabel(), state.getRoute(), turn, total,
                 theme, profile, focus, crisis, stats, regions);
+    }
+
+    private static String localizeStatLabel(String id, String fallback) {
+        if (!UiI18n.isEnglish()) return fallback;
+        String k = WarMapLayout.normalize((id == null ? "" : id) + " " + (fallback == null ? "" : fallback));
+        if (k.contains("yeniceri")) return "Janissary Support";
+        if (k.contains("halk") && k.contains("ulema")) return "Public & Ulema";
+        if (k.contains("padisah")) return "Sultan's Trust";
+        if (k.contains("divan") || k.contains("saray_nufuz") || k.contains("nufuz")) return "Divan Influence";
+        if (k.contains("fitne")) return "Palace Intrigue";
+        if (k.contains("hazine")) return "Treasury";
+        if (k.contains("ordu") && !k.contains("kolordu")) return "Army";
+        if (k.contains("kolordu")) return "15th Corps";
+        if (k.contains("halk")) return "Public Support";
+        if (k.contains("istihbarat")) return "Intelligence";
+        if (k.contains("mesru")) return "Legitimacy";
+        if (k.contains("ikmal") || k.contains("lojistik")) return "Supply";
+        if (k.contains("diplom")) return "Diplomacy";
+        if (k.contains("moral")) return "Morale";
+        if (k.contains("subay")) return "Officers";
+        if (k.contains("kurmay")) return "Staff";
+        if (k.contains("ankara")) return "Ankara";
+        return fallback;
+    }
+
+    private static String localizePostureLabel(String rawPosture) {
+        if (rawPosture == null || rawPosture.isBlank()) return "";
+        String norm = rawPosture.trim().toUpperCase(Locale.ROOT);
+        if (!UiI18n.isEnglish()) return norm;
+        if (norm.contains("ADALET")) return "JUSTICE";
+        if (norm.contains("DIPLOM")) return "DIPLOMACY";
+        if (norm.contains("ASKER")) return "MILITARY";
+        if (norm.contains("ISTIHBAR") || norm.contains("İSTİHBAR")) return "INTEL";
+        if (norm.contains("EKONOM")) return "ECONOMY";
+        if (norm.contains("DEVLET")) return "STATECRAFT";
+        return norm;
+    }
+
+    private static String postureIcon(String rawPosture) {
+        if (rawPosture == null || rawPosture.isBlank()) return "";
+        String norm = rawPosture.trim().toUpperCase(Locale.ROOT);
+        if (norm.contains("ADALET")) return "⚖";
+        if (norm.contains("DIPLOM")) return "🕊";
+        if (norm.contains("ASKER")) return "⚔";
+        if (norm.contains("ISTIHBAR") || norm.contains("İSTİHBAR")) return "👁";
+        if (norm.contains("EKONOM")) return "◈";
+        return "✦";
     }
 
     private HudSnapshot buildCh3Snapshot(IndikatorlerCh3 ind, int turn, int total, String focus) {
@@ -2772,55 +2933,147 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             eventDateBadge.setManaged(hasDate);
         }
 
-        statsFlow.getChildren().clear();
-        boolean compactChips = snapshot.stats().size() > 8;
-        for (HudSnapshot.StatSnapshot s : snapshot.stats()) {
-            VBox chip = new VBox(compactChips ? 1 : 2);
-            chip.getStyleClass().add("stat-chip");
-            if (compactChips) {
-                chip.setStyle("-fx-padding: 3 7 4 7; -fx-min-width: 84;");
-            }
-            Label lbl = new Label(statIconFor(s.id(), s.label()) + " " + s.label());
-            lbl.getStyleClass().add("stat-chip-label");
-            if (compactChips) {
-                lbl.setStyle("-fx-font-size: 9px;");
-            }
-            Integer prev = previousStats.put(s.id(), s.value());
-            String deltaTxt = "";
-            if (prev != null && prev != s.value()) {
-                int diff = s.value() - prev;
-                String sym = activeColorblindMode != ColorblindMode.NONE ? (ColorblindMode.deltaSymbol(diff) + " ") : "";
-                deltaTxt = " (" + sym + (diff > 0 ? "+" : "") + diff + ")";
-            }
-            Label val = new Label(s.value() + "/" + s.max() + deltaTxt);
-            val.getStyleClass().add("stat-chip-value");
-            if (compactChips) {
-                val.setStyle("-fx-font-size: 11px;");
-            }
-            String ratioHex = colorForRatio(s.ratio());
-            val.setTextFill(Color.web(ratioHex));
-            ProgressBar bar = new ProgressBar(s.ratio());
-            bar.setPrefWidth(compactChips ? 72 : 104);
-            bar.setPrefHeight(compactChips ? 4 : 5);
-            bar.setStyle("-fx-accent: " + ratioHex + ";");
-            chip.getChildren().addAll(lbl, val, bar);
-            statsFlow.getChildren().add(chip);
-        }
+        renderStatsRow(snapshot, true);
+        renderFrontStrip(snapshot);
+        updateContextualOnboardingHint(snapshot.turn());
 
+        mapView.applySnapshot(snapshot);
+        if (snapshot.crisisLevel() >= 0.65) {
+            if (!hudPane.getStyleClass().contains("hud-crisis-vignette")) {
+                hudPane.getStyleClass().add("hud-crisis-vignette");
+            }
+        } else {
+            hudPane.getStyleClass().remove("hud-crisis-vignette");
+        }
+    }
+
+    private VBox buildStatChip(HudSnapshot.StatSnapshot s, boolean compact, boolean recordDelta) {
+        VBox chip = new VBox(compact ? 1 : 2);
+        chip.getStyleClass().add("stat-chip");
+        if (compact) {
+            chip.setStyle("-fx-padding: 3 8 4 8; -fx-min-width: 96;");
+        }
+        Label lbl = new Label(statIconFor(s.id(), s.label()) + " " + s.label());
+        lbl.getStyleClass().add("stat-chip-label");
+        if (compact) {
+            lbl.setStyle("-fx-font-size: 9.8px;");
+        }
+        Integer prev = recordDelta ? previousStats.put(s.id(), s.value()) : previousStats.get(s.id());
+        String deltaTxt = "";
+        if (prev != null && prev != s.value()) {
+            int diff = s.value() - prev;
+            String sym = activeColorblindMode != ColorblindMode.NONE ? (ColorblindMode.deltaSymbol(diff) + " ") : "";
+            deltaTxt = " (" + sym + (diff > 0 ? "+" : "") + diff + ")";
+        }
+        Label val = new Label(s.value() + "/" + s.max() + deltaTxt);
+        val.getStyleClass().add("stat-chip-value");
+        if (compact) {
+            val.setStyle("-fx-font-size: 11.5px;");
+        }
+        String ratioHex = colorForRatio(s.ratio());
+        val.setTextFill(Color.web(ratioHex));
+        ProgressBar bar = new ProgressBar(s.ratio());
+        bar.setPrefWidth(compact ? 84 : 104);
+        bar.setPrefHeight(compact ? 4 : 5);
+        bar.setStyle("-fx-accent: " + ratioHex + ";");
+        chip.getChildren().addAll(lbl, val, bar);
+        return chip;
+    }
+
+    private void renderStatsRow(HudSnapshot snapshot, boolean recordDelta) {
+        statsFlow.getChildren().clear();
+        secondaryStatsDrawer.getChildren().clear();
+        List<HudSnapshot.StatSnapshot> all = snapshot.stats();
+        List<HudSnapshot.StatSnapshot> primary = new ArrayList<>();
+        List<HudSnapshot.StatSnapshot> secondary = new ArrayList<>();
+        // U5: Miller's Law — keep at most 6 primary chips visible when > 7 stats (Ch3: 12 -> 6 + drawer).
+        if (all.size() > 7) {
+            Set<String> primaryIds = "ch3".equalsIgnoreCase(snapshot.chapterId())
+                    ? Set.of("ordu", "ikmal", "moral", "padisah", "halk", "savas")
+                    : Set.of();
+            for (HudSnapshot.StatSnapshot s : all) {
+                if (!primaryIds.isEmpty()) {
+                    if (primaryIds.contains(s.id())) primary.add(s);
+                    else secondary.add(s);
+                } else if (primary.size() < 6) {
+                    primary.add(s);
+                } else {
+                    secondary.add(s);
+                }
+            }
+        } else {
+            primary.addAll(all);
+        }
+        for (HudSnapshot.StatSnapshot s : primary) {
+            statsFlow.getChildren().add(buildStatChip(s, false, recordDelta));
+        }
+        if (!secondary.isEmpty()) {
+            boolean anyCritical = secondary.stream().anyMatch(s -> s.ratio() <= 0.28);
+            String arrow = secondaryStatsExpanded ? "▴" : "▾";
+            String baseLbl = UiI18n.t("Cepheler & Güçler ", "Powers & Fronts ");
+            String alertPrefix = anyCritical ? "● " : "";
+            secondaryStatsToggleBtn = new Button(alertPrefix + baseLbl + "(" + secondary.size() + ") " + arrow);
+            secondaryStatsToggleBtn.getStyleClass().add("stats-drawer-btn");
+            if (anyCritical) {
+                secondaryStatsToggleBtn.getStyleClass().add("stats-drawer-btn-alert");
+            }
+            secondaryStatsToggleBtn.setOnAction(e -> {
+                secondaryStatsExpanded = !secondaryStatsExpanded;
+                renderStatsRow(snapshot, false);
+            });
+            statsFlow.getChildren().add(secondaryStatsToggleBtn);
+            for (HudSnapshot.StatSnapshot s : secondary) {
+                secondaryStatsDrawer.getChildren().add(buildStatChip(s, true, recordDelta));
+            }
+            secondaryStatsDrawer.setVisible(secondaryStatsExpanded);
+            secondaryStatsDrawer.setManaged(secondaryStatsExpanded);
+        } else {
+            secondaryStatsDrawer.setVisible(false);
+            secondaryStatsDrawer.setManaged(false);
+        }
+    }
+
+    private void renderFrontStrip(HudSnapshot snapshot) {
         frontStripBox.getChildren().clear();
-        Label fh = new Label(UiI18n.t("BÖLGE HAKİMİYETİ (0–25)", "REGIONAL CONTROL (0–25)"));
-        fh.setStyle("-fx-text-fill: #d4a843; -fx-font-size: 9.8px; -fx-font-weight: bold;");
-        frontStripBox.getChildren().add(fh);
+        String focusKey = snapshot.focusRegion();
+        HudSnapshot.RegionSnapshot focusSnap = focusKey != null ? snapshot.regions().get(focusKey) : null;
+        if (focusSnap == null && !snapshot.regions().isEmpty()) {
+            focusSnap = snapshot.regions().values().iterator().next();
+        }
+        String focusSummary = "";
+        if (focusSnap != null) {
+            HistoricalGazetteer.GeoPlace fgp = HistoricalGazetteer.find(snapshot.mapProfile(), focusSnap.name());
+            String fname = fgp != null ? fgp.displayName() : focusSnap.name();
+            focusSummary = " • " + fname + " " + focusSnap.value() + "/" + focusSnap.max();
+        }
+        String headerText = UiI18n.t("Bölgeler", "Regions") + " (" + snapshot.regions().size() + ") "
+                + (frontStripExpanded ? "▴" : "▾") + (frontStripExpanded ? "" : focusSummary);
+        Button toggleHdr = new Button(headerText);
+        toggleHdr.getStyleClass().add("front-toggle-btn");
+        toggleHdr.setMaxWidth(Double.MAX_VALUE);
+        toggleHdr.setAlignment(Pos.CENTER_LEFT);
+        toggleHdr.setOnAction(e -> {
+            frontStripExpanded = !frontStripExpanded;
+            renderFrontStrip(snapshot);
+            mapView.setRightOverlayInset(frontStripExpanded ? 248.0 : 180.0, 0.0);
+        });
+        frontStripBox.getChildren().add(toggleHdr);
+
+        if (!frontStripExpanded) {
+            frontStripBox.setMaxWidth(240);
+            return;
+        }
+        frontStripBox.setMaxWidth(234);
         for (HudSnapshot.RegionSnapshot r : snapshot.regions().values()) {
             HBox row = new HBox(8);
             row.setAlignment(Pos.CENTER_LEFT);
             HistoricalGazetteer.GeoPlace gp = HistoricalGazetteer.find(snapshot.mapProfile(), r.name());
             Label rn = new Label(gp != null ? gp.displayName() : r.name());
-            rn.setStyle("-fx-text-fill: #e7dcc4; -fx-font-size: 10.5px;");
+            rn.setStyle("-fx-text-fill: #e7dcc4; -fx-font-size: 11px;");
             Region sp = new Region();
             HBox.setHgrow(sp, Priority.ALWAYS);
             Label rv = new Label(r.value() + "/" + r.max());
-            rv.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: " + colorForRatio(r.ratio()) + ";");
+            rv.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: " + colorForRatio(r.ratio()) + ";");
             row.getChildren().addAll(rn, sp, rv);
             row.setOnMouseClicked(e -> {
                 UiSoundEffects.playSealClick();
@@ -2833,21 +3086,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Separator legSep = new Separator();
         legSep.setStyle("-fx-padding: 3 0 2 0;");
         Label legHdr = new Label(UiI18n.t("HARİTA LEJANTI", "MAP LEGEND"));
-        legHdr.setStyle("-fx-text-fill: #d4a843; -fx-font-size: 9px; -fx-font-weight: bold;");
+        legHdr.setStyle("-fx-text-fill: #f3d98f; -fx-font-size: 11.5px; -fx-font-weight: bold;");
         Label legBody = new Label(legendTextForChapter(snapshot.chapterId()));
-        legBody.setStyle("-fx-text-fill: #c7b493; -fx-font-size: 9px;");
+        legBody.getStyleClass().add("front-legend-text");
         legBody.setWrapText(true);
-        legBody.setMaxWidth(196);
+        legBody.setMaxWidth(212);
         frontStripBox.getChildren().addAll(legSep, legHdr, legBody);
-
-        mapView.applySnapshot(snapshot);
-        if (snapshot.crisisLevel() >= 0.65) {
-            if (!hudPane.getStyleClass().contains("hud-crisis-vignette")) {
-                hudPane.getStyleClass().add("hud-crisis-vignette");
-            }
-        } else {
-            hudPane.getStyleClass().remove("hud-crisis-vignette");
-        }
     }
 
     @Override
@@ -2886,15 +3130,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         eventTextLabel.setText(resolvedText);
 
         if (subtitleStrip != null) {
-            boolean hasVoiceAsset = activeVoiceAudio != null && !activeVoiceAudio.isBlank()
-                    && MuzikKutusu.kaynakVarMi(activeVoiceAudio) && !UiI18n.isEnglish();
-            boolean showSub = profileManager.isSubtitlesEnabled() && hasVoiceAsset && !resolvedSpeaker.isBlank();
-            subtitleStrip.setVisible(showSub);
-            subtitleStrip.setManaged(showSub);
-            if (showSub) {
-                String preview = resolvedText.length() > 110 ? resolvedText.substring(0, 107) + "…" : resolvedText;
-                subtitleStrip.setText("“" + preview.replaceAll("\\s+", " ") + "”");
-            }
+            // U3: Never duplicate the first 110 chars of the visible event body in subtitleStrip.
+            subtitleStrip.setVisible(false);
+            subtitleStrip.setManaged(false);
+            subtitleStrip.setText("");
         }
         if (speakerTrustPill != null) {
             Integer matchedTrust = null;
@@ -2925,6 +3164,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
 
         choicesBox.getChildren().clear();
+        String choiceFontCss = "-fx-text-fill: #f5ebd7; -fx-font-size: "
+                + String.format(Locale.US, "%.1fpx", Math.max(12.0, 13.5 + profileManager.getFontSizeOffset())) + ";";
         List<ChoiceSlot> slotsSnapshot = activeChoiceSlots;
         if (!slotsSnapshot.isEmpty()) {
             int availNum = 0;
@@ -2937,7 +3178,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     lockBadge.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 9.8px; -fx-font-weight: bold;");
                     lockBadge.setMinWidth(Region.USE_PREF_SIZE);
                     Label lt = new Label(slot.text() + (slot.hint().isBlank() ? "" : "  (" + slot.hint() + ")"));
-                    lt.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11.2px;");
+                    lt.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11.5px;");
                     lt.setWrapText(true);
                     HBox.setHgrow(lt, Priority.ALWAYS);
                     lockedRow.getChildren().addAll(lockBadge, lt);
@@ -2947,6 +3188,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     final int choiceNum = availNum;
                     HBox row = new HBox(8);
                     row.setAlignment(Pos.CENTER_LEFT);
+                    row.setMinHeight(44);
                     row.getStyleClass().add(slot.critical() ? "choice-card-critical"
                             : (slot.unlockedSpecial() ? "choice-card-unlocked" : "choice-card"));
                     row.setMaxWidth(Double.MAX_VALUE);
@@ -2957,7 +3199,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     row.getChildren().add(numLbl);
                     if (slot.critical()) {
                         Label crit = new Label(UiI18n.t("KRİTİK KARAR", "CRITICAL"));
-                        crit.setStyle("-fx-background-color: rgba(224,90,71,0.28); -fx-border-color: #f87171; -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #fecaca; -fx-font-size: 9.2px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
+                        crit.setStyle("-fx-background-color: rgba(224,90,71,0.28); -fx-border-color: #f87171; -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #fecaca; -fx-font-size: 9.5px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
                         crit.setMinWidth(Region.USE_PREF_SIZE);
                         row.getChildren().add(crit);
                     }
@@ -2967,14 +3209,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         spec.setMinWidth(Region.USE_PREF_SIZE);
                         row.getChildren().add(spec);
                     }
-                    if (!slot.posture().isBlank()) {
-                        Label pill = new Label(slot.posture());
+                    if (!slot.posture().isBlank() && !"OFF".equals(strategyHintMode)) {
+                        String pillText = "ICON".equals(strategyHintMode)
+                                ? postureIcon(slot.posture())
+                                : localizePostureLabel(slot.posture());
+                        Label pill = new Label(pillText);
                         pill.getStyleClass().add("posture-pill");
+                        pill.setTooltip(new Tooltip(localizePostureLabel(slot.posture())));
                         pill.setMinWidth(Region.USE_PREF_SIZE);
                         row.getChildren().add(pill);
                     }
                     Label txt = new Label(slot.text());
-                    txt.setStyle("-fx-text-fill: #f5ebd7; -fx-font-size: 12.5px;");
+                    txt.setStyle(choiceFontCss);
                     txt.setWrapText(true);
                     txt.setMaxWidth(Double.MAX_VALUE);
                     HBox.setHgrow(txt, Priority.ALWAYS);
@@ -2992,6 +3238,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 String posture = i < activeChoicePostures.size() ? activeChoicePostures.get(i) : "";
                 HBox row = new HBox(8);
                 row.setAlignment(Pos.CENTER_LEFT);
+                row.setMinHeight(44);
                 row.getStyleClass().add("choice-card");
                 row.setMaxWidth(Double.MAX_VALUE);
                 row.setFocusTraversable(true);
@@ -2999,14 +3246,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 numLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-weight: bold;");
                 numLbl.setMinWidth(Region.USE_PREF_SIZE);
                 row.getChildren().add(numLbl);
-                if (posture != null && !posture.isBlank()) {
-                    Label pill = new Label(posture);
+                if (posture != null && !posture.isBlank() && !"OFF".equals(strategyHintMode)) {
+                    String pillText = "ICON".equals(strategyHintMode)
+                            ? postureIcon(posture)
+                            : localizePostureLabel(posture);
+                    Label pill = new Label(pillText);
                     pill.getStyleClass().add("posture-pill");
+                    pill.setTooltip(new Tooltip(localizePostureLabel(posture)));
                     pill.setMinWidth(Region.USE_PREF_SIZE);
                     row.getChildren().add(pill);
                 }
                 Label txt = new Label(this.lastChoices[i]);
-                txt.setStyle("-fx-text-fill: #f5ebd7; -fx-font-size: 12.5px;");
+                txt.setStyle(choiceFontCss);
                 txt.setWrapText(true);
                 txt.setMaxWidth(Double.MAX_VALUE);
                 HBox.setHgrow(txt, Priority.ALWAYS);
@@ -3465,16 +3716,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String hakStr = "";
         if (lastSnapshot != null && lastSnapshot.regions() != null) {
             HudSnapshot.RegionSnapshot rs = lastSnapshot.regions().get(place.key());
-            if (rs != null) hakStr = "\nBölge Hakimiyeti: " + rs.value() + "/" + rs.max();
+            if (rs != null) hakStr = UiI18n.t("\nBölge Hakimiyeti: ", "\nRegional Control: ") + rs.value() + "/" + rs.max();
         }
         HistoricalGazetteer.GeoPlace hq = HistoricalGazetteer.find(profile, WarMapLayout.primaryHqFor(activeChapterId));
         String distStr = "";
         if (hq != null && !hq.key().equals(place.key())) {
             double km = HistoricalGazetteer.distanceKm(hq, place);
-            distStr = String.format(Locale.ROOT, "\nMesafe (%s): ≈%.0f km • %s",
+            distStr = String.format(Locale.ROOT, UiI18n.t("\nMesafe (%s): ≈%.0f km • %s", "\nDistance (%s): ≈%.0f km • %s"),
                     hq.displayName(), km, HistoricalGazetteer.formatPeriodTravelTime(activeChapterId, km));
         }
-        regionIntelCoords.setText("Rol: " + describePlaceRole(activeChapterId, place) + "\n" + place.formattedCoords() + hakStr + distStr);
+        regionIntelCoords.setText(UiI18n.t("Rol: ", "Role: ") + describePlaceRole(activeChapterId, place) + "\n" + place.formattedCoords() + hakStr + distStr);
         regionIntelNote.setText(place.historicalNote());
         fortifyIntelBtn.setDisable(commandPoints.get() <= 0);
         regionIntelCard.setVisible(true);
@@ -4000,9 +4251,32 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             profileManager.setKeyBindings(keyBindings.toMap());
             showSettingsModal();
         });
+        ComboBox<String> hintModeBox = new ComboBox<>();
+        hintModeBox.getItems().addAll("OFF", "ICON", "TEXT");
+        hintModeBox.setValue(strategyHintMode);
+        hintModeBox.setCellFactory(lv -> new ListCell<>() {
+            @Override protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) setText("");
+                else setText(switch (item) {
+                    case "OFF" -> UiI18n.t("Kapalı (Saf Metin)", "Off (Pure Text)");
+                    case "TEXT" -> UiI18n.t("Metin Etiketleri", "Text Badges");
+                    default -> UiI18n.t("İkonik (Önerilen)", "Icons (Default)");
+                });
+            }
+        });
+        hintModeBox.setButtonCell(hintModeBox.getCellFactory().call(null));
+        hintModeBox.setOnAction(e -> {
+            if (hintModeBox.getValue() != null) {
+                strategyHintMode = hintModeBox.getValue();
+                if (!lastEventTitle.isBlank()) onEvent(lastEventTitle, lastEventSpeaker, lastEventText, lastChoices);
+            }
+        });
+
         accPane.getChildren().addAll(
                 labeledRow(UiI18n.t("Dil / Language:", "Language:"), langBox),
                 labeledRow(UiI18n.t("Renk Körlüğü Modu:", "Colorblind Mode:"), cbBox),
+                labeledRow(UiI18n.t("Strateji İpucu Modu:", "Strategy Hint Mode:"), hintModeBox),
                 labeledRow(UiI18n.t("Metin Hızı:", "Text Speed:"), speedBox),
                 labeledRow(UiI18n.t("Yazı Boyutu Farkı:", "Font Offset:"), fontBox),
                 reducedCb, subCb, padStatus, new Separator(), keysList, resetKeysBtn);
@@ -4141,6 +4415,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 menuContentBox.setScaleX(finalScale);
                 menuContentBox.setScaleY(finalScale);
             }
+            if (hudPane != null && primaryStage != null && primaryStage.getScene() != null) {
+                double ow = primaryStage.getScene().getWidth(), oh = primaryStage.getScene().getHeight();
+                double hudScale = "AUTO".equalsIgnoreCase(scaleMode)
+                        ? 1.0
+                        : Math.max(0.85, Math.min(1.5, DisplayPreset.resolveUiScale(scaleMode, ow, oh)));
+                int off = profileManager.getFontSizeOffset();
+                hudPane.setStyle("-fx-font-size: " + String.format(Locale.US, "%.1fpx", Math.max(11.0, (13.0 + off * 0.5) * hudScale)) + ";");
+            }
+            applyReadingPreferences();
         });
     }
 

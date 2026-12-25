@@ -1,5 +1,6 @@
 package com.vatan.ui.fx;
 
+import com.vatan.ui.UiI18n;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.Pos;
@@ -21,17 +22,23 @@ import java.util.List;
  */
 final class ReadingPane extends VBox {
     enum TextSpeed {
-        INSTANT("Anlık", 0),
-        FAST("Hızlı", 9),
-        NORMAL("Normal", 18),
-        CINEMATIC("Sinematik", 30);
+        INSTANT("Anlık", "Instant", 0),
+        FAST("Hızlı", "Fast", 9),
+        NORMAL("Normal", "Normal", 18),
+        CINEMATIC("Sinematik", "Cinematic", 30);
 
-        final String label;
+        final String labelTr;
+        final String labelEn;
         final int msPerChar;
 
-        TextSpeed(String label, int msPerChar) {
-            this.label = label;
+        TextSpeed(String labelTr, String labelEn, int msPerChar) {
+            this.labelTr = labelTr;
+            this.labelEn = labelEn;
             this.msPerChar = msPerChar;
+        }
+
+        String localizedLabel() {
+            return UiI18n.t(labelTr, labelEn);
         }
 
         static TextSpeed fromString(String value) {
@@ -45,8 +52,8 @@ final class ReadingPane extends VBox {
 
     private final Label body = new Label();
     private final Label count = new Label();
-    private final Button back = new Button("‹ Önceki");
-    private final Button next = new Button("Sonraki ›");
+    private final Button back = new Button(UiI18n.t("‹ Önceki", "‹ Prev"));
+    private final Button next = new Button(UiI18n.t("Sonraki ›", "Next ›"));
     private final List<String> pages = new ArrayList<>();
     private final StackPane area = new StackPane(body);
     private final HBox controls = new HBox(12, back, count, next);
@@ -99,12 +106,18 @@ final class ReadingPane extends VBox {
     }
 
     void setText(String value) {
+        refreshLanguage();
         stopAnimations();
         text = value == null ? "" : value;
         page = 0;
         lastW = -1;
         lastH = -1;
         paginate();
+    }
+
+    void refreshLanguage() {
+        back.setText(UiI18n.t("‹ Önceki", "‹ Prev"));
+        next.setText(UiI18n.t("Sonraki ›", "Next ›"));
     }
 
     String getText() { return text; }

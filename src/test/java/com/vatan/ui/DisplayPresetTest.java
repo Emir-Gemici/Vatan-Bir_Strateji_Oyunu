@@ -98,4 +98,26 @@ class DisplayPresetTest {
         assertEquals(DisplayPreset.WindowMode.WINDOWED, DisplayPreset.toggleFullscreenKey(DisplayPreset.WindowMode.FULLSCREEN));
         assertEquals(DisplayPreset.WindowMode.WINDOWED, DisplayPreset.toggleFullscreenKey(DisplayPreset.WindowMode.BORDERLESS));
     }
+
+    @Test
+    void displayPresetLabelsLocalizeCleanlyInTurkishAndEnglish() {
+        String prev = UiI18n.getLanguage();
+        try {
+            UiI18n.setLanguage("tr");
+            assertEquals("Tümü", DisplayPreset.AspectFilter.ALL.getLabel());
+            assertEquals("Pencereli", DisplayPreset.WindowMode.WINDOWED.getLabel());
+            assertEquals("Otomatik (Ekran Çözünürlüğü)", DisplayPreset.findById("AUTO").toString());
+            assertEquals("Bilinmiyor", DisplayPreset.detectAspectLabel(0, 0));
+
+            UiI18n.setLanguage("en");
+            assertEquals("All", DisplayPreset.AspectFilter.ALL.getLabel());
+            assertEquals("Windowed", DisplayPreset.WindowMode.WINDOWED.getLabel());
+            assertEquals("Borderless Fullscreen", DisplayPreset.WindowMode.BORDERLESS.getLabel());
+            assertEquals("Fullscreen", DisplayPreset.WindowMode.FULLSCREEN.getLabel());
+            assertEquals("Automatic (Native Display)", DisplayPreset.findById("AUTO").toString());
+            assertEquals("Unknown", DisplayPreset.detectAspectLabel(0, 0));
+        } finally {
+            UiI18n.setLanguage(prev);
+        }
+    }
 }

@@ -97,10 +97,10 @@
 }
 
 .briefing-panel {
-    -fx-background-color: linear-gradient(to bottom, rgba(24, 18, 13, 0.95), rgba(14, 11, 8, 0.98));
-    -fx-border-color: rgba(212, 168, 67, 0.65) transparent transparent transparent;
+    -fx-background-color: linear-gradient(to bottom, #18120d, #110d09);
+    -fx-border-color: rgba(212, 168, 67, 0.72) transparent transparent transparent;
     -fx-border-width: 2 0 0 0;
-    -fx-padding: 14 20 14 20;
+    -fx-padding: 10 18 11 18;
 }
 
 .event-title {
@@ -122,14 +122,15 @@
 }
 
 .choice-card {
-    -fx-background-color: linear-gradient(to right, rgba(46, 35, 24, 0.94), rgba(31, 23, 16, 0.94));
-    -fx-border-color: rgba(212, 168, 67, 0.45);
+    -fx-background-color: linear-gradient(to right, rgba(46, 35, 24, 0.96), rgba(31, 23, 16, 0.96));
+    -fx-border-color: rgba(212, 168, 67, 0.48);
     -fx-border-width: 1.2;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-text-fill: #f5ebd7;
-    -fx-font-size: 12.8px;
-    -fx-padding: 9 14 9 14;
+    -fx-font-size: 13.5px;
+    -fx-min-height: 44px;
+    -fx-padding: 8 14 8 14;
     -fx-alignment: CENTER_LEFT;
     -fx-cursor: hand;
 }
@@ -225,11 +226,80 @@
 }
 
 .front-strip {
-    -fx-background-color: rgba(16, 12, 9, 0.80);
-    -fx-border-color: rgba(212, 168, 67, 0.35);
+    -fx-background-color: rgba(16, 12, 9, 0.90);
+    -fx-border-color: rgba(212, 168, 67, 0.45);
     -fx-border-radius: 6;
     -fx-background-radius: 6;
-    -fx-padding: 8 10 8 10;
+    -fx-padding: 7 10 7 10;
+}
+
+.front-toggle-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #f3d98f;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 2 2 2;
+    -fx-cursor: hand;
+}
+
+.front-toggle-btn:hover {
+    -fx-text-fill: #fff2c6;
+}
+
+.front-legend-text {
+    -fx-text-fill: #d4c3a4;
+    -fx-font-size: 11.5px;
+}
+
+.stats-drawer-btn {
+    -fx-background-color: rgba(54, 40, 24, 0.92);
+    -fx-border-color: rgba(212, 168, 67, 0.62);
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: #f6dc93;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 11 6 11;
+    -fx-cursor: hand;
+}
+
+.stats-drawer-btn:hover {
+    -fx-background-color: rgba(88, 64, 34, 0.96);
+    -fx-border-color: #ffe39d;
+}
+
+.stats-drawer-btn-alert {
+    -fx-background-color: rgba(74, 28, 22, 0.95);
+    -fx-border-color: #f87171;
+    -fx-text-fill: #fecaca;
+}
+
+.stats-secondary-drawer {
+    -fx-background-color: rgba(22, 17, 13, 0.94);
+    -fx-border-color: rgba(212, 168, 67, 0.35);
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5 8 5 8;
+}
+
+.hud-onboarding-hint {
+    -fx-background-color: rgba(46, 34, 16, 0.88);
+    -fx-border-color: rgba(246, 220, 147, 0.55);
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 4 10 4 10;
+}
+
+.portrait-frame {
+    -fx-background-color: #16110d;
+    -fx-border-color: rgba(212, 168, 67, 0.72);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 2;
 }
 
 .map-pin-label {
@@ -333,11 +403,11 @@
 }
 
 .action-btn {
-    -fx-background-color: linear-gradient(to right, #2e5d43, #3d7d59);
-    -fx-border-color: #7ee6a8;
+    -fx-background-color: linear-gradient(to right, #5e441f, #7d5b29);
+    -fx-border-color: #f3d98f;
     -fx-border-radius: 5;
     -fx-background-radius: 5;
-    -fx-text-fill: #ecfff3;
+    -fx-text-fill: #fff6dc;
     -fx-font-size: 10.5px;
     -fx-font-weight: bold;
     -fx-padding: 5 10 5 10;
@@ -345,7 +415,8 @@
 }
 
 .action-btn:hover {
-    -fx-background-color: linear-gradient(to right, #3a7554, #4c9a6e);
+    -fx-background-color: linear-gradient(to right, #7a5828, #9c7132);
+    -fx-border-color: #fff0b8;
 }
 
 /* ==================== VATAN 5.0 CINEMATIC STYLES ==================== */
@@ -371,12 +442,13 @@
 }
 
 .choice-card-critical {
-    -fx-background-color: linear-gradient(to right, rgba(78, 22, 20, 0.95), rgba(42, 16, 14, 0.95));
+    -fx-background-color: linear-gradient(to right, rgba(78, 22, 20, 0.96), rgba(42, 16, 14, 0.96));
     -fx-border-color: #e05a47;
     -fx-border-width: 1.6;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
-    -fx-padding: 9 14 9 14;
+    -fx-min-height: 44px;
+    -fx-padding: 8 14 8 14;
     -fx-cursor: hand;
 }
 
@@ -480,12 +552,13 @@
 
 /* v4.7 Detroit: Become Human styles */
 .choice-card-unlocked {
-    -fx-background-color: linear-gradient(to right, rgba(32, 60, 46, 0.95), rgba(34, 42, 24, 0.95));
+    -fx-background-color: linear-gradient(to right, rgba(32, 60, 46, 0.96), rgba(34, 42, 24, 0.96));
     -fx-border-color: #6ee7b7;
     -fx-border-width: 1.5;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
-    -fx-padding: 9 14 9 14;
+    -fx-min-height: 44px;
+    -fx-padding: 8 14 8 14;
     -fx-alignment: CENTER_LEFT;
     -fx-cursor: hand;
 }
@@ -691,7 +764,7 @@
     -fx-line-spacing: 3.5px;
 }
 .choice-card {
-    -fx-font-size: 13.2px;
+    -fx-font-size: 13.5px;
 }
 
 /* ==================== VATAN v5.2 SCENE DIRECTOR & CHARACTER DOSSIER ==================== */

@@ -1,5 +1,7 @@
 package com.vatan.ui.model;
 
+import com.vatan.ui.UiI18n;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -11,35 +13,39 @@ import java.util.Locale;
 public final class DisplayPreset {
 
     public enum AspectFilter {
-        ALL("Tümü"),
-        RATIO_16_10("16:10"),
-        RATIO_16_9("16:9"),
-        RATIO_21_9("21:9");
+        ALL("Tümü", "All"),
+        RATIO_16_10("16:10", "16:10"),
+        RATIO_16_9("16:9", "16:9"),
+        RATIO_21_9("21:9", "21:9");
 
-        private final String label;
+        private final String labelTr;
+        private final String labelEn;
 
-        AspectFilter(String label) {
-            this.label = label;
+        AspectFilter(String labelTr, String labelEn) {
+            this.labelTr = labelTr;
+            this.labelEn = labelEn;
         }
 
         public String getLabel() {
-            return label;
+            return UiI18n.t(labelTr, labelEn);
         }
     }
 
     public enum WindowMode {
-        WINDOWED("Pencereli"),
-        BORDERLESS("Çerçevesiz Tam Ekran"),
-        FULLSCREEN("Tam Ekran");
+        WINDOWED("Pencereli", "Windowed"),
+        BORDERLESS("Çerçevesiz Tam Ekran", "Borderless Fullscreen"),
+        FULLSCREEN("Tam Ekran", "Fullscreen");
 
-        private final String label;
+        private final String labelTr;
+        private final String labelEn;
 
-        WindowMode(String label) {
-            this.label = label;
+        WindowMode(String labelTr, String labelEn) {
+            this.labelTr = labelTr;
+            this.labelEn = labelEn;
         }
 
         public String getLabel() {
-            return label;
+            return UiI18n.t(labelTr, labelEn);
         }
 
         public static WindowMode fromString(String value) {
@@ -56,9 +62,16 @@ public final class DisplayPreset {
             return width <= 0 || height <= 0;
         }
 
+        public String localizedLabel() {
+            if (isAuto()) {
+                return UiI18n.t("Otomatik (Ekran Çözünürlüğü)", "Automatic (Native Display)");
+            }
+            return label;
+        }
+
         @Override
         public String toString() {
-            return label;
+            return localizedLabel();
         }
     }
 
@@ -118,7 +131,7 @@ public final class DisplayPreset {
     }
 
     public static String detectAspectLabel(int width, int height) {
-        if (width <= 0 || height <= 0) return "Bilinmiyor";
+        if (width <= 0 || height <= 0) return UiI18n.t("Bilinmiyor", "Unknown");
         double ratio = width / (double) height;
         if (Math.abs(ratio - (16.0 / 10.0)) < 0.04) return "16:10";
         if (Math.abs(ratio - (16.0 / 9.0)) < 0.04) return "16:9";
