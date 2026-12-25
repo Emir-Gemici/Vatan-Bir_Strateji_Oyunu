@@ -6,7 +6,7 @@ permissions:
 on:
   push:
     tags:
-      - "v4*"
+      - "v[4-9]*"
   workflow_dispatch:
 
 jobs:
@@ -71,14 +71,16 @@ jobs:
       - name: Build & verify self-contained Windows x64 EXE
         shell: pwsh
         run: |
-          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1
+          $exeName = "VATAN-${{ needs.build-jar.outputs.version }}-Windows-x64.exe"
+          $outDir = Join-Path $PWD "target\release-win-build"
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -OutDir $outDir -ExeName $exeName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $exe = Get-ChildItem -Path target\windows-* -Filter "VATAN-3D-Windows-x64.exe" -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-          if (-not $exe) { throw "VATAN-3D-Windows-x64.exe not produced" }
+          $exe = Join-Path $outDir $exeName
+          if (-not (Test-Path -LiteralPath $exe)) { throw "$exeName not produced" }
           New-Item -ItemType Directory -Force release-win | Out-Null
-          Copy-Item -LiteralPath $exe.FullName -Destination "release-win\VATAN-3D-Windows-x64.exe"
-          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath "release-win\VATAN-3D-Windows-x64.exe").Hash.ToLowerInvariant()
-          [IO.File]::WriteAllText((Join-Path $PWD "release-win\VATAN-3D-Windows-x64.exe.sha256"), "$sha  VATAN-3D-Windows-x64.exe`n", (New-Object Text.UTF8Encoding($false)))
+          Copy-Item -LiteralPath $exe -Destination "release-win\$exeName"
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath "release-win\$exeName").Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path $PWD "release-win\$exeName.sha256"), "$sha  $exeName`n", (New-Object Text.UTF8Encoding($false)))
 
       - name: Upload Windows package
         uses: actions/upload-artifact@v4
@@ -91,7 +93,7 @@ jobs:
     permissions:
       contents: write
     needs: [build-jar, package-windows]
-    if: startsWith(github.ref, 'refs/tags/v4')
+    if: startsWith(github.ref, 'refs/tags/v') && !startsWith(github.ref, 'refs/tags/v3')
     steps:
       - name: Download dist artifacts
         uses: actions/download-artifact@v4
