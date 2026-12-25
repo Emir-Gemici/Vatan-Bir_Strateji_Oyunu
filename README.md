@@ -10,14 +10,14 @@
 
 ## İndirme Bağlantıları (Windows x64 — Java Kurulumu Gerekmez)
 
-- **GitHub Releases (En Güncel `v6.0.0` — Tüm 8 Dosya):** [v6.0.0 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) · [Tüm Sürümler](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
-- **Google Drive Sürüm Arşivi (`v3.0` – `v6.0.0-RC`):** [VATAN Drive Klasörü](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [`SHA256SUMS-v6.0.0-RC.txt`](https://drive.google.com/file/d/16MavBb5A4g8KyK2XM7XMp1kFWXMY1iAV/view?usp=sharing)
+- **GitHub Releases (En Güncel `v6.0.0` — Ticari Temiz & Demo, 7 Dosya):** [v6.0.0 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) · [Tüm Sürümler](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
+- **Google Drive Sürüm Arşivi (`v3.0` – `v6.0.0-RC Definitive`):** [VATAN Drive Klasörü](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [`SHA256SUMS-v6.0.0-RC.txt`](https://drive.google.com/file/d/16MavBb5A4g8KyK2XM7XMp1kFWXMY1iAV/view?usp=sharing)
 
 | Sürüm | Tür | Boyut | GitHub Releases | Google Drive | SHA-256 (İlk 8) |
 |---|---|---:|---|---|---|
-| **`v6.0.0-RC Definitive`** *(En Güncel)* | Tam sürüm (remaster ses + 5 bölüm + LWJGL 3D) | `165,1 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | [Drive](https://drive.google.com/file/d/1ZNN_kDN4gNd8c1nnJiuA8v1nCnbuTKGF/view?usp=sharing) | `248e9af0` |
-| **`v6.0.0-RC CommercialClean`** | Kapalı beta adayı (`MP3=0`, `LGPL=0`) | `60,9 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `28ee4d84` |
-| **`v6.0.0-RC Demo`** | Ücretsiz Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `60,9 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `560ac2e9` |
+| **`v6.0.0-RC Definitive`** *(En Güncel)* | Tam miras sürüm (`hangisi`/`geldikGidiyoruz` çıkarıldı + 5 bölüm + LWJGL 3D) | `160,7 MB` | — *(yalnız Drive)* | [Drive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `212405ce` |
+| **`v6.0.0-RC CommercialClean`** | Kapalı beta adayı (`MP3=0`, `LGPL=0`) | `60,9 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `d7da652c` |
+| **`v6.0.0-RC Demo`** | Ücretsiz Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `60,9 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `0d85fcba` |
 | `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | `211,7 MB` | — | [Drive](https://drive.google.com/file/d/11MfJbYt_SYV54o0pLqSDrNbcIV3cnAyA/view?usp=sharing) | `4a3e6d66` |
 | `v4.8.0 3D` | JavaFX 3D kararlı sürüm | `210,7 MB` | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive](https://drive.google.com/file/d/1-tuBWontVc6_1SAXZDr4D1QJy-ZY7Mfc/view?usp=sharing) | `eae0c089` |
 | `Beta V3.0` *(AI öncesi orijinal)* | El emeği ANSI terminal sürümü (`orijinal-v3`) | `154,4 MB` | — | [Drive](https://drive.google.com/file/d/12SRjKAN3Olch9SBLG1yLFT0rWKcQoQzY/view?usp=sharing) | `a5a1ab94` |
@@ -31,7 +31,7 @@
 - **PE32+ `.vgpu` Çift-Ana Bilgisayar GPU Yönlendirmesi:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (Java'sız 3 RC EXE'nin tamamında doğrulandı).
 - **Birincil LWJGL 3.3.4 / OpenGL 3.3 Core 3D Motor:** Billboard parçacıklar, temel etekli 6 dönem mimarisi, 3 katmanlı köklü çamlar, 12 noktalı Poisson PCF gölge, ACES kıyı köpüklü su, kuzey-yukarı SRTM hizalaması (**0 deniz ağacı**) ve güvenli JavaFX 3D fallback.
 - **Doğal Ch3 & Ch5 Yayın Ses Remaster + Mikser Düzeltmesi:** 302 orijinal insan seslendirmesi TTS ile değiştirilmeden dengelendi (`35,00 LU → 2,72 LU`, medyan `-17,42 LUFS`, `TP max = -1,02 dBTP`, `0` kırpılma), 13 stereo müzik/SFX `0,34 LU` aralığına (`-18,44 LUFS`) indirildi; `MuzikKutusu` konuşma kanalı/döngü hatası ve `0,30×` arka plan kısma (ducking) düzeltildi. Ham orijinaller `orijinal-v3` dalında korunur.
-- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **20 Derin Karakter Profili + Fail-Closed Epistemik Sınırlar**, **5 Bölümde Sahne Yönetmeni**, **9 Eksenli Dinamik Dünya**, **Tam 5 Bölüm İngilizce Yerelleştirme (`en_ch1`–`en_ch5`)**, **5 Sekmeli `F10` Ayarlar**, GLFW gamepad ve **`184 / 184` çift yerel ayarlı (`en_US` + `tr-TR`) JUnit 5 testi**.
+- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **20 Derin Karakter Profili + Fail-Closed Epistemik Sınırlar**, **5 Bölümde Sahne Yönetmeni**, **9 Eksenli Dinamik Dünya**, **Tam 5 Bölüm İngilizce Yerelleştirme (`en_ch1`–`en_ch5`)**, **10 Adet Rota Duyarlı Ch3 Saha Telgrafı**, **Stat Tabanlı Tur-2 Kuralı**, **TR/EN Rota Duyarlı Divan**, **5 Sekmeli `F10` Ayarlar**, GLFW gamepad ve **`201 / 201` çift yerel ayarlı (`default` + `tr-TR`) JUnit 5 testi** (`-Pcommercial-clean`: `201` toplam / `5` atlanan MP3 testi, `0` hata).
 
 ---
 
@@ -60,7 +60,7 @@
 | Harici GPU Yönlendirme | Yok | Yok | Yok | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
 | Ch3/Ch5 Ses Kalitesi | Ham (`35 LU` fark, 274 clip) | Ham | Ham | **Remaster (`2,72 LU`, `0` clip, `0,30×` ducking)** |
 | Grafik Profilleri | Yok | 3 | 3 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K gölge, 3.600 ağaç |
-| Otomatik Testler | 0 | 72 | 152 | **`184 / 184` (`en_US` + `tr-TR`)** |
+| Otomatik Testler | 0 | 72 | 152 | **`201 / 201` (`default` + `tr-TR`, `0` hata)** |
 
 ---
 
@@ -84,9 +84,9 @@ Raporlar: [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) · [PERFORMANCE_FINAL
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
-# Çift yerel ayarlı testler (en_US ve tr-TR — 184/184)
-.\mvnw.cmd -B test "-Duser.language=en" "-Duser.country=US"
-.\mvnw.cmd -B test "-Duser.language=tr" "-Duser.country=TR"
+# Çift yerel ayarlı testler (default ve tr-TR — 201/201)
+.\mvnw.cmd -B clean test "-Dfile.encoding=UTF-8"
+.\mvnw.cmd -B test "-Dfile.encoding=UTF-8" "-Duser.language=tr" "-Duser.country=TR"
 
 # Bağımsız Windows x64 tek EXE (mutlak -OutDir kullanın!)
 .\scripts\package-windows.ps1 -OutDir "$PWD\target\rc-definitive" -ExeName "VATAN-v6.0.0-Definitive-RC-Windows-x64.exe"

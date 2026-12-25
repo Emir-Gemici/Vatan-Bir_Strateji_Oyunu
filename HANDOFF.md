@@ -2,7 +2,7 @@
 
 Bu belge, projeyi ve aktif denetim/düzeltme sürecini hiçbir önceki konuşma bağlamı olmadan devralan hesabın/geliştiricinin tek bakışta kaldığı yerden devam edebilmesi için hazırlanmıştır.
 
-- **Güncelleme:** 25 Aralık 2026 (19:50)
+- **Güncelleme:** 25 Aralık 2026 (Wave 1 + Chapter 3 Cila — `1e7ea1e`)
 - **Gerçek Git Deposu:** `O:\Vatan\_diger_kaynaklar\GitHub_Clone` (üst `O:\Vatan\src\` salt okunurdur)
 
 ---
@@ -16,22 +16,28 @@ Bu belge, projeyi ve aktif denetim/düzeltme sürecini hiçbir önceki konuşma 
   - `O:\Vatan\Exeler\` altındaki arşivlenmiş EXE'ler ve `VatanBetaV3.0.exe`
   - `src/main/java/com/vatan/chapters/ch3/` ve `ch5/` orijinal olay/stat sınıfları (`CH3_CH5_DIFF_LINES=0`)
   - Kullanıcı onayı olmadan `push`, yeni dal/etiket, GitHub Release veya Drive güncellemesi yapma.
-- **Git Durumu (`origin/main` = `a78f65c`; yerel `main` ileride, henüz push edilmedi):**
+- **Git Durumu (`origin/main` Wave 1 + Ch3 Cila ile `1e7ea1e` sonrası güncellendi):**
   1. **`23ae926`** — `fix(ui)`: gerçek `StageStyle.UNDECORATED` çerçevesiz tam ekran, içeriğe oturan kompakt modallar (`DisplayPreset.clampModalSize`), koyu bronz kontroller ve `ESC`/`F11` düzeltmeleri (`186/186` test).
-  2. **`83c6a6a`** — `fix(audio,ui)`: **"ses nedense yok"** kök neden düzeltmesi (`MuzikKutusu.oynatInternal` içinde `durdur()` çağrısının `instanceGen` artırıp tüm MP3 çalmalarını %100 iptal etmesi giderildi → `stopCurrentClipAsync()` ayrıştırıldı, `isVoicePlaying()` + `LineEvent.Type.START/STOP` ducking + unmute/Temiz Ses BGM resume), `showTutorialStep`/`showHistoryModal`/`showCharacterDossierModal` boyut düzeltmeleri (`188/188` test).
-  3. **`2ccaa76`** — `fix(ui)`: dikey tam ekran bronz bildirim sütunu (`toastLayer`, `showToast`, `pulseStack`, `showPulse`, bölüm giriş `textBox` için `Region.USE_PREF_SIZE`), Ch3/Ch5 "Ani Gelişmeler" (`Chapter3Events`, `Chapter5Events`) yeniden tasarımı ([ClassicRandomEventFormatter.java](src/main/java/com/vatan/ui/model/ClassicRandomEventFormatter.java) + temiz telgraf/rapor modal kartı + `Chapter3_06` Cihan Harbi cephe raporu modalı). Varsayılan ve `tr-TR` locale'de **192/192** test yeşil, `CH3_CH5_DIFF_LINES=0`.
-  4. Üstünde bu `HANDOFF.md` güncelleme commit'i yer alır.
+  2. **`83c6a6a`** — `fix(audio,ui)`: `MuzikKutusu.oynatInternal` `durdur()` self-cancellation düzeltmesi, ducking + unmute BGM resume, modal boyutlandırma (`188/188` test).
+  3. **`2ccaa76`** — `fix(ui)`: dikey toast/pulse/intro sütun sınırı, Ch3/Ch5 "Ani Gelişmeler" modal kartı (`ClassicRandomEventFormatter`, `192/192` test).
+  4. **`88db531`** — `fix(content,audio,balance)`: `hangisi.mp3`/`geldikGidiyoruz.mp3` kaldırıldı, Ch3/Ch5 metin temizliği ve final denge düzeltmeleri, Ch1/Ch2 rota müzik düzeltmesi.
+  5. **`78b3349`** — `fix(build,ci,docs)`: `-Pcommercial-clean` paketlemede test zorunluluğu, release workflow ve lisans/mağaza dokümanları.
+  6. **`fda1b9b`** — `fix(ux,i18n,a11y)`: 50/50 bitiş modalı (`GridPane`, sıfır `"SENİN Y..."` kırpılması), deterministik şık karıştırma (`ChoiceOrderer`), EN ticker/HUD, renk körü & ses UX iyileştirmeleri.
+  7. **`1e7ea1e`** — `feat(ch3,advisor)`: `Chapter3_02` stat tabanlı Tur-2 kuralı (`padisah <= 8 && subay <= 8`), `Chapter3Events` 5→10 rota duyarlı saha telgrafı, `Chapter3_01` (`Trablusgarp'ı`), `Chapter3_19` (`şu an` + Nisan 1915 sevk/iskân ifadesi), `en_ch3.json` `ch3_12` (`14 November 1914`), `AdvisorCouncil` TR/EN + Ch3/Ch5 rota duyarlı tavsiyeler (`201/201` `default` + `tr-TR`; `-Pcommercial-clean`: `201` toplam / `5` atlanan MP3 testi, `0` hata).
 - **Untracked dosyalar:** `denetim/` (aktif Aşama 1 bağımsız denetim çıktıları — commit'leme) ve `docs/screenshots/rc/rc_*_fix.png` (8 adet modal/borderless doğrulama görüntüsü).
 
 ---
 
-## 2. Yerel RC EXE Paketleri ve Yayımlı Bağlantılar
-- **Klasör:** `O:\Vatan\Releases\v6.0.0-RC\`
-  - Şu anki 3 EXE (`VATAN-v6.0.0-Definitive-RC-Windows-x64.exe`, `VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe`, `VATAN-v6.0.0-Demo-RC-Windows-x64.exe`) + `SHA256SUMS.txt` **`83c6a6a`** commit'inden derlenmiştir (ses düzeltmesi + modal/borderless düzeltmeleri **içinde var**).
-  - **`2ccaa76` (toast dikey uzama + Ch3/Ch5 Ani Gelişmeler kartı) henüz EXE'ye paketlenmedi!**
-- **Yayımlı bağlantılar (`a78f65c`):**
-  - GitHub Release `v6.0.0` (`Latest`): `https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0`
-  - Google Drive arşivi (`v3.0`, `v4.8.0`, `v5.2.0`, `v6.0.0-RC`): `https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o`
+## 2. Yerel RC EXE Paketleri ve Yayımlı Bağlantılar (`1e7ea1e`)
+- **Klasör:** `O:\Vatan\Releases\v6.0.0-RC\` (`SHA256SUMS.txt` UTF-8 no BOM ile güncellendi):
+  - `VATAN-v6.0.0-Definitive-RC-Windows-x64.exe` (`168.534.016` B / `160,7 MB`, SHA-256 `212405ce...`, `DEFINITIVE_BAD_MP3_COUNT=0`) → **yalnız Google Drive**
+  - `VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe` (`63.880.704` B / `60,9 MB`, SHA-256 `d7da652c...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
+  - `VATAN-v6.0.0-Demo-RC-Windows-x64.exe` (`63.880.704` B / `60,9 MB`, SHA-256 `0d85fcba...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
+  - `vatan-6.0.0-commercial-clean.jar` (`32.243.844` B / `30,8 MB`, SHA-256 `af9c576a...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
+  - `vatan-6.0.0-demo.jar` (`32.243.844` B / `30,8 MB`, SHA-256 `c0934fa4...`, `MP3=0 LGPL=0`) → **GitHub Release `v6.0.0`**
+- **Kanal Ayrımı:**
+  - **GitHub Release `v6.0.0` (Public):** Yalnız ticari temiz & demo çıktıları (`CommercialClean-RC`, `Demo-RC`, 2 temiz JAR, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.txt`, `KNOWN_ISSUES.md`). Eski miras MP3 içeren `Definitive-RC` public GitHub Release'den kaldırıldı.
+  - **Google Drive arşivi (`v3.0` – `v6.0.0-RC Definitive`):** `https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o` (`Definitive-RC` + `SHA256SUMS-v6.0.0-RC.txt`).
 
 ---
 
