@@ -8,7 +8,7 @@ OUT_DIR="${1:-$ROOT_DIR/target/dist-linux-x64}"
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR"
 
-./mvnw -B -Pcommercial-clean -DskipTests clean package
+./mvnw -B -Pcommercial-clean clean test package
 cp "target/vatan-${VER}.jar" "$OUT_DIR/vatan.jar"
 cp scripts/vatan.sh "$OUT_DIR/vatan.sh"
 chmod +x "$OUT_DIR/vatan.sh"

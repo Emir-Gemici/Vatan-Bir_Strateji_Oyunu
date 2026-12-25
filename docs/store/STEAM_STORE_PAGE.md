@@ -26,5 +26,5 @@
 | OS | Windows 10 64-bit | Windows 11 64-bit |
 | CPU | Çift çekirdek 2.4 GHz | Dört çekirdek 3.0 GHz+ |
 | RAM | 2 GB | 4 GB |
-| GPU | Direct3D 9/11 uyumlu entegre GPU | Haricî veya güncel entegre GPU |
+| GPU | OpenGL 3.3 Core uyumlu entegre veya haricî GPU | Haricî GPU (OpenGL 3.3 Core+, 2 GB+ VRAM) |
 | Depolama | 500 MB | 1 GB |

@@ -146,6 +146,8 @@ class RealismAndConsistencyAuditTest {
 
     @Test
     void jsonAudioResourcesExistWhenDeclared() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(!com.vatan.core.MuzikKutusu.isCommercialCleanBuild(),
+                "commercial-clean build excludes JSON voice MP3 assets");
         for (String path : List.of(
                 "scenarios/chapter1_mustafa.json",
                 "scenarios/chapter2_abdulhamid.json",

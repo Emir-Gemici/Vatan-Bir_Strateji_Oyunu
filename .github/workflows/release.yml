@@ -38,8 +38,8 @@ jobs:
             echo "version=v${POM_VER}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build and test fat JAR
-        run: ./mvnw -B clean package
+      - name: Build and test commercial-clean fat JAR
+        run: ./mvnw -B -Pcommercial-clean clean test package
 
       - name: Prepare distribution artifacts
         run: |
@@ -68,19 +68,24 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Build & verify self-contained Windows x64 EXE
+      - name: Build & verify self-contained Windows x64 EXEs (CommercialClean + Demo)
         shell: pwsh
         run: |
-          $exeName = "VATAN-${{ needs.build-jar.outputs.version }}-Windows-x64.exe"
-          $outDir = Join-Path $PWD "target\release-win-build"
-          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -OutDir $outDir -ExeName $exeName
+          $ccName = "VATAN-${{ needs.build-jar.outputs.version }}-CommercialClean-Windows-x64.exe"
+          $demoName = "VATAN-${{ needs.build-jar.outputs.version }}-Demo-Windows-x64.exe"
+          $ccDir = Join-Path $PWD "target\release-win-cc"
+          $demoDir = Join-Path $PWD "target\release-win-demo"
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -CommercialClean -OutDir $ccDir -ExeName $ccName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $exe = Join-Path $outDir $exeName
-          if (-not (Test-Path -LiteralPath $exe)) { throw "$exeName not produced" }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -DemoBuild -OutDir $demoDir -ExeName $demoName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force release-win | Out-Null
-          Copy-Item -LiteralPath $exe -Destination "release-win\$exeName"
-          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath "release-win\$exeName").Hash.ToLowerInvariant()
-          [IO.File]::WriteAllText((Join-Path $PWD "release-win\$exeName.sha256"), "$sha  $exeName`n", (New-Object Text.UTF8Encoding($false)))
+          Copy-Item -LiteralPath (Join-Path $ccDir $ccName) -Destination (Join-Path release-win $ccName)
+          Copy-Item -LiteralPath (Join-Path $demoDir $demoName) -Destination (Join-Path release-win $demoName)
+          foreach ($n in @($ccName, $demoName)) {
+            $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath "release-win\$n").Hash.ToLowerInvariant()
+            [IO.File]::WriteAllText((Join-Path $PWD "release-win\$n.sha256"), "$sha  $n`n", (New-Object Text.UTF8Encoding($false)))
+          }
 
       - name: Upload Windows package
         uses: actions/upload-artifact@v4
@@ -117,6 +122,6 @@ jobs:
           generate_release_notes: true
           body: |
             ### Windows x64 Single EXE Notice
-            `VATAN-3D-Windows-x64.exe` is self-contained (bundles a Java 21 runtime via `jlink` + `jpackage`) and verified by extraction hash checks.
-            **Code Signing Notice:** This executable is **unsigned (kod imzasız)**; Windows SmartScreen may show an "Unknown publisher" prompt. Verify integrity with `SHA256SUMS.txt` before running.
+            Both `CommercialClean` (`MP3_COUNT=0`, `LGPL_COUNT=0`) and `Demo` (Chapter 1) Windows x64 EXEs are self-contained (bundle a Java 21 runtime via `jlink` + `jpackage`) and verified by extraction hash checks.
+            **Code Signing Notice:** These executables are **unsigned (kod imzasız)**; Windows SmartScreen may show an "Unknown publisher" prompt. Verify integrity with `SHA256SUMS.txt` before running.
           files: release-assets/*

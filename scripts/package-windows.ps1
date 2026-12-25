@@ -11,13 +11,13 @@ if (!$env:JAVA_HOME) { $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11" }
 $bin = "$env:JAVA_HOME\bin"
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (!(Test-Path -LiteralPath $csc)) { throw "csc.exe bulunamadı: $csc" }
-$dest = if ($OutDir) { $OutDir } else { Join-Path $PWD "target\windows-$([guid]::NewGuid().ToString('N').Substring(0,8))" }
+$dest = if ($OutDir) { [IO.Path]::GetFullPath($OutDir) } else { Join-Path $PWD "target\windows-$([guid]::NewGuid().ToString('N').Substring(0,8))" }
 $inputDir = "$dest\input"
 $runtime = "$dest\runtime"
 $exe = "$dest\$ExeName"
 
 if ($CommercialClean) {
-    .\mvnw.cmd -B -Pcommercial-clean clean package -DskipTests
+    .\mvnw.cmd -B -Pcommercial-clean clean test package
 } else {
     .\mvnw.cmd -B clean package
 }

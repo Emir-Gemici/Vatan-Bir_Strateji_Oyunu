@@ -121,6 +121,11 @@ class HistoricalCodexAndAudioTest {
 
     @Test
     void cleanAudioOnlyToggleRestoresCleanly() {
+        if (MuzikKutusu.isCommercialCleanBuild()) {
+            MuzikKutusu.setCleanAudioOnly(false);
+            assertTrue(MuzikKutusu.isCleanAudioOnly());
+            return;
+        }
         boolean prev = MuzikKutusu.isCleanAudioOnly();
         try {
             MuzikKutusu.setCleanAudioOnly(true);

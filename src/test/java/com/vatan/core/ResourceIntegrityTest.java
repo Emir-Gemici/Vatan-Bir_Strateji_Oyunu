@@ -1,5 +1,6 @@
 package com.vatan.core;
 
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -19,6 +20,8 @@ class ResourceIntegrityTest {
 
     @Test
     void tumZorunluMp3DosyalariClasspathIcindeBulunur() throws IOException {
+        Assumptions.assumeTrue(!MuzikKutusu.isCommercialCleanBuild(),
+                "commercial-clean build excludes MP3 assets");
         Path javaRoot = Path.of("src", "main", "java");
         assertTrue(Files.isDirectory(javaRoot), "src/main/java bulunamadı");
 

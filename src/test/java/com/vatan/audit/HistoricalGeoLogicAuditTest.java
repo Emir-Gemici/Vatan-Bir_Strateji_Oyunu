@@ -83,6 +83,8 @@ class HistoricalGeoLogicAuditTest {
 
     @Test
     void tumYeniBolumSeslendirmeleriMevcutVeMp3DecodeEdilebilir() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(!MuzikKutusu.isCommercialCleanBuild(),
+                "commercial-clean build excludes voice MP3 assets");
         Class<?> readerClass = Class.forName("javazoom.spi.mpeg.sampled.file.MpegAudioFileReader");
         Object reader = readerClass.getDeclaredConstructor().newInstance();
         Method getStream = readerClass.getMethod("getAudioInputStream", InputStream.class);

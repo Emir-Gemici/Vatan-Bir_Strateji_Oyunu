@@ -38,9 +38,16 @@ class CommercialBuildAuditTest {
     }
 
     @Test
-    void defaultBuildIsNotCommercialCleanFlagged() {
-        assertFalse(MuzikKutusu.isCommercialCleanBuild(),
-                "Varsayılan geliştirme/test yapısı commercial.clean=false olmalıdır");
+    void commercialCleanBuildFlagMatchesMp3Presence() {
+        if (MuzikKutusu.isCommercialCleanBuild()) {
+            assertFalse(MuzikKutusu.kaynakVarMi("music3Komunist.mp3"),
+                    "commercial-clean derlemede MP3 dosyaları çıkarılmış olmalıdır");
+            assertTrue(MuzikKutusu.isCleanAudioOnly(),
+                    "commercial-clean derlemede cleanAudioOnly zorunlu olarak true olmalıdır");
+        } else {
+            assertTrue(MuzikKutusu.kaynakVarMi("music3Komunist.mp3"),
+                    "Standart geliştirme/test yapısında müzik kaynakları bulunmalıdır");
+        }
     }
 
     @Test
