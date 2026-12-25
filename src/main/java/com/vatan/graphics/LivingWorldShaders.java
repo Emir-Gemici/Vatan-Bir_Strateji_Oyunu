@@ -441,22 +441,22 @@ public final class LivingWorldShaders {
 
                 vec3 deepLin = pow(max(uDeep, 0.0001), vec3(2.2));
                 vec3 shLin = pow(max(uShallow, 0.0001), vec3(2.2));
-                vec3 skyLin = pow(max(uSkyHor, 0.0001), vec3(2.2));
+                vec3 coolSkyRef = mix(vec3(0.03, 0.11, 0.20), pow(max(uSkyHor, 0.0001), vec3(2.2)), 0.35);
                 vec3 fogLin = pow(max(uFogColor, 0.0001), vec3(2.2));
 
-                vec3 col = mix(deepLin, shLin, coastal * 0.62 + fresnel * 0.25);
-                col = mix(col, skyLin * 0.85, fresnel * 0.42);
-                col = mix(col, vec3(0.84, 0.90, 0.93), clamp(foam * 0.36 + wake * 0.55, 0.0, 0.75));
-                col += pow(max(uSunColor, 0.0001), vec3(2.2)) * spec * 1.25;
+                vec3 col = mix(deepLin, shLin, coastal * 0.68 + fresnel * 0.22);
+                col = mix(col, coolSkyRef, fresnel * 0.32);
+                col = mix(col, vec3(0.84, 0.90, 0.93), clamp(foam * 0.36 + wake * 0.65, 0.0, 0.78));
+                col += pow(max(uSunColor, 0.0001), vec3(2.2)) * spec * 1.18;
 
-                // Seamless fade of extended ocean skirt straight into atmospheric horizon haze!
+                // Seamless fade of extended ocean skirt straight into atmospheric horizon haze (kills edge seam!)
                 float dist = length(uCamPos - vWorldPos);
-                float fog = clamp(1.0 - exp(-dist * uFogDensity * 0.85), 0.0, 0.96);
-                float farEdge = smoothstep(85.0, 260.0, max(abs(vWorldPos.x), abs(vWorldPos.z) * 1.25));
-                col = mix(col, fogLin, clamp(max(fog, farEdge * 0.96), 0.0, 0.98));
+                float midFog = (1.0 - exp(-dist * uFogDensity * 0.45)) * smoothstep(55.0, 145.0, dist);
+                float farEdge = smoothstep(82.0, 235.0, max(abs(vWorldPos.x), abs(vWorldPos.z) * 1.25));
+                col = mix(col, fogLin, clamp(max(midFog, farEdge * 0.96), 0.0, 0.98));
 
                 col = pow(aces(col * uExposure), vec3(1.0 / 2.2));
-                float alpha = insideDem ? mix(0.88, 0.97, fresnel * 0.6 + coastal * 0.2) : 0.98;
+                float alpha = mix(0.95, 0.98, smoothstep(0.0, 0.08, max(abs(demUv.x - 0.5), abs(demUv.y - 0.5)) - 0.42));
                 FragColor = vec4(col, alpha);
             }
             """;
@@ -562,8 +562,9 @@ public final class LivingWorldShaders {
             in float vDist;
             out vec4 FragColor;
             void main() {
-                float alpha = (1.0 - vDist) * (1.0 - vDist) * 0.48;
-                FragColor = vec4(0.95, 0.99, 0.78, alpha);
+                float fade = pow(1.0 - vDist, 2.6);
+                float alpha = fade * 0.28;
+                FragColor = vec4(0.94, 0.98, 0.80, alpha);
             }
             """;
 }

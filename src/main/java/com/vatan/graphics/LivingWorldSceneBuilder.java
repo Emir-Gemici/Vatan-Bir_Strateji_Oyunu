@@ -421,14 +421,14 @@ public final class LivingWorldSceneBuilder {
         };
         boolean hasSmoke = primaryKind != Historical3DAssetBuilder.ShipKind.GALLEY;
 
-        // Verified open-water coordinates across Black Sea, Aegean, Eastern Med & Central Med (8 vessels)
+        // Verified open-water coordinates across Black Sea (prominently visible north of Istanbul/Amasya!), Aegean & Med
         double[][] fleetLonLat = {
-                {29.6, 42.1},  // Western Black Sea (clearly visible near Istanbul!)
-                {33.2, 42.6},  // Central-West Black Sea (north of Ankara/Sinop!)
-                {36.2, 42.0},  // Central-East Black Sea (off Amasya/Samsun!)
-                {39.2, 41.7},  // Off Trabzon!
-                {24.9, 37.8},  // Aegean (visible near Manisa/Çanakkale!)
-                {26.2, 36.6},  // Southern Aegean
+                {30.4, 42.3},  // Western Black Sea (clearly visible off Istanbul/Zonguldak!)
+                {34.6, 42.8},  // Central Black Sea (north of Sinop — visible Turn 1!)
+                {36.6, 42.1},  // Central-East Black Sea (off Samsun/Amasya — visible Turn 1!)
+                {39.2, 41.8},  // Off Trabzon!
+                {24.9, 38.0},  // Aegean (visible near Manisa/Çanakkale!)
+                {26.2, 36.8},  // Southern Aegean
                 {30.4, 35.4},  // Eastern Mediterranean off Antalya/Cyprus
                 {21.2, 36.2}   // Ionian / Central Med
         };

@@ -851,7 +851,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                         LivingWorldSceneBuilder.ShipActor s = ships.get(i);
                         float bob = (float) Math.sin(timeSec * 1.9 + s.phase()) * 0.07f;
                         modelTransformInto(curModel, shipPosUniform[i * 3], 0.08f + bob, shipPosUniform[i * 3 + 2],
-                                shipPosUniform[i * 3 + 1], 1.18f);
+                                shipPosUniform[i * 3 + 1], 1.48f);
                         modelBuf.clear(); modelBuf.put(curModel).flip();
                         glUniformMatrix4fv(pbrLocs.model, false, modelBuf);
                         glDrawElements(GL_TRIANGLES, shipMesh.indexCount, GL_UNSIGNED_INT, 0);
