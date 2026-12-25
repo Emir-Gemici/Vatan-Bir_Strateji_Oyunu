@@ -154,11 +154,33 @@ public class WarMap3DView extends StackPane {
     private Timeline cameraFlight;
     private volatile double rightOverlayWidth = 0.0;
     private volatile double rightOverlayHeight = 0.0;
+    private volatile double bottomOverlayInset = -1.0; // -1 = auto (0.30 * H gameplay, 0.0 atlas)
 
     public void setRightOverlayInset(double width, double height) {
         this.rightOverlayWidth = Math.max(0.0, width);
         this.rightOverlayHeight = Math.max(0.0, height);
         this.labelsDirty = true;
+    }
+
+    public void setBottomOverlayInset(double bottomPx) {
+        this.bottomOverlayInset = Math.max(0.0, bottomPx);
+        this.labelsDirty = true;
+    }
+
+    public static double clampLabelYForBottomOverlay(double desiredY, double viewH, double bottomInset) {
+        double maxSafeY = Math.max(62.0, viewH - Math.max(0.0, bottomInset) - 28.0);
+        return Math.max(62.0, Math.min(maxSafeY, desiredY));
+    }
+
+    public static double coupledPitchForGlDistance(double dist, double userPitchDeg) {
+        double clamped = Math.max(22.0, Math.min(112.0, dist));
+        double targetBand = clamped < 45.0
+                ? (-26.0 - ((clamped - 22.0) / 23.0) * 9.0)
+                : (clamped > 55.0
+                ? (-42.0 - ((clamped - 55.0) / 57.0) * 18.0)
+                : -35.0);
+        // Blend softly so manual drag pitch still responds while zoom naturally arcs like Total War / Bannerlord
+        return Math.max(-72.0, Math.min(-22.0, userPitchDeg * 0.45 + targetBand * 0.55));
     }
 
     public static double clampLabelXForRightOverlay(double desiredX, double labelW, double viewW,
@@ -264,7 +286,9 @@ public class WarMap3DView extends StackPane {
                             || Math.abs(curD - lastProjDist) > 0.5
                             || Math.abs(curW - lastProjW) > 0.5
                             || Math.abs(curH - lastProjH) > 0.5;
-                    boolean shouldProject = labelsDirty || (camChanged && (++labelThrottleTick % 3 == 0));
+                    boolean shouldProject = labelsDirty
+                            || (glActive && (++labelThrottleTick % 2 == 0))
+                            || (camChanged && (++labelThrottleTick % 3 == 0));
                     if (shouldProject) {
                         updateFloatingLabels();
                         labelsDirty = false;
@@ -362,6 +386,7 @@ public class WarMap3DView extends StackPane {
 
     private void syncGlSceneState() {
         if (!glActive || glBackend == null) return;
+        glBackend.setAtlasMode(atlasMode);
         String tex = DigitalTwinTerrainLoader.textureResourceFor(currentChapterId);
         glBackend.loadEra(currentChapterId, currentProfile, currentTheme, currentGrid, tex);
         glBackend.setRegionStates(lastRegionStates, activeFocusRegion);
@@ -377,8 +402,10 @@ public class WarMap3DView extends StackPane {
         float px = (float) camPivot.getX() * sx;
         float py = (float) (-camPivot.getY() * 0.14);
         float pz = (float) (-camPivot.getZ() * sz);
-        float dist = (float) Math.max(22.0, Math.min(180.0, Math.abs(camDistance.getZ()) * 0.105));
-        glBackend.setCamera(px, Math.max(0f, py), pz, (float) camYaw.getAngle(), (float) camPitch.getAngle(), dist);
+        float dist = (float) Math.max(22.0, Math.min(112.0, Math.abs(camDistance.getZ()) * 0.072));
+        float pitch = (float) coupledPitchForGlDistance(dist, camPitch.getAngle());
+        glBackend.setAtlasMode(atlasMode);
+        glBackend.setCamera(px, Math.max(0f, py), pz, (float) camYaw.getAngle(), pitch, dist);
     }
 
     public void setTimeOfDay(float normalizedTimeOfDay) {
@@ -637,6 +664,26 @@ public class WarMap3DView extends StackPane {
         flyToRegion(currentCapital, -680, -44);
     }
 
+    private double defaultChapterFocusFxDist(String chapterId) {
+        String ch = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
+        // GL dist = abs(fxDist) * 0.072 -> ch1/2 ~64, ch3 ~66, ch4 ~60, ch5 ~56
+        return switch (ch) {
+            case "ch3" -> -915;
+            case "ch4" -> -835;
+            case "ch5" -> -775;
+            default -> -890;
+        };
+    }
+
+    private double defaultChapterFocusPitch(String chapterId) {
+        String ch = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
+        return switch (ch) {
+            case "ch4" -> -37;
+            case "ch5" -> -34;
+            default -> -38;
+        };
+    }
+
     public void applySnapshot(HudSnapshot snapshot) {
         if (snapshot == null) {
             return;
@@ -655,7 +702,9 @@ public class WarMap3DView extends StackPane {
             activeFocusRegion = null;
         } else if (!snapshot.focusRegion().equals(activeFocusRegion)) {
             activeFocusRegion = snapshot.focusRegion();
-            flyToRegion(snapshot.focusRegion(), snapshot.mapProfile() == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? -680 : -720, -44);
+            flyToRegion(snapshot.focusRegion(),
+                    defaultChapterFocusFxDist(snapshot.chapterId()),
+                    defaultChapterFocusPitch(snapshot.chapterId()));
         }
     }
 
@@ -670,7 +719,7 @@ public class WarMap3DView extends StackPane {
                 new KeyValue(camPivot.yProperty(), -12, ease),
                 new KeyValue(camPivot.zProperty(), targetZ, ease),
                 new KeyValue(camYaw.angleProperty(), 0, ease),
-                new KeyValue(camPitch.angleProperty(), -48, ease),
+                new KeyValue(camPitch.angleProperty(), -42, ease),
                 new KeyValue(camDistance.zProperty(), -920, ease)
         ));
         cameraFlight.play();
@@ -690,11 +739,11 @@ public class WarMap3DView extends StackPane {
         double yawHint = coord == null ? 0 : -coord.nx() * 11.0;
 
         camPivot.setX(wx * 0.25);
-        camPivot.setY(-22);
-        camPivot.setZ(wz * 0.25 + 90);
-        camYaw.setAngle(yawHint - 16);
-        camPitch.setAngle(-60);
-        camDistance.setZ(-1260);
+        camPivot.setY(-18);
+        camPivot.setZ(wz * 0.25 + 65);
+        camYaw.setAngle(yawHint - 14);
+        camPitch.setAngle(-46);
+        camDistance.setZ(-1080);
 
         Interpolator ease = Interpolator.SPLINE(0.18, 0.08, 0.22, 1.0);
         cameraFlight = new Timeline(new KeyFrame(Duration.millis(1450),
@@ -702,8 +751,8 @@ public class WarMap3DView extends StackPane {
                 new KeyValue(camPivot.yProperty(), wy, ease),
                 new KeyValue(camPivot.zProperty(), wz, ease),
                 new KeyValue(camYaw.angleProperty(), yawHint, ease),
-                new KeyValue(camPitch.angleProperty(), currentProfile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? -44 : -45, ease),
-                new KeyValue(camDistance.zProperty(), currentProfile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? -680 : -720, ease)
+                new KeyValue(camPitch.angleProperty(), defaultChapterFocusPitch(currentChapterId), ease),
+                new KeyValue(camDistance.zProperty(), defaultChapterFocusFxDist(currentChapterId), ease)
         ));
         cameraFlight.play();
     }
@@ -754,52 +803,54 @@ public class WarMap3DView extends StackPane {
         mapGroup.getChildren().removeIf(n -> n == terrainView || n == seaPlane);
 
         currentGrid = TerrainMeshBuilder.loadDigitalTwinOrFallback(profile);
-        String meshKey = profile.name() + ":" + quality.name();
-        TriangleMesh mesh = meshCache.computeIfAbsent(meshKey, k -> {
-            TerrainGrid renderGrid = TerrainMeshBuilder.downsample(currentGrid, quality.getTerrainStride());
-            return TerrainMeshBuilder.toTriangleMesh(renderGrid, MAP_WIDTH, MAP_DEPTH, currentMaxHeight());
-        });
-        lastMeshVertices = mesh.getPoints().size() / 3;
-        lastMeshTriangles = mesh.getFaces().size() / 6;
+        if (!glActive) {
+            String meshKey = profile.name() + ":" + quality.name();
+            TriangleMesh mesh = meshCache.computeIfAbsent(meshKey, k -> {
+                TerrainGrid renderGrid = TerrainMeshBuilder.downsample(currentGrid, quality.getTerrainStride());
+                return TerrainMeshBuilder.toTriangleMesh(renderGrid, MAP_WIDTH, MAP_DEPTH, currentMaxHeight());
+            });
+            lastMeshVertices = mesh.getPoints().size() / 3;
+            lastMeshTriangles = mesh.getFaces().size() / 6;
 
-        PhongMaterial mat = new PhongMaterial();
-        Image bakedTex = loadBakedTexture(chapterId);
-        if (bakedTex != null) {
-            mat.setDiffuseMap(bakedTex);
-        } else {
-            String texKey = "fallback:" + chapterId + ":" + theme.name();
-            Image fallbackTex = textureCache.computeIfAbsent(texKey,
-                    k -> TerrainMeshBuilder.buildReliefTexture(currentGrid, theme, 512, 384));
-            mat.setDiffuseMap(fallbackTex);
+            PhongMaterial mat = new PhongMaterial();
+            Image bakedTex = loadBakedTexture(chapterId);
+            if (bakedTex != null) {
+                mat.setDiffuseMap(bakedTex);
+            } else {
+                String texKey = "fallback:" + chapterId + ":" + theme.name();
+                Image fallbackTex = textureCache.computeIfAbsent(texKey,
+                        k -> TerrainMeshBuilder.buildReliefTexture(currentGrid, theme, 512, 384));
+                mat.setDiffuseMap(fallbackTex);
+            }
+            if (quality != GraphicsQuality.LOW) {
+                Image bump = bumpCache.computeIfAbsent(profile.name(),
+                        k -> TerrainMeshBuilder.buildBumpMap(currentGrid, 256, 192,
+                                profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 14.0 : 9.0));
+                mat.setBumpMap(bump);
+            }
+            mat.setSpecularColor(Color.rgb(48, 40, 30, 0.24));
+            mat.setSpecularPower(118);
+
+            terrainView = new MeshView(mesh);
+            terrainView.setMaterial(mat);
+            terrainView.setDrawMode(DrawMode.FILL);
+            terrainView.setCullFace(CullFace.NONE);
+
+            Color seaBase = Color.web(theme.getSeaHex()).interpolate(Color.web("#0b2230"), 0.58);
+            PhongMaterial seaMat = new PhongMaterial(Color.color(seaBase.getRed(), seaBase.getGreen(), seaBase.getBlue(),
+                    profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 0.0 : 0.72));
+            seaMat.setSpecularColor(Color.web(theme.getHighlightHex(), 0.28));
+            seaMat.setSpecularPower(72);
+            activeSeaMat = seaMat;
+            seaPlane = new Box(MAP_WIDTH - 4, 2.5, MAP_DEPTH - 4);
+            seaPlane.setMaterial(seaMat);
+            seaPlane.setTranslateY(1.2);
+            seaPlane.setVisible(profile != WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
+
+            mapGroup.getChildren().addAll(terrainView, seaPlane);
+            rebuildEnvironmentalProps(chapterId, profile);
+            rebuildHistoricalRoads(chapterId, profile);
         }
-        if (quality != GraphicsQuality.LOW) {
-            Image bump = bumpCache.computeIfAbsent(profile.name(),
-                    k -> TerrainMeshBuilder.buildBumpMap(currentGrid, 256, 192,
-                            profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 14.0 : 9.0));
-            mat.setBumpMap(bump);
-        }
-        mat.setSpecularColor(Color.rgb(48, 40, 30, 0.24));
-        mat.setSpecularPower(118);
-
-        terrainView = new MeshView(mesh);
-        terrainView.setMaterial(mat);
-        terrainView.setDrawMode(DrawMode.FILL);
-        terrainView.setCullFace(CullFace.NONE);
-
-        Color seaBase = Color.web(theme.getSeaHex()).interpolate(Color.web("#0b2230"), 0.58);
-        PhongMaterial seaMat = new PhongMaterial(Color.color(seaBase.getRed(), seaBase.getGreen(), seaBase.getBlue(),
-                profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS ? 0.0 : 0.72));
-        seaMat.setSpecularColor(Color.web(theme.getHighlightHex(), 0.28));
-        seaMat.setSpecularPower(72);
-        activeSeaMat = seaMat;
-        seaPlane = new Box(MAP_WIDTH - 4, 2.5, MAP_DEPTH - 4);
-        seaPlane.setMaterial(seaMat);
-        seaPlane.setTranslateY(1.2);
-        seaPlane.setVisible(profile != WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
-
-        mapGroup.getChildren().addAll(terrainView, seaPlane);
-        rebuildEnvironmentalProps(chapterId, profile);
-        rebuildHistoricalRoads(chapterId, profile);
         labelsDirty = true;
         applyQualityToSceneObjects();
         updateAtmosphereBackdrop(theme);
@@ -1654,6 +1705,10 @@ public class WarMap3DView extends StackPane {
     private void updateFloatingLabels() {
         int placedCount = 0;
         int maxBuf = labelBoxBuf.length / 4;
+        double effectiveBottomInset = bottomOverlayInset >= 0.0
+                ? bottomOverlayInset
+                : (atlasMode ? 0.0 : Math.min(340.0, getHeight() * 0.29));
+        double maxVisibleY = Math.max(40.0, getHeight() - effectiveBottomInset - 14.0);
         for (int idx = 0; idx < orderedPins.size(); idx++) {
             RegionPin3D pin = orderedPins.get(idx);
             Point2D localPt = null;
@@ -1662,7 +1717,9 @@ public class WarMap3DView extends StackPane {
                 if (rc != null) {
                     float wx = EraWorldBuilder.worldXFromNx(rc.nx());
                     float wz = EraWorldBuilder.worldZFromNz(rc.nz());
-                    float wy = EraWorldBuilder.worldYAt(currentGrid, currentProfile, rc.nx(), rc.nz()) + 2.6f;
+                    float yOff = (rc.capital() && !"ch5".equalsIgnoreCase(currentChapterId)) ? 4.2f
+                            : (WarMapLayout.isChapterHq(currentChapterId, pin.name) ? 3.1f : 2.3f);
+                    float wy = EraWorldBuilder.worldYAt(currentGrid, currentProfile, rc.nx(), rc.nz()) + yOff;
                     double[] proj = glBackend.projectWorldPoint(wx, wy, wz, getWidth(), getHeight());
                     if (proj != null) localPt = new Point2D(proj[0], proj[1]);
                 }
@@ -1683,7 +1740,7 @@ public class WarMap3DView extends StackPane {
             double x = localPt.getX() - w * 0.5;
             double y = localPt.getY() - 10;
             boolean inside = localPt.getX() > 18 && localPt.getX() < getWidth() - 18
-                    && localPt.getY() > 10 && localPt.getY() < getHeight() - 10;
+                    && localPt.getY() > 62 && localPt.getY() < maxVisibleY;
             pin.label.setVisible(inside);
             if (inside) {
                 for (int attempt = 0; attempt < 12; attempt++) {
@@ -1703,7 +1760,7 @@ public class WarMap3DView extends StackPane {
                     }
                     if (!collides) break;
                 }
-                y = Math.max(12, Math.min(getHeight() - 28, y));
+                y = clampLabelYForBottomOverlay(y, getHeight(), effectiveBottomInset);
                 x = clampLabelXForRightOverlay(x, w, getWidth(), y, rightOverlayWidth, rightOverlayHeight);
                 pin.label.setLayoutX(x);
                 pin.label.setLayoutY(y);

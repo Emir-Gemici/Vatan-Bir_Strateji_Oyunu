@@ -28,6 +28,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -50,18 +51,24 @@ import static org.lwjgl.opengl.GL31.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
- * VATAN v6.0.0 üretim seviyesi LWJGL 3.3.4 / OpenGL 3.3 Core offscreen PBR motoru.
+ * VATAN v6.x Living-World LWJGL 3.3.4 / OpenGL 3.3 Core offscreen PBR renderer.
  *
- * <p>Özellikler: Cook-Torrance GGX PBR, ACES HDR tone mapping (+ Sinematik bloom),
- * 512–4096 PCF gölge haritası, DEM türevli normal/roughness haritaları, animasyonlu
- * Fresnel yansımalı su, üstel yükseklik/mesafe sisi, 4×4 Frustum-Culled LOD arazi,
- * GPU-instanced ormanlar (0–3.200 ağaç), GPU-driven parçacıklar, 4 dinamik kriz ışığı,
- * SHA-256 shader önbelleği ve çift tamponlu asenkron PBO → JavaFX {@link PixelBuffer} aktarımı.</p>
+ * <p>Features true camera-ray Rayleigh/Mie sky dome (with drifting clouds & Ch5 starfield),
+ * seamless extended ocean & distant horizon mountain skirt (no floating slab), hero-scale
+ * multi-part era architecture, arched inland stone bridges, draped road networks, animated
+ * multi-part naval fleets with V-wakes & smoke plumes, military encampments with Otağ-ı Hümayun
+ * and waving cloth banners, multi-species instanced forests, Ch5 watchtower searchlights,
+ * hybrid DEM biome PBR + DEM-driven Fresnel water, and GL campaign march arcs.</p>
  */
 public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private static final int CHUNK_GRID = 4;
-    private static final int MAX_POINT_LIGHTS = 4;
+    private static final int MAX_POINT_LIGHTS = 8;
+    private static final int MAX_SHIPS = 8;
     private static final int MAX_SAMPLES = 360;
+    public static final float DEFAULT_FOV_DEG = 37.0f;
+    public static final float DEFAULT_NEAR = 1.0f;
+    public static final float DEFAULT_FAR = 1200.0f;
+    public static final float GAMEPLAY_FRUSTUM_SHIFT_Y = -0.18f;
 
     private final ImageView outputView = new ImageView();
     private final GpuResourceRegistry globalRegistry = new GpuResourceRegistry();
@@ -69,27 +76,36 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private final GpuResourceRegistry shadowRegistry = new GpuResourceRegistry();
     private final GpuResourceRegistry eraRegistry = new GpuResourceRegistry();
     private final GpuResourceRegistry forestRegistry = new GpuResourceRegistry();
+    private final GpuResourceRegistry arcRegistry = new GpuResourceRegistry();
     private final ShaderProgramCache shaderCache = new ShaderProgramCache();
     private final FrustumCuller frustum = new FrustumCuller();
 
     // Reusable per-frame buffers (zero heap churn inside render loop)
     private final FloatBuffer vpBuf = BufferUtils.createFloatBuffer(16);
+    private final FloatBuffer invVpBuf = BufferUtils.createFloatBuffer(16);
     private final FloatBuffer lsBuf = BufferUtils.createFloatBuffer(16);
     private final FloatBuffer idBuf = BufferUtils.createFloatBuffer(16);
+    private final FloatBuffer modelBuf = BufferUtils.createFloatBuffer(16);
     private final double[] sortedFrameBuf = new double[MAX_SAMPLES];
     private final float[] curCamEye = new float[3];
     private final float[] curCamTarget = new float[3];
     private final float[] curUpVec = new float[]{0f, 1f, 0f};
     private final float[] curLightPos = new float[3];
-    private final float[] curLightTarget = new float[]{0f, 2f, 0f};
+    private final float[] curLightTarget = new float[]{0f, 1.5f, 0f};
     private final float[] curProj = new float[16];
     private final float[] curView = new float[16];
     private final float[] curVp = new float[16];
+    private final float[] curInvVp = new float[16];
+    private final float[] curModel = new float[16];
     private final float[] curLightProj = new float[16];
     private final float[] curLightView = new float[16];
     private final float[] curLightSpace = new float[16];
+    private final float[] shipPosUniform = new float[MAX_SHIPS * 3];
+    private final float[] pointLightsPos = new float[MAX_POINT_LIGHTS * 3];
+    private final float[] pointLightsCol = new float[MAX_POINT_LIGHTS * 3];
+
     private float smoothPivotX = 0f, smoothPivotY = 0f, smoothPivotZ = 0f;
-    private float smoothYawDeg = 0f, smoothPitchDeg = -44f, smoothDist = 76f;
+    private float smoothYawDeg = 0f, smoothPitchDeg = -35f, smoothDist = 52f;
     private boolean camSnapped = false;
     private boolean pboAlreadyFlipped = false;
 
@@ -106,20 +122,19 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private final AtomicReference<GraphicsSettings> settingsRef = new AtomicReference<>(GraphicsSettings.defaults());
 
     private volatile String initFailureReason = "";
-    private volatile int viewW = 1280;
-    private volatile int viewH = 720;
+    private volatile int viewW = 1280, viewH = 720;
     private volatile float renderScale = 1.0f;
-    private volatile int targetW = 1280;
-    private volatile int targetH = 720;
+    private volatile int targetW = 1280, targetH = 720;
     private volatile boolean resizeRequested = false;
+    private volatile boolean atlasMode = false;
 
-    // Camera state (volatile snapshot read by GL thread)
+    // Camera state
     private volatile float camPivotX = 0f, camPivotY = 0f, camPivotZ = 0f;
-    private volatile float camYawDeg = 0f, camPitchDeg = -44f, camDist = 76f;
+    private volatile float camYawDeg = 0f, camPitchDeg = -35f, camDist = 52f;
     private volatile float[] lastVpMatrix = identity();
-    private volatile float[] lastEye = new float[]{0f, 45f, 66f};
+    private volatile float[] lastEye = new float[]{0f, 32f, 48f};
 
-    // Atmosphere & lights
+    // Atmosphere & scenario state
     private volatile double crisisLevel = 0.2;
     private volatile String seasonOverride = null;
     private volatile float timeOfDay = 0.35f;
@@ -128,24 +143,34 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private volatile WarMapLayout.MapProfile activeProfile = WarMapLayout.MapProfile.OTTOMAN_GRAND;
     private volatile Map<String, HudSnapshot.RegionSnapshot> regions = Map.of();
     private volatile String focusRegion = "";
+    private volatile String lastBuiltArcKey = "";
 
     private Thread glThread;
     private long window;
-    private int skyProg, shadowProg, shadowInstProg, pbrProg, pbrInstProg, waterProg, particleProg;
+    private int skyProg, shadowProg, shadowInstProg, pbrProg, pbrInstProg, bannerProg, waterProg, particleProg, smokeProg, searchlightProg;
     private SkyLocs skyLocs;
     private int uShadowLs, uShadowModel, uShadowInstLs;
-    private PbrLocs pbrLocs, pbrInstLocs;
+    private PbrLocs pbrLocs, pbrInstLocs, bannerLocs;
+    private int uBannerPhase, uBannerColor;
     private WaterLocs waterLocs;
     private ParticleLocs particleLocs;
-    private record SkyLocs(int top, int mid, int hor, int sunColor, int exposure) {}
+    private SmokeLocs smokeLocs;
+    private int uSearchVp, uSearchModel;
+
+    private record SkyLocs(int invVp, int camPos, int sunDir, int sunColor, int top, int mid, int hor,
+                           int time, int exposure, int cloudCov, int cloudDark, int starInt, int moonMode) {}
     private record PbrLocs(int vp, int model, int lightSpace, int camPos, int sunDir, int sunColor,
                            int ambientSky, int ambientGround, int fogColor, int fogDensity, int fogHeightFalloff,
                            int exposure, int bloom, int shadowEnabled, int pointLightCount, int pointLightPos,
                            int pointLightCol, int useTex, int useNormalMap, int roughness, int metallic,
-                           int albedoTex, int shadowMap, int normalMap, int roughMap, int time, int isInstanced) {}
+                           int albedoTex, int shadowMap, int normalMap, int roughMap, int heightMap,
+                           int time, int materialMode, int eraId) {}
     private record WaterLocs(int vp, int camPos, int sunDir, int sunColor, int deep, int shallow,
-                             int fogColor, int fogDensity, int time, int exposure, int terrainMap) {}
+                             int fogColor, int skyHor, int fogDensity, int time, int exposure,
+                             int heightMap, int shipCount, int shipPos) {}
     private record ParticleLocs(int vp, int camRight, int camUp, int time, int kind) {}
+    private record SmokeLocs(int vp, int camRight, int camUp, int origin, int time, int scale, int speed, int darkness) {}
+
     private int shadowFbo, shadowTex, activeShadowSize = 0;
     private int colorFbo, colorTex, depthRbo;
     private int msaaFbo, msaaColorRbo, msaaDepthRbo, activeMsaaSamples = 0;
@@ -158,18 +183,23 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private final AtomicReference<FrameTarget> frameTargetRef = new AtomicReference<>();
     private final Object pixelCopyLock = new Object();
 
-    private int terrainTex = 0, terrainNormalTex = 0, terrainRoughTex = 0;
-    private int skyVao = 0, particleVao = 0;
-    private MeshGpu archMesh, waterMesh;
-    private InstancedForestGpu forestMesh;
+    private int terrainTex = 0, terrainNormalTex = 0, terrainRoughTex = 0, terrainHeightTex = 0;
+    private int skyVao = 0, particleVao = 0, smokeVao = 0;
+    private MeshGpu archMesh, roadMesh, distantSkirtMesh, waterMesh, shipMesh, bannerMesh, searchlightMesh, campaignArcMesh;
+    private final Map<Historical3DAssetBuilder.TreeSpecies, InstancedForestGpu> forestSpeciesMeshes =
+            new EnumMap<>(Historical3DAssetBuilder.TreeSpecies.class);
+    private List<LivingWorldSceneBuilder.ShipActor> ships = List.of();
+    private List<LivingWorldSceneBuilder.BannerActor> banners = List.of();
+    private List<LivingWorldSceneBuilder.CampfireGlow> campfires = List.of();
+    private List<LivingWorldSceneBuilder.SmokeAnchor> smokeAnchors = List.of();
+    private List<LivingWorldSceneBuilder.SearchlightCone> searchlights = List.of();
     private List<TerrainChunkGpu> terrainChunks = new ArrayList<>();
+    private TerrainGrid activeGrid = null;
     private String loadedRendererHint = "gl";
 
     private volatile boolean resetStatsFlag = false;
     private volatile long lastLoadTimeMs = 0L;
     private volatile String activeRegionSnapshotKey = "";
-    private float[] pointLightsPos = new float[MAX_POINT_LIGHTS * 3];
-    private float[] pointLightsCol = new float[MAX_POINT_LIGHTS * 3];
     private int activePointLightCount = 0;
     private volatile GpuDiscoveryService.GpuSelectionPlan selectionPlan;
     private String actualVendor = "Unknown", actualRenderer = "Unknown", actualGlVersion = "Unknown";
@@ -199,6 +229,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     }
 
     @Override
+    public void setAtlasMode(boolean atlasMode) {
+        this.atlasMode = atlasMode;
+    }
+
+    @Override
     public boolean initialize(int width, int height, GraphicsSettings settings) {
         if (initialized.get()) return true;
         if (disposed.get()) return false;
@@ -221,7 +256,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glThread.setDaemon(true);
         glThread.start();
         try {
-            boolean done = latch.await(6, TimeUnit.SECONDS);
+            boolean done = latch.await(8, TimeUnit.SECONDS);
             if (!done) {
                 initFailureReason = "OpenGL context başlatma zaman aşımına uğradı.";
                 running.set(false);
@@ -305,9 +340,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
     @Override
     public void setPaused(boolean p) {
-        if (paused.getAndSet(p) != p) {
-            wakeGl();
-        }
+        if (paused.getAndSet(p) != p) wakeGl();
     }
 
     private void wakeGl() {
@@ -343,7 +376,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
     @Override
     public double[] projectWorldPoint(double wx, double wy, double wz, double vW, double vH) {
-        float[] vp = lastVpMatrix;
+        return computeProjectedPoint(lastVpMatrix, wx, wy, wz, vW, vH);
+    }
+
+    /** Pure math helper exposed for unit testing asymmetric frustum projection. */
+    public static double[] computeProjectedPoint(float[] vp, double wx, double wy, double wz, double vW, double vH) {
         if (vp == null || vp.length < 16 || vW <= 0 || vH <= 0) return null;
         double cx = vp[0] * wx + vp[4] * wy + vp[8] * wz + vp[12];
         double cy = vp[1] * wx + vp[5] * wy + vp[9] * wz + vp[13];
@@ -352,9 +389,27 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         double ndcX = cx / cw;
         double ndcY = cy / cw;
         if (ndcX < -1.15 || ndcX > 1.15 || ndcY < -1.15 || ndcY > 1.15) return null;
-        double sx = (ndcX * 0.5 + 0.5) * vW;
-        double sy = (1.0 - (ndcY * 0.5 + 0.5)) * vH;
-        return new double[]{sx, sy};
+        return new double[]{(ndcX * 0.5 + 0.5) * vW, (1.0 - (ndcY * 0.5 + 0.5)) * vH};
+    }
+
+    /** Pure math helper exposed for unit testing gameplay vs atlas projection matrices. */
+    public static float[] buildViewProjection(float pivotX, float pivotY, float pivotZ,
+                                              float yawDeg, float pitchDeg, float dist,
+                                              float aspect, boolean atlasMode) {
+        float[] proj = new float[16], view = new float[16], vp = new float[16];
+        double yawRad = Math.toRadians(yawDeg);
+        double pitchRad = Math.toRadians(Math.max(-80f, Math.min(-12f, pitchDeg)));
+        float horiz = (float) (Math.cos(pitchRad) * dist);
+        float[] eye = {
+                pivotX + (float) (Math.sin(yawRad) * horiz),
+                Math.max(4.0f, pivotY + (float) (Math.sin(-pitchRad) * dist)),
+                pivotZ + (float) (Math.cos(yawRad) * horiz)
+        };
+        perspectiveInto(proj, (float) Math.toRadians(DEFAULT_FOV_DEG), aspect, DEFAULT_NEAR, DEFAULT_FAR,
+                atlasMode ? 0.0f : GAMEPLAY_FRUSTUM_SHIFT_Y);
+        lookAtInto(view, eye, new float[]{pivotX, pivotY, pivotZ}, new float[]{0f, 1f, 0f});
+        multiplyInto(vp, proj, view);
+        return vp;
     }
 
     @Override
@@ -364,11 +419,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         wakeGl();
         Thread t = glThread;
         if (t != null && t.isAlive() && t != Thread.currentThread()) {
-            try {
-                t.join(2500);
-            } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
-            }
+            try { t.join(2500); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
         }
         Platform.runLater(() -> outputView.setImage(null));
     }
@@ -412,27 +463,41 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             try { maxHardwareSamples = Math.max(0, glGetInteger(GL_MAX_SAMPLES)); } catch (Throwable ignored) { maxHardwareSamples = 0; }
             idBuf.clear(); idBuf.put(identity()).flip();
 
-            // Shaders (cached via SHA-256)
-            skyProg = shaderCache.getOrCompile("sky", SKY_VS, SKY_FS, loadedRendererHint, globalRegistry);
-            shadowProg = shaderCache.getOrCompile("shadow", SHADOW_VS, SHADOW_FS, loadedRendererHint, globalRegistry);
-            shadowInstProg = shaderCache.getOrCompile("shadow_inst", SHADOW_INST_VS, SHADOW_FS, loadedRendererHint, globalRegistry);
-            pbrProg = shaderCache.getOrCompile("pbr", PBR_VS, PBR_FS, loadedRendererHint, globalRegistry);
-            pbrInstProg = shaderCache.getOrCompile("pbr_inst", PBR_INST_VS, PBR_FS, loadedRendererHint, globalRegistry);
-            waterProg = shaderCache.getOrCompile("water", WATER_VS, WATER_FS, loadedRendererHint, globalRegistry);
-            particleProg = shaderCache.getOrCompile("particle", PARTICLE_VS, PARTICLE_FS, loadedRendererHint, globalRegistry);
+            // Compile & cache shaders (SHA-256)
+            skyProg = shaderCache.getOrCompile("sky_v2", AtmosphericSkyPass.SKY_VS, AtmosphericSkyPass.SKY_FS, loadedRendererHint, globalRegistry);
+            shadowProg = shaderCache.getOrCompile("shadow_v2", LivingWorldShaders.SHADOW_VS, LivingWorldShaders.SHADOW_FS, loadedRendererHint, globalRegistry);
+            shadowInstProg = shaderCache.getOrCompile("shadow_inst_v2", LivingWorldShaders.SHADOW_INST_VS, LivingWorldShaders.SHADOW_FS, loadedRendererHint, globalRegistry);
+            pbrProg = shaderCache.getOrCompile("pbr_v2", LivingWorldShaders.PBR_VS, LivingWorldShaders.PBR_FS, loadedRendererHint, globalRegistry);
+            pbrInstProg = shaderCache.getOrCompile("pbr_inst_v2", LivingWorldShaders.PBR_INST_VS, LivingWorldShaders.PBR_FS, loadedRendererHint, globalRegistry);
+            bannerProg = shaderCache.getOrCompile("banner_v2", LivingWorldShaders.BANNER_VS, LivingWorldShaders.PBR_FS, loadedRendererHint, globalRegistry);
+            waterProg = shaderCache.getOrCompile("water_v2", LivingWorldShaders.WATER_VS, LivingWorldShaders.WATER_FS, loadedRendererHint, globalRegistry);
+            particleProg = shaderCache.getOrCompile("particle_v2", LivingWorldShaders.PARTICLE_VS, LivingWorldShaders.PARTICLE_FS, loadedRendererHint, globalRegistry);
+            smokeProg = shaderCache.getOrCompile("smoke_v2", LivingWorldShaders.SMOKE_VS, LivingWorldShaders.SMOKE_FS, loadedRendererHint, globalRegistry);
+            searchlightProg = shaderCache.getOrCompile("searchlight_v2", LivingWorldShaders.SEARCHLIGHT_VS, LivingWorldShaders.SEARCHLIGHT_FS, loadedRendererHint, globalRegistry);
 
-            // Cache ALL uniform locations once (zero glGetUniformLocation calls in render loop!)
+            // Cache all uniform locations once
             skyLocs = new SkyLocs(
+                    glGetUniformLocation(skyProg, "uInvVP"),
+                    glGetUniformLocation(skyProg, "uCamPos"),
+                    glGetUniformLocation(skyProg, "uSunDir"),
+                    glGetUniformLocation(skyProg, "uSunColor"),
                     glGetUniformLocation(skyProg, "uTop"),
                     glGetUniformLocation(skyProg, "uMid"),
                     glGetUniformLocation(skyProg, "uHor"),
-                    glGetUniformLocation(skyProg, "uSunColor"),
-                    glGetUniformLocation(skyProg, "uExposure"));
+                    glGetUniformLocation(skyProg, "uTime"),
+                    glGetUniformLocation(skyProg, "uExposure"),
+                    glGetUniformLocation(skyProg, "uCloudCov"),
+                    glGetUniformLocation(skyProg, "uCloudDark"),
+                    glGetUniformLocation(skyProg, "uStarInt"),
+                    glGetUniformLocation(skyProg, "uMoonMode"));
             uShadowLs = glGetUniformLocation(shadowProg, "uLightSpace");
             uShadowModel = glGetUniformLocation(shadowProg, "uModel");
             uShadowInstLs = glGetUniformLocation(shadowInstProg, "uLightSpace");
             pbrLocs = cachePbrLocs(pbrProg);
             pbrInstLocs = cachePbrLocs(pbrInstProg);
+            bannerLocs = cachePbrLocs(bannerProg);
+            uBannerPhase = glGetUniformLocation(bannerProg, "uPhase");
+            uBannerColor = glGetUniformLocation(bannerProg, "uBannerColor");
             waterLocs = new WaterLocs(
                     glGetUniformLocation(waterProg, "uVP"),
                     glGetUniformLocation(waterProg, "uCamPos"),
@@ -441,20 +506,36 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glGetUniformLocation(waterProg, "uDeep"),
                     glGetUniformLocation(waterProg, "uShallow"),
                     glGetUniformLocation(waterProg, "uFogColor"),
+                    glGetUniformLocation(waterProg, "uSkyHor"),
                     glGetUniformLocation(waterProg, "uFogDensity"),
                     glGetUniformLocation(waterProg, "uTime"),
                     glGetUniformLocation(waterProg, "uExposure"),
-                    glGetUniformLocation(waterProg, "uTerrainMap"));
+                    glGetUniformLocation(waterProg, "uHeightMap"),
+                    glGetUniformLocation(waterProg, "uShipCount"),
+                    glGetUniformLocation(waterProg, "uShipPos"));
             particleLocs = new ParticleLocs(
                     glGetUniformLocation(particleProg, "uVP"),
                     glGetUniformLocation(particleProg, "uCamRight"),
                     glGetUniformLocation(particleProg, "uCamUp"),
                     glGetUniformLocation(particleProg, "uTime"),
                     glGetUniformLocation(particleProg, "uKind"));
+            smokeLocs = new SmokeLocs(
+                    glGetUniformLocation(smokeProg, "uVP"),
+                    glGetUniformLocation(smokeProg, "uCamRight"),
+                    glGetUniformLocation(smokeProg, "uCamUp"),
+                    glGetUniformLocation(smokeProg, "uOrigin"),
+                    glGetUniformLocation(smokeProg, "uTime"),
+                    glGetUniformLocation(smokeProg, "uScale"),
+                    glGetUniformLocation(smokeProg, "uSpeed"),
+                    glGetUniformLocation(smokeProg, "uDarkness"));
+            uSearchVp = glGetUniformLocation(searchlightProg, "uVP");
+            uSearchModel = glGetUniformLocation(searchlightProg, "uModel");
 
             skyVao = globalRegistry.trackVao(glGenVertexArrays());
             particleVao = globalRegistry.trackVao(glGenVertexArrays());
-            waterMesh = buildWaterGpu();
+            smokeVao = globalRegistry.trackVao(glGenVertexArrays());
+            waterMesh = buildExtendedOceanGpu();
+            bannerMesh = uploadMesh(Historical3DAssetBuilder.buildBannerClothMesh(1.35f, 0.72f, 8, 0.80f, 0.14f, 0.14f), globalRegistry);
 
             activeMsaaSamples = clampMsaa(settingsRef.get().antiAliasing());
             rebuildRenderTargets(targetW, targetH);
@@ -466,20 +547,15 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             initLatch.countDown();
 
             double[] frameTimes = new double[MAX_SAMPLES];
-            int sampleIdx = 0;
-            int sampleCount = 0;
+            int sampleIdx = 0, sampleCount = 0;
             long animStartNs = System.nanoTime();
             long windowStartNs = animStartNs;
-            long framesInWindow = 0;
-            long lastTelemetryNs = 0L;
-            long lastFrameNs = animStartNs;
-            long nextFrameDeadlineNs = animStartNs;
+            long framesInWindow = 0, lastTelemetryNs = 0L, lastFrameNs = animStartNs, nextFrameDeadlineNs = animStartNs;
             PendingEra currentLoadedEra = null;
             GraphicsQuality lastForestQuality = null;
             double lastForestDensity = -1.0;
 
             while (running.get()) {
-                // Poll GLFW gamepads strictly on the owning GL thread!
                 com.vatan.ui.fx.GamepadBridge.pollOnGlThread();
 
                 if (paused.get() && pendingEraRef.get() == null) {
@@ -498,11 +574,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 double dtSec = Math.min(0.1, Math.max(0.0005, (frameStartNs - lastFrameNs) / 1_000_000_000.0));
                 if (resetStatsFlag) {
                     resetStatsFlag = false;
-                    sampleIdx = 0;
-                    sampleCount = 0;
-                    framesInWindow = 0;
-                    windowStartNs = frameStartNs;
-                    nextFrameDeadlineNs = frameStartNs;
+                    sampleIdx = 0; sampleCount = 0; framesInWindow = 0;
+                    windowStartNs = frameStartNs; nextFrameDeadlineNs = frameStartNs;
                     camSnapped = false;
                 }
 
@@ -522,6 +595,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     currentLoadedEra = nextEra;
                     lastForestQuality = gs.quality();
                     lastForestDensity = gs.foliageDensity();
+                    lastBuiltArcKey = "";
                     lastLoadTimeMs = Math.round((System.nanoTime() - load0) / 1_000_000.0);
                     camSnapped = false;
                 } else if (currentLoadedEra != null
@@ -533,28 +607,39 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
                 if ("REBUILD_FOREST".equals(activeRegionSnapshotKey)) {
                     activeRegionSnapshotKey = "";
-                    if (currentLoadedEra != null) {
-                        rebuildForestOnly(currentLoadedEra, gs);
+                    if (currentLoadedEra != null) rebuildForestOnly(currentLoadedEra, gs);
+                }
+
+                // Rebuild GL campaign march arc only when chapter or focus changes
+                String wantedArcKey = activeChapterId + ":" + (focusRegion == null ? "" : focusRegion);
+                if (!atlasMode && !wantedArcKey.equals(lastBuiltArcKey) && activeGrid != null) {
+                    lastBuiltArcKey = wantedArcKey;
+                    disposeRegistry(arcRegistry);
+                    campaignArcMesh = null;
+                    String hq = WarMapLayout.primaryHqFor(activeChapterId);
+                    EraWorldBuilder.MeshCpuData arcData = LivingWorldSceneBuilder.buildCampaignArcMesh(hq, focusRegion, activeProfile, activeGrid);
+                    if (arcData != null && arcData.triangleCount() > 0) {
+                        campaignArcMesh = uploadMesh(arcData, arcRegistry);
                     }
                 }
 
-                updateCrisisPointLights();
-                int drawCalls = 0;
-                int tris = 0;
-                int culledChunks = 0;
-
-                // Smooth monotonic animation clock (never jumps on resetStats!)
                 float timeSec = (frameStartNs - animStartNs) / 1_000_000_000.0f;
+                int eraId = eraIdFor(activeChapterId);
                 EraWorldBuilder.EraLighting lit = EraWorldBuilder.lightingFor(
                         activeChapterId, activeTheme, crisisLevel, seasonOverride, timeOfDay);
+                AtmosphericSkyPass.SkyConfig skyCfg = AtmosphericSkyPass.configForChapter(
+                        activeChapterId, crisisLevel, seasonOverride);
 
-                // Smooth exponential camera damping (snaps on era load/reset)
+                updatePointLights(timeSec);
+                int drawCalls = 0, tris = 0, culledChunks = 0;
+
+                // Smooth exponential camera damping
                 if (!camSnapped) {
                     smoothPivotX = camPivotX; smoothPivotY = camPivotY; smoothPivotZ = camPivotZ;
                     smoothYawDeg = camYawDeg; smoothPitchDeg = camPitchDeg; smoothDist = camDist;
                     camSnapped = true;
                 } else {
-                    float alpha = (float) (1.0 - Math.exp(-dtSec * 16.0));
+                    float alpha = (float) (1.0 - Math.exp(-dtSec * 14.0));
                     smoothPivotX += (camPivotX - smoothPivotX) * alpha;
                     smoothPivotY += (camPivotY - smoothPivotY) * alpha;
                     smoothPivotZ += (camPivotZ - smoothPivotZ) * alpha;
@@ -563,34 +648,52 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     smoothDist += (camDist - smoothDist) * alpha;
                 }
 
-                // Compute camera eye & VP matrix (zero heap alloc!)
+                // True 3D camera VP with asymmetric vertical frustum shift (lifts hero to screenY = 41%!)
                 double yawRad = Math.toRadians(smoothYawDeg);
                 double pitchRad = Math.toRadians(Math.max(-80f, Math.min(-12f, smoothPitchDeg)));
                 float horiz = (float) (Math.cos(pitchRad) * smoothDist);
                 curCamEye[0] = smoothPivotX + (float) (Math.sin(yawRad) * horiz);
-                curCamEye[1] = Math.max(4.5f, smoothPivotY + (float) (Math.sin(-pitchRad) * smoothDist));
+                curCamEye[1] = Math.max(4.0f, smoothPivotY + (float) (Math.sin(-pitchRad) * smoothDist));
                 curCamEye[2] = smoothPivotZ + (float) (Math.cos(yawRad) * horiz);
                 curCamTarget[0] = smoothPivotX; curCamTarget[1] = smoothPivotY; curCamTarget[2] = smoothPivotZ;
-                perspectiveInto(curProj, (float) Math.toRadians(42.0), (float) pboWidth / Math.max(1, pboHeight), 0.5f, 450.0f);
+                float shiftY = atlasMode ? 0.0f : GAMEPLAY_FRUSTUM_SHIFT_Y;
+                perspectiveInto(curProj, (float) Math.toRadians(DEFAULT_FOV_DEG),
+                        (float) pboWidth / Math.max(1, pboHeight), DEFAULT_NEAR, DEFAULT_FAR, shiftY);
                 lookAtInto(curView, curCamEye, curCamTarget, curUpVec);
                 multiplyInto(curVp, curProj, curView);
+                invertInto(curInvVp, curVp);
                 System.arraycopy(curVp, 0, lastVpMatrix, 0, 16);
                 System.arraycopy(curCamEye, 0, lastEye, 0, 3);
                 frustum.extractFromColumnMajorVp(curVp);
 
-                curLightPos[0] = lit.sunDir()[0] * 108f;
-                curLightPos[1] = lit.sunDir()[1] * 108f;
-                curLightPos[2] = lit.sunDir()[2] * 108f;
-                orthoInto(curLightProj, -82f, 82f, -66f, 66f, 15f, 220f);
+                curLightPos[0] = lit.sunDir()[0] * 112f;
+                curLightPos[1] = lit.sunDir()[1] * 112f;
+                curLightPos[2] = lit.sunDir()[2] * 112f;
+                orthoInto(curLightProj, -82f, 82f, -66f, 66f, 15f, 230f);
                 lookAtInto(curLightView, curLightPos, curLightTarget, curUpVec);
                 multiplyInto(curLightSpace, curLightProj, curLightView);
 
                 vpBuf.clear(); vpBuf.put(curVp).flip();
+                invVpBuf.clear(); invVpBuf.put(curInvVp).flip();
                 lsBuf.clear(); lsBuf.put(curLightSpace).flip();
 
-                // Camera basis right/up vectors for true billboard particles (from view matrix rows 0 & 1)
                 float camRightX = curView[0], camRightY = curView[4], camRightZ = curView[8];
                 float camUpX = curView[1], camUpY = curView[5], camUpZ = curView[9];
+
+                // Update animated naval ships positions (zero heap alloc!)
+                int activeShipCount = Math.min(ships.size(), MAX_SHIPS);
+                for (int i = 0; i < activeShipCount; i++) {
+                    LivingWorldSceneBuilder.ShipActor s = ships.get(i);
+                    float ang = timeSec * s.speed() + s.phase();
+                    float sx = s.baseX() + (float) Math.cos(ang) * s.radiusX();
+                    float sz = s.baseZ() + (float) Math.sin(ang) * s.radiusZ();
+                    float vx = -(float) Math.sin(ang) * s.radiusX();
+                    float vz = (float) Math.cos(ang) * s.radiusZ();
+                    float heading = (float) Math.atan2(-vz, vx);
+                    shipPosUniform[i * 3] = sx;
+                    shipPosUniform[i * 3 + 1] = heading;
+                    shipPosUniform[i * 3 + 2] = sz;
+                }
 
                 // PASS 1: Shadow Map
                 if (activeShadowSize > 0 && !terrainChunks.isEmpty()) {
@@ -612,56 +715,87 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                         glDrawElements(GL_TRIANGLES, archMesh.indexCount, GL_UNSIGNED_INT, 0);
                         drawCalls++;
                     }
-                    if (forestMesh != null && forestMesh.instanceCount > 0) {
+                    if (shipMesh != null && activeShipCount > 0) {
+                        for (int i = 0; i < activeShipCount; i++) {
+                            modelTransformInto(curModel, shipPosUniform[i * 3], 0.08f, shipPosUniform[i * 3 + 2],
+                                    shipPosUniform[i * 3 + 1], 1.15f);
+                            modelBuf.clear(); modelBuf.put(curModel).flip();
+                            glUniformMatrix4fv(uShadowModel, false, modelBuf);
+                            glBindVertexArray(shipMesh.vao);
+                            glDrawElements(GL_TRIANGLES, shipMesh.indexCount, GL_UNSIGNED_INT, 0);
+                            drawCalls++;
+                        }
+                    }
+                    if (!forestSpeciesMeshes.isEmpty()) {
                         glUseProgram(shadowInstProg);
                         glUniformMatrix4fv(uShadowInstLs, false, lsBuf);
-                        glBindVertexArray(forestMesh.vao);
-                        glDrawElementsInstanced(GL_TRIANGLES, forestMesh.indexCount, GL_UNSIGNED_INT, 0, forestMesh.instanceCount);
-                        drawCalls++;
+                        for (InstancedForestGpu fg : forestSpeciesMeshes.values()) {
+                            glBindVertexArray(fg.vao);
+                            glDrawElementsInstanced(GL_TRIANGLES, fg.indexCount, GL_UNSIGNED_INT, 0, fg.instanceCount);
+                            drawCalls++;
+                        }
                     }
                     glCullFace(GL_BACK);
                 }
 
-                // PASS 2: Main Offscreen HDR + PBR + Fresnel Water + Soft Billboard Particles
+                // PASS 2: Main Offscreen HDR Scene
                 glBindFramebuffer(GL_FRAMEBUFFER, msaaFbo != 0 ? msaaFbo : colorFbo);
                 glViewport(0, 0, pboWidth, pboHeight);
-                glClearColor(lit.fogColor()[0], lit.fogColor()[1], lit.fogColor()[2], 1.0f);
+                glClearColor(skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2], 1.0f);
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-                // Sky dome (with matching ACES tone-map & gamma)
-                glDisable(GL_DEPTH_TEST);
+                // Sky dome with true camera-ray Rayleigh/Mie + clouds + moon/stars
+                glDepthFunc(GL_LEQUAL);
+                glDepthMask(false);
                 glUseProgram(skyProg);
-                glUniform3f(skyLocs.top, lit.skyTop()[0], lit.skyTop()[1], lit.skyTop()[2]);
-                glUniform3f(skyLocs.mid, lit.skyMid()[0], lit.skyMid()[1], lit.skyMid()[2]);
-                glUniform3f(skyLocs.hor, lit.skyHorizon()[0], lit.skyHorizon()[1], lit.skyHorizon()[2]);
-                glUniform3f(skyLocs.sunColor, lit.sunColor()[0], lit.sunColor()[1], lit.sunColor()[2]);
+                glUniformMatrix4fv(skyLocs.invVp, false, invVpBuf);
+                glUniform3f(skyLocs.camPos, curCamEye[0], curCamEye[1], curCamEye[2]);
+                glUniform3f(skyLocs.sunDir, lit.sunDir()[0], lit.sunDir()[1], lit.sunDir()[2]);
+                glUniform3f(skyLocs.sunColor, skyCfg.sunColor()[0], skyCfg.sunColor()[1], skyCfg.sunColor()[2]);
+                glUniform3f(skyLocs.top, skyCfg.zenithColor()[0], skyCfg.zenithColor()[1], skyCfg.zenithColor()[2]);
+                glUniform3f(skyLocs.mid, skyCfg.midColor()[0], skyCfg.midColor()[1], skyCfg.midColor()[2]);
+                glUniform3f(skyLocs.hor, skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2]);
+                glUniform1f(skyLocs.time, timeSec);
                 glUniform1f(skyLocs.exposure, lit.exposure());
+                glUniform1f(skyLocs.cloudCov, skyCfg.cloudCoverage());
+                glUniform1f(skyLocs.cloudDark, skyCfg.cloudDarkness());
+                glUniform1f(skyLocs.starInt, skyCfg.starIntensity());
+                glUniform1f(skyLocs.moonMode, skyCfg.moonMode());
                 glBindVertexArray(skyVao);
                 glDrawArrays(GL_TRIANGLES, 0, 3);
                 drawCalls++;
-                glEnable(GL_DEPTH_TEST);
+                glDepthMask(true);
+                glDepthFunc(GL_LESS);
 
-                // Terrain chunks with frustum culling & distance LOD
+                // Bind common PBR textures
+                glUseProgram(pbrProg);
+                uploadCommonPbrUniforms(pbrLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, skyCfg, gs, timeSec, eraId);
+                glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, terrainTex); glUniform1i(pbrLocs.albedoTex, 0);
+                glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0); glUniform1i(pbrLocs.shadowMap, 1);
+                glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, terrainNormalTex); glUniform1i(pbrLocs.normalMap, 2);
+                glActiveTexture(GL_TEXTURE3); glBindTexture(GL_TEXTURE_2D, terrainRoughTex); glUniform1i(pbrLocs.roughMap, 3);
+                glActiveTexture(GL_TEXTURE4); glBindTexture(GL_TEXTURE_2D, terrainHeightTex); glUniform1i(pbrLocs.heightMap, 4);
+
+                // Distant horizon mountain/coast skirt (mode 2 — kills floating slab!)
+                if (distantSkirtMesh != null) {
+                    glUniform1i(pbrLocs.materialMode, 2);
+                    glUniform1i(pbrLocs.useTex, 0);
+                    glUniform1i(pbrLocs.useNormalMap, 0);
+                    glUniform1f(pbrLocs.roughness, 0.94f);
+                    glUniform1f(pbrLocs.metallic, 0.0f);
+                    glBindVertexArray(distantSkirtMesh.vao);
+                    glDrawElements(GL_TRIANGLES, distantSkirtMesh.indexCount, GL_UNSIGNED_INT, 0);
+                    tris += distantSkirtMesh.indexCount / 3;
+                    drawCalls++;
+                }
+
+                // DEM terrain chunks with hybrid procedural biome PBR (mode 1)
                 if (!terrainChunks.isEmpty()) {
-                    glUseProgram(pbrProg);
-                    uploadCommonPbrUniforms(pbrLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, gs, timeSec, 0);
+                    glUniform1i(pbrLocs.materialMode, 1);
                     glUniform1i(pbrLocs.useTex, terrainTex > 0 ? 1 : 0);
                     glUniform1i(pbrLocs.useNormalMap, terrainNormalTex > 0 ? 1 : 0);
-                    glUniform1f(pbrLocs.roughness, 0.80f);
-                    glUniform1f(pbrLocs.metallic, 0.04f);
-                    glActiveTexture(GL_TEXTURE0);
-                    glBindTexture(GL_TEXTURE_2D, terrainTex);
-                    glUniform1i(pbrLocs.albedoTex, 0);
-                    glActiveTexture(GL_TEXTURE1);
-                    glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0);
-                    glUniform1i(pbrLocs.shadowMap, 1);
-                    glActiveTexture(GL_TEXTURE2);
-                    glBindTexture(GL_TEXTURE_2D, terrainNormalTex);
-                    glUniform1i(pbrLocs.normalMap, 2);
-                    glActiveTexture(GL_TEXTURE3);
-                    glBindTexture(GL_TEXTURE_2D, terrainRoughTex);
-                    glUniform1i(pbrLocs.roughMap, 3);
-
+                    glUniform1f(pbrLocs.roughness, 0.84f);
+                    glUniform1f(pbrLocs.metallic, 0.02f);
                     for (TerrainChunkGpu ch : terrainChunks) {
                         if (!frustum.intersectsAabb(ch.minX, ch.minY, ch.minZ, ch.maxX, ch.maxY, ch.maxZ)) {
                             culledChunks++;
@@ -670,7 +804,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                         float dx = curCamEye[0] - ch.centerX, dz = curCamEye[2] - ch.centerZ;
                         float dist = (float) Math.sqrt(dx * dx + dz * dz);
                         int lod = "COARSE".equals(gs.terrainLod()) ? 2
-                                : (dist < 82f ? 0 : (dist < 130f ? 1 : 2));
+                                : (dist < 76f ? 0 : (dist < 126f ? 1 : 2));
                         glBindVertexArray(ch.vao);
                         glDrawElements(GL_TRIANGLES, ch.lodCounts[lod], GL_UNSIGNED_INT, ch.lodOffsets[lod] * 4L);
                         tris += ch.lodCounts[lod] / 3;
@@ -678,60 +812,133 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     }
                 }
 
-                // Era architecture & roads
-                if (archMesh != null) {
-                    glUseProgram(pbrProg);
-                    uploadCommonPbrUniforms(pbrLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, gs, timeSec, 0);
+                // Draped imperial road network (mode 3, polygon offset prevents Z-fighting)
+                if (roadMesh != null) {
+                    glEnable(GL_POLYGON_OFFSET_FILL);
+                    glPolygonOffset(-2.0f, -2.5f);
+                    glUniform1i(pbrLocs.materialMode, 3);
                     glUniform1i(pbrLocs.useTex, 0);
                     glUniform1i(pbrLocs.useNormalMap, 0);
-                    glUniform1f(pbrLocs.roughness, 0.44f);
-                    glUniform1f(pbrLocs.metallic, 0.24f);
-                    glActiveTexture(GL_TEXTURE1);
-                    glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0);
-                    glUniform1i(pbrLocs.shadowMap, 1);
+                    glUniform1f(pbrLocs.roughness, 0.90f);
+                    glUniform1f(pbrLocs.metallic, 0.0f);
+                    glBindVertexArray(roadMesh.vao);
+                    glDrawElements(GL_TRIANGLES, roadMesh.indexCount, GL_UNSIGNED_INT, 0);
+                    tris += roadMesh.indexCount / 3;
+                    drawCalls++;
+                    glDisable(GL_POLYGON_OFFSET_FILL);
+                }
+
+                // Era architecture, walls, mosques, bridges, karakols, tents & Otağ-ı Hümayun (mode 0)
+                if (archMesh != null) {
+                    glUniform1i(pbrLocs.materialMode, 0);
+                    glUniform1i(pbrLocs.useTex, 0);
+                    glUniform1i(pbrLocs.useNormalMap, 0);
+                    glUniform1f(pbrLocs.roughness, 0.48f);
+                    glUniform1f(pbrLocs.metallic, eraId == 5 ? 0.30f : 0.16f);
                     glBindVertexArray(archMesh.vao);
                     glDrawElements(GL_TRIANGLES, archMesh.indexCount, GL_UNSIGNED_INT, 0);
                     tris += archMesh.indexCount / 3;
                     drawCalls++;
                 }
 
-                // GPU-instanced 3-tier organic forest (per-instance yaw, wind sway, tint & base AO)
+                // Animated multi-part naval ships sailing gentle patrol loops (Ch1-Ch4 only!)
+                if (shipMesh != null && activeShipCount > 0) {
+                    glUniform1i(pbrLocs.materialMode, 0);
+                    glUniform1f(pbrLocs.roughness, eraId == 1 ? 0.62f : 0.38f);
+                    glUniform1f(pbrLocs.metallic, eraId == 1 ? 0.08f : 0.52f);
+                    glBindVertexArray(shipMesh.vao);
+                    for (int i = 0; i < activeShipCount; i++) {
+                        LivingWorldSceneBuilder.ShipActor s = ships.get(i);
+                        float bob = (float) Math.sin(timeSec * 1.9 + s.phase()) * 0.07f;
+                        modelTransformInto(curModel, shipPosUniform[i * 3], 0.08f + bob, shipPosUniform[i * 3 + 2],
+                                shipPosUniform[i * 3 + 1], 1.18f);
+                        modelBuf.clear(); modelBuf.put(curModel).flip();
+                        glUniformMatrix4fv(pbrLocs.model, false, modelBuf);
+                        glDrawElements(GL_TRIANGLES, shipMesh.indexCount, GL_UNSIGNED_INT, 0);
+                        tris += shipMesh.indexCount / 3;
+                        drawCalls++;
+                    }
+                    glUniformMatrix4fv(pbrLocs.model, false, idBuf);
+                }
+
+                // Shader-animated waving cloth war banners (two-sided!)
+                if (bannerMesh != null && !banners.isEmpty()) {
+                    glDisable(GL_CULL_FACE);
+                    glUseProgram(bannerProg);
+                    uploadCommonPbrUniforms(bannerLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, skyCfg, gs, timeSec, eraId);
+                    glUniform1i(bannerLocs.materialMode, 0);
+                    glUniform1i(bannerLocs.useTex, 0);
+                    glUniform1i(bannerLocs.useNormalMap, 0);
+                    glUniform1f(bannerLocs.roughness, 0.85f);
+                    glUniform1f(bannerLocs.metallic, 0.0f);
+                    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0);
+                    glUniform1i(bannerLocs.shadowMap, 1);
+                    glBindVertexArray(bannerMesh.vao);
+                    for (LivingWorldSceneBuilder.BannerActor b : banners) {
+                        modelTransformInto(curModel, b.x(), b.y(), b.z(), 0.25f, b.scale());
+                        modelBuf.clear(); modelBuf.put(curModel).flip();
+                        glUniformMatrix4fv(bannerLocs.model, false, modelBuf);
+                        glUniform1f(uBannerPhase, b.phase());
+                        glUniform3f(uBannerColor, b.r(), b.g(), b.b());
+                        glDrawElements(GL_TRIANGLES, bannerMesh.indexCount, GL_UNSIGNED_INT, 0);
+                        tris += bannerMesh.indexCount / 3;
+                        drawCalls++;
+                    }
+                    glEnable(GL_CULL_FACE);
+                }
+
+                // Glowing campaign march arc dots (emissive mode 4)
+                if (!atlasMode && campaignArcMesh != null) {
+                    glUseProgram(pbrProg);
+                    glUniformMatrix4fv(pbrLocs.model, false, idBuf);
+                    glUniform1i(pbrLocs.materialMode, 4);
+                    glBindVertexArray(campaignArcMesh.vao);
+                    glDrawElements(GL_TRIANGLES, campaignArcMesh.indexCount, GL_UNSIGNED_INT, 0);
+                    tris += campaignArcMesh.indexCount / 3;
+                    drawCalls++;
+                }
+
+                // Multi-species GPU-instanced forests (cypress, oak, pine, snow spruce — max 4 draw calls!)
                 int activeTrees = 0;
-                if (forestMesh != null && forestMesh.instanceCount > 0) {
+                if (!forestSpeciesMeshes.isEmpty()) {
                     glUseProgram(pbrInstProg);
-                    uploadCommonPbrUniforms(pbrInstLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, gs, timeSec, 1);
+                    uploadCommonPbrUniforms(pbrInstLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, skyCfg, gs, timeSec, eraId);
+                    glUniform1i(pbrInstLocs.materialMode, 0);
                     glUniform1i(pbrInstLocs.useTex, 0);
                     glUniform1i(pbrInstLocs.useNormalMap, 0);
                     glUniform1f(pbrInstLocs.roughness, 0.78f);
                     glUniform1f(pbrInstLocs.metallic, 0.0f);
-                    glActiveTexture(GL_TEXTURE1);
-                    glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0);
+                    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0);
                     glUniform1i(pbrInstLocs.shadowMap, 1);
-                    glBindVertexArray(forestMesh.vao);
-                    glDrawElementsInstanced(GL_TRIANGLES, forestMesh.indexCount, GL_UNSIGNED_INT, 0, forestMesh.instanceCount);
-                    activeTrees = forestMesh.instanceCount;
-                    tris += (forestMesh.indexCount / 3) * activeTrees;
-                    drawCalls++;
+                    for (InstancedForestGpu fg : forestSpeciesMeshes.values()) {
+                        glBindVertexArray(fg.vao);
+                        glDrawElementsInstanced(GL_TRIANGLES, fg.indexCount, GL_UNSIGNED_INT, 0, fg.instanceCount);
+                        activeTrees += fg.instanceCount;
+                        tris += (fg.indexCount / 3) * fg.instanceCount;
+                        drawCalls++;
+                    }
                 }
 
-                // Animated Fresnel water (separate alpha preserves destination alpha=1.0 for IntArgbPre!)
-                if (waterMesh != null && !"OFF".equals(gs.reflectionQuality())) {
+                // Seamless extended DEM-driven Fresnel ocean (0 ocean in Ch5 Hakkari!)
+                if (eraId != 5 && waterMesh != null && !"OFF".equals(gs.reflectionQuality())) {
                     glEnable(GL_BLEND);
                     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
                     glUseProgram(waterProg);
                     glUniformMatrix4fv(waterLocs.vp, false, vpBuf);
                     glUniform3f(waterLocs.camPos, curCamEye[0], curCamEye[1], curCamEye[2]);
                     glUniform3f(waterLocs.sunDir, lit.sunDir()[0], lit.sunDir()[1], lit.sunDir()[2]);
-                    glUniform3f(waterLocs.sunColor, lit.sunColor()[0], lit.sunColor()[1], lit.sunColor()[2]);
+                    glUniform3f(waterLocs.sunColor, skyCfg.sunColor()[0], skyCfg.sunColor()[1], skyCfg.sunColor()[2]);
                     glUniform3f(waterLocs.deep, lit.waterDeep()[0], lit.waterDeep()[1], lit.waterDeep()[2]);
                     glUniform3f(waterLocs.shallow, lit.waterShallow()[0], lit.waterShallow()[1], lit.waterShallow()[2]);
-                    glUniform3f(waterLocs.fogColor, lit.fogColor()[0], lit.fogColor()[1], lit.fogColor()[2]);
+                    glUniform3f(waterLocs.fogColor, skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2]);
+                    glUniform3f(waterLocs.skyHor, skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2]);
                     glUniform1f(waterLocs.fogDensity, lit.fogDensity());
                     glUniform1f(waterLocs.time, timeSec);
                     glUniform1f(waterLocs.exposure, lit.exposure());
-                    glActiveTexture(GL_TEXTURE0);
-                    glBindTexture(GL_TEXTURE_2D, terrainTex);
-                    glUniform1i(waterLocs.terrainMap, 0);
+                    glUniform1i(waterLocs.shipCount, activeShipCount);
+                    if (activeShipCount > 0) glUniform3fv(waterLocs.shipPos, shipPosUniform);
+                    glActiveTexture(GL_TEXTURE4); glBindTexture(GL_TEXTURE_2D, terrainHeightTex);
+                    glUniform1i(waterLocs.heightMap, 4);
                     glBindVertexArray(waterMesh.vao);
                     glDrawElements(GL_TRIANGLES, waterMesh.indexCount, GL_UNSIGNED_INT, 0);
                     tris += waterMesh.indexCount / 3;
@@ -739,7 +946,63 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glDisable(GL_BLEND);
                 }
 
-                // Soft camera-aligned billboard GPU particles (preserves destination alpha=1.0!)
+                // Rising hearth, campfire & ironclad funnel smoke wisps
+                if (!smokeAnchors.isEmpty() || activeShipCount > 0) {
+                    glEnable(GL_BLEND);
+                    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
+                    glDepthMask(false);
+                    glUseProgram(smokeProg);
+                    glUniformMatrix4fv(smokeLocs.vp, false, vpBuf);
+                    glUniform3f(smokeLocs.camRight, camRightX, camRightY, camRightZ);
+                    glUniform3f(smokeLocs.camUp, camUpX, camUpY, camUpZ);
+                    glUniform1f(smokeLocs.time, timeSec);
+                    glBindVertexArray(smokeVao);
+                    for (LivingWorldSceneBuilder.SmokeAnchor sa : smokeAnchors) {
+                        glUniform3f(smokeLocs.origin, sa.x(), sa.y(), sa.z());
+                        glUniform1f(smokeLocs.scale, sa.scale());
+                        glUniform1f(smokeLocs.speed, sa.speed());
+                        glUniform1f(smokeLocs.darkness, sa.darkness());
+                        glDrawArraysInstanced(GL_TRIANGLES, 0, 6, 5);
+                        drawCalls++;
+                    }
+                    // Ironclad & supply steamer funnel smoke plumes!
+                    for (int i = 0; i < activeShipCount; i++) {
+                        LivingWorldSceneBuilder.ShipActor s = ships.get(i);
+                        if (!s.hasSmoke()) continue;
+                        glUniform3f(smokeLocs.origin, shipPosUniform[i * 3], 2.0f, shipPosUniform[i * 3 + 2]);
+                        glUniform1f(smokeLocs.scale, 0.75f);
+                        glUniform1f(smokeLocs.speed, 1.15f);
+                        glUniform1f(smokeLocs.darkness, 0.65f);
+                        glDrawArraysInstanced(GL_TRIANGLES, 0, 6, 4);
+                        drawCalls++;
+                    }
+                    glDepthMask(true);
+                    glDisable(GL_BLEND);
+                }
+
+                // Ch5 Hakkari watchtower translucent sweeping searchlight cones!
+                if (eraId == 5 && searchlightMesh != null && !searchlights.isEmpty()) {
+                    glEnable(GL_BLEND);
+                    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE, GL_ZERO, GL_ONE);
+                    glDisable(GL_CULL_FACE);
+                    glDepthMask(false);
+                    glUseProgram(searchlightProg);
+                    glUniformMatrix4fv(uSearchVp, false, vpBuf);
+                    glBindVertexArray(searchlightMesh.vao);
+                    for (LivingWorldSceneBuilder.SearchlightCone sl : searchlights) {
+                        float yaw = sl.baseYawRad() + (float) Math.sin(timeSec * sl.sweepSpeed() + sl.phase()) * sl.sweepAmpRad();
+                        modelTransformInto(curModel, sl.x(), sl.y(), sl.z(), yaw, 1.0f);
+                        modelBuf.clear(); modelBuf.put(curModel).flip();
+                        glUniformMatrix4fv(uSearchModel, false, modelBuf);
+                        glDrawElements(GL_TRIANGLES, searchlightMesh.indexCount, GL_UNSIGNED_INT, 0);
+                        drawCalls++;
+                    }
+                    glDepthMask(true);
+                    glEnable(GL_CULL_FACE);
+                    glDisable(GL_BLEND);
+                }
+
+                // Soft atmospheric billboard particles (gold dust / embers / snow)
                 int activeParticles = gs.effectiveParticleCount();
                 if (activeParticles > 0) {
                     glEnable(GL_BLEND);
@@ -767,30 +1030,24 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     pboAlreadyFlipped = true;
                 }
 
-                // Double-buffered async PBO readback -> JavaFX PixelBuffer (native memCopy)
                 performAsyncPboReadback();
 
                 long frameEndNs = System.nanoTime();
                 double frameMs = (frameEndNs - lastFrameNs) / 1_000_000.0;
                 lastFrameNs = frameEndNs;
 
-                // Precision hybrid frame pacer (sleep bulk + spin final ~1.8 ms for rock-steady 60/144 FPS)
                 int limit = gs.fpsLimit();
                 if (limit > 0) {
                     long targetNs = 1_000_000_000L / limit;
                     nextFrameDeadlineNs += targetNs;
                     long nowNs = System.nanoTime();
-                    if (nextFrameDeadlineNs < nowNs - targetNs) {
-                        nextFrameDeadlineNs = nowNs;
-                    }
+                    if (nextFrameDeadlineNs < nowNs - targetNs) nextFrameDeadlineNs = nowNs;
                     long remNs = nextFrameDeadlineNs - nowNs;
                     if (remNs > 2_500_000L) {
                         long sleepNs = remNs - 2_000_000L;
                         try { Thread.sleep(sleepNs / 1_000_000L, (int) (sleepNs % 1_000_000L)); } catch (InterruptedException ignored) { }
                     }
-                    while (System.nanoTime() < nextFrameDeadlineNs) {
-                        Thread.onSpinWait();
-                    }
+                    while (System.nanoTime() < nextFrameDeadlineNs) Thread.onSpinWait();
                 } else {
                     nextFrameDeadlineNs = frameEndNs;
                 }
@@ -820,7 +1077,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                             + targetRegistry.activeResourceCount()
                             + shadowRegistry.activeResourceCount()
                             + eraRegistry.activeResourceCount()
-                            + forestRegistry.activeResourceCount();
+                            + forestRegistry.activeResourceCount()
+                            + arcRegistry.activeResourceCount();
                     statsRef.set(new RenderStats(
                             name(), framesInWindow, fps, low1, avg, p95, p99, lastLoadTimeMs,
                             drawCalls, tris, culledChunks, activeTrees, activeParticles,
@@ -836,6 +1094,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         } finally {
             com.vatan.ui.fx.GamepadBridge.setGlfwActive(false);
             try {
+                disposeRegistry(arcRegistry);
                 disposeRegistry(forestRegistry);
                 disposeRegistry(eraRegistry);
                 disposeRegistry(shadowRegistry);
@@ -854,6 +1113,17 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             }
             initialized.set(false);
         }
+    }
+
+    private static int eraIdFor(String chapterId) {
+        if (chapterId == null) return 1;
+        return switch (chapterId.toLowerCase(Locale.ROOT)) {
+            case "ch2" -> 2;
+            case "ch3" -> 3;
+            case "ch4" -> 4;
+            case "ch5" -> 5;
+            default -> 1;
+        };
     }
 
     private PbrLocs cachePbrLocs(int prog) {
@@ -883,29 +1153,32 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 glGetUniformLocation(prog, "uShadowMap"),
                 glGetUniformLocation(prog, "uNormalMap"),
                 glGetUniformLocation(prog, "uRoughMap"),
+                glGetUniformLocation(prog, "uHeightMap"),
                 glGetUniformLocation(prog, "uTime"),
-                glGetUniformLocation(prog, "uIsInstanced"));
+                glGetUniformLocation(prog, "uMaterialMode"),
+                glGetUniformLocation(prog, "uEraId"));
     }
 
     private void uploadCommonPbrUniforms(PbrLocs loc, FloatBuffer vpBuf, FloatBuffer modelBuf, FloatBuffer lsBuf,
-                                         float[] eye, EraWorldBuilder.EraLighting lit, GraphicsSettings gs,
-                                         float timeSec, int isInstanced) {
+                                         float[] eye, EraWorldBuilder.EraLighting lit, AtmosphericSkyPass.SkyConfig skyCfg,
+                                         GraphicsSettings gs, float timeSec, int eraId) {
         glUniformMatrix4fv(loc.vp, false, vpBuf);
         glUniformMatrix4fv(loc.model, false, modelBuf);
         glUniformMatrix4fv(loc.lightSpace, false, lsBuf);
         glUniform3f(loc.camPos, eye[0], eye[1], eye[2]);
         glUniform3f(loc.sunDir, lit.sunDir()[0], lit.sunDir()[1], lit.sunDir()[2]);
-        glUniform3f(loc.sunColor, lit.sunColor()[0], lit.sunColor()[1], lit.sunColor()[2]);
+        glUniform3f(loc.sunColor, skyCfg.sunColor()[0], skyCfg.sunColor()[1], skyCfg.sunColor()[2]);
         glUniform3f(loc.ambientSky, lit.ambientSky()[0], lit.ambientSky()[1], lit.ambientSky()[2]);
         glUniform3f(loc.ambientGround, lit.ambientGround()[0], lit.ambientGround()[1], lit.ambientGround()[2]);
-        glUniform3f(loc.fogColor, lit.fogColor()[0], lit.fogColor()[1], lit.fogColor()[2]);
+        // Match aerial fog directly to sky dome horizon color so horizon blend is completely invisible!
+        glUniform3f(loc.fogColor, skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2]);
         glUniform1f(loc.fogDensity, lit.fogDensity());
         glUniform1f(loc.fogHeightFalloff, lit.fogHeightFalloff());
         glUniform1f(loc.exposure, lit.exposure());
         glUniform1i(loc.bloom, gs.quality().isBloomEnabled() ? 1 : 0);
         glUniform1i(loc.shadowEnabled, activeShadowSize > 0 ? 1 : 0);
         glUniform1f(loc.time, timeSec);
-        glUniform1i(loc.isInstanced, isInstanced);
+        glUniform1i(loc.eraId, eraId);
         glUniform1i(loc.pointLightCount, activePointLightCount);
         if (activePointLightCount > 0) {
             glUniform3fv(loc.pointLightPos, pointLightsPos);
@@ -913,33 +1186,42 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         }
     }
 
-    private void updateCrisisPointLights() {
+    private void updatePointLights(float timeSec) {
         int count = 0;
         if (focusRegion != null && !focusRegion.isBlank()) {
             WarMapLayout.RegionCoord rc = WarMapLayout.coordFor(activeProfile, focusRegion);
             if (rc != null) {
                 pointLightsPos[0] = EraWorldBuilder.worldXFromNx(rc.nx());
-                pointLightsPos[1] = 4.4f;
+                pointLightsPos[1] = EraWorldBuilder.worldYAt(activeGrid, activeProfile, rc.nx(), rc.nz()) + 5.2f;
                 pointLightsPos[2] = EraWorldBuilder.worldZFromNz(rc.nz());
-                // Dengeli altın odak ışığı (minyatürleri patlatmaz)
-                pointLightsCol[0] = 1.75f; pointLightsCol[1] = 1.32f; pointLightsCol[2] = 0.56f;
+                pointLightsCol[0] = 2.0f; pointLightsCol[1] = 1.48f; pointLightsCol[2] = 0.62f;
                 count = 1;
             }
+        }
+        // Flickering campfires, lighthouses & Ch5 Hakkari tactical beacons
+        for (LivingWorldSceneBuilder.CampfireGlow cg : campfires) {
+            if (count >= MAX_POINT_LIGHTS) break;
+            float flicker = cg.modernBeacon()
+                    ? (0.85f + 0.30f * (float) Math.sin(timeSec * 3.1 + cg.phase()))
+                    : (0.82f + 0.28f * (float) Math.sin(timeSec * 7.2 + cg.phase()));
+            pointLightsPos[count * 3] = cg.x();
+            pointLightsPos[count * 3 + 1] = cg.y();
+            pointLightsPos[count * 3 + 2] = cg.z();
+            pointLightsCol[count * 3] = cg.r() * flicker;
+            pointLightsCol[count * 3 + 1] = cg.g() * flicker;
+            pointLightsCol[count * 3 + 2] = cg.b() * flicker;
+            count++;
         }
         for (Map.Entry<String, HudSnapshot.RegionSnapshot> e : regions.entrySet()) {
             if (count >= MAX_POINT_LIGHTS) break;
             if (e.getKey().equalsIgnoreCase(focusRegion)) continue;
-            if (e.getValue().value() <= 8 || "ch5".equals(activeChapterId)) {
+            if (e.getValue().value() <= 8) {
                 WarMapLayout.RegionCoord rc = WarMapLayout.coordFor(activeProfile, e.getKey());
                 if (rc == null) continue;
                 pointLightsPos[count * 3] = EraWorldBuilder.worldXFromNx(rc.nx());
-                pointLightsPos[count * 3 + 1] = 3.8f;
+                pointLightsPos[count * 3 + 1] = EraWorldBuilder.worldYAt(activeGrid, activeProfile, rc.nx(), rc.nz()) + 4.0f;
                 pointLightsPos[count * 3 + 2] = EraWorldBuilder.worldZFromNz(rc.nz());
-                if ("ch5".equals(activeChapterId)) {
-                    pointLightsCol[count * 3] = 0.55f; pointLightsCol[count * 3 + 1] = 1.85f; pointLightsCol[count * 3 + 2] = 1.45f;
-                } else {
-                    pointLightsCol[count * 3] = 1.65f; pointLightsCol[count * 3 + 1] = 0.48f; pointLightsCol[count * 3 + 2] = 0.30f;
-                }
+                pointLightsCol[count * 3] = 1.85f; pointLightsCol[count * 3 + 1] = 0.50f; pointLightsCol[count * 3 + 2] = 0.26f;
                 count++;
             }
         }
@@ -1019,8 +1301,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             glBufferData(GL_PIXEL_PACK_BUFFER, byteSize, GL_STREAM_READ);
         }
         glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-        pboIndex = 0;
-        pboPrimed = false;
+        pboIndex = 0; pboPrimed = false;
 
         final IntBuffer fxBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
         final IntBuffer glBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
@@ -1086,7 +1367,6 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     long byteLen = (long) expected * 4L;
                     synchronized (pixelCopyLock) {
                         if (pboAlreadyFlipped) {
-                            // Single native memcpy when MSAA hardware blit already flipped Y!
                             MemoryUtil.memCopy(srcAddr, dstAddr, byteLen);
                         } else {
                             long rowBytes = (long) w * 4L;
@@ -1127,11 +1407,15 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     }
 
     private void uploadEraResources(PendingEra era, GraphicsSettings gs) {
+        disposeRegistry(arcRegistry);
         disposeRegistry(forestRegistry);
         disposeRegistry(eraRegistry);
-        terrainTex = 0; terrainNormalTex = 0; terrainRoughTex = 0;
-        archMesh = null; forestMesh = null;
+        terrainTex = 0; terrainNormalTex = 0; terrainRoughTex = 0; terrainHeightTex = 0;
+        archMesh = null; roadMesh = null; distantSkirtMesh = null; shipMesh = null;
+        searchlightMesh = null; campaignArcMesh = null;
+        forestSpeciesMeshes.clear();
         terrainChunks.clear();
+        activeGrid = era.grid;
 
         if (era.textureResource != null) {
             terrainTex = loadResourceTexture(era.textureResource);
@@ -1139,45 +1423,66 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         if (era.grid != null) {
             terrainNormalTex = buildNormalTextureFromGrid(era.grid, era.profile);
             terrainRoughTex = buildRoughnessTextureFromGrid(era.grid);
+            terrainHeightTex = buildHeightLandMaskTexture(era.grid);
             terrainChunks = buildChunkedTerrain(era.grid, era.profile);
         }
-        EraWorldBuilder.MeshCpuData archCpu = EraWorldBuilder.buildArchitectureAndRoads(era.chapterId, era.profile, era.grid);
-        archMesh = uploadMesh(archCpu, eraRegistry);
-        rebuildForestOnly(era, gs);
+
+        LivingWorldSceneBuilder.SceneData scene = LivingWorldSceneBuilder.build(
+                era.chapterId, era.profile, era.grid, gs.effectiveTreeCount());
+        archMesh = uploadMesh(scene.architectureMesh(), eraRegistry);
+        roadMesh = scene.roadMesh().triangleCount() > 0 ? uploadMesh(scene.roadMesh(), eraRegistry) : null;
+        distantSkirtMesh = uploadMesh(scene.distantSkirtMesh(), eraRegistry);
+        searchlightMesh = scene.searchlightMesh().triangleCount() > 0 ? uploadMesh(scene.searchlightMesh(), eraRegistry) : null;
+        ships = scene.ships();
+        banners = scene.banners();
+        campfires = scene.campfires();
+        smokeAnchors = scene.smokeAnchors();
+        searchlights = scene.searchlights();
+
+        if (!ships.isEmpty()) {
+            shipMesh = uploadMesh(Historical3DAssetBuilder.buildShipMesh(ships.get(0).kind()), eraRegistry);
+        }
+        uploadForestSpecies(era, scene.forestInstancesBySpecies());
     }
 
     private void rebuildForestOnly(PendingEra era, GraphicsSettings gs) {
         disposeRegistry(forestRegistry);
-        forestMesh = null;
+        forestSpeciesMeshes.clear();
         int trees = gs.effectiveTreeCount();
-        if (era.grid == null || trees <= 0) {
-            return;
-        }
-        EraWorldBuilder.EraLighting lit = EraWorldBuilder.lightingFor(era.chapterId, era.theme, crisisLevel, seasonOverride, timeOfDay);
-        EraWorldBuilder.MeshCpuData pine = EraWorldBuilder.buildPineTreeMesh(lit.treeBaseColor(), lit.treeTipColor());
-        float[] instances = EraWorldBuilder.buildForestInstances(era.chapterId, era.profile, era.grid, trees);
-        int placed = instances.length / 4;
-        if (placed <= 0) {
-            return;
-        }
-        int vao = forestRegistry.trackVao(glGenVertexArrays());
-        glBindVertexArray(vao);
-        uploadAttrib(0, 3, pine.pos(), forestRegistry);
-        uploadAttrib(1, 3, pine.nrm(), forestRegistry);
-        uploadAttrib(2, 2, pine.uv(), forestRegistry);
-        uploadAttrib(3, 3, pine.col(), forestRegistry);
-        int ibo = forestRegistry.trackBuffer(glGenBuffers());
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, BufferUtils.createIntBuffer(pine.idx().length).put(pine.idx()).flip(), GL_STATIC_DRAW);
+        if (era.grid == null || trees <= 0) return;
+        Map<Historical3DAssetBuilder.TreeSpecies, float[]> speciesMap =
+                LivingWorldSceneBuilder.buildMultiSpeciesForest(era.chapterId, era.profile, era.grid, trees);
+        uploadForestSpecies(era, speciesMap);
+    }
 
-        int instVbo = forestRegistry.trackBuffer(glGenBuffers());
-        glBindBuffer(GL_ARRAY_BUFFER, instVbo);
-        glBufferData(GL_ARRAY_BUFFER, BufferUtils.createFloatBuffer(instances.length).put(instances).flip(), GL_STATIC_DRAW);
-        glEnableVertexAttribArray(4);
-        glVertexAttribPointer(4, 4, GL_FLOAT, false, 16, 0L);
-        glVertexAttribDivisor(4, 1);
-        glBindVertexArray(0);
-        forestMesh = new InstancedForestGpu(vao, pine.idx().length, placed);
+    private void uploadForestSpecies(PendingEra era, Map<Historical3DAssetBuilder.TreeSpecies, float[]> speciesMap) {
+        if (speciesMap == null || speciesMap.isEmpty()) return;
+        EraWorldBuilder.EraLighting lit = EraWorldBuilder.lightingFor(era.chapterId, era.theme, crisisLevel, seasonOverride, timeOfDay);
+        for (Map.Entry<Historical3DAssetBuilder.TreeSpecies, float[]> e : speciesMap.entrySet()) {
+            float[] instances = e.getValue();
+            int placed = instances == null ? 0 : instances.length / 4;
+            if (placed <= 0) continue;
+            EraWorldBuilder.MeshCpuData treeMesh = Historical3DAssetBuilder.buildTreeSpeciesMesh(
+                    e.getKey(), lit.treeBaseColor(), lit.treeTipColor());
+            int vao = forestRegistry.trackVao(glGenVertexArrays());
+            glBindVertexArray(vao);
+            uploadAttrib(0, 3, treeMesh.pos(), forestRegistry);
+            uploadAttrib(1, 3, treeMesh.nrm(), forestRegistry);
+            uploadAttrib(2, 2, treeMesh.uv(), forestRegistry);
+            uploadAttrib(3, 3, treeMesh.col(), forestRegistry);
+            int ibo = forestRegistry.trackBuffer(glGenBuffers());
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+            glBufferData(GL_ELEMENT_ARRAY_BUFFER, BufferUtils.createIntBuffer(treeMesh.idx().length).put(treeMesh.idx()).flip(), GL_STATIC_DRAW);
+
+            int instVbo = forestRegistry.trackBuffer(glGenBuffers());
+            glBindBuffer(GL_ARRAY_BUFFER, instVbo);
+            glBufferData(GL_ARRAY_BUFFER, BufferUtils.createFloatBuffer(instances.length).put(instances).flip(), GL_STATIC_DRAW);
+            glEnableVertexAttribArray(4);
+            glVertexAttribPointer(4, 4, GL_FLOAT, false, 16, 0L);
+            glVertexAttribDivisor(4, 1);
+            glBindVertexArray(0);
+            forestSpeciesMeshes.put(e.getKey(), new InstancedForestGpu(vao, treeMesh.idx().length, placed));
+        }
     }
 
     private List<TerrainChunkGpu> buildChunkedTerrain(TerrainGrid grid, WarMapLayout.MapProfile profile) {
@@ -1192,8 +1497,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             for (int cx = 0; cx < CHUNK_GRID; cx++) {
                 int cStart = (cx * (cols - 1)) / CHUNK_GRID;
                 int cEnd = ((cx + 1) * (cols - 1)) / CHUNK_GRID;
-                int cw = cEnd - cStart + 1;
-                int ch = rEnd - rStart + 1;
+                int cw = cEnd - cStart + 1, ch = rEnd - rStart + 1;
 
                 float[] pos = new float[cw * ch * 3];
                 float[] nrm = new float[cw * ch * 3];
@@ -1216,7 +1520,6 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                         pos[vi * 3] = x; pos[vi * 3 + 1] = y; pos[vi * 3 + 2] = z;
                         uv[vi * 2] = u; uv[vi * 2 + 1] = v;
                         col[vi * 3] = 1f; col[vi * 3 + 1] = 1f; col[vi * 3 + 2] = 1f;
-                        // Central-difference normal directly from full grid for seamless chunk borders!
                         float hL = (float) grid.getHeight(r, Math.max(0, c - 1)) * maxH;
                         float hR = (float) grid.getHeight(r, Math.min(cols - 1, c + 1)) * maxH;
                         float hU = (float) grid.getHeight(Math.max(0, r - 1), c) * maxH;
@@ -1233,7 +1536,6 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     }
                 }
 
-                // 3 LOD index buffers packed into 1 IBO
                 int[] lod0 = buildChunkIndices(cw, ch, 1);
                 int[] lod1 = buildChunkIndices(cw, ch, 2);
                 int[] lod2 = buildChunkIndices(cw, ch, 4);
@@ -1267,10 +1569,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             int r2 = Math.min(ch - 1, r + stride);
             for (int c = 0; c < cw - 1; c += stride) {
                 int c2 = Math.min(cw - 1, c + stride);
-                int a = r * cw + c;
-                int b = r * cw + c2;
-                int d = r2 * cw + c;
-                int e = r2 * cw + c2;
+                int a = r * cw + c, b = r * cw + c2, d = r2 * cw + c, e = r2 * cw + c2;
                 list.add(a); list.add(d); list.add(b);
                 list.add(b); list.add(d); list.add(e);
             }
@@ -1280,10 +1579,34 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         return out;
     }
 
+    /** Dedicated RG8 texture carrying normalized DEM height (R) and true landmask (G). */
+    private int buildHeightLandMaskTexture(TerrainGrid grid) {
+        int rows = grid.getRows(), cols = grid.getCols();
+        ByteBuffer buf = BufferUtils.createByteBuffer(cols * rows * 2);
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                float h = (float) Math.max(0.0, Math.min(1.0, grid.getHeight(r, c)));
+                buf.put((byte) Math.round(h * 255f));
+                buf.put((byte) (grid.isLand(r, c) ? 255 : 0));
+            }
+        }
+        buf.flip();
+        int tex = eraRegistry.trackTexture(glGenTextures());
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RG8, cols, rows, 0, GL_RG, GL_UNSIGNED_BYTE, buf);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        return tex;
+    }
+
     private int buildNormalTextureFromGrid(TerrainGrid grid, WarMapLayout.MapProfile profile) {
         int rows = grid.getRows(), cols = grid.getCols();
         ByteBuffer buf = BufferUtils.createByteBuffer(cols * rows * 3);
-        float strength = EraWorldBuilder.maxHeightFor(profile) * 0.42f;
+        float strength = EraWorldBuilder.maxHeightFor(profile) * 0.36f;
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 float hL = (float) grid.getHeight(r, Math.max(0, c - 1));
@@ -1315,7 +1638,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         ByteBuffer buf = BufferUtils.createByteBuffer(cols * rows);
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                float rough = !grid.isLand(r, c) ? 0.14f : (float) (0.72 + Math.min(0.24, grid.getHeight(r, c) * 0.28));
+                float rough = !grid.isLand(r, c) ? 0.16f : (float) (0.76 + Math.min(0.20, grid.getHeight(r, c) * 0.24));
                 buf.put((byte) Math.round(rough * 255f));
             }
         }
@@ -1363,8 +1686,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         }
     }
 
-    private MeshGpu buildWaterGpu() {
-        float hw = EraWorldBuilder.MAP_W * 0.50f, hd = EraWorldBuilder.MAP_D * 0.50f;
+    /** Seamless 580x440 ocean skirt fading into atmospheric horizon haze (kills rectangular slab!). */
+    private MeshGpu buildExtendedOceanGpu() {
+        float hw = LivingWorldSceneBuilder.SKIRT_HALF_W;
+        float hd = LivingWorldSceneBuilder.SKIRT_HALF_D;
         return uploadMesh(new EraWorldBuilder.MeshCpuData(
                 new float[]{-hw, 0.08f, -hd, hw, 0.08f, -hd, hw, 0.08f, hd, -hw, 0.08f, hd},
                 new float[]{0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0},
@@ -1434,8 +1759,21 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         return s == null ? "Unknown" : s;
     }
 
-    // ---------- Matrix helpers ----------
-    private static float[] identity() { return new float[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}; }
+    // ---------- Matrix helpers (zero heap alloc in hot loop) ----------
+    private static float[] identity() {
+        return new float[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+    }
+
+    private static void modelTransformInto(float[] m, float tx, float ty, float tz, float yawRad, float scale) {
+        float c = (float) Math.cos(yawRad) * scale;
+        float s = (float) Math.sin(yawRad) * scale;
+        Arrays.fill(m, 0f);
+        m[0] = c;  m[2] = -s;
+        m[5] = scale;
+        m[8] = s;  m[10] = c;
+        m[12] = tx; m[13] = ty; m[14] = tz; m[15] = 1f;
+    }
+
     private static void lookAtInto(float[] m, float[] eye, float[] center, float[] up) {
         float fx = center[0] - eye[0], fy = center[1] - eye[1], fz = center[2] - eye[2];
         float fl = (float) Math.sqrt(fx * fx + fy * fy + fz * fz);
@@ -1456,15 +1794,18 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         m[14] = (fx * eye[0] + fy * eye[1] + fz * eye[2]);
         m[15] = 1;
     }
-    private static void perspectiveInto(float[] m, float fov, float aspect, float n, float f) {
+
+    private static void perspectiveInto(float[] m, float fov, float aspect, float n, float f, float shiftY) {
         float t = (float) Math.tan(fov * 0.5f);
         Arrays.fill(m, 0f);
         m[0] = 1f / (aspect * t);
         m[5] = 1f / t;
+        m[9] = shiftY;
         m[10] = -(f + n) / (f - n);
         m[11] = -1f;
         m[14] = -(2f * f * n) / (f - n);
     }
+
     private static void orthoInto(float[] m, float l, float r, float b, float t, float n, float f) {
         Arrays.fill(m, 0f);
         m[0] = 2f / (r - l);
@@ -1475,6 +1816,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         m[14] = -(f + n) / (f - n);
         m[15] = 1f;
     }
+
     private static void multiplyInto(float[] m, float[] a, float[] b) {
         for (int c = 0; c < 4; c++) {
             for (int r = 0; r < 4; r++) {
@@ -1485,330 +1827,48 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         }
     }
 
-    // ---------- GLSL 3.30 Core Shaders ----------
-    private static final String SKY_VS = """
-            #version 330 core
-            out vec2 vUv;
-            void main() {
-                vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
-                vUv = p;
-                gl_Position = vec4(p * 2.0 - 1.0, 0.9999, 1.0);
-            }
-            """;
-    private static final String SKY_FS = """
-            #version 330 core
-            in vec2 vUv;
-            out vec4 FragColor;
-            uniform vec3 uTop, uMid, uHor, uSunColor;
-            uniform float uExposure;
-            vec3 aces(vec3 x) {
-                return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
-            }
-            void main() {
-                float h = clamp(vUv.y, 0.0, 1.0);
-                vec3 col = mix(uHor, uMid, smoothstep(0.0, 0.45, h));
-                col = mix(col, uTop, smoothstep(0.35, 1.0, h));
-                float sunGlow = pow(max(0.0, 1.0 - distance(vUv, vec2(0.76, 0.62)) * 2.2), 4.0);
-                col += uSunColor * sunGlow * 0.42;
-                col = pow(aces(pow(max(col, 0.0001), vec3(2.2)) * uExposure), vec3(1.0 / 2.2));
-                FragColor = vec4(col, 1.0);
-            }
-            """;
-    private static final String SHADOW_VS = """
-            #version 330 core
-            layout(location=0) in vec3 aPos;
-            uniform mat4 uLightSpace, uModel;
-            void main() { gl_Position = uLightSpace * uModel * vec4(aPos, 1.0); }
-            """;
-    private static final String SHADOW_INST_VS = """
-            #version 330 core
-            layout(location=0) in vec3 aPos;
-            layout(location=4) in vec4 aInst;
-            uniform mat4 uLightSpace;
-            float hash12(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-            void main() {
-                float ang = hash12(aInst.xz) * 6.2831853;
-                float c = cos(ang), s = sin(ang);
-                vec3 rp = vec3(aPos.x * c - aPos.z * s, aPos.y, aPos.x * s + aPos.z * c);
-                gl_Position = uLightSpace * vec4(rp * aInst.w + aInst.xyz, 1.0);
-            }
-            """;
-    private static final String SHADOW_FS = "#version 330 core\nvoid main() {}\n";
+    /** Fast zero-allocation 4x4 column-major matrix inversion for true sky-ray unprojection. */
+    private static void invertInto(float[] invOut, float[] m) {
+        float a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+        float a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+        float a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+        float a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
 
-    private static final String PBR_VS = """
-            #version 330 core
-            layout(location=0) in vec3 aPos;
-            layout(location=1) in vec3 aNrm;
-            layout(location=2) in vec2 aUv;
-            layout(location=3) in vec3 aCol;
-            uniform mat4 uVP, uModel, uLightSpace;
-            out vec3 vWorldPos, vNrm, vCol;
-            out vec2 vUv;
-            out vec4 vLightPos;
-            out float vInstAo;
-            void main() {
-                vec4 wp = uModel * vec4(aPos, 1.0);
-                vWorldPos = wp.xyz;
-                vNrm = normalize(mat3(uModel) * aNrm);
-                vUv = aUv; vCol = aCol; vInstAo = 1.0;
-                vLightPos = uLightSpace * wp;
-                gl_Position = uVP * wp;
-            }
-            """;
-    private static final String PBR_INST_VS = """
-            #version 330 core
-            layout(location=0) in vec3 aPos;
-            layout(location=1) in vec3 aNrm;
-            layout(location=2) in vec2 aUv;
-            layout(location=3) in vec3 aCol;
-            layout(location=4) in vec4 aInst;
-            uniform mat4 uVP, uLightSpace;
-            uniform float uTime;
-            out vec3 vWorldPos, vNrm, vCol;
-            out vec2 vUv;
-            out vec4 vLightPos;
-            out float vInstAo;
-            float hash12(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-            void main() {
-                float h = hash12(aInst.xz);
-                float ang = h * 6.2831853;
-                float c = cos(ang), s = sin(ang);
-                vec3 rp = vec3(aPos.x * c - aPos.z * s, aPos.y, aPos.x * s + aPos.z * c);
-                vec3 rn = vec3(aNrm.x * c - aNrm.z * s, aNrm.y, aNrm.x * s + aNrm.z * c);
-                float sway = sin(uTime * 1.15 + aInst.x * 0.37 + h * 6.28) * max(0.0, aPos.y - 0.28) * 0.035;
-                rp.x += sway;
-                vec3 wp = rp * aInst.w + aInst.xyz;
-                vWorldPos = wp;
-                vNrm = normalize(rn);
-                vUv = aUv;
-                float tint = 0.89 + h * 0.22;
-                vCol = clamp(aCol * vec3(tint * 0.96, tint, tint * 0.92), 0.0, 1.0);
-                vInstAo = mix(0.74, 1.0, clamp(aPos.y / 1.05, 0.0, 1.0));
-                vLightPos = uLightSpace * vec4(wp, 1.0);
-                gl_Position = uVP * vec4(wp, 1.0);
-            }
-            """;
-    private static final String PBR_FS = """
-            #version 330 core
-            in vec3 vWorldPos, vNrm, vCol;
-            in vec2 vUv;
-            in vec4 vLightPos;
-            in float vInstAo;
-            out vec4 FragColor;
+        float b00 = a00 * a11 - a01 * a10;
+        float b01 = a00 * a12 - a02 * a10;
+        float b02 = a00 * a13 - a03 * a10;
+        float b03 = a01 * a12 - a02 * a11;
+        float b04 = a01 * a13 - a03 * a11;
+        float b05 = a02 * a13 - a03 * a12;
+        float b06 = a20 * a31 - a21 * a30;
+        float b07 = a20 * a32 - a22 * a30;
+        float b08 = a20 * a33 - a23 * a30;
+        float b09 = a21 * a32 - a22 * a31;
+        float b10 = a21 * a33 - a23 * a31;
+        float b11 = a22 * a33 - a23 * a32;
 
-            uniform sampler2D uAlbedoTex, uNormalMap, uRoughMap;
-            uniform sampler2DShadow uShadowMap;
-            uniform int uUseTex, uUseNormalMap, uShadowEnabled, uBloom, uPointLightCount, uIsInstanced;
-            uniform vec3 uCamPos, uSunDir, uSunColor, uAmbientSky, uAmbientGround, uFogColor;
-            uniform float uRoughness, uMetallic, uFogDensity, uFogHeightFalloff, uExposure;
-            uniform vec3 uPointLightPos[4];
-            uniform vec3 uPointLightCol[4];
-
-            float ign(vec2 p) {
-                return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
-            }
-            float hash21(vec2 p) {
-                return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-            }
-            float vnoise(vec2 p) {
-                vec2 i = floor(p);
-                vec2 f = fract(p);
-                vec2 u = f * f * (3.0 - 2.0 * f);
-                return mix(mix(hash21(i), hash21(i + vec2(1, 0)), u.x),
-                           mix(hash21(i + vec2(0, 1)), hash21(i + vec2(1, 1)), u.x), u.y);
-            }
-            float computeShadow(vec4 lp, vec3 N, vec3 L) {
-                if (uShadowEnabled == 0) return 1.0;
-                vec3 proj = lp.xyz / lp.w * 0.5 + 0.5;
-                if (proj.z > 1.0 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 1.0;
-                vec2 texel = 1.0 / vec2(textureSize(uShadowMap, 0));
-                float bias = max(0.0026 * (1.0 - max(dot(N, L), 0.0)), max(texel.x * 1.4, 0.00065));
-                float angle = ign(gl_FragCoord.xy) * 6.2831853;
-                float ca = cos(angle), sa = sin(angle);
-                mat2 rot = mat2(ca, -sa, sa, ca);
-                const vec2 poisson[12] = vec2[](
-                    vec2(-0.326, -0.406), vec2(-0.840, -0.074), vec2(-0.696,  0.457),
-                    vec2(-0.203,  0.621), vec2( 0.962, -0.195), vec2( 0.473, -0.480),
-                    vec2( 0.519,  0.767), vec2( 0.185, -0.893), vec2( 0.507,  0.064),
-                    vec2( 0.896,  0.412), vec2(-0.322, -0.933), vec2(-0.792, -0.598)
-                );
-                float sum = 0.0;
-                float rad = 1.65;
-                for (int i = 0; i < 12; i++) {
-                    vec2 ofs = (rot * poisson[i]) * texel * rad;
-                    sum += texture(uShadowMap, vec3(proj.xy + ofs, proj.z - bias));
-                }
-                return sum / 12.0;
-            }
-            float ggx(float NdH, float r) {
-                float a = r * r; float a2 = a * a;
-                float d = (NdH * NdH * (a2 - 1.0) + 1.0);
-                return a2 / max(3.14159265 * d * d, 0.0001);
-            }
-            vec3 aces(vec3 x) {
-                return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
-            }
-            void main() {
-                vec3 base = uUseTex == 1 ? texture(uAlbedoTex, vUv).rgb : vCol;
-                float dist = length(uCamPos - vWorldPos);
-                // Close-up micro-detail breaks texture repetition without shimmering far away
-                if (uUseTex == 1) {
-                    float detail = (vnoise(vWorldPos.xz * 1.15) * 0.65 + vnoise(vWorldPos.xz * 3.1) * 0.35) - 0.5;
-                    float detailFade = 1.0 - smoothstep(18.0, 62.0, dist);
-                    base = clamp(base * (1.0 + detail * 0.095 * detailFade), 0.0, 1.0);
-                }
-                base = pow(max(base, 0.0001), vec3(2.2)) * vInstAo;
-                vec3 N = normalize(vNrm);
-                if (uUseNormalMap == 1) {
-                    vec3 mn = texture(uNormalMap, vUv).rgb * 2.0 - 1.0;
-                    // Proper Z/Y axis mapping retaining normal-map B (height slope) component
-                    vec3 mapped = normalize(vec3(mn.x, max(0.15, mn.z), mn.y));
-                    float nrmWeight = mix(0.62, 0.24, smoothstep(65.0, 155.0, dist));
-                    N = normalize(mix(N, mapped, nrmWeight));
-                }
-                float rough = uUseNormalMap == 1 ? mix(uRoughness, texture(uRoughMap, vUv).r, 0.65) : uRoughness;
-                vec3 V = normalize(uCamPos - vWorldPos);
-                vec3 L = normalize(uSunDir);
-                vec3 H = normalize(V + L);
-
-                float NdL = max(dot(N, L), 0.0);
-                float NdV = max(dot(N, V), 0.001);
-                float NdH = max(dot(N, H), 0.0);
-                vec3 F0 = mix(vec3(0.04), base, uMetallic);
-                vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0);
-                float D = ggx(NdH, max(0.08, rough));
-                vec3 spec = (D * F) / max(4.0 * NdV * NdL, 0.05);
-                vec3 diff = (1.0 - F) * (1.0 - uMetallic) * base / 3.14159265;
-                float shadow = computeShadow(vLightPos, N, L);
-
-                vec3 col = (diff + spec * 0.44) * uSunColor * NdL * (0.22 + 0.78 * shadow);
-                float hemi = N.y * 0.5 + 0.5;
-                col += base * mix(uAmbientGround, uAmbientSky, hemi) * 0.85;
-
-                // Balanced dynamic crisis & tactical beacon point lights
-                for (int i = 0; i < 4; i++) {
-                    if (i >= uPointLightCount) break;
-                    vec3 toL = uPointLightPos[i] - vWorldPos;
-                    float dist2 = dot(toL, toL) + 5.5;
-                    vec3 pl = normalize(toL);
-                    float atten = 1.0 / (1.0 + 0.022 * dist2);
-                    float pNdL = max(dot(N, pl), 0.14);
-                    col += base * uPointLightCol[i] * pNdL * atten;
-                }
-
-                // Linear-space distance + height fog + perimeter horizon fade (no hard map edge!)
-                vec3 fogLin = pow(max(uFogColor, 0.0001), vec3(2.2));
-                float hFactor = exp(-max(0.0, vWorldPos.y) * uFogHeightFalloff);
-                float fog = clamp(1.0 - exp(-dist * uFogDensity * (0.45 + 0.55 * hFactor)), 0.0, 0.84);
-                float edgeCoord = max(abs(vWorldPos.x) / 140.0, abs(vWorldPos.z) / 88.0);
-                float edgeFade = smoothstep(0.455, 0.505, edgeCoord);
-                col = mix(col, fogLin, max(fog, edgeFade * 0.90));
-
-                if (uBloom == 1) {
-                    float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-                    if (lum > 0.78) col += (col - 0.78) * 0.30;
-                }
-                col = aces(col * uExposure);
-                col = pow(col, vec3(1.0 / 2.2));
-                FragColor = vec4(col, 1.0);
-            }
-            """;
-    private static final String WATER_VS = """
-            #version 330 core
-            layout(location=0) in vec3 aPos;
-            layout(location=2) in vec2 aUv;
-            uniform mat4 uVP;
-            out vec3 vWorldPos;
-            out vec2 vUv;
-            void main() {
-                vWorldPos = aPos;
-                vUv = aUv;
-                gl_Position = uVP * vec4(aPos, 1.0);
-            }
-            """;
-    private static final String WATER_FS = """
-            #version 330 core
-            in vec3 vWorldPos;
-            in vec2 vUv;
-            out vec4 FragColor;
-            uniform sampler2D uTerrainMap;
-            uniform vec3 uCamPos, uSunDir, uSunColor, uDeep, uShallow, uFogColor;
-            uniform float uFogDensity, uTime, uExposure;
-            vec3 aces(vec3 x) {
-                return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
-            }
-            void main() {
-                float w1 = sin(vWorldPos.x * 0.38 + uTime * 1.10) * cos(vWorldPos.z * 0.34 + uTime * 0.80);
-                float w2 = sin(vWorldPos.x * 0.82 - vWorldPos.z * 0.61 - uTime * 1.45);
-                float w3 = cos(vWorldPos.x * 1.65 + vWorldPos.z * 1.25 + uTime * 1.95) * 0.35;
-                vec3 N = normalize(vec3((w1 + w2 + w3) * 0.038, 1.0, (w1 - w2 + w3) * 0.038));
-                vec3 V = normalize(uCamPos - vWorldPos);
-                vec3 L = normalize(uSunDir);
-                vec3 H = normalize(V + L);
-                float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.2);
-                float spec = pow(max(dot(N, H), 0.0), 112.0);
-                vec3 tCol = texture(uTerrainMap, vUv).rgb;
-                float landProx = tCol.r + tCol.g * 0.55;
-                float coastal = smoothstep(0.08, 0.28, landProx);
-                float foam = smoothstep(0.24, 0.34, landProx) * (0.45 + 0.55 * sin(uTime * 2.2 + vWorldPos.x * 1.8));
-                vec3 deepLin = pow(max(uDeep, 0.0001), vec3(2.2));
-                vec3 shLin = pow(max(uShallow, 0.0001), vec3(2.2));
-                vec3 fogLin = pow(max(uFogColor, 0.0001), vec3(2.2));
-                vec3 col = mix(deepLin, shLin, coastal * 0.50 + fresnel * 0.52);
-                col = mix(col, vec3(0.76, 0.84, 0.88), foam * 0.22);
-                col += pow(max(uSunColor, 0.0001), vec3(2.2)) * spec * 1.15;
-                float dist = length(uCamPos - vWorldPos);
-                float fog = clamp(1.0 - exp(-dist * uFogDensity), 0.0, 0.82);
-                float edgeCoord = max(abs(vWorldPos.x) / 140.0, abs(vWorldPos.z) / 88.0);
-                float edgeFade = smoothstep(0.455, 0.505, edgeCoord);
-                col = mix(col, fogLin, max(fog, edgeFade * 0.90));
-                col = pow(aces(col * uExposure), vec3(1.0 / 2.2));
-                float alpha = mix(0.86, 0.96, fresnel * 0.65);
-                FragColor = vec4(col, alpha);
-            }
-            """;
-    private static final String PARTICLE_VS = """
-            #version 330 core
-            uniform mat4 uVP;
-            uniform vec3 uCamRight, uCamUp;
-            uniform float uTime;
-            uniform int uKind;
-            out float vAlpha;
-            out vec2 vQuadUv;
-            float hash(float n) { return fract(sin(n) * 43758.5453123); }
-            void main() {
-                float id = float(gl_InstanceID);
-                float rx = hash(id * 12.9898) * 136.0 - 68.0;
-                float rz = hash(id * 78.233) * 84.0 - 42.0;
-                float speed = (uKind == 1 ? 2.6 : (uKind == 3 ? 4.8 : 1.7)) * (0.6 + hash(id * 45.164));
-                float ry = mod(hash(id * 93.989) * 28.0 + (uKind == 1 ? uTime * speed : -uTime * speed), 28.0) + 1.4;
-                float sway = sin(uTime * 0.85 + id) * (uKind == 3 ? 2.0 : 0.9);
-                vec3 center = vec3(rx + sway, ry, rz + cos(uTime * 0.65 + id) * 0.7);
-                vec2 quad[6] = vec2[](vec2(-1,-1), vec2(1,-1), vec2(1,1), vec2(-1,-1), vec2(1,1), vec2(-1,1));
-                vec2 uv = quad[gl_VertexID];
-                vQuadUv = uv;
-                float sz = (uKind == 3) ? 0.145 : (uKind == 2 ? 0.16 : 0.125);
-                sz *= (0.72 + hash(id * 19.31) * 0.56);
-                vec3 worldPt = center + uCamRight * (uv.x * sz) + uCamUp * (uv.y * sz);
-                float hFade = smoothstep(1.4, 4.0, ry) * (1.0 - smoothstep(24.0, 29.4, ry));
-                vAlpha = (0.42 + 0.30 * sin(uTime * 1.9 + id * 1.7)) * hFade;
-                gl_Position = uVP * vec4(worldPt, 1.0);
-            }
-            """;
-    private static final String PARTICLE_FS = """
-            #version 330 core
-            in float vAlpha;
-            in vec2 vQuadUv;
-            uniform int uKind;
-            out vec4 FragColor;
-            void main() {
-                float r2 = dot(vQuadUv, vQuadUv);
-                if (r2 > 1.0) discard;
-                float soft = exp(-r2 * (uKind == 1 ? 4.2 : 3.2)) * (1.0 - r2);
-                vec3 col = uKind == 1 ? vec3(1.0, 0.54, 0.20)
-                         : (uKind == 2 || uKind == 3 ? vec3(0.84, 0.92, 1.0) : vec3(0.98, 0.85, 0.48));
-                float gain = uKind == 3 ? 0.38 : (uKind == 2 ? 0.46 : 0.55);
-                FragColor = vec4(col, vAlpha * soft * gain);
-            }
-            """;
+        float det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+        if (Math.abs(det) < 1e-10f) {
+            Arrays.fill(invOut, 0f);
+            invOut[0] = invOut[5] = invOut[10] = invOut[15] = 1f;
+            return;
+        }
+        float invDet = 1.0f / det;
+        invOut[0] = (a11 * b11 - a12 * b10 + a13 * b09) * invDet;
+        invOut[1] = (a02 * b10 - a01 * b11 - a03 * b09) * invDet;
+        invOut[2] = (a31 * b05 - a32 * b04 + a33 * b03) * invDet;
+        invOut[3] = (a22 * b04 - a21 * b05 - a23 * b03) * invDet;
+        invOut[4] = (a12 * b08 - a10 * b11 - a13 * b07) * invDet;
+        invOut[5] = (a00 * b11 - a02 * b08 + a03 * b07) * invDet;
+        invOut[6] = (a32 * b02 - a30 * b05 - a33 * b01) * invDet;
+        invOut[7] = (a20 * b05 - a22 * b02 + a23 * b01) * invDet;
+        invOut[8] = (a10 * b10 - a11 * b08 + a13 * b06) * invDet;
+        invOut[9] = (a01 * b08 - a00 * b10 - a03 * b06) * invDet;
+        invOut[10] = (a30 * b04 - a31 * b02 + a33 * b00) * invDet;
+        invOut[11] = (a21 * b02 - a20 * b04 - a23 * b00) * invDet;
+        invOut[12] = (a11 * b07 - a10 * b09 - a12 * b06) * invDet;
+        invOut[13] = (a00 * b09 - a01 * b07 + a02 * b06) * invDet;
+        invOut[14] = (a31 * b01 - a30 * b03 - a32 * b00) * invDet;
+        invOut[15] = (a20 * b03 - a21 * b01 + a22 * b00) * invDet;
+    }
 }

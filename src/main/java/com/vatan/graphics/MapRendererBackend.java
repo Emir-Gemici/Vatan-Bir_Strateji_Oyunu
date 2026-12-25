@@ -29,6 +29,8 @@ public interface MapRendererBackend {
 
     void setRegionStates(Map<String, HudSnapshot.RegionSnapshot> regions, String focusRegion);
 
+    default void setAtlasMode(boolean atlasMode) {}
+
     void setAtmosphere(double crisisLevel, String seasonOverride, float timeOfDayNormalized);
 
     void applySettings(GraphicsSettings settings);

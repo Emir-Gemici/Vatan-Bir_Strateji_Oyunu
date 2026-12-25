@@ -46,8 +46,8 @@ public final class EraWorldBuilder {
 
     public static final float MAP_W = 140.0f;
     public static final float MAP_D = 88.0f;
-    public static final float MAX_H_OTTOMAN = 8.4f;
-    public static final float MAX_H_HAKKARI = 14.5f;
+    public static final float MAX_H_OTTOMAN = 6.6f;
+    public static final float MAX_H_HAKKARI = 11.8f;
 
     private EraWorldBuilder() {
     }
@@ -96,80 +96,80 @@ public final class EraWorldBuilder {
 
         return switch (ch) {
             case "ch2" -> new EraLighting(
-                    norm(new float[]{-0.58f, 0.36f - tod * 0.14f, 0.68f}),
-                    new float[]{1.00f, 0.80f, 0.52f},
-                    new float[]{0.06f, 0.09f, 0.19f},
-                    new float[]{0.24f, 0.19f, 0.22f},
-                    new float[]{0.76f, 0.52f, 0.31f},
-                    new float[]{0.24f, 0.20f, 0.19f},
-                    0.0052f, 0.18f,
-                    new float[]{0.26f, 0.28f, 0.38f},
-                    new float[]{0.14f, 0.11f, 0.09f},
-                    new float[]{0.03f, 0.11f, 0.19f},
-                    new float[]{0.09f, 0.27f, 0.35f},
-                    winter ? new float[]{0.16f, 0.24f, 0.22f} : new float[]{0.11f, 0.24f, 0.13f},
-                    winter ? new float[]{0.62f, 0.69f, 0.72f} : new float[]{0.18f, 0.32f, 0.15f},
-                    winter ? 2 : 0, 1.06f);
+                    norm(new float[]{-0.58f, 0.38f - tod * 0.12f, 0.68f}),
+                    new float[]{1.05f, 0.80f, 0.50f},
+                    new float[]{0.05f, 0.09f, 0.22f},
+                    new float[]{0.22f, 0.20f, 0.28f},
+                    new float[]{0.76f, 0.50f, 0.30f},
+                    new float[]{0.28f, 0.23f, 0.24f},
+                    0.0028f, 0.22f,
+                    new float[]{0.20f, 0.24f, 0.36f},
+                    new float[]{0.09f, 0.08f, 0.07f},
+                    new float[]{0.015f, 0.068f, 0.140f},
+                    new float[]{0.045f, 0.215f, 0.305f},
+                    winter ? new float[]{0.14f, 0.22f, 0.20f} : new float[]{0.09f, 0.22f, 0.11f},
+                    winter ? new float[]{0.64f, 0.72f, 0.76f} : new float[]{0.16f, 0.31f, 0.13f},
+                    winter ? 2 : 0, 0.96f);
             case "ch3" -> new EraLighting(
-                    norm(new float[]{0.54f, 0.36f + (0.35f - tod) * 0.14f, 0.62f}),
-                    new float[]{1.00f, 0.72f - c * 0.16f, 0.50f - c * 0.10f},
-                    new float[]{0.08f, 0.08f, 0.13f},
-                    new float[]{0.28f + c * 0.07f, 0.19f, 0.16f},
-                    new float[]{0.72f + c * 0.08f, 0.44f, 0.27f},
-                    new float[]{0.24f + c * 0.05f, 0.19f, 0.17f},
-                    0.0040f + c * 0.0011f, 0.17f,
-                    new float[]{0.29f, 0.27f, 0.31f},
-                    new float[]{0.17f, 0.13f, 0.10f},
-                    new float[]{0.04f, 0.10f, 0.16f},
-                    new float[]{0.11f, 0.24f, 0.31f},
-                    new float[]{0.14f, 0.23f, 0.12f},
-                    new float[]{0.23f, 0.30f, 0.16f},
-                    winter ? 2 : 1, 1.07f);
+                    norm(new float[]{0.56f, 0.40f + (0.35f - tod) * 0.12f, 0.60f}),
+                    new float[]{1.06f, 0.74f - c * 0.14f, 0.48f - c * 0.08f},
+                    new float[]{0.07f, 0.08f, 0.16f},
+                    new float[]{0.26f + c * 0.06f, 0.18f, 0.16f},
+                    new float[]{0.70f + c * 0.08f, 0.42f, 0.25f},
+                    new float[]{0.26f + c * 0.04f, 0.20f, 0.18f},
+                    0.0026f + c * 0.0008f, 0.22f,
+                    new float[]{0.22f, 0.22f, 0.29f},
+                    new float[]{0.10f, 0.08f, 0.07f},
+                    new float[]{0.018f, 0.065f, 0.125f},
+                    new float[]{0.055f, 0.185f, 0.265f},
+                    new float[]{0.11f, 0.20f, 0.10f},
+                    new float[]{0.19f, 0.28f, 0.14f},
+                    winter ? 2 : 1, 0.95f);
             case "ch4" -> new EraLighting(
-                    norm(new float[]{0.66f, 0.42f + (0.35f - tod) * 0.12f, 0.52f}),
-                    new float[]{0.92f, 0.95f, 1.02f},
-                    new float[]{0.10f, 0.18f, 0.30f},
-                    new float[]{0.32f, 0.41f, 0.50f},
-                    new float[]{0.76f, 0.80f, 0.84f},
-                    new float[]{0.44f, 0.50f, 0.56f},
-                    0.0048f, 0.16f,
-                    new float[]{0.39f, 0.45f, 0.55f},
-                    new float[]{0.22f, 0.24f, 0.28f},
-                    new float[]{0.04f, 0.14f, 0.24f},
-                    new float[]{0.14f, 0.33f, 0.44f},
-                    new float[]{0.11f, 0.22f, 0.19f},
-                    new float[]{0.82f, 0.88f, 0.93f}, // Karlı çam uçları!
-                    2, 0.99f);
+                    norm(new float[]{0.66f, 0.44f + (0.35f - tod) * 0.12f, 0.52f}),
+                    new float[]{0.98f, 0.96f, 1.00f},
+                    new float[]{0.11f, 0.20f, 0.34f},
+                    new float[]{0.30f, 0.40f, 0.52f},
+                    new float[]{0.68f, 0.74f, 0.80f},
+                    new float[]{0.44f, 0.52f, 0.60f},
+                    0.0028f, 0.20f,
+                    new float[]{0.28f, 0.36f, 0.48f},
+                    new float[]{0.13f, 0.16f, 0.20f},
+                    new float[]{0.018f, 0.075f, 0.155f},
+                    new float[]{0.055f, 0.225f, 0.335f},
+                    new float[]{0.09f, 0.19f, 0.16f},
+                    new float[]{0.78f, 0.85f, 0.92f},
+                    2, 0.92f);
             case "ch5" -> new EraLighting(
-                    norm(new float[]{-0.45f, 0.48f + (0.35f - tod) * 0.12f, 0.72f}),
-                    new float[]{0.68f, 0.82f, 1.02f},
-                    new float[]{0.04f, 0.08f, 0.16f},
-                    new float[]{0.11f, 0.19f, 0.27f},
-                    new float[]{0.24f, 0.38f, 0.45f},
-                    new float[]{0.10f, 0.18f, 0.24f},
-                    0.0042f, 0.14f,
-                    new float[]{0.25f, 0.36f, 0.46f},
-                    new float[]{0.12f, 0.15f, 0.16f},
-                    new float[]{0.03f, 0.10f, 0.15f},
-                    new float[]{0.09f, 0.23f, 0.28f},
-                    new float[]{0.11f, 0.21f, 0.16f},
-                    new float[]{0.56f, 0.68f, 0.72f},
-                    3, 1.30f);
+                    norm(new float[]{-0.48f, 0.42f + (0.35f - tod) * 0.10f, 0.72f}),
+                    new float[]{0.52f, 0.66f, 0.92f},
+                    new float[]{0.02f, 0.04f, 0.10f},
+                    new float[]{0.06f, 0.11f, 0.20f},
+                    new float[]{0.12f, 0.20f, 0.30f},
+                    new float[]{0.08f, 0.14f, 0.22f},
+                    0.0025f, 0.22f,
+                    new float[]{0.11f, 0.18f, 0.28f},
+                    new float[]{0.04f, 0.06f, 0.09f},
+                    new float[]{0.02f, 0.06f, 0.11f},
+                    new float[]{0.06f, 0.16f, 0.22f},
+                    new float[]{0.07f, 0.14f, 0.12f},
+                    new float[]{0.44f, 0.56f, 0.64f},
+                    3, 0.86f);
             default -> new EraLighting(
-                    norm(new float[]{0.70f, 0.34f + (0.35f - tod) * 0.12f, 0.44f}),
-                    new float[]{1.05f, 0.86f, 0.58f},
-                    new float[]{0.08f, 0.14f, 0.24f},
-                    new float[]{0.28f, 0.22f, 0.17f},
-                    new float[]{0.80f, 0.55f, 0.31f},
-                    new float[]{0.30f, 0.24f, 0.19f},
-                    0.0046f, 0.20f,
-                    new float[]{0.30f, 0.32f, 0.40f},
-                    new float[]{0.18f, 0.13f, 0.09f},
-                    new float[]{0.04f, 0.14f, 0.23f},
-                    new float[]{0.10f, 0.34f, 0.41f},
-                    winter ? new float[]{0.13f, 0.24f, 0.18f} : new float[]{0.10f, 0.25f, 0.12f},
-                    winter ? new float[]{0.68f, 0.74f, 0.78f} : new float[]{0.18f, 0.38f, 0.16f},
-                    winter ? 2 : 0, 1.05f);
+                    norm(new float[]{0.68f, 0.38f + (0.35f - tod) * 0.12f, 0.48f}),
+                    new float[]{1.10f, 0.86f, 0.56f},
+                    new float[]{0.07f, 0.15f, 0.30f},
+                    new float[]{0.28f, 0.25f, 0.24f},
+                    new float[]{0.78f, 0.54f, 0.31f},
+                    new float[]{0.32f, 0.27f, 0.23f},
+                    0.0024f, 0.24f,
+                    new float[]{0.22f, 0.28f, 0.40f},
+                    new float[]{0.10f, 0.08f, 0.06f},
+                    new float[]{0.015f, 0.072f, 0.148f},
+                    new float[]{0.045f, 0.235f, 0.325f},
+                    winter ? new float[]{0.11f, 0.22f, 0.16f} : new float[]{0.08f, 0.22f, 0.10f},
+                    winter ? new float[]{0.68f, 0.74f, 0.78f} : new float[]{0.15f, 0.33f, 0.13f},
+                    winter ? 2 : 0, 0.96f);
         };
     }
 
