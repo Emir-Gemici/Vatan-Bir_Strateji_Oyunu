@@ -23,6 +23,7 @@ import com.vatan.gpu.GpuPreference;
 import com.vatan.gpu.NvmlTelemetryBridge;
 import com.vatan.graphics.RenderStats;
 import com.vatan.graphics.RendererBackendType;
+import com.vatan.ui.model.ClassicRandomEventFormatter;
 import com.vatan.ui.model.ColorblindMode;
 import com.vatan.ui.model.DisplayPreset;
 import com.vatan.ui.model.EraTheme;
@@ -195,6 +196,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private volatile MuzikKutusu activeBgMusicPlayer;
     private volatile String activeBgMusicTrack = "secim.mp3";
     private volatile float activeBgMusicDb = -12.0f;
+    private volatile ByteArrayOutputStream activeConsoleCapture;
     private volatile Runnable pendingModalReturn;
     private boolean modalBackdropDismissable = true;
     private javafx.stage.StageStyle activeStageStyle = javafx.stage.StageStyle.DECORATED;
@@ -320,13 +322,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         toastLayer.setPickOnBounds(false);
         toastLayer.setMouseTransparent(true);
         toastLayer.setAlignment(Pos.TOP_CENTER);
-        toastLayer.setPadding(new Insets(122, 0, 0, 0));
+        toastLayer.setPadding(new Insets(24, 16, 0, 16));
 
         pulseStack = new VBox(5);
         pulseStack.setPickOnBounds(false);
         pulseStack.setMouseTransparent(true);
         pulseStack.setAlignment(Pos.TOP_LEFT);
         pulseStack.setMaxWidth(340);
+        pulseStack.setMaxHeight(Region.USE_PREF_SIZE);
         pulseStack.setPadding(new Insets(138, 0, 0, 16));
         StackPane.setAlignment(pulseStack, Pos.TOP_LEFT);
 
@@ -451,6 +454,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 return;
             }
             if (modalLayer.isVisible()) {
+                if ((ev.getCode() == KeyCode.ENTER || ev.getCode() == KeyCode.SPACE)
+                        && activeContinueFuture != null && !activeContinueFuture.isDone()) {
+                    CompletableFuture<Void> f = activeContinueFuture;
+                    activeContinueFuture = null;
+                    closeModal();
+                    f.complete(null);
+                    ev.consume();
+                    return;
+                }
                 if (ev.getCode() == KeyCode.ESCAPE && modalBackdropDismissable) dismissModal();
                 return;
             }
@@ -744,6 +756,40 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         startChapter(cid, null);
                         PauseTransition pt = new PauseTransition(Duration.millis(950));
                         pt.setOnFinished(ev -> showTutorialStep(0));
+                        pt.play();
+                    }
+                    case "settings-toast" -> {
+                        showSettingsModal();
+                        PauseTransition pt = new PauseTransition(Duration.millis(450));
+                        pt.setOnFinished(ev -> showToast(UiI18n.t(
+                                "Ekran ayarları uygulandı: Çerçevesiz Tam Ekran",
+                                "Display applied: Borderless")));
+                        pt.play();
+                    }
+                    case "ch3-random-preview" -> {
+                        startChapter("ch3", null);
+                        PauseTransition pt = new PauseTransition(Duration.millis(950));
+                        pt.setOnFinished(ev -> {
+                            Chapter3Events sample = new Chapter3Events(1);
+                            String sampleOut = "Suriye'da büyük bir isyan çıktı!\nSuriye Hakimiyeti 5 azaldı! (20/25)\nİkmal Durumu 1 azaldı...";
+                            ClassicRandomEventFormatter.FormattedRandomEvent formatted =
+                                    ClassicRandomEventFormatter.format("ch3", sample.getMetin(), sampleOut, UiI18n.isEnglish());
+                            CompletableFuture<Void> previewFuture = new CompletableFuture<>();
+                            showClassicRandomEventModal("ch3", formatted, previewFuture);
+                        });
+                        pt.play();
+                    }
+                    case "ch5-random-preview" -> {
+                        startChapter("ch5", null);
+                        PauseTransition pt = new PauseTransition(Duration.millis(950));
+                        pt.setOnFinished(ev -> {
+                            Chapter5Events sample = new Chapter5Events(2);
+                            String sampleOut = "TSK Gücü: 10 | Asker Morali: 12 | Pkk Gücü: 8\nBölge Hakimiyeti: 25/50\nPkk Gücü 2 arttı...";
+                            ClassicRandomEventFormatter.FormattedRandomEvent formatted =
+                                    ClassicRandomEventFormatter.format("ch5", sample.getMetin(), sampleOut, UiI18n.isEnglish());
+                            CompletableFuture<Void> previewFuture = new CompletableFuture<>();
+                            showClassicRandomEventModal("ch5", formatted, previewFuture);
+                        });
                         pt.play();
                     }
                     default -> { }
@@ -1716,6 +1762,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         VBox textBox = new VBox(10);
         textBox.setAlignment(Pos.CENTER);
         textBox.setMaxWidth(760);
+        textBox.setMaxHeight(Region.USE_PREF_SIZE);
+        StackPane.setAlignment(textBox, Pos.CENTER);
         textBox.setPadding(new Insets(0, 32, 0, 32));
         Label era = new Label(meta[0]);
         era.getStyleClass().add("era-badge");
@@ -1858,9 +1906,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Platform.runLater(() -> {
             HBox banner = new HBox(8);
             banner.getStyleClass().add("toast-banner");
-            banner.setMaxWidth(480);
+            banner.setAlignment(Pos.CENTER);
+            banner.setMaxWidth(540);
+            banner.setPrefHeight(Region.USE_COMPUTED_SIZE);
+            banner.setMaxHeight(Region.USE_PREF_SIZE);
+            StackPane.setAlignment(banner, Pos.TOP_CENTER);
             Label lbl = new Label("★  " + message);
             lbl.setStyle("-fx-text-fill: #ffe699; -fx-font-size: 13px; -fx-font-weight: bold;");
+            lbl.setWrapText(true);
+            lbl.setMaxWidth(500);
             banner.getChildren().add(lbl);
             toastLayer.getChildren().setAll(banner);
             banner.setOpacity(0);
@@ -2378,9 +2432,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
                 if (i < events.size() - 2 && rnd.nextInt(3) == 1) {
                     int rIdx = secici.siradakiIndex();
-                    String evOut = captureConsole(() -> new Chapter3Events(rIdx).oynat(ind, rIdx));
-                    if (!evOut.isBlank()) fxUI.showOutcome("Ani Gelişme", evOut);
-                    fxUI.pushHudSnapshot(buildCh3Snapshot(ind, displayTurn, storyTotal, focus));
+                    runClassicRandomEventFx(fxUI, "ch3",
+                            () -> new Chapter3Events(rIdx).oynat(ind, rIdx),
+                            () -> buildCh3Snapshot(ind, displayTurn, storyTotal, focus));
                 }
             }
             if (fxUI.isAborted()) return;
@@ -2490,9 +2544,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
                 if (i < events.size() - 2 && rnd.nextInt(3) == 1 && ind.getPkkGucu() != 3) {
                     int rIdx = secici.siradakiIndex();
-                    String evOut = captureConsole(() -> new Chapter5Events(rIdx).oynat(ind, rIdx));
-                    if (!evOut.isBlank()) fxUI.showOutcome("Bölgeden Ani Haber", evOut);
-                    fxUI.pushHudSnapshot(buildCh5Snapshot(ind, displayTurn, storyTotal, focus));
+                    runClassicRandomEventFx(fxUI, "ch5",
+                            () -> new Chapter5Events(rIdx).oynat(ind, rIdx),
+                            () -> buildCh5Snapshot(ind, displayTurn, storyTotal, focus));
                 }
             }
             if (fxUI.isAborted()) return;
@@ -2928,10 +2982,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     public void onContinueRequested(String prompt, CompletableFuture<Void> future) {
         activeContinueFuture = future;
         choicesBox.getChildren().clear();
-        if (prompt != null && !prompt.isBlank()) {
-            eventTextLabel.setText(eventTextLabel.getText() + "\n\n" + prompt);
+        ByteArrayOutputStream cap = activeConsoleCapture;
+        String capturedClean = cap == null ? ""
+                : ClassicRandomEventFormatter.cleanDispatchOutput(cap.toString(StandardCharsets.UTF_8));
+        boolean noisyPrompt = ClassicRandomEventFormatter.isTerminalContinueNoise(prompt);
+        if (!capturedClean.isBlank() && capturedClean.contains(">>")) {
+            showDispatchContinueModal(UiI18n.t("CEPHE RAPORLARI", "FRONT DISPATCHES"), capturedClean, future);
+            return;
         }
-        Button contBtn = new Button("Devam Et (Enter)");
+        if (!noisyPrompt && prompt != null && !prompt.isBlank()) {
+            eventTextLabel.setText(eventTextLabel.getText() + "\n\n" + prompt.trim());
+        }
+        Button contBtn = new Button(UiI18n.t("Devam Et (Enter)", "Continue (Enter)"));
         contBtn.getStyleClass().add("continue-btn");
         contBtn.setOnAction(e -> {
             CompletableFuture<Void> f = activeContinueFuture;
@@ -2939,6 +3001,168 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (f != null) f.complete(null);
         });
         choicesBox.getChildren().add(contBtn);
+    }
+
+    private void runClassicRandomEventFx(FxGameUI fxUI,
+                                         String chapterId,
+                                         Runnable eventRunner,
+                                         java.util.function.Supplier<HudSnapshot> snapshotSupplier) {
+        if (fxUI.isAborted()) return;
+        java.util.concurrent.atomic.AtomicReference<String> capturedEventText = new java.util.concurrent.atomic.AtomicReference<>("");
+        GameUI prev = GameUI.getActive();
+        GameUI interceptor = new GameUI() {
+            @Override public void showEvent(String title, String speaker, String text, String[] choices) {
+                if (text != null && !text.isBlank()) {
+                    capturedEventText.set(text);
+                }
+            }
+            @Override public int awaitChoice(int min, int max) {
+                return min;
+            }
+            @Override public void awaitContinue(String prompt) {
+                // Random event presentation is deferred to a single clean modal card.
+            }
+            @Override public void showOutcome(String title, String text) { }
+            @Override public void showError(String message) {
+                fxUI.showError(message);
+            }
+        };
+        String evOut;
+        GameUI.setActive(interceptor);
+        try {
+            evOut = captureConsole(eventRunner);
+        } finally {
+            GameUI.setActive(prev);
+        }
+        if (fxUI.isAborted()) return;
+        fxUI.pushHudSnapshot(snapshotSupplier.get());
+
+        ClassicRandomEventFormatter.FormattedRandomEvent formatted =
+                ClassicRandomEventFormatter.format(chapterId, capturedEventText.get(), evOut, UiI18n.isEnglish());
+        StringBuilder outcomeSummary = new StringBuilder();
+        if (!formatted.body().isBlank()) outcomeSummary.append(formatted.body());
+        if (!formatted.effects().isEmpty()) {
+            if (outcomeSummary.length() > 0) outcomeSummary.append("\n\n");
+            outcomeSummary.append(String.join("\n", formatted.effects()));
+        }
+        if (outcomeSummary.length() > 0) {
+            fxUI.showOutcome(formatted.headline(), outcomeSummary.toString());
+        }
+
+        CompletableFuture<Void> continueFuture = new CompletableFuture<>();
+        activeContinueFuture = continueFuture;
+        Platform.runLater(() -> showClassicRandomEventModal(chapterId, formatted, continueFuture));
+        try {
+            continueFuture.get();
+        } catch (java.util.concurrent.ExecutionException ex) {
+            if (ex.getCause() instanceof FxGameUI.GameAbortedException gae) throw gae;
+            throw new FxGameUI.GameAbortedException();
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            throw new FxGameUI.GameAbortedException();
+        } finally {
+            if (activeContinueFuture == continueFuture) {
+                activeContinueFuture = null;
+            }
+        }
+    }
+
+    private void showClassicRandomEventModal(String chapterId,
+                                             ClassicRandomEventFormatter.FormattedRandomEvent ev,
+                                             CompletableFuture<Void> future) {
+        VBox card = new VBox(12);
+        Label badge = new Label(ev.badge());
+        badge.getStyleClass().add("era-badge");
+        badge.setStyle(ev.positiveTone()
+                ? "-fx-background-color: rgba(46, 125, 79, 0.30); -fx-border-color: #6ee7b7; -fx-text-fill: #d1fae5;"
+                : "-fx-background-color: rgba(153, 27, 27, 0.34); -fx-border-color: #f87171; -fx-text-fill: #fecaca;");
+        card.getChildren().add(badge);
+
+        Label title = new Label(ev.headline());
+        title.getStyleClass().add("event-title");
+        title.setWrapText(true);
+        title.setTextFill(Color.web(ev.positiveTone() ? "#f6dc93" : "#fca5a5"));
+
+        if (!ev.speaker().isBlank()) {
+            HBox hdr = new HBox(12);
+            hdr.setAlignment(Pos.CENTER_LEFT);
+            CharacterPortraitCanvas portrait = new CharacterPortraitCanvas(54);
+            portrait.draw(ev.speaker(), chapterId, EraTheme.forChapter(chapterId),
+                    ev.positiveTone() ? 0.25 : 0.72);
+            VBox meta = new VBox(2);
+            HBox.setHgrow(meta, Priority.ALWAYS);
+            Label spLbl = new Label(ev.speaker());
+            spLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 12.5px; -fx-font-weight: bold;");
+            spLbl.setWrapText(true);
+            meta.getChildren().addAll(title, spLbl);
+            hdr.getChildren().addAll(portrait, meta);
+            card.getChildren().add(hdr);
+        } else {
+            card.getChildren().add(title);
+        }
+
+        if (!ev.body().isBlank()) {
+            Label body = new Label(ev.body());
+            body.getStyleClass().add("event-text");
+            body.setStyle("-fx-font-size: 13.5px; -fx-line-spacing: 3px; -fx-text-fill: #f3e8d2;");
+            body.setWrapText(true);
+            card.getChildren().add(body);
+        }
+
+        if (!ev.effects().isEmpty()) {
+            FlowPane pills = new FlowPane(8, 6);
+            for (String eff : ev.effects()) {
+                String low = eff.toLowerCase(Locale.ROOT);
+                boolean isEnemy = low.contains("pkk");
+                boolean isDown = low.contains("azaldı") || low.contains("azaldi") || low.contains("düştü") || low.contains("dustu");
+                boolean good = isEnemy ? isDown : !isDown;
+                Label pill = new Label(eff.replaceAll("\\.\\.\\.$", ""));
+                pill.setWrapText(true);
+                pill.setStyle("-fx-font-size: 11.2px; -fx-font-weight: bold; -fx-padding: 3 9 3 9; -fx-background-radius: 5; -fx-border-radius: 5; "
+                        + (good
+                        ? "-fx-background-color: rgba(22, 101, 52, 0.35); -fx-border-color: #4ade80; -fx-text-fill: #bbf7d0;"
+                        : "-fx-background-color: rgba(127, 29, 29, 0.42); -fx-border-color: #f87171; -fx-text-fill: #fecaca;"));
+                pills.getChildren().add(pill);
+            }
+            card.getChildren().add(pills);
+        }
+
+        Button contBtn = new Button(UiI18n.t("Devam Et (Enter)", "Continue (Enter)"));
+        contBtn.getStyleClass().add("continue-btn");
+        contBtn.setOnAction(e -> {
+            if (activeContinueFuture == future) activeContinueFuture = null;
+            closeModal();
+            if (!future.isDone()) future.complete(null);
+        });
+        HBox btnRow = new HBox(contBtn);
+        btnRow.setAlignment(Pos.CENTER_RIGHT);
+        card.getChildren().add(btnRow);
+        showModal(card, 620, 440, false);
+        Platform.runLater(contBtn::requestFocus);
+    }
+
+    private void showDispatchContinueModal(String titleText, String dispatchBody, CompletableFuture<Void> future) {
+        VBox card = new VBox(12);
+        Label badge = new Label(UiI18n.t("⚡ HARBİYE TELGRAFI", "⚡ WAR MINISTRY DISPATCH"));
+        badge.getStyleClass().add("era-badge");
+        Label title = new Label(titleText);
+        title.getStyleClass().add("event-title");
+        Label body = new Label(dispatchBody);
+        body.getStyleClass().add("event-text");
+        body.setStyle("-fx-font-size: 13px; -fx-line-spacing: 3px; -fx-text-fill: #f3e8d2;");
+        body.setWrapText(true);
+        Button contBtn = new Button(UiI18n.t("Devam Et (Enter)", "Continue (Enter)"));
+        contBtn.getStyleClass().add("continue-btn");
+        contBtn.setOnAction(e -> {
+            if (activeContinueFuture == future) activeContinueFuture = null;
+            closeModal();
+            if (!future.isDone()) future.complete(null);
+        });
+        HBox btnRow = new HBox(contBtn);
+        btnRow.setAlignment(Pos.CENTER_RIGHT);
+        card.getChildren().addAll(badge, title, body, btnRow);
+        showModal(card, 680, 520, false);
+        Platform.runLater(contBtn::requestFocus);
     }
 
     @Override
@@ -3055,9 +3279,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (pulseStack == null) return;
             Label lbl = new Label(text);
             lbl.setStyle("-fx-text-fill: #f8fafc; -fx-font-size: 11.5px; -fx-font-weight: bold;");
+            lbl.setWrapText(true);
+            lbl.setMaxWidth(308);
             HBox box = new HBox(lbl);
             box.getStyleClass().add(styleClass);
             box.setMaxWidth(330);
+            box.setMaxHeight(Region.USE_PREF_SIZE);
             box.setOpacity(0);
             if (pulseStack.getChildren().size() >= 4) {
                 pulseStack.getChildren().remove(0);
@@ -5728,7 +5955,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         preparedRegionName = "";
         preparedActionLabel = "";
         activeChoiceFuture = null;
+        CompletableFuture<Void> pendingCont = activeContinueFuture;
         activeContinueFuture = null;
+        if (pendingCont != null && !pendingCont.isDone()) {
+            pendingCont.completeExceptionally(new FxGameUI.GameAbortedException());
+        }
         Thread t = gameThread;
         gameThread = null;
         if (t != null && t.isAlive()) t.interrupt();
@@ -5812,10 +6043,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         synchronized (CONSOLE_LOCK) {
             PrintStream old = System.out;
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            activeConsoleCapture = baos;
             try (PrintStream ps = new PrintStream(baos, true, StandardCharsets.UTF_8)) {
                 System.setOut(ps);
                 action.run();
             } finally {
+                activeConsoleCapture = null;
                 System.setOut(old);
             }
             return FxGameUI.stripAnsi(baos.toString(StandardCharsets.UTF_8));
