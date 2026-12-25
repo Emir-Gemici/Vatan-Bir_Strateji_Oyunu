@@ -2,17 +2,18 @@
   "id": "ch4",
   "chapterNumber": 4,
   "title": "Chapter 4: Kazım Karabekir",
-  "subtitle": "Şark Cephesi, Yetim Babası ve İstiklal (1919–1921)",
-  "eraLabel": "1919 – 1921 • Erzurum – Kars",
+  "subtitle": "Şark Cephesi, Yetim Babası ve İstiklal (1918–1923)",
+  "eraLabel": "1918 – 1923 • Erzurum – Kars – Gümrü",
   "themeId": "INDEPENDENCE_EAST",
-  "introText": "Mondros Mütarekesi imzalandı, ordular terhis ediliyor, Anadolu'nun dört bir yanı işgal altında. Doğu'da ise hâlâ ayakta duran tek düzenli kuvvet sizin On Beşinci Kolordunuzdur. Erzurum'dan Kars'a, yetimlerin eğitiminden Batı Cephesi'ne uzanan çelik iradeli mücadeleniz başlıyor.",
+  "introText": "1918'in dondurucu Erzincan sabahından Mondros'un acı telgrafına, Erzurum'da dağıtılmayan 15. Kolordu'dan Gürbüz Çocuklar Ordusu'na, Kars Kalesi'nden Sakarya'ya uzanan beş yıllık büyük mücadele başlıyor. Kış, kıtlık ve siyasetin ağırlığı altında Doğu'nun yükü omuzlarınızdadır.",
   "backgroundMusic": "music3Tarihsel.mp3",
   "routeMusic": {
-    "GUMRU_ZAFERI": "music3Tarihsel.mp3",
+    "SARK_FATIHI": "music3Tarihsel.mp3",
     "BATIYA_DESTEK": "music3Cumhuriyet.mp3",
-    "KAFKAS_ILERLEYISI": "music3Turan.mp3"
+    "KAFKAS_DENGESI": "music3Turan.mp3",
+    "IMAR_VE_EGITIM": "music3Tarihsel.mp3"
   },
-  "initialRoute": "GUMRU_ZAFERI",
+  "initialRoute": "SARK_FATIHI",
   "stats": [
     {
       "id": "kolorduGucu",
@@ -25,7 +26,7 @@
     {
       "id": "cepheIkmal",
       "label": "Cephe İkmali & Silah",
-      "initial": 13,
+      "initial": 15,
       "min": 0,
       "max": 30,
       "inverted": false
@@ -33,7 +34,7 @@
     {
       "id": "halkVeYetimler",
       "label": "Halk & Yetim Desteği",
-      "initial": 15,
+      "initial": 13,
       "min": 0,
       "max": 30,
       "inverted": false
@@ -41,7 +42,7 @@
     {
       "id": "ankaraBirligi",
       "label": "Ankara ile Birlik",
-      "initial": 16,
+      "initial": 13,
       "min": 0,
       "max": 30,
       "inverted": false
@@ -49,88 +50,715 @@
     {
       "id": "isgalTehdidi",
       "label": "İşgal & Baskı Tehdidi",
-      "initial": 9,
+      "initial": 10,
       "min": 0,
       "max": 20,
       "inverted": true
     }
   ],
   "initialRegions": {
-    "Erzurum": 20,
-    "Trabzon": 16,
+    "Erzurum": 18,
+    "Trabzon": 14,
     "Sarikamis": 10,
     "Kars": 8,
-    "Van": 14,
-    "Batum": 9,
-    "Ankara": 15
+    "Van": 13,
+    "Batum": 8,
+    "Kafkas": 7,
+    "Ankara": 13
   },
   "events": [
     {
+      "id": "ch4_e01_erzincan_1918",
+      "title": "Erzincan'ın Kurtuluşu (Şubat 1918)",
+      "speaker": "Öncü Süvari Binbaşısı Nazım Bey",
+      "audio": "voice/ch4/ch4_e01_erzincan_1918.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "13 Şubat 1918",
+      "historicalNote": "Kâzım Karabekir Paşa komutasındaki 1. Kafkas Kolordusu, 13 Şubat 1918'de ağır kış şartlarında Erzincan'ı kurtardı ve doğuya ileri harekâtını başlattı.",
+      "text": "Paşam, Erzincan çarşısında hâlâ duman tüter. Sokak aralarında yaralı siviller donmak üzere, çekilen silahlı çeteler ise Erzurum yoluna doğru kaçıyor. Kar diz boyu, hayvanların yarısı nal kaybetti. Öncüleri hemen takibe mi salalım, yoksa önce şehri güvene alıp yaralıları mı saralım?",
+      "choices": [
+        {
+          "text": "Halkın yarası soğukta kalmasın; devriyeleri şehre yay, çekilenleri yalnız keşif koluyla izle.",
+          "resultTitle": "ERZİNCAN EMNİYETTE",
+          "resultText": "Evlerde sönen ocaklar yeniden tüttü; ancak kaçan unsurlar Erzurum yönünde mevzi kurmaya vakit buldu.",
+          "posture": "ADALET",
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "cepheIkmal": -1,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 6
+          }
+        },
+        {
+          "text": "Kısa bir emniyet kıtası bırakıp ana gövdeyi hemen Tercan yönüne yürüt.",
+          "resultTitle": "KIŞTA HIZLI TAKİP",
+          "resultText": "Çeteler nefes alamadan doğuya sürüldü; lakin dondurucu rüzgâr kolordunun mevcudunu ve çizmelerini fena yıprattı.",
+          "posture": "ASKERI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": -1,
+            "cepheIkmal": -1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Erzurum": 2
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e02_erzurum_1918",
+      "title": "Erzurum'un Kurtuluşu (Mart 1918)",
+      "speaker": "Yarbay Veysel Bey",
+      "audio": "voice/ch4/ch4_e02_erzurum_1918.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "12 Mart 1918",
+      "historicalNote": "1. Kafkas Kolordusu 12 Mart 1918 sabahı Erzurum'a girdi. Şehir ağır yıkım ve kıtlık içindeydi; yerel halkla ordu birlikte düzeni yeniden kurmaya çalıştı.",
+      "text": "Paşam, Gürcükapı'dan girdik ama şehir suskun. Çarşı yanmış, ambarlarda tek çuval arpa kalmamış, mahalle aralarında çocuklar ekmek diye ağlaşıyor. Bir yandan Kars yönünde düşman hâlâ canlı, öte yandan aç bir şehrin sorumluluğu omzumuzda. Nasıl düzen kuralım?",
+      "choices": [
+        {
+          "text": "Kolordu karavanasını mahallelerle bölüş; yanan depolardan sağlam kalan ne varsa kayıt altına al.",
+          "resultTitle": "ERZURUM'DA YENİDEN NEFES",
+          "resultText": "Askerin ekmeği küçüldü ama Erzurumluların duası kolordunun maneviyatını ayağa kaldırdı.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "cepheIkmal": -2
+          },
+          "regionChanges": {
+            "Erzurum": 2
+          },
+          "relationshipChanges": {
+            "Yetimhane Eğitimcileri": 8,
+            "Cevat Dursunoğlu": 8
+          }
+        },
+        {
+          "text": "Erzakı muharip taburlara ayır; şehir düzenini yerel eşrafa devredip hızla Pasinler'e çık.",
+          "resultTitle": "PASİNLER'E DOĞRU",
+          "resultText": "İleri hareket hızlandı ancak şehrin yaraları sarılmadığı için Erzurum'da kırgın bir sessizlik kaldı.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "cepheIkmal": 1,
+            "halkVeYetimler": -2,
+            "kolorduGucu": -1
+          },
+          "regionChanges": {
+            "Erzurum": 1,
+            "Sarikamis": 1
+          }
+        },
+        {
+          "text": "Sağlam kalan tabyalara derhal keşif ve tamir ekipleri sok; Kars yolunu tut.",
+          "resultTitle": "TABYALARIN DİRİLİŞİ",
+          "resultText": "Aziziye ve Mecidiye yeniden nefes aldı ama erzak depoları biraz daha boşaldı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "cepheIkmal": -1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Erzurum": 2
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e03_sarikamis_1918",
+      "title": "Sarıkamış Çamlıklarında Bahar (Nisan 1918)",
+      "speaker": "Topçu Yüzbaşı Hulusi Bey",
+      "audio": "voice/ch4/ch4_e03_sarikamis_1918.mp3",
+      "focusRegion": "Sarikamis",
+      "historicalDate": "5 Nisan 1918",
+      "historicalNote": "5 Nisan 1918'de Sarıkamış yeniden Türk kuvvetlerinin eline geçti. Bölgede 1914–1915 kışında donarak şehit düşen binlerce askerin hatırası hâlâ canlıydı.",
+      "text": "Paşam, dört yıl önceki kar fırtınasının izleri eriyen buzların altından çıkıyor. Asker suskun, dağ bataryasının koşum atları zayıf. Kasabada birkaç sağlam kereste ambarı ve ray üzerinde unutulmuş vagonlar var. Taarruz hızını kesmeden Kars'a mı bastıralım, yoksa mühimmatı toparlayıp öyle mi yürüyelim?",
+      "choices": [
+        {
+          "text": "Bir gün durakla; kalan mermileri ve sağlam vagonları toparlayıp demiryolunu onar.",
+          "resultTitle": "DÜZENLİ İKMAL HATTI",
+          "resultText": "Sökülen raylar bağlandı; ele geçen erzak kasaları ağır yürüyüşü az da olsa hafifletti.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "cepheIkmal": 2,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Sarikamis": 2
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 5
+          }
+        },
+        {
+          "text": "İstirahati kısa tut; düşman Kars tabyalarını doldurmadan cebrî yürüyüşle bastır.",
+          "resultTitle": "KARSA CEBRÎ YÜRÜYÜŞ",
+          "resultText": "Süratli baskı düşmanı şaşırttı ama ıslak soğukta hasta sayısı yükseldi.",
+          "posture": "ASKERI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": -1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Sarikamis": 2,
+            "Kars": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e04_kars_1918",
+      "title": "Kars'a İlk Giriş (Nisan 1918)",
+      "speaker": "3. Kafkas Tümeni Komutanı Albay Rüştü Bey",
+      "audio": "voice/ch4/ch4_e04_kars_1918.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "25 Nisan 1918",
+      "historicalNote": "1. Kafkas Kolordusu 25 Nisan 1918'de Kars'ı geri aldı. Böylece 1878'den beri Rus idaresinde bulunan şehir 40 yıl sonra ilk kez yeniden Osmanlı yönetimine geçti.",
+      "text": "Paşam, kırk yıl sonra Kars burçları yeniden önümüzde! Şehirdeki kışlalarda büyük cephanelikler ve eski Rus sahra topları duruyor; lakin Kafkasya'nın kaderi hâlâ belirsiz. Tiflis'ten ve Erivan'dan gelen haberler karışık. Kuşatmayı tamamlayıp depolara el mi koyalım, yoksa önce mahalleleri emniyete mi alalım?",
+      "choices": [
+        {
+          "text": "Şehri sessizce kuşat, can güvenliğini ilan et ve bütün depoları çift kilitli nöbetle koru.",
+          "resultTitle": "KARS'TA DÜZEN VE BAYRAM",
+          "resultText": "Kars halkı gözyaşlarıyla sancağı karşıladı; depolar yağmalanmadan kolordunun emrine geçti.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "cepheIkmal": 2,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Kars": 3
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 10
+          }
+        },
+        {
+          "text": "Önce silah ve top depolarını tahliye et; fazla yükü hızla batıdaki Erzurum hattına kaydır.",
+          "resultTitle": "TEDBİRLİ DEPOLAMA",
+          "resultText": "Mühimmat güvenceye alındı ama Kars içinde devriyeler eksik kaldığından halk tedirgin oldu.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "cepheIkmal": 3,
+            "halkVeYetimler": -1,
+            "kolorduGucu": -1
+          },
+          "regionChanges": {
+            "Kars": 1,
+            "Erzurum": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e05_gumru_1918",
+      "title": "Arpaçay ve Gümrü'nün Eşiğinde (Mayıs 1918)",
+      "speaker": "Kurmay Binbaşı Muhittin Bey",
+      "audio": "voice/ch4/ch4_e05_gumru_1918.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "15 Mayıs 1918",
+      "historicalNote": "Brest-Litovsk ve Trabzon/Batum görüşmelerinin ardından Osmanlı birlikleri Mayıs 1918'de Gümrü'ye girdi; ancak Kafkasya'ya yayılan hatlar lojistiği ağır biçimde zorladı.",
+      "text": "Paşam, Gümrü istasyonuna girdik. Demiryolu sağlam ama lokomotif kömürü bitmek üzere, Batı Cephesi'nden de iyi haber gelmiyor. Mütareke rüzgârları kulaklara kadar ulaşıyor. Daha ileri, Erivan ya da Bakü yönüne mi uzanalım, yoksa Kars–Arpaçay hattında bekleyip kolorduyu mu derleyelim?",
+      "choices": [
+        {
+          "text": "İleri sıçrama yapma; mevcut hattı tahkim edip hayvanları ve mühimmatı toparla.",
+          "resultTitle": "GERÇEKÇİ SAVUNMA HATTI",
+          "resultText": "Gereksiz kayıplar önlendi; ama Başkomutanlık ilerleyişin durmasından pek hoşnut olmadı.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "cepheIkmal": 1,
+            "ankaraBirligi": -1
+          },
+          "regionChanges": {
+            "Kars": 1,
+            "Kafkas": 1
+          }
+        },
+        {
+          "text": "Demiryolu boyunca ileri müfrezeler sür; Kafkasya üzerindeki pazarlık gücümüzü artır.",
+          "resultTitle": "UZAYAN İKMAL HATTI",
+          "resultText": "Bölgedeki caydırıcılık arttı fakat erlerin yarısı yalınayak kaldı, kömür ve yem tükendi.",
+          "posture": "ASKERI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": -2,
+            "cepheIkmal": -2,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Kafkas": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e06_mondros_mutarekesi",
+      "title": "Mondros Mütarekesi'nin Acı Telgrafı (Ekim 1918)",
+      "speaker": "Şifre Zabiti Kemal Efendi",
+      "audio": "voice/ch4/ch4_e06_mondros_mutarekesi.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "30 Ekim 1918",
+      "historicalNote": "30 Ekim 1918'de imzalanan Mondros Mütarekesi Osmanlı ordularının terhisini ve birliklerin 1914 sınırı gerisine çekilmesini emretti. Doğu'da Batum, Kars ve Ardahan'ın tahliyesi derin bir sarsıntı yarattı.",
+      "text": "Paşam, İstanbul'dan kara haber düştü! Mondros'ta ateşkes imzalandı; ordu terhis edilecek, silahlar teslim olunacak, biz de kırk yıl hasretle beklediğimiz Kars'tan çekileceğiz. Şifre kâğıdı elimde titriyor. Kış kapıda, halk şaşkın. Ne emir buyurursunuz?",
+      "choices": [
+        {
+          "text": "Halkı sessizce tahliye et, mütarekeye uyar görün ama ağır silahları Erzurum'a çek.",
+          "resultTitle": "SESSİZ GERİ ÇEKİLİŞ",
+          "resultText": "Çekilme ağır bir yürek yarası açtı ama en kıymetli dağ topları düşmana bırakılmadan Erzurum yoluna çıktı.",
+          "posture": "ISTIHBARAT",
+          "historicalChoice": true,
+          "criticalDecision": true,
+          "statChanges": {
+            "cepheIkmal": 1,
+            "kolorduGucu": -2,
+            "halkVeYetimler": -2,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Kars": -3,
+            "Batum": -2
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 8,
+            "Deli Halit Bey": 6
+          }
+        },
+        {
+          "text": "Silahları bölgedeki güvenilir köylü heyetlerine dağıtıp yerel direniş tohumu bırak.",
+          "resultTitle": "GİZLİ KÖY MÜFREZELERİ",
+          "resultText": "Kars ve Ardahan'da halk silahsız kalmadı; lakin kolordunun kendi elindeki tüfek sayısı azaldı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "cepheIkmal": -2,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Kars": -2,
+            "Van": 1
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 10
+          }
+        },
+        {
+          "text": "İstanbul'a uy, bütün depoları eksiksiz devret ve yalnız resmî kadroyla geri dön.",
+          "resultTitle": "TESLİMİYETİN GÖLGESİ",
+          "resultText": "İtilaf subayları memnun kaldı ama bölgedeki tüfek ve mermilerin büyük kısmı bir daha dönmemek üzere elden çıktı.",
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "cepheIkmal": -4,
+            "kolorduGucu": -2,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Kars": -4,
+            "Batum": -3
+          }
+        }
+      ],
+      "criticalEvent": true
+    },
+    {
+      "id": "ch4_e07_cenubi_garbi_kafkas",
+      "title": "Kars Şûra Hükûmeti'nin Kuruluşu (Kasım 1918)",
+      "speaker": "Cihangiroğlu İbrahim Bey",
+      "audio": "voice/ch4/ch4_e07_cenubi_garbi_kafkas.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "5 Kasım 1918",
+      "historicalNote": "Mondros sonrası boşluğu doldurmak üzere Kars, Ardahan, Iğdır ve Oltu halkı 5 Kasım 1918'de Millî Şûra'yı ve ardından Cenûb-i Garbî Kafkas Hükûmeti'ni kurdu.",
+      "text": "Paşam, siz çekilirseniz bu topraklarda İngiliz gölgesi ve çete baskını bir anda çökecek. Biz Kars, Ardahan, Kağızman ve Oltu'nun temsilcileri toplanıp kendi geçici idaremizi kurmaya karar verdik. Kolordunuzdan açık destek beklemeyiz, ama bize nasıl omuz verirsiniz?",
+      "choices": [
+        {
+          "text": "Yalnız siyasi ve hukukî nasihat ver; silah ve erleri Doğu Anadolu çekirdeğinde sakla.",
+          "resultTitle": "TEDBİRLİ AYRILIŞ",
+          "resultText": "Erzurum'un gücü korundu; ancak Kars halkı kendini savunma mücadelesinde büyük ölçüde yalnız kaldı.",
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "cepheIkmal": 1,
+            "halkVeYetimler": -2,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Kars": -1,
+            "Erzurum": 1
+          }
+        },
+        {
+          "text": "Gizli mühimmat ve birkaç tecrübeli kurmay subay bırakarak yerel teşkilatlanmaya güç ver.",
+          "resultTitle": "KARS'TA MİLLÎ İRADE",
+          "resultText": "Şûra hükûmeti kendi ayakları üzerinde doğruldu; lakin bu adım İtilaf istihbaratının gözünden kaçmadı.",
+          "posture": "ISTIHBARAT",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "cepheIkmal": -2,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Kars": 2
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e08_tekirdag_istanbul",
+      "title": "İstanbul'da Teslimiyet Havası (Aralık 1918)",
+      "speaker": "Harbiye Nezareti Müsteşarı",
+      "audio": "voice/ch4/ch4_e08_tekirdag_istanbul.mp3",
+      "focusRegion": "Istanbul",
+      "historicalDate": "Aralık 1918",
+      "historicalNote": "Aralık 1918'de Tekirdağ'daki 14. Kolordu Komutanlığına atanan Karabekir Paşa, İstanbul'da İtilaf donanmasının gölgesi altında umutsuzluğu gördü ve Anadolu'da görev talep etti.",
+      "text": "Paşam, Boğaz'da İngiliz ve Fransız zırhlıları demirli. Saray çevresi 'İtilaf'ı kızdırmayalım' diye fısıldaşıyor. Tekirdağ'da 14. Kolordu'nun başında kalıp maaşınızı alırsınız; neden illa kışın ortasında uzak Şark'taki dağınık birlikleri istiyorsunuz?",
+      "choices": [
+        {
+          "text": "İstanbul'un kurtuluşu Anadolu'dadır; 15. Kolordu'ya tayinimi ısrarla talep et!",
+          "resultTitle": "ŞARK YOLU AÇILDI",
+          "resultText": "Sözleriniz soğuk bir yankı bulsa da Harbiye Nezareti sonunda Erzurum tayininin önünü açtı.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Ankara": 1,
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 6
+          }
+        },
+        {
+          "text": "Tekirdağ'da kalıp Avrupa cephesinde sessizce bekle; İstanbul'daki nabzı ölç.",
+          "resultTitle": "BEKLEMENİN BEDELİ",
+          "resultText": "Payitahttaki entrikaları yakından gördünüz ama Doğu'daki birlikler başsız kaldığı için erime hızlandı.",
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "kolorduGucu": -2,
+            "isgalTehdidi": 1,
+            "ankaraBirligi": -1
+          },
+          "regionChanges": {
+            "Erzurum": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e09_sisli_gorusmesi",
+      "title": "Şişli'de Son Vedalaşma (Nisan 1919)",
+      "speaker": "Miralay İsmet Bey",
+      "audio": "voice/ch4/ch4_e09_sisli_gorusmesi.mp3",
+      "focusRegion": "Istanbul",
+      "historicalDate": "11 Nisan 1919",
+      "historicalNote": "Erzurum'a hareket etmeden önce Kâzım Karabekir Paşa, 11 Nisan 1919'da Şişli'deki evinde hasta yatan Mustafa Kemal Paşa ile görüşerek Anadolu'da millî direniş fikrini paylaştı.",
+      "text": "Paşam, Mustafa Kemal Paşa Şişli'deki evde sizi bekliyor; başı sargılı, kulağından rahatsız ama gözleri pırıl pırıl. Harbiye'de kimse açık konuşamıyor, her köşe başı hafiye dolu. Erzurum'a gitmeden önce bu odada neyin sözünü vereceksiniz?",
+      "choices": [
+        {
+          "text": "Yalnız askerî haberleşme şifresi belirle; siyasi adımları Erzurum'a vardıktan sonra konuş.",
+          "resultTitle": "SOĞUKKANLI TEDBİR",
+          "resultText": "Gizlilik kusursuz korundu ama Şişli'deki buluşmadan güçlü bir siyasî mutabakat çıkmadı.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "isgalTehdidi": -1,
+            "ankaraBirligi": -1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          }
+        },
+        {
+          "text": "İstanbul'da ümit kalmadığını söyle: 'Anadolu'ya gel Paşam, milleti oradan ayağa kaldıralım!'",
+          "resultTitle": "ŞİŞLİ AHDİ",
+          "resultText": "O akşam iki eski silah arkadaşının arasında sessiz ama sarsılmaz bir yol haritası çizildi.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 3,
+            "halkVeYetimler": 1
+          },
+          "regionChanges": {
+            "Ankara": 1,
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e10_trabzon_yolculugu",
+      "title": "Trabzon İskelesi ve Zigana Geçidi (Nisan 1919)",
+      "speaker": "Barutçuzade Faik Bey",
+      "audio": "voice/ch4/ch4_e10_trabzon_yolculugu.mp3",
+      "focusRegion": "Trabzon",
+      "historicalDate": "19 Nisan 1919",
+      "historicalNote": "19 Nisan 1919'da deniz yoluyla Trabzon'a çıkan Kâzım Karabekir Paşa, Trabzon Müdafaa-i Hukuk temsilcileriyle görüşüp karlı Zigana geçidinden Erzurum'a doğru hareket etti.",
+      "text": "Paşam, Trabzon'a hoş geldiniz. İskelede İngiliz gözcüleri dürbünle her sandığı sayıyor, dağlarda Rum çeteleriyle gerilim yükseldi. Zigana geçidi henüz karlı; Erzurum'a bir an evvel yetişmeniz gerek. Limandaki direniş cemiyetiyle açıkça mı görüşelim, yoksa gece vakti sessizce mi yola çıkalım?",
+      "choices": [
+        {
+          "text": "Gece feneri olmadan eşrafla buluş; denizden silah kaçakçılığı ağını kurup Zigana'ya tırman.",
+          "resultTitle": "KARADENİZ DAMARI",
+          "resultText": "Trabzon–Erzurum hattı sessizce örgütlendi; ancak kar tipisi konvoydaki erzakın bir kısmını geride bıraktı.",
+          "posture": "ISTIHBARAT",
+          "historicalChoice": true,
+          "statChanges": {
+            "cepheIkmal": 1,
+            "halkVeYetimler": 1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Trabzon": 2
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 10
+          }
+        },
+        {
+          "text": "Gündüz gözüyle resmî teftiş gibi limanı gez; eşrafın moralini açıkça yükselt.",
+          "resultTitle": "AÇIK KARŞILAMA",
+          "resultText": "Trabzonluların yüreği ferahladı lakin İngiliz raporu Londra'ya şüpheliler listesiyle uçtu.",
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Trabzon": 2
+          }
+        }
+      ]
+    },
+    {
       "id": "ch4_01_kolordu_dagitma",
       "title": "15. Kolordu'nun Dağıtılmaması (Mayıs 1919)",
-      "speaker": "Kurmay Albay",
+      "speaker": "15. Kolordu Kurmay Başkanı Kâzım Bey",
       "audio": "voice/ch4/ch4_01_kolordu_dagitma.mp3",
       "focusRegion": "Erzurum",
       "historicalDate": "3 Mayıs 1919",
       "historicalNote": "Kazım Karabekir Paşa, 3 Mayıs 1919'da 15. Kolordu Komutanı olarak Erzurum'a ulaştı. Mondros hükümlerine rağmen kolordusunu dağıtmayarak Millî Mücadele'nin ilk düzenli askerî çekirdeğini ayakta tuttu.",
-      "text": "Paşam, Mondros maddelerini eline alan İngiliz kontrol subayları silahların teslimini ve On Beşinci Kolordu'nun derhal terhisini istiyor. Doğu'da ayakta kalan tek düzenli süngü biziz; bu ordu dağılırsa bütün Şark sahipsiz kalacak! Nasıl hareket edelim?",
+      "text": "Paşam, Erzurum'a girdiğiniz saatte İngiliz kontrol subaylarının yazısı masanıza kondu. Mondros maddelerini öne sürüp tüfek sürgülerinin teslimini ve On Beşinci Kolordu'nun derhal terhisini istiyorlar. Doğu'da ayakta kalan tek düzenli süngü biziz; bu birlik dağılırsa bütün Şark sahipsiz kalır! Cevabınız nedir?",
       "choices": [
         {
-          "text": "Mazeret bildirerek teslimi oyala; silahları gizlice Erzurum tabyalarına taşı.",
+          "text": "Talebi açıkça reddet ve bölge halkıyla hemen seferberlik ilan et.",
+          "resultTitle": "AÇIK MEYDAN OKUMA",
+          "resultText": "Erzurum meydanlarında heyecan yükseldi; ancak İngiliz baskısı ve İstanbul'un azil tehditleri bir anda sertleşti.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "kolorduGucu": 1,
+            "isgalTehdidi": 3
+          },
+          "regionChanges": {
+            "Erzurum": 1,
+            "Van": 1
+          }
+        },
+        {
+          "text": "Mazeret bildirerek teslimi oyala; sağlam silahları gece karanlığında tabyalara taşı.",
           "resultTitle": "SESSİZ DİRENİŞ",
-          "resultText": "Denetim komisyonu kâğıtlarla oyalanırken cephane sandıkları gece karanlığında tabyalara indi. Kolordunun kalbi kurtarıldı!",
+          "resultText": "Denetim subayları kâğıtlarla uğraşırken sandıklar tabyalara indi. Kolordunun kalbi kurtarıldı!",
           "posture": "ISTIHBARAT",
           "historicalChoice": true,
+          "criticalDecision": true,
           "statChanges": {
-            "kolorduGucu": 3,
-            "cepheIkmal": 4,
+            "kolorduGucu": 2,
+            "cepheIkmal": 3,
             "isgalTehdidi": -1
           },
           "regionChanges": {
-            "Erzurum": 3,
+            "Erzurum": 2,
             "Trabzon": 1
           },
           "setFlags": [
             "silahlar_kurtarildi"
           ],
-          "criticalDecision": true,
           "relationshipChanges": {
-            "Albay Rüştü Bey": 20,
-            "Müdafaa-i Hukuk Heyeti": 14
+            "Albay Rüştü Bey": 14,
+            "Müdafaa-i Hukuk Heyeti": 10
           },
           "memoryNote": "Albay Rüştü Bey: 15. Kolordu'nun tüfeklerini vermeme kararınızı hayat boyu taşıyacak.",
           "delayedEffect": {
             "id": "ch4_echo_silah",
-            "afterTurns": 4,
-            "speaker": "Lojistik Subayı",
+            "afterTurns": 5,
+            "speaker": "Tortum Depo Müdürü Binbaşı Hakkı Bey",
             "title": "Saklanan Sandıkların Bereketi",
-            "text": "Erzurum depolarında korunan silah ve mühimmat, doğudaki birliklerin en kritik anında imdada yetişti.",
+            "text": "Erzurum ve Tortum depolarında saklanan sürgü kolları ve cephane sandıkları, en dar günde tümenlere hayat verdi.",
             "statChanges": {
               "kolorduGucu": 1,
               "cepheIkmal": 1
             },
             "relationshipChanges": {
-              "Albay Rüştü Bey": 8
+              "Albay Rüştü Bey": 6
             }
           }
         },
         {
-          "text": "Talebi açıkça reddet ve bölge halkıyla topyekûn seferberlik ilan et.",
-          "resultTitle": "AÇIK MEYDAN OKUMA",
-          "resultText": "Erzurum meydanlarında milletin morali şahlandı; ancak İngiliz baskısı ve İstanbul'dan gelen azil tehditleri bir anda sertleşti.",
-          "posture": "ASKERI",
+          "text": "Tüfeklerin eski kısmını teslim edip zaman kazan; kolordu mevcudunu yarıya indirmeye razı görün.",
+          "resultTitle": "ZORUNLU TAVİZ",
+          "resultText": "İngiliz baskısı bir nebze hafifledi ama kışladaki muharip güç hissedilir biçimde eridi.",
+          "posture": "DIPLOMASI",
           "statChanges": {
-            "halkVeYetimler": 3,
-            "kolorduGucu": 2,
-            "isgalTehdidi": 3
+            "kolorduGucu": -3,
+            "cepheIkmal": -2,
+            "isgalTehdidi": -1
           },
           "regionChanges": {
-            "Erzurum": 2,
-            "Van": 2
+            "Erzurum": -1
           }
         }
       ],
       "criticalEvent": true
+    },
+    {
+      "id": "ch4_e12_izmir_ve_depo",
+      "title": "İzmir'in İşgali ve Tortum Depoları (Mayıs 1919)",
+      "speaker": "Tortum Depo Müdürü Binbaşı Hakkı Bey",
+      "audio": "voice/ch4/ch4_e12_izmir_ve_depo.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "18 Mayıs 1919",
+      "historicalNote": "15 Mayıs 1919'da İzmir'in işgali haberi Erzurum'a ulaşınca büyük bir protesto mitingi düzenlendi. Kâzım Karabekir Paşa halkın acısını disiplinli bir direnişe yönlendirdi.",
+      "text": "Paşam, İzmir'e Yunan askeri çıktığı telgrafla yayıldı! Çarşı kepenk indirdi, kadınlar ve gençler karargâh önünde gözyaşı döküp silah istiyor. Aynı gece Tortum ve Hasankale depolarına kaçıracağımız kağnılar da hazır bekliyor. Öfkeli kalabalığı nasıl yönlendirelim?",
+      "choices": [
+        {
+          "text": "Halkı sakin, vakur bir mitingle bütün dünyaya protesto telgrafları çekmeye davet et; kağnıları sessizce yola çıkar.",
+          "resultTitle": "VAKUR PROTESTO",
+          "resultText": "Erzurum'dan yükselen ses Batı'daki kardeşliğe güç verdi; Tortum depoları tek kayıp olmadan doldu.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "ankaraBirligi": 1,
+            "cepheIkmal": 1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Cevat Dursunoğlu": 10
+          }
+        },
+        {
+          "text": "Mitingde silahlı intikam yemini ettir ve depoları gündüz gözüyle köy korucularına teslim et.",
+          "resultTitle": "TAŞKIN ÖFKE",
+          "resultText": "Meydan coştu ama denetimsiz dağılan mermiler ve İngiliz istihbarat raporları ağır risk doğurdu.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "halkVeYetimler": 1,
+            "cepheIkmal": -2,
+            "isgalTehdidi": 3
+          },
+          "regionChanges": {
+            "Erzurum": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e13_amasya_tamimi",
+      "title": "Amasya Tamimi'ne Doğu'dan Destek (Haziran 1919)",
+      "speaker": "Amasya Ulağı Arif Çavuş",
+      "audio": "voice/ch4/ch4_e13_amasya_tamimi.mp3",
+      "focusRegion": "Amasya",
+      "historicalDate": "22 Haziran 1919",
+      "historicalNote": "22 Haziran 1919'da yayımlanan Amasya Tamimi 'Milletin istiklalini yine milletin azim ve kararı kurtaracaktır' ilkesiyle Millî Mücadele'nin ilk açık çağrısı oldu. Karabekir Paşa tamime imzasını/desteğini bildirdi.",
+      "text": "Paşam, Amasya'dan gizli kurye yetişti! Mustafa Kemal Paşa, Rauf Bey, Ali Fuat ve Refet Bey ortak bir tamim kaleme aldı: 'Vatanın bütünlüğü tehlikededir, İstanbul hükûmeti görevini yapamıyor.' Erzurum'dan da onay imzanızı bekliyorlar. İmzayı açıkça basalım mı?",
+      "choices": [
+        {
+          "text": "Şartlı ihtiyat koy; Sivas çağrısına katılmayı Doğu Kongresi'nin sonucuna bağla.",
+          "resultTitle": "TEMKİNLİ ONAY",
+          "resultText": "İtilaf'ın şimşekleri biraz ertelendi ama Amasya ile Erzurum arasında kısa bir tereddüt doğdu.",
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "ankaraBirligi": -1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Ankara": 1
+          }
+        },
+        {
+          "text": "Tamimi tereddütsüz onayla ve bütün doğu vilayetlerinin şifrelerini Mustafa Kemal'e bağla.",
+          "resultTitle": "MİLLÎ ÇAĞRIYA OMUZ",
+          "resultText": "Doğu'dan gelen bu kararlı imza, Amasya'daki liderlere aradıkları düzenli ordu güvencesini verdi.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 3,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Ankara": 2,
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e14_ilica_karsilama",
+      "title": "Mustafa Kemal Paşa'nın Erzurum'a Gelişi (Temmuz 1919)",
+      "speaker": "Erzurum Vali Vekili Münir Bey",
+      "audio": "voice/ch4/ch4_e14_ilica_karsilama.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "3 Temmuz 1919",
+      "historicalNote": "Mustafa Kemal Paşa, 3 Temmuz 1919'da Erzurum'un Ilıca beldesinde Kâzım Karabekir Paşa, sivil heyetler ve askeri tören kıtası tarafından karşılanarak şehre girdi.",
+      "text": "Paşam, Mustafa Kemal Paşa ve Rauf Bey'in arabası Ilıca boğazında göründü! İstanbul ise her an azil ve tutuklama telgrafı yollayabilir. Onu sade bir sivil konuk gibi sessizce mi içeri alalım, yoksa Ilıca'dan Erzurum kapısına kadar askerî ihtiram kıtasıyla mı karşılayalım?",
+      "choices": [
+        {
+          "text": "Bando ve ihtiram kıtasıyla Ilıca'da karşıla; İstanbul'a ve cihana birlik göster.",
+          "resultTitle": "ILICA'DA TARİHÎ KARŞILAMA",
+          "resultText": "Erzurumlular yolları doldurdu; İstanbul sarayı bu görüntü karşısında öfkeye kapıldı.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "ankaraBirligi": 2,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Erzurum": 2
+          },
+          "relationshipChanges": {
+            "Cevat Dursunoğlu": 8
+          }
+        },
+        {
+          "text": "Az sayıda yaverle şehre sok; güvenliği görünmez biçimde sağla.",
+          "resultTitle": "SESSİZ KABUL",
+          "resultText": "Güvenlik korundu ama bekleyen halk tören göremeyince hafif bir burukluk yaşadı.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "isgalTehdidi": -1,
+            "halkVeYetimler": -1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          }
+        }
+      ]
     },
     {
       "id": "ch4_02_emrinizdeyiz_pasam",
@@ -140,45 +768,59 @@
       "focusRegion": "Erzurum",
       "historicalDate": "8–9 Temmuz 1919",
       "historicalNote": "Mustafa Kemal Paşa'nın 8–9 Temmuz 1919 gecesi askerlikten istifasının hemen ardından Kazım Karabekir Paşa tarihe geçen 'Ben ve kolordum emrinizdeyiz Paşam!' sözleriyle Millî Mücadele'nin kırılma anını yarattı.",
-      "text": "Paşam, İstanbul Mustafa Kemal Paşa'nın görevine son verdi ve yakalanmasını emretti! Dün gece üniformasını çıkarıp sine-i millete döndü; şimdi Rauf Bey ile konakta bekliyor. Kapının ardında tarih nefesini tutmuş duruyor. İçeri nasıl girelim?",
+      "text": "Paşam, İstanbul Mustafa Kemal Paşa'nın görevine son verdi ve yakalanmasını emretti! Dün gece üniformasını çıkarıp sivil bir vatandaş oldu; şimdi Rauf Bey ile konakta sessizce bekliyor. Koridor taş gibi soğuk, herkes sizin kapıdan nasıl gireceğinizi bekliyor. Ne yapalım?",
       "choices": [
+        {
+          "text": "Komuta sende kalsın; kongre güvenliğini sağlayacağını ama bağımsız hareket edeceğini bildir.",
+          "resultTitle": "TEMKİNLİ İŞ BİRLİĞİ",
+          "resultText": "Konak güven altına alındı lakin komuta birliğinde doğan çatlak sonraki kararları ağırlaştırdı.",
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "ankaraBirligi": -2,
+            "kolorduGucu": 1,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          }
+        },
         {
           "text": "Omuzlarını dik tut, askerî selam ver: 'Ben ve kolordum emrinizdeyiz Paşam!'",
           "resultTitle": "MİLLÎ MÜCADELE'NİN KIRILMA ANI",
-          "resultText": "O an tarihin akışı döndü! Mustafa Kemal'in gözleri doldu; artık istiklal mücadelesinin arkasında çelikten bir kolordu duruyor.",
+          "resultText": "O an sivil bir liderin arkasında dimdik duran düzenli bir kolordu vardı. Mustafa Kemal'in gözleri doldu; umut Anadolu'nun her ocağına yayıldı.",
           "posture": "ADALET",
           "historicalChoice": true,
+          "criticalDecision": true,
           "statChanges": {
-            "ankaraBirligi": 5,
-            "halkVeYetimler": 3,
+            "ankaraBirligi": 4,
+            "halkVeYetimler": 2,
             "isgalTehdidi": -1
           },
           "regionChanges": {
-            "Erzurum": 3,
-            "Ankara": 3
+            "Erzurum": 2,
+            "Ankara": 2
           },
           "setFlags": [
             "emrinizdeyiz"
           ],
-          "criticalDecision": true,
           "relationshipChanges": {
-            "Müdafaa-i Hukuk Heyeti": 20,
-            "Albay Rüştü Bey": 15
+            "Müdafaa-i Hukuk Heyeti": 16,
+            "Albay Rüştü Bey": 10
           },
-          "memoryNote": "Tarihin belleği: \"Ben ve kolordum emrinizdeyiz Paşam!\" sözü Millî Mücadele'nin kaderini değiştirdi."
+          "memoryNote": "Tarihin belleği: 'Ben ve kolordum emrinizdeyiz Paşam!' sözü Millî Mücadele'nin kaderini değiştirdi."
         },
         {
-          "text": "Komuta sende kalsın; kongrenin güvenliğini sağlayacağını ama bağımsız kalacağını bildir.",
-          "resultTitle": "TEMKİNLİ İŞ BİRLİĞİ",
-          "resultText": "Kongre güven altına alındı lakin komuta birliğinde doğan tereddüt gelecekteki kararları ağırlaştırdı.",
-          "posture": "DIPLOMASI",
+          "text": "İstanbul'u yatıştırmak için kısa süre mesafeli dur; gece gizlice haber gönder.",
+          "resultTitle": "TEREDDÜTLÜ GECE",
+          "resultText": "Rauf Bey ve delegeler arasında derin bir kuşku doğdu; birliğin ruhu yara aldı.",
+          "posture": "ISTIHBARAT",
           "statChanges": {
-            "ankaraBirligi": 1,
-            "kolorduGucu": 2,
-            "isgalTehdidi": 1
+            "ankaraBirligi": -4,
+            "halkVeYetimler": -2,
+            "isgalTehdidi": 2
           },
           "regionChanges": {
-            "Erzurum": 2
+            "Ankara": -2
           }
         }
       ],
@@ -186,46 +828,187 @@
       "dialogueVariants": [
         {
           "requiredFlag": "silahlar_kurtarildi",
-          "extraText": "Yaver Bey gururla fısıldar: \"Tümenlerimizin ayakta ve silahlı olması, bugün o tarihi sözü söyleyecek kudreti verdi Paşam.\""
+          "extraText": "Yaver Bey gururla fısıldar: \"Tümenlerimizin ayakta ve silahlı olması, bugün o ağır sözü söyleyecek kudreti verdi Paşam.\""
+        }
+      ]
+    },
+    {
+      "id": "ch4_e16_kongre_hazirlik",
+      "title": "Erzurum Delegasyonu ve Kongre Bütçesi (Temmuz 1919)",
+      "speaker": "Cevat Dursunoğlu",
+      "audio": "voice/ch4/ch4_e16_kongre_hazirlik.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "18 Temmuz 1919",
+      "historicalNote": "Doğu Anadolu Müdafaa-i Hukuk Cemiyeti'nin çağrısıyla Trabzon, Van, Bitlis, Sivas ve Erzurum'dan gelen delegeler kıt imkânlarla kongreyi topladı.",
+      "text": "Paşam, Trabzon ve Van delegeleri şehre ulaştı ama masraflar için elde birkaç kuruş bile kalmadı. Bazı mebuslar Mustafa Kemal Paşa'nın başkanlığını hâlâ tartışıyor; Erzurum halkı ise kendi evinden yatak yorgan taşıyarak misafirleri ağırlıyor. Bütçeyi ve kırgınlıkları nasıl çözelim?",
+      "choices": [
+        {
+          "text": "Kolordu ambarından mütevazı iaşe ayır; bütün vilayetlere eşit söz hakkı tanı.",
+          "resultTitle": "ORTAK MECLİS RUHU",
+          "resultText": "Sivillerle askerler aynı sofrada buluştu; küçük çekişmeler büyümeye fırsat bulmadan söndü.",
+          "posture": "EKONOMI",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "cepheIkmal": -2,
+            "ankaraBirligi": 1
+          },
+          "regionChanges": {
+            "Erzurum": 1,
+            "Trabzon": 1
+          },
+          "relationshipChanges": {
+            "Cevat Dursunoğlu": 12
+          }
+        },
+        {
+          "text": "Kışlanın erzakına dokunma; bütün masrafı yerel eşraf ve cemiyetlerin omzuna bırak.",
+          "resultTitle": "SIKILAŞAN CEPHANE, YORGUN ŞEHİR",
+          "resultText": "Cephe iaşesi korundu fakat halk arasında 'kongre yükü ağır' homurdanmaları duyuldu.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "cepheIkmal": 1,
+            "halkVeYetimler": -2,
+            "ankaraBirligi": -1
+          },
+          "regionChanges": {
+            "Erzurum": -1
+          }
         }
       ]
     },
     {
       "id": "ch4_03_erzurum_kongresi",
-      "title": "Erzurum Kongresi'nin Güvenliği",
-      "speaker": "Erzurum Delegesi",
+      "title": "Erzurum Kongresi'nin Güvenliği (Temmuz–Ağustos 1919)",
+      "speaker": "Erzurum Delegesi Raif Efendi",
       "audio": "voice/ch4/ch4_03_erzurum_kongresi.mp3",
       "focusRegion": "Erzurum",
       "historicalDate": "23 Temmuz – 7 Ağustos 1919",
       "historicalNote": "15. Kolordu'nun koruması altında toplanan Erzurum Kongresi'nde 'Millî sınırlar içinde vatan bir bütündür, parçalanamaz' ilkesi tarihte ilk kez ilan edildi.",
-      "text": "Paşam, Doğu vilayetlerinin delegeleri mektep binasında toplandı. 'Millî sınırlar içinde vatan bir bütündür, parçalanamaz!' diye tarih yazıyoruz; fakat İstanbul'dan sızan hafiyeler kongreyi dağıtmak peşindedir. Nasıl korunalım?",
+      "text": "Paşam, Doğu vilayetlerinin delegeleri mektep binasında toplandı. 'Millî sınırlar içinde vatan bir bütündür, parçalanamaz!' maddesi okundu; lakin İstanbul'dan sızan ajanlar ve dış kışkırtmalar salonun etrafında dolaşıyor. Kongreyi hangi tertiple koruyalım?",
       "choices": [
         {
-          "text": "Kolordu süngüsüyle kongreyi koru ve kararları bütün dünyaya telgrafla duyur.",
+          "text": "Sivilleri öne çıkar; orduyu dış halkada görünmez bir kalkan gibi tut.",
+          "resultTitle": "SİVİL MEŞRUİYET",
+          "resultText": "Dünya kamuoyu kongreyi sivil millet iradesi olarak gördü; ancak güvenlik gerginliği bitmedi.",
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "ankaraBirligi": 1,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          }
+        },
+        {
+          "text": "Kolordu nöbetçileriyle binayı çembere al ve kararları bütün vilayetlere telgrafla duyur.",
           "resultTitle": "MİLLÎ SINIRLARIN TEMELİ",
-          "resultText": "Tek bir silah bile patlamadan kongre tamamlandı. Erzurum'dan çekilen telgraflar Anadolu'nun dört köşesinde umut meşalesi yaktı.",
+          "resultText": "Tek bir kurşun atılmadan kongre tamamlandı. Erzurum'dan çekilen telgraflar Anadolu'nun dört köşesinde umut yaktı.",
           "posture": "ASKERI",
           "historicalChoice": true,
           "statChanges": {
-            "ankaraBirligi": 3,
-            "halkVeYetimler": 2,
+            "ankaraBirligi": 2,
+            "halkVeYetimler": 1,
             "isgalTehdidi": -2
           },
           "regionChanges": {
             "Erzurum": 2,
-            "Van": 2,
-            "Trabzon": 2
+            "Van": 1,
+            "Trabzon": 1
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e18_manda_tartismasi",
+      "title": "Manda Söylentileri ve Tam Bağımsızlık (Ağustos 1919)",
+      "speaker": "Sürmeneli Hacı İlyas Efendi",
+      "audio": "voice/ch4/ch4_e18_manda_tartismasi.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "5 Ağustos 1919",
+      "historicalNote": "Erzurum Kongresi'nde dışarıdan gelen Amerikan veya İngiliz mandası önerileri kesin biçimde reddedilerek 'tam bağımsızlık' çizgisi benimsendi.",
+      "text": "Paşam, koridorda bazı yorgun delegeler 'paramız yok, cephanelik boş; büyük bir devletin himayesine girmezsek nefes alamayız' diye fısıldıyor. Rauf Bey ve Mustafa Kemal Paşa bu tekliflere çok öfkeli. Kolordu adına masaya hangi iradeyi koyalım?",
+      "choices": [
+        {
+          "text": "Himayeyi kesin dille reddet: 'Kendi ekmeğimizi böleriz ama bayrağımızı kimseye devretmeyiz!'",
+          "resultTitle": "HİMAYESİZ İSTİKLAL",
+          "resultText": "Salon alkışlarla sarsıldı; ancak yabancı başkentlerden yardım bekleme ihtimali kapandı.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "ankaraBirligi": 2,
+            "cepheIkmal": -1
+          },
+          "regionChanges": {
+            "Erzurum": 1,
+            "Ankara": 1
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 8
           }
         },
         {
-          "text": "Sivilleri öne çıkar; orduyu görünmez bir kalkan gibi perde arkasında tut.",
-          "resultTitle": "SİVİL MEŞRUİYET",
-          "resultText": "Dünya kamuoyu kongreyi halk iradesinin sivil sesi olarak gördü; güvenlik riski artsa da kararlar başarıyla çıktı.",
+          "text": "Siyasetçilerin elini tamamen bağlama; yalnız ekonomik kredi ve teknik destek kapısını aralık bırak.",
+          "resultTitle": "PRAGMATİK AÇIKLIK",
+          "resultText": "İkmal açısından umut doğsa da Doğu delegeleri bu yumuşaklığı şüpheyle karşıladı.",
           "posture": "DIPLOMASI",
           "statChanges": {
-            "halkVeYetimler": 3,
-            "ankaraBirligi": 2,
-            "isgalTehdidi": 1
+            "cepheIkmal": 1,
+            "ankaraBirligi": -2,
+            "halkVeYetimler": -1
+          },
+          "regionChanges": {
+            "Trabzon": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e19_kars_sura_sonrasi",
+      "title": "Kars Şûra'nın Dağıtılması ve Oltu Hattı (Ağustos 1919)",
+      "speaker": "Oltu Sınır Zabiti Yüzbaşı İhsan Bey",
+      "audio": "voice/ch4/ch4_e19_kars_sura_sonrasi.mp3",
+      "focusRegion": "Sarikamis",
+      "historicalDate": "20 Ağustos 1919",
+      "historicalNote": "İngiliz birlikleri Nisan 1919'da Kars Şûra Hükûmeti'ni basıp liderlerini Malta'ya sürdü; bölgede Ermeni birliklerinin ilerleyişi Oltu ve Bardız hattında yeni bir gerilim doğurdu.",
+      "text": "Paşam, Malta'ya sürülen Karslıların haberi köylere indikçe gönlü kırık ahali Oltu'ya göçüyor. Sınır çizgisinde gündüzleri devriye, geceleri baskın korkusu var. Köylülere tüfek mi dağıtalım, yoksa düzenli bir bölüğü Bardız sırtlarına mı çıkaralım?",
+      "choices": [
+        {
+          "text": "Düzenli askeri geride tut; Oltu gençlerinden gönüllü milis birlikleri kur.",
+          "resultTitle": "OLTU MİLİSLERİ",
+          "resultText": "Ana kolordu yıpranmadı lakin milislerin disiplinsizliği sınır olaylarını büyütme riski taşıdı.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "cepheIkmal": -1,
+            "isgalTehdidi": 2,
+            "halkVeYetimler": 1
+          },
+          "regionChanges": {
+            "Sarikamis": 1
+          }
+        },
+        {
+          "text": "Düzenli bir bölük ve makineli tüfek mangasını Bardız hattına yerleştir; sivil göçü düzene sok.",
+          "resultTitle": "BARDIZ'DA DÜZEN",
+          "resultText": "Sınır köyleri rahatladı ama iaşe ve barınma gideri kolorduyu biraz daha yordu.",
+          "posture": "ASKERI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": -1,
+            "cepheIkmal": -1,
+            "halkVeYetimler": 2,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Sarikamis": 2
+          },
+          "relationshipChanges": {
+            "Deli Halit Bey": 8
           }
         }
       ]
@@ -233,7 +1016,7 @@
     {
       "id": "ch4_03b_sivas_destegi",
       "title": "Sivas Kongresi'ne Doğu'dan Güvenlik Desteği (Eylül 1919)",
-      "speaker": "Telgraf Başkâtibi",
+      "speaker": "Telgraf Başkâtibi Vehbi Efendi",
       "audio": "voice/ch4/ch4_03b_sivas_destegi.mp3",
       "focusRegion": "Ankara",
       "historicalDate": "4–11 Eylül 1919",
@@ -243,158 +1026,368 @@
         {
           "text": "Komployu telgrafla ifşa et ve Sivas yoluna derhal süvari müfrezesi çıkar.",
           "resultTitle": "KONGRE GÜVENDE",
-          "resultText": "Ali Galip tertibi daha başlamadan çöktü! Bütün millî cemiyetler Sivas'ta tek yumruk hâlinde birleşti.",
+          "resultText": "Ali Galip tertibi daha başlamadan çöktü! Bütün millî cemiyetler Sivas'ta aynı çatı altında toplandı.",
           "posture": "ISTIHBARAT",
           "historicalChoice": true,
           "statChanges": {
             "ankaraBirligi": 2,
+            "cepheIkmal": -1,
             "isgalTehdidi": -1
           },
           "regionChanges": {
             "Ankara": 2
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 8
           }
         },
         {
-          "text": "Yerel halkın tepkisine güven; birlikleri Erzurum'da yedekte tut.",
+          "text": "Yerel halkın tepkisine güven; süvarileri Erzurum'da yedekte tut.",
           "resultTitle": "İHTİYATLI BEKLEYİŞ",
-          "resultText": "Kongre toplandı lakin Doğu ile Batı arasındaki koordinasyon geçici olarak yavaşladı.",
+          "resultText": "Kongre toplandı lakin Doğu ile Sivas arasındaki güven bir süreliğine soğudu.",
           "posture": "ASKERI",
           "statChanges": {
             "kolorduGucu": 1,
-            "ankaraBirligi": -1
+            "ankaraBirligi": -2,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Ankara": -1
           }
         }
       ]
     },
     {
       "id": "ch4_04_gurbuz_cocuklar",
-      "title": "Gürbüz Çocuklar Ordusu ve Yetimhaneler",
-      "speaker": "Yetimhane Başöğretmeni",
+      "title": "Gürbüz Çocuklar Ordusu ve Yetimhaneler (Ekim 1919)",
+      "speaker": "Yetimhane Başöğretmeni Naci Bey",
       "audio": "voice/ch4/ch4_04_gurbuz_cocuklar.mp3",
       "focusRegion": "Erzurum",
-      "historicalDate": "1919 Sonbaharı",
-      "historicalNote": "Kazım Karabekir Paşa, 1919–1921 döneminde (1922'ye kadar süren çalışmalarla) Doğu Anadolu'da 4.000'i aşkın (farklı kaynaklarda 6.000'e varan) savaş ve şehit yetimine sahip çıkarak okullar, sanat evleri ve 'Gürbüz Çocuklar Ordusu'nu kurdu.",
-      "text": "Paşam, sokaklar yalınayak şehit yavrularıyla doldu. Kış kapıyı çalıyor, yüreklerimiz dağlanıyor. Bu çocuklara sıcak bir çatı, defter ve zanaat vermemize izin buyurun; kolordu ambarından pay ayırırsak hem bir nesli kurtarırız hem de Erzurum'un duasını kazanırız.",
+      "historicalDate": "10 Ekim 1919",
+      "historicalNote": "Kazım Karabekir Paşa, 1919–1922 döneminde Doğu Anadolu'da 4.000'i aşkın (farklı kaynaklarda 6.000'e varan) savaş ve şehit yetimine sahip çıkarak okullar, sanat evleri ve 'Gürbüz Çocuklar Ordusu'nu kurdu.",
+      "text": "Paşam, kış öncesi sokaklar yalınayak şehit çocuklarıyla doldu. Bu sabah kapıda iki küçük kardeşin elleri soğuktan mosmor hâlde birbirine sokulmuştu. Bize eski kışla kanadını, birkaç kazan çorba ve defter verirseniz bu yavrulara sıcak bir çatı ve zanaat kurabiliriz. Ambarımız dar ama gönlümüz geniştir; ne buyurursunuz?",
       "choices": [
         {
-          "text": "Her yetim bizim öz evladımızdır! Okul, sanat evi ve aşevi açıp bizzat sahip çık.",
-          "resultTitle": "YETİMLERİN BABASI",
-          "resultText": "Binlerce (4.000–6.000'e varan) yetim yavru açlıktan ve soğuktan kurtulup kaleme, sanata kavuştu. Millet sizi artık yalnız bir komutan değil, 'Yetim Babası' diye bağrına bastı.",
-          "posture": "ADALET",
-          "historicalChoice": true,
+          "text": "Önce cephe ikmalini tamamla; yetimlerin bakımını yerel hayır cemiyetlerine bırak.",
+          "resultTitle": "SERT CEPHE ÖNCELİĞİ",
+          "resultText": "Mühimmat sandıkları korundu ama Erzurum sokaklarında ağır ve buruk bir sessizlik kaldı.",
+          "posture": "EKONOMI",
           "statChanges": {
-            "halkVeYetimler": 5,
-            "kolorduGucu": 1,
-            "cepheIkmal": -1
+            "cepheIkmal": 2,
+            "halkVeYetimler": -3
           },
           "regionChanges": {
-            "Erzurum": 3,
-            "Trabzon": 2,
-            "Van": 2
+            "Erzurum": -1
+          }
+        },
+        {
+          "text": "Her yetim bizim öz evladımızdır! Okul, sanayi mektebi ve aşevi açıp bizzat sahip çık.",
+          "resultTitle": "YETİMLERİN BABASI",
+          "resultText": "Kışla avlusunda çorba tüttü, kalem sesleri soğuk duvarlara can verdi. Millet sizi artık yalnız bir komutan değil, 'Yetim Babası' diye bağrına bastı.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "criticalDecision": true,
+          "statChanges": {
+            "halkVeYetimler": 4,
+            "cepheIkmal": -2
+          },
+          "regionChanges": {
+            "Erzurum": 2,
+            "Trabzon": 1,
+            "Van": 1
           },
           "setFlags": [
             "gurbuz_cocuklar"
           ],
           "relationshipChanges": {
-            "Yetimhane Eğitimcileri": 25,
-            "Dr. İbrahim Tali Bey": 15
+            "Yetimhane Eğitimcileri": 20,
+            "Dr. İbrahim Tali Bey": 10
           },
-          "memoryNote": "Yetimhane Başöğretmeni: Savaş ortasında bile okul açan bu vefayı evlatlar unutmayacak.",
+          "memoryNote": "Yetimhane Başöğretmeni Naci Bey: Savaş ortasında bile okul açan bu vefayı evlatlar unutmayacak.",
           "delayedEffect": {
             "id": "ch4_echo_yetimler",
-            "afterTurns": 4,
-            "speaker": "Yetimhane Başöğretmeni",
-            "title": "Atölyelerden Cepheye Destek",
-            "text": "Sanayi mektebi ve atölyelerde yetişen çırak ve öğrenciler haberleşme, sıhhiye ve ikmal kollarında cepheye umut taşıdı.",
+            "afterTurns": 5,
+            "speaker": "Yetimhane Başöğretmeni Naci Bey",
+            "title": "Atölyelerden Cepheye Emek",
+            "text": "Sanayi mektebinde yetişen çıraklar kundura, terzi ve haberleşme işlerinde cepheye sessizce omuz veriyor.",
             "statChanges": {
               "halkVeYetimler": 1,
               "cepheIkmal": 1
             },
             "relationshipChanges": {
-              "Yetimhane Eğitimcileri": 10
+              "Yetimhane Eğitimcileri": 8
             }
-          }
-        },
-        {
-          "text": "Önce cephe ikmalini tamamla; yetimlerin bakımını yerel cemiyetlere bırak.",
-          "resultTitle": "SERT CEPHE ÖNCELİĞİ",
-          "resultText": "Mühimmat depoları biraz daha doldu ama Erzurum sokaklarında buruk bir sessizlik kaldı.",
-          "posture": "EKONOMI",
-          "statChanges": {
-            "cepheIkmal": 2,
-            "halkVeYetimler": -2
           }
         }
       ],
+      "criticalEvent": true,
       "dialogueVariants": [
         {
           "requiredFlag": "emrinizdeyiz",
-          "extraText": "Başöğretmen gülümseyerek ekler: \"Ankara ile kurduğunuz güven bağı sayesinde Erzurum halkı yetimhaneler için erzak seferberliği başlattı.\""
+          "extraText": "Başöğretmen gülümseyerek ekler: \"Ankara ile kurduğunuz güven bağı sayesinde Erzurum esnafı yetimhaneler için odun ve un topladı.\""
+        }
+      ]
+    },
+    {
+      "id": "ch4_e22_amasya_gorusmeleri",
+      "title": "Amasya Görüşmeleri'nin Yankısı (Ekim 1919)",
+      "speaker": "Heyet-i Temsiliye Kâtibi Hayati Bey",
+      "audio": "voice/ch4/ch4_e22_amasya_gorusmeleri.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "24 Ekim 1919",
+      "historicalNote": "20–22 Ekim 1919 Amasya Görüşmeleri ile İstanbul hükûmeti Heyet-i Temsiliye'yi ilk kez resmen muhatap aldı; Mebusan Meclisi'nin İstanbul dışında toplanması tartışıldı.",
+      "text": "Paşam, Amasya'da Salih Paşa heyetiyle protokol imzalandı. Meclis-i Mebusan'ın yeniden açılması kabul edildi ama İstanbul'da mı, yoksa Anadolu'da güvenli bir şehirde mi toplanacağı kavgaya dönüştü. Sizin görüşünüz nedir?",
+      "choices": [
+        {
+          "text": "İşgal donanmasının namlusu altında hür karar çıkmaz; Meclis Anadolu'da toplansın de.",
+          "resultTitle": "ANADOLU ISRARI",
+          "resultText": "Uyarınız Heyet-i Temsiliye'de alkışla karşılandı ama İstanbul'daki vekillerle görüş ayrılığı sürdü.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Ankara": 1
+          }
+        },
+        {
+          "text": "Anayasa gereği İstanbul'a gidilsin lakin her mebusun arkasında Anadolu'nun iradesi dursun.",
+          "resultTitle": "İSTANBUL'DA ZORLU MESAİ",
+          "resultText": "Meclis'in payitahtta açılması meşruiyet getirdi fakat işgal baskısına açık bir kapı bıraktı.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 1,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Trabzon": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e23_muzik_tiyatro",
+      "title": "Keman Sesleri ve Sanayi Mektebi (Kasım 1919)",
+      "speaker": "Müzik Muallimi Teğmen Şükrü Bey",
+      "audio": "voice/ch4/ch4_e23_muzik_tiyatro.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "12 Kasım 1919",
+      "historicalNote": "Karabekir Paşa yetimhanelere yalnız ekmek değil, müzik, tiyatro ve zanaat da kazandırdı; kendi yazdığı 'Türk Yılmaz' marşı ve piyeslerle çocuklara özgüven aşıladı.",
+      "text": "Paşam, sizin bestelediğiniz marşları çocuklar akşam ayazında bile ezberliyor! Keman ve nota defterleri geldi ama kömürlük boş, bazı zabitler 'bu harpte tiyatro mu olur?' diye burun kıvırıyor. Müsamerenin perdesini açalım mı, yoksa kış boyu sanat işlerini rafa mı kaldıralım?",
+      "choices": [
+        {
+          "text": "Gösterileri bahara ertele; eldeki yakacak ve fenerleri yalnız nöbet kulübelerine ver.",
+          "resultTitle": "SESSİZ KIŞLA",
+          "resultText": "Yakacak tasarruf edildi ama koğuşlarda ve sınıflarda moraller iyiden iyiye çöktü.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "cepheIkmal": 1,
+            "halkVeYetimler": -2
+          },
+          "regionChanges": {
+            "Erzurum": -1
+          }
+        },
+        {
+          "text": "Perdeyi aç! Marşlar ve zanaat dersleri karanlık günlerin en güçlü meşalesidir.",
+          "resultTitle": "UMUT SAHNESİ",
+          "resultText": "Erzurumlular salonda ağlaya ağlaya alkışladı; yetim çocuklar korkusuz bir neşeyle derslerine döndü.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 3,
+            "cepheIkmal": -1
+          },
+          "regionChanges": {
+            "Erzurum": 2
+          },
+          "relationshipChanges": {
+            "Yetimhane Eğitimcileri": 14
+          },
+          "condition": {
+            "requiredFlags": [
+              "gurbuz_cocuklar"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e24_tifus_salgini",
+      "title": "Ağır Kış ve Tifüs Salgını (Aralık 1919)",
+      "speaker": "Dr. İbrahim Tali Bey",
+      "audio": "voice/ch4/ch4_e24_tifus_salgini.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "6 Aralık 1919",
+      "historicalNote": "1919–1920 kışı Doğu Anadolu'da dondurucu soğuk ve tifüs salgınıyla geçti. Askerî hekimler ilkel etüv kazanları ve karantina önlemleriyle binlerce hayat kurtarmaya çalıştı.",
+      "text": "Paşam, kışlalardan kötü haber getirdim: bit ve soğuk yüzünden tifüs baş gösterdi! Hastane koğuşlarında yatak yetmiyor, temiz çamaşır ve sabun tükenmiş durumda. Köylerden de ateşli vakalar geliyor. Sıkı karantina ve etüv kazanları kurmazsak bahara kadar alayların yarısını kaybederiz!",
+      "choices": [
+        {
+          "text": "Halk hamamlarını ve kazanları derhal ordu emrine al; sıkı karantina ağı kur.",
+          "resultTitle": "SIHHİYE SEFERBERLİĞİ",
+          "resultText": "İkmal ve erzak çok zorlandı, kayıplar yine oldu; lakin tifüs kırılgan hattı tamamen çökertemeden dizginlendi.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "criticalDecision": true,
+          "statChanges": {
+            "halkVeYetimler": 1,
+            "cepheIkmal": -3,
+            "kolorduGucu": -1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          },
+          "setFlags": [
+            "sihhiye_ag_kuruldu"
+          ],
+          "relationshipChanges": {
+            "Dr. İbrahim Tali Bey": 18
+          }
+        },
+        {
+          "text": "Yalnız komuta kademesi ve muharip taburlara sabun ayır; hastaları köylere tahliye et.",
+          "resultTitle": "YAYILAN SALGIN",
+          "resultText": "Müfreze harcamaları düştü ama hastalık köylere taştı ve hem halk hem ordu ağır bedel ödedi.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "kolorduGucu": -3,
+            "halkVeYetimler": -3,
+            "cepheIkmal": 1
+          },
+          "regionChanges": {
+            "Erzurum": -2,
+            "Van": -1
+          },
+          "relationshipChanges": {
+            "Dr. İbrahim Tali Bey": -14
+          }
+        }
+      ],
+      "criticalEvent": true
+    },
+    {
+      "id": "ch4_e25_iase_odun_krizi",
+      "title": "Eksi Yirmi Beş Derecede Un ve Çarık Krizi (Aralık 1919)",
+      "speaker": "İaşe Nazırı Muavini Hacı Dursun Ağa",
+      "audio": "voice/ch4/ch4_e25_iase_odun_krizi.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "27 Aralık 1919",
+      "historicalNote": "1919 sonlarında yollar karla kapandığından 15. Kolordu un, odun, yakıt ve çarık bulmakta büyük sıkıntı çekti; asker ve sivil halk soğuğa karşı direndi.",
+      "text": "Paşam, dışarıda ayaz kemik kesiyor, fırıncının elinde yalnız dört günlük un kaldı. Karargâha gelen neferlerin yarısının çarığı parçalanmış, parmakları çaputa sarılı. Köylerden zorla zahire toplarsak halk aç kalır; toplamazsak asker donar. Hangi acıyı seçeceğiz?",
+      "choices": [
+        {
+          "text": "Sıkıyönetimle çevre köylerdeki bütün buğday ve sığırı kışlaya topla.",
+          "resultTitle": "ZORLA İAŞE",
+          "resultText": "Kışla ambarı doldu lakin Erzurum köylerinde öfke ve çaresizlik derinleşti.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "cepheIkmal": 2,
+            "halkVeYetimler": -4,
+            "ankaraBirligi": -1
+          },
+          "regionChanges": {
+            "Erzurum": -2
+          }
+        },
+        {
+          "text": "Kışla nöbetlerini kısalt, askerlerin çoğunu kışlık izinle evlerine yolla.",
+          "resultTitle": "SEYRİLEN SAFLAR",
+          "resultText": "Un tüketimi düştü ama sınır karakolları tehlikeli biçimde boşaldı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": -3,
+            "isgalTehdidi": 2,
+            "cepheIkmal": 1
+          },
+          "regionChanges": {
+            "Sarikamis": -1
+          }
+        },
+        {
+          "text": "Köylüden yalnız senet karşılığı, adil ölçüde borç zahire al; subay tayınını yarıya indir.",
+          "resultTitle": "ADİL PAYLAŞIM",
+          "resultText": "Subaylar da erlerle aynı açlığı paylaştı; ambarlar kısmen doldu, kimse isyana yönelmedi.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 1,
+            "cepheIkmal": -1,
+            "kolorduGucu": -1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Yetimhane Eğitimcileri": 8
+          }
         }
       ]
     },
     {
       "id": "ch4_05_rawlinson_baski",
-      "title": "Yarbay Rawlinson ve İstanbul Emirleri",
+      "title": "Yarbay Rawlinson ve Londra Emirleri (Ocak 1920)",
       "speaker": "Yarbay Alfred Rawlinson",
       "audio": "voice/ch4/ch4_05_rawlinson_baski.mp3",
       "focusRegion": "Trabzon",
-      "historicalDate": "1919–1920",
-      "historicalNote": "İngiliz kontrol subayı Yarbay Alfred Rawlinson Erzurum'da silahsızlanma baskısı uyguladı. Kazım Karabekir Paşa önce diplomasiyle zaman kazandı; 16 Mart 1920'de İstanbul işgal edilince ise Rawlinson heyetini misilleme amacıyla gözetim altına aldı.",
-      "text": "Paşam, Londra'nın sabrı tükeniyor! Mütareke hükümleri açıktır: Kafkasya'ya açılan bütün yollar denetimimize girecek, tüfeklerin sürgü kolları eksiksiz teslim edilecek. İnat ederseniz Doğu'da ağır neticeler doğar; kesin cevabınızı şimdi istiyorum!",
+      "historicalDate": "Ocak 1920",
+      "historicalNote": "İngiliz kontrol subayı Yarbay Alfred Rawlinson Erzurum'da silahsızlanma baskısı uyguladı. Kazım Karabekir Paşa diplomasi ve oyalamayla zaman kazandı.",
+      "text": "Paşam, Londra'nın sabrı tükendi! Mütareke açıktır: Kafkasya'ya inen yollar denetimimize girecek, kalan sürgü kolları ve top kamaları eksiksiz teslim edilecek. İnat ederseniz ağır neticeler doğar; kesin cevabınızı bugün bekliyorum!",
       "choices": [
         {
-          "text": "Diplomasiyle ağır şartları esnet; Trabzon limanından gizli cephane akışını sürdür.",
-          "resultTitle": "SABIRLI İSTİHBARAT ZAFERİ",
-          "resultText": "İngiliz subayı elinde kesin delil bulamadan oyalandı; Karadeniz'den gelen sandıklar sessizce Erzurum'a aktı.",
-          "posture": "DIPLOMASI",
-          "historicalChoice": true,
+          "text": "Rawlinson'a soğuk bir ültimatom ver; silah değil ancak barış şartı konuşulabileceğini söyle.",
+          "resultTitle": "SERT MEYDAN OKUMA",
+          "resultText": "İngiliz heyeti afalladı fakat Trabzon limanı üzerindeki deniz ablukası ve tehditler büyüdü.",
+          "posture": "ASKERI",
           "statChanges": {
-            "cepheIkmal": 3,
-            "isgalTehdidi": -2,
-            "ankaraBirligi": 1
+            "kolorduGucu": 1,
+            "isgalTehdidi": 3,
+            "halkVeYetimler": 1
           },
           "regionChanges": {
-            "Trabzon": 3
-          },
-          "relationshipChanges": {
-            "Albay Rüştü Bey": 10,
-            "Müdafaa-i Hukuk Heyeti": 10
+            "Batum": 1
           }
         },
         {
-          "text": "Boş sandık ve bozuk parçalarla heyeti aldat; asıl silahlar çoktan tabyalarda güvende!",
+          "text": "Boş sandık ve yıpranmış parçalarla heyeti aldat; sağlam silahlar tabyalarda saklı kalsın!",
           "resultTitle": "TABYALARDAKİ SIR KORUNDU",
-          "resultText": "Mayıs ayında kaçırdığınız silahlar tek bir çizik bile almadan yerinde durdu; Rawlinson'un raporu gerçek gücünüzü asla göremedi.",
+          "resultText": "Mayıs ayında kaçırdığınız silahlar tek çizik bile almadan yerinde durdu; Rawlinson'un raporu gerçek gücünüzü göremedi.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "cepheIkmal": 3,
+            "kolorduGucu": 1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Erzurum": 2,
+            "Trabzon": 1
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 10
+          },
           "condition": {
             "requiredFlags": [
               "silahlar_kurtarildi"
             ]
-          },
-          "posture": "ISTIHBARAT",
-          "statChanges": {
-            "cepheIkmal": 4,
-            "kolorduGucu": 2,
-            "isgalTehdidi": -2
-          },
-          "regionChanges": {
-            "Erzurum": 2,
-            "Trabzon": 2
           }
         },
         {
-          "text": "Rawlinson'un heyetini gözetim altına al; Türk esirleri için misilleme kartı aç.",
-          "resultTitle": "MİSİLLEME KARTI",
-          "resultText": "Sert duruşunuz İngilizleri masaya mecbur bıraktı, ancak İtilaf baskısı da bir kat daha büyüdü.",
-          "posture": "ASKERI",
+          "text": "Diplomasiyle şartları esnet; Trabzon limanından gizli cephane akışını sessizce sürdür.",
+          "resultTitle": "SABIRLI DİPLOMASİ",
+          "resultText": "İngiliz subayı elinde kesin delil bulamadan oyalandı; Karadeniz'den gelen sandıklar Erzurum'a ulaştı.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
           "statChanges": {
-            "kolorduGucu": 2,
-            "isgalTehdidi": 2,
-            "halkVeYetimler": 2
+            "cepheIkmal": 2,
+            "isgalTehdidi": -2,
+            "ankaraBirligi": 1
           },
           "regionChanges": {
-            "Erzurum": 1,
-            "Batum": 1
+            "Trabzon": 2
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 8
           }
         }
       ],
@@ -406,147 +1399,905 @@
       ]
     },
     {
+      "id": "ch4_e27_misak_i_milli",
+      "title": "Misak-ı Millî'nin İlanı (Şubat 1920)",
+      "speaker": "Erzurum Mebusu Hüseyin Avni Bey",
+      "audio": "voice/ch4/ch4_e27_misak_i_milli.mp3",
+      "focusRegion": "Istanbul",
+      "historicalDate": "Şubat 1920",
+      "historicalNote": "Son Osmanlı Mebusan Meclisi 28 Ocak 1920'de Misak-ı Millî'yi kabul ederek Erzurum ve Sivas kongrelerinin ilkelerini resmî devlet hedefi hâline getirdi.",
+      "text": "Paşam, İstanbul'dan gelen gizli mektup müjdeli olduğu kadar kaygılı: Mebusan Meclisi Erzurum'da çizdiğiniz sınırları Misak-ı Millî olarak kabul etti! Fakat İngiliz devriyeleri Meclis kapısına kadar sokulmuş. Doğu vilayetlerine bu metni nasıl yayalım?",
+      "choices": [
+        {
+          "text": "Metni yalnız güvenilir cemiyet ve tabur komutanlarına şifreyle indir; sessiz hazırlığı bozma.",
+          "resultTitle": "SESSİZ BİLİNÇ",
+          "resultText": "Dış baskı körüklenmeden birlikler hedefini öğrendi; ancak halkın coşkusu sınırlı kaldı.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          }
+        },
+        {
+          "text": "Bütün vilayet ve kazalarda halka açık okut; 'Elviye-i Selâse' davasını diri tut.",
+          "resultTitle": "MİSAK-I MİLLÎ YANKISI",
+          "resultText": "Erzurum ve Van'da halk moral buldu lakin İtilaf çevrelerinin Doğu'ya yönelik şüphesi büyüdü.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "ankaraBirligi": 1,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Erzurum": 1,
+            "Kars": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e28_istanbul_isgali",
+      "title": "İstanbul'un İşgali ve Rawlinson'un Gözaltısı (Mart 1920)",
+      "speaker": "Şifre Zabiti Haydar Efendi",
+      "audio": "voice/ch4/ch4_e28_istanbul_isgali.mp3",
+      "focusRegion": "Istanbul",
+      "historicalDate": "16 Mart 1920",
+      "historicalNote": "16 Mart 1920'de İtilaf Devletleri İstanbul'u resmen işgal edip Mebusan Meclisi'ni bastı. Misilleme olarak Kazım Karabekir Paşa, Erzurum'daki Yarbay Rawlinson ve heyetini gözetim altına aldı.",
+      "text": "Paşam, telgrafçı Manastırlı Hamdi Efendi'nin acil hattı kesilmeden şu satır düştü: 'İstanbul işgal edildi, Şehzadebaşı karakolu basıldı, mebuslar tutuklanıyor!' Yarbay Rawlinson ve İngiliz heyeti ise hemen birkaç sokak ötede konakta. Şimdi ne emir veriyorsunuz?",
+      "choices": [
+        {
+          "text": "Heyetin silahlarını al, Rawlinson'u sıkı gözetim altında alıkoy; Malta esirleri için koz tut.",
+          "resultTitle": "MİSİLLEME KARTI",
+          "resultText": "Erzurum'da devlet onuru korundu; Londra ilk kez Anadolu'nun elinde gerçek bir koz olduğunu gördü.",
+          "posture": "ASKERI",
+          "historicalChoice": true,
+          "criticalDecision": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "kolorduGucu": 1,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Erzurum": 2,
+            "Ankara": 1
+          },
+          "setFlags": [
+            "rawlinson_gozetim"
+          ],
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 10,
+            "Deli Halit Bey": 10
+          },
+          "memoryNote": "İngiliz heyeti gözetimi: 16 Mart işgaline Doğu'dan verilen en somut karşılık oldu."
+        },
+        {
+          "text": "İngiliz subaylarını serbestçe Trabzon limanına uğurla; Batı ile gerilimi büyütme.",
+          "resultTitle": "AĞIR TEMKİN",
+          "resultText": "İngiliz baskısı hafiflemediği gibi Anadolu kamuoyu bu yumuşaklığı öfkeyle karşıladı.",
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "isgalTehdidi": -1,
+            "ankaraBirligi": -3,
+            "halkVeYetimler": -2
+          },
+          "regionChanges": {
+            "Ankara": -2
+          }
+        }
+      ],
+      "criticalEvent": true
+    },
+    {
+      "id": "ch4_e29_tbmm_acilisi",
+      "title": "Büyük Millet Meclisi'nin Açılışı (Nisan 1920)",
+      "speaker": "Ankara Özel Kuryesi Rıfat Bey",
+      "audio": "voice/ch4/ch4_e29_tbmm_acilisi.mp3",
+      "focusRegion": "Ankara",
+      "historicalDate": "23 Nisan 1920",
+      "historicalNote": "23 Nisan 1920'de Ankara'da Türkiye Büyük Millet Meclisi açıldı. Erzurum ve Doğu vilayetlerinin mebusları güç şartlarda başkente ulaşarak millî egemenliğe katıldı.",
+      "text": "Paşam, cuma namazının ardından Ankara'da Türkiye Büyük Millet Meclisi açıldı! Erzurum'dan yola çıkardığımız mebusların çoğu yetişti. Halk meydanlarda dua ediyor; lakin İstanbul'un fetvası ve iç karışıklık söylentileri de kulağımıza çalınıyor. Doğu'nun selamını nasıl yollayalım?",
+      "choices": [
+        {
+          "text": "Yalnız kısa bir tebrik telgrafı gönder; iç siyasete karışmadan hudut tahkimatına odaklan.",
+          "resultTitle": "ASKERÎ MESAFE",
+          "resultText": "Sınır hattı düzenli kaldı ama Ankara'daki mebuslar Doğu'nun desteğini yetersiz buldu.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "ankaraBirligi": -2
+          },
+          "regionChanges": {
+            "Sarikamis": 1
+          }
+        },
+        {
+          "text": "Bütün birliklerin Meclis'e bağlılık yeminini bildir; Erzurum'da şükür duası ve resmi geçit düzenle.",
+          "resultTitle": "MİLLÎ İRADE ŞAHLANDI",
+          "resultText": "Ankara'nın eli güçlendi; Doğu'daki asker ve halk aynı çatı altında kenetlendi.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 3,
+            "halkVeYetimler": 2
+          },
+          "regionChanges": {
+            "Ankara": 2,
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e30_harput_ayrilik_kriz",
+      "title": "İç Ayaklanmaların Gölgesinde Sükûnet (Mayıs 1920)",
+      "speaker": "Erzurum Müftüsü Solakzade Sadık Efendi",
+      "audio": "voice/ch4/ch4_e30_harput_ayrilik_kriz.mp3",
+      "focusRegion": "Anadolu",
+      "historicalDate": "Mayıs 1920",
+      "historicalNote": "1920 baharında Anzavur ve Düzce–Bolu ayaklanmaları Anadolu'yu sarstı. Doğu'da ise ulema ve eşrafın sağduyusu sayesinde kardeş kavgası önlendi.",
+      "text": "Paşam, İstanbul'un dağıttığı bildiriler köylere kadar sızdı. Batı'da Düzce ve Bolu yanarken bazı kışkırtıcılar burada da askerin kalbini çelmeye uğraşıyor. Kışlada firar söylentileri dolaşıyor. Sert divan-ı harp mi kuralım, yoksa camilerde ve köylerde ulema eliyle gönül mü kazanalım?",
+      "choices": [
+        {
+          "text": "Müftü ve eşrafı köylere çıkar; vatan birliği için doğruyu bizzat halkın kendi dilinden anlat.",
+          "resultTitle": "AKIL VE İRFANLA BİRLİK",
+          "resultText": "Fitne tohumları tutmadı; Erzurum ve Van'da tek bir kardeş kanı dökülmeden düzen korundu.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "ankaraBirligi": 2,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Erzurum": 2,
+            "Ankara": 1
+          },
+          "relationshipChanges": {
+            "Cevat Dursunoğlu": 8
+          }
+        },
+        {
+          "text": "Elebaşları yakalayıp ibret için sert divan-ı harp cezaları uygula.",
+          "resultTitle": "SERT SİLAH DİSİPLİNİ",
+          "resultText": "Kışlada fısıltılar sustu ama masum köylülerin de korkuya kapılması halkla bağı zedeledi.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "halkVeYetimler": -3,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Erzurum": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e31_dogu_yetki_tartisma",
+      "title": "Ankara'nın Sabrı ve Doğu Sınır Baskısı (Haziran 1920)",
+      "speaker": "Mustafa Kemal Paşa'nın Yaveri Muzaffer Bey",
+      "audio": "voice/ch4/ch4_e31_dogu_yetki_tartisma.mp3",
+      "focusRegion": "Ankara",
+      "historicalDate": "6 Haziran 1920",
+      "historicalNote": "Haziran 1920 başında TBMM, Sovyet Rusya ile yürütülen diplomatik görüşmeleri zedelememek için Doğu harekâtının ertelenmesini istedi; Karabekir Paşa ise sınır baskılarına dikkat çekti.",
+      "text": "Paşam, Mustafa Kemal Paşa'dan şahsi şifre getirdim: 'Moskova'da heyetimiz masaya oturmak üzere; erken bir taarruz Sovyetlerle bağımızı koparabilir, şimdilik bekleyin.' Oysa sınırdan her gün göçmen ve baskın haberi yağıyor. Ankara'ya nasıl cevap yazalım?",
+      "choices": [
+        {
+          "text": "Baskınların durmadığını sert bir raporla bildirip sınırlı da olsa yerel harekât izni iste.",
+          "resultTitle": "KARARLI ISRAR",
+          "resultText": "Ankara'da tartışma çıktı fakat sınır hattındaki teyakkuz ve asker morali diri kaldı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "ankaraBirligi": -2,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Sarikamis": 1
+          }
+        },
+        {
+          "text": "Ankara'nın diplomatik takvimini kabul et ama birlikleri her an taarruza hazır hâlde sınırda tut.",
+          "resultTitle": "SABIRLI HAZIRLIK",
+          "resultText": "Sovyet görüşmeleri korundu; ancak sınır köylerindeki yıpranma ve bekleyiş askeri yordu.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "halkVeYetimler": -1,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Ankara": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "ch4_06_tbmm_dogu_cephesi",
-      "title": "TBMM'nin Açılışı ve Doğu Cephesi Komutanlığı (1920)",
+      "title": "Doğu Cephesi Komutanlığı'na Atanma (Haziran 1920)",
       "speaker": "Meclis Özel Ulağı",
       "audio": "voice/ch4/ch4_06_tbmm_dogu_cephesi.mp3",
       "focusRegion": "Ankara",
       "historicalDate": "15 Haziran 1920",
-      "historicalNote": "23 Nisan 1920'de Türkiye Büyük Millet Meclisi'nin açılmasından kısa süre sonra, 15 Haziran 1920'de Kazım Karabekir Paşa olağanüstü askerî ve siyasi yetkilerle Doğu Cephesi Komutanlığı'na atandı.",
-      "text": "Paşam, Ankara'dan müjdeli mazbata getirdim! Türkiye Büyük Millet Meclisi yirmi üç Nisan'da açıldı ve milletin tek sözü oldu. Meclis sizi olağanüstü yetkilerle Doğu Cephesi Komutanlığı'na tayin etti; Şark'ın hem kılıcı hem diplomasisi artık omuzlarınızdadır.",
+      "historicalNote": "15 Haziran 1920'de Türkiye Büyük Millet Meclisi, Kazım Karabekir Paşa'yı olağanüstü askerî ve siyasi yetkilerle Doğu Cephesi Komutanlığı'na atadı.",
+      "text": "Paşam, Ankara'dan mühürlü mazbata getirdim! Türkiye Büyük Millet Meclisi sizi olağanüstü yetkilerle Doğu Cephesi Komutanlığı'na tayin etti. Artık yalnız 15. Kolordu değil, Şark'ın hem askerî gücü hem de sınır diplomasisi omuzlarınızdadır. İlk emriniz ne olacaktır?",
       "choices": [
         {
-          "text": "Meclis iradesine tam bağlılık bildir; taarruz hazırlıklarını hızlandır.",
-          "resultTitle": "TEK YÜREK, TEK CEPHE",
-          "resultText": "Ankara ve Erzurum tek bir yumruk gibi kenetlendi; Doğu'nun dirayeti bütün millete güven verdi.",
-          "posture": "DIPLOMASI",
-          "historicalChoice": true,
+          "text": "Taarruz öncesi yerel erzak ve lojistik depolarının tam dolmasını şart koş.",
+          "resultTitle": "SAĞLAM LOJİSTİK",
+          "resultText": "Ambarlar doldurulmaya başlandı; harekât hazırlığı ağırlaştı lakin cephe daha dayanıklı hâle geldi.",
+          "posture": "EKONOMI",
           "statChanges": {
-            "ankaraBirligi": 3,
-            "kolorduGucu": 2,
-            "cepheIkmal": 1
+            "cepheIkmal": 2,
+            "kolorduGucu": 1
           },
           "regionChanges": {
-            "Ankara": 3,
-            "Erzurum": 2
+            "Erzurum": 1
           }
         },
         {
           "text": "Temmuz 1919'da verdiğin 'Emrinizdeyiz' ahdiyle Doğu ve Ankara karargâhlarını tek emirde birleştir.",
           "resultTitle": "ERZURUM AHDİ PERÇİNLENDİ",
-          "resultText": "Geçen yaz konakta edilen o tarihî yemin şimdi Meclis'in çelik iradesine dönüştü. İki cephe arasında sarsılmaz bir güven kuruldu.",
+          "resultText": "Geçen yaz konakta edilen o söz şimdi Meclis'in resmî otoritesine dönüştü. İki merkez arasında güçlü bir güven kuruldu.",
+          "posture": "ADALET",
+          "statChanges": {
+            "ankaraBirligi": 3,
+            "kolorduGucu": 1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Ankara": 3,
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 10
+          },
           "condition": {
             "requiredFlags": [
               "emrinizdeyiz"
             ]
-          },
-          "posture": "ADALET",
-          "statChanges": {
-            "ankaraBirligi": 4,
-            "kolorduGucu": 2,
-            "isgalTehdidi": -1
-          },
-          "regionChanges": {
-            "Ankara": 4,
-            "Erzurum": 2
           }
         },
         {
-          "text": "Taarruz öncesi yerel erzak ve lojistik depolarının tam dolmasını şart koş.",
-          "resultTitle": "SAĞLAM LOJİSTİK",
-          "resultText": "Kış öncesi ambarlar ağzına kadar dolduruldu; harekât kısa süre gecikse de cephe sarsılmaz hâle geldi.",
+          "text": "Meclis iradesine bağlılık bildir; harekât planını ve hudut tahkimatını hızlandır.",
+          "resultTitle": "TEK CEPHE, TEK HEDEF",
+          "resultText": "Ankara ve Erzurum aynı iradeyle hareket etmeye başladı; Doğu'nun ciddiyeti bütün cepheye yayıldı.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "kolorduGucu": 1,
+            "cepheIkmal": 1
+          },
+          "regionChanges": {
+            "Ankara": 2,
+            "Erzurum": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e33_oltu_sura",
+      "title": "Oltu Şûra Hükûmeti ve Katılış Kararı (Haziran 1920)",
+      "speaker": "Oltu Şûra Reisi Yusuf Ziya Bey",
+      "audio": "voice/ch4/ch4_e33_oltu_sura.mp3",
+      "focusRegion": "Sarikamis",
+      "historicalDate": "17 Haziran 1920",
+      "historicalNote": "Kars Şûra'nın dağıtılmasından sonra bölgede ayakta kalan Oltu Şûra Hükûmeti, 1920 ortalarında TBMM'ye katılma ve Doğu Cephesi ile bütünleşme kararı aldı.",
+      "text": "Paşam, Kars düştüğünden beri Oltu'da kendi imkânlarımızla ayakta kaldık. Şimdi bölgedeki baskı artıyor; mebuslarımız TBMM'ye katılmaya hazır. Bize düzenli subay ve mühimmat mı gönderirsiniz, yoksa doğrudan kendi tümenlerinizle Oltu'yu teslim mi alırsınız?",
+      "choices": [
+        {
+          "text": "Bütün Oltu milislerini dağıtmadan doğrudan 9. Kafkas Tümeni'nin öncüsü olarak ileri sür.",
+          "resultTitle": "ERKEN SÜRTÜŞME",
+          "resultText": "Sınır hattı ileri kaydı lakin kontrolsüz çıkışlar düşmanı alarm hâline geçirdi.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "isgalTehdidi": 2,
+            "kolorduGucu": -1
+          },
+          "regionChanges": {
+            "Sarikamis": 1,
+            "Kars": 1
+          }
+        },
+        {
+          "text": "Barışçıl katılımı onayla; Oltu'ya düzenli subaylar gönderip yerel milisleri disiplin altına al.",
+          "resultTitle": "OLTU TBMM'DE",
+          "resultText": "Dağınık kuvvetler tek komuta altında birleşti; Oltu'dan Sarıkamış'a uzanan hat güvenliğe kavuştu.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "kolorduGucu": 1,
+            "cepheIkmal": -1
+          },
+          "regionChanges": {
+            "Sarikamis": 2
+          },
+          "relationshipChanges": {
+            "Deli Halit Bey": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e34_penek_catismasi",
+      "title": "Bardız ve Penek Sınır Çatışması (Temmuz 1920)",
+      "speaker": "Penek Sınır Karakolu Teğmeni Salih Bey",
+      "audio": "voice/ch4/ch4_e34_penek_catismasi.mp3",
+      "focusRegion": "Sarikamis",
+      "historicalDate": "Temmuz 1920",
+      "historicalNote": "1920 yazında Bardız, Penek ve Oltu çevresinde Taşnak birlikleriyle yaşanan çatışmalar sınır köylerinde ağır tahribat ve göç dalgası yarattı.",
+      "text": "Paşam, şafakla birlikte Penek sırtlarından ateş açıldı! İki mangamız mermi yakarak hattı tutuyor ama arkadaki köylüler eşyasını bırakıp dağa kaçtı. Cephanemiz dar, topçu ateşi açsak yarınki taarruzdan yiyeceğiz. Takviye çıkaralım mı?",
+      "choices": [
+        {
+          "text": "Sınırlı takviye yolla; köylüleri geride güvenli vadiye çekip mevziyi savunmada tut.",
+          "resultTitle": "PENEK'TE SAVUNMA",
+          "resultText": "Can kayıpları sınırlandı; lakin yorgunluk ve mermi harcaması depoları hissedilir derecede azalttı.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 1,
+            "cepheIkmal": -2,
+            "kolorduGucu": -1
+          },
+          "regionChanges": {
+            "Sarikamis": 1
+          }
+        },
+        {
+          "text": "Topçu bataryasını susturma ateşiyle devreye sok; karşı mevziyi tamamen dağıt.",
+          "resultTitle": "PAHALI SESSİZLİK",
+          "resultText": "Karşı ateş kesildi ama en kıymetli dağ mermilerinin önemli kısmı bir sınır müsademesinde yandı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "isgalTehdidi": -1,
+            "cepheIkmal": -3
+          },
+          "regionChanges": {
+            "Sarikamis": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e35_moskova_ilk_heyet",
+      "title": "Moskova'ya İlk TBMM Heyeti (Temmuz 1920)",
+      "speaker": "Yusuf Kemal Bey",
+      "audio": "voice/ch4/ch4_e35_moskova_ilk_heyet.mp3",
+      "focusRegion": "Kafkas",
+      "historicalDate": "19 Temmuz 1920",
+      "historicalNote": "Bekir Sami Bey ve Yusuf Kemal Bey başkanlığındaki ilk TBMM heyeti Temmuz 1920'de zorlu Kafkasya güzergâhından Moskova'ya ulaşarak diplomatik ve lojistik temasları başlattı.",
+      "text": "Paşam, Bekir Sami Bey ile birlikte Moskova yolundayız. Önümüzde hem Bolşeviklerle pazarlık hem de Kafkasya'daki karmaşık sınır oyunları var. Ankara'ya ve Batı Cephesi'ne altın ve tüfek temini için siz Doğu Cephesi'nden ne gibi güvence ve tavsiye verirsiniz?",
+      "choices": [
+        {
+          "text": "Sınır meselesini şimdilik erteleyin; en acil ihtiyaç silah olduğu için acele anlaşma imzalayın.",
+          "resultTitle": "ACELECİ TEMAS",
+          "resultText": "Moskova hızlı bir taahhüt vermediği gibi sınırlarımız üzerinde ağır talepler öne sürmeye başladı.",
           "posture": "EKONOMI",
           "statChanges": {
+            "cepheIkmal": 1,
+            "isgalTehdidi": 2,
+            "ankaraBirligi": -1
+          },
+          "regionChanges": {
+            "Kafkas": -1
+          }
+        },
+        {
+          "text": "Toprak bütünlüğümüzden asla taviz vermeyin; ama silah ve altın koridorunu mutlaka açın.",
+          "resultTitle": "ONURLU PAZARLIK",
+          "resultText": "Heyet masaya başı dik oturdu; ilk yardım görüşmeleri yavaş ama sağlam zeminde başladı.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "cepheIkmal": 1
+          },
+          "regionChanges": {
+            "Kafkas": 2
+          },
+          "relationshipChanges": {
+            "Dr. İbrahim Tali Bey": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e36_nahcivan_altin_hatti",
+      "title": "Nahçıvan ve Bakü'den İlk İkmal Kafilesi (Ağustos 1920)",
+      "speaker": "Halil Paşa'nın Ulak Subayı",
+      "audio": "voice/ch4/ch4_e36_nahcivan_altin_hatti.mp3",
+      "focusRegion": "Kafkas",
+      "historicalDate": "Ağustos 1920",
+      "historicalNote": "1920 yazında Nahçıvan–Beyazıt–Erzurum hattından Sovyet kaynaklı ilk altın ve sınırlı silah sevkiyatı Doğu Cephesi üzerinden Anadolu'ya ulaştırılmaya başlandı.",
+      "text": "Paşam, Ağrı eteğinden geçen zorlu patikadan ilk altın sandıkları ve tüfek kafileleri Nahçıvan'a vardı! Ancak yolda hem çete baskını tehlikesi hem de ağır taşıma kaybı var. Süvari eskortu gönderip bu dağ hattını açalım mı?",
+      "choices": [
+        {
+          "text": "Güçlü bir süvari eskortu çıkar; Nahçıvan–Beyazıt ikmal damarını düzenli koruma altına al.",
+          "resultTitle": "ARAS İKMAL DAMARI",
+          "resultText": "Sandıklar Erzurum'a ulaştı; doğudan gelen ilk altın Ankara'nın soluğunu açtı.",
+          "posture": "ISTIHBARAT",
+          "historicalChoice": true,
+          "statChanges": {
             "cepheIkmal": 3,
+            "ankaraBirligi": 1,
+            "kolorduGucu": -1
+          },
+          "regionChanges": {
+            "Kafkas": 2,
+            "Van": 1
+          },
+          "setFlags": [
+            "baku_ikmal_acildi"
+          ],
+          "relationshipChanges": {
+            "Dr. İbrahim Tali Bey": 10
+          }
+        },
+        {
+          "text": "Yalnız küçük kurye kollarıyla taşı; esas süvariyi Sarıkamış taarruzu için elde tut.",
+          "resultTitle": "KESİK AKIM",
+          "resultText": "Süvari yorulmadı ama dağda kaybolan ve yağmalanan sandıklar ikmali fena aksattı.",
+          "posture": "ASKERI",
+          "statChanges": {
             "kolorduGucu": 1,
-            "ankaraBirligi": 1
+            "cepheIkmal": -2
+          },
+          "regionChanges": {
+            "Kafkas": -1
           }
         }
       ]
     },
     {
       "id": "ch4_07_sevr_tasnak",
-      "title": "Sevr ve Taşnak Taarruzu",
-      "speaker": "Sınır Karakol Komutanı",
+      "title": "Sevr Antlaşması ve Sınır Taarruzları (Ağustos 1920)",
+      "speaker": "Sınır Karakol Komutanı Binbaşı Tahsin Bey",
       "audio": "voice/ch4/ch4_07_sevr_tasnak.mp3",
       "focusRegion": "Sarikamis",
-      "historicalDate": "10 Ağustos – Eylül 1920",
-      "historicalNote": "Sevr Antlaşması'nın (10 Ağustos 1920) ardından doğu hududunda Taşnak birliklerinin saldırıları şiddetlendi; TBMM, Doğu Cephesi'ne karşı taarruz yetkisi verdi.",
-      "text": "Paşam, duman tüten köylerden kaçan ahali karargâha sığındı! Sevr paçavrasından yüz bulan Taşnak çeteleri Oltu ve Bardiz yönünde sınırı aşıp saldırıya geçti. Mehmetçik süngüsünü sıktı, Ankara'dan izin beklenir; emriniz nedir?",
+      "historicalDate": "10 Ağustos 1920",
+      "historicalNote": "10 Ağustos 1920'de imzalanan Sevr Antlaşması Doğu Anadolu'nun parçalanmasını öngördü. TBMM bu belgeyi kesin biçimde reddetti; sınırda Taşnak birliklerinin saldırıları şiddetlendi.",
+      "text": "Paşam, Sevr haberinden sonra duman tüten köylerden kaçan ahali karargâha sığındı! Taşnak birlikleri Oltu ve Bardız yönünde sınırı zorlayıp ileri çıkıyor. Mehmetçik süngüsünü sıktı, Ankara'dan son onay bekleniyor. Ne buyurursunuz?",
       "choices": [
         {
-          "text": "Meclis onayı gelir gelmez düzenli tümenlerle yıldırım karşı taarruza geç!",
-          "resultTitle": "ÇELİK KARŞI TAARRUZ",
-          "resultText": "On Beşinci Kolordu disiplinle yürüdü; saldırgan birlikler Bardiz hattından hızla geri sökülüp atıldı.",
-          "posture": "ASKERI",
-          "historicalChoice": true,
+          "text": "Milis kuvvetleriyle sınırı oyala; asıl tümen ve cephaneyi kışa sakla.",
+          "resultTitle": "KUVVET TASARRUFU",
+          "resultText": "Mühimmat korundu ancak sınır köyleri ağır acı çekti ve halkın güveni derinden sarsıldı.",
+          "posture": "EKONOMI",
           "statChanges": {
-            "kolorduGucu": 3,
-            "halkVeYetimler": 2,
-            "isgalTehdidi": -3
+            "cepheIkmal": 1,
+            "halkVeYetimler": -3,
+            "isgalTehdidi": 2
           },
           "regionChanges": {
-            "Sarikamis": 5,
-            "Erzurum": 2
+            "Sarikamis": -1,
+            "Van": -1
           }
         },
         {
-          "text": "Milis kuvvetleriyle sınırı oyala; asıl tümen ve cephaneyi Sarıkamış'a sakla.",
-          "resultTitle": "KUVVET TASARRUFU",
-          "resultText": "Mühimmat korundu ancak sınır köyleri ağır acı çekti ve halkın güveni bir nebze sarsıldı.",
+          "text": "Ankara onayı gelir gelmez düzenli tümenlerle karşı taarruz düzenine geç!",
+          "resultTitle": "KARŞI TAARRUZ DÜZENİ",
+          "resultText": "On Beşinci Kolordu disiplinle cephe aldı; saldırgan birliklerin hızı Bardız önünde kesildi.",
+          "posture": "ASKERI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": 1,
+            "halkVeYetimler": 2,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Sarikamis": 3,
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Deli Halit Bey": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e38_rustu_halit_hazirlik",
+      "title": "Üç Tümenin Taarruz Planı (Ağustos 1920)",
+      "speaker": "9. Kafkas Tümeni Komutanı Albay Halit Bey",
+      "audio": "voice/ch4/ch4_e38_rustu_halit_hazirlik.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "25 Ağustos 1920",
+      "historicalNote": "1920 sonbahar harekâtı için Doğu Cephesi kuvvetleri 9. Kafkas Tümeni (Albay Halit Bey), 12. Tümen (Yarbay Osman Nuri Bey) ve 3. Kafkas Tümeni (Albay Rüştü Bey) ile planlandı.",
+      "text": "Paşam, harita masaya serildi. 9. Kafkas Tümeni sağ kanattan, Yarbay Osman Nuri Bey'in 12. Tümeni merkezden, Albay Rüştü Bey'in 3. Kafkas Tümeni ise sol kanattan yürüyecek. Ben derim ki hemen ilk hafta yıldırım gibi vuralım! Rüştü Bey ise ağır topçuyu bekleme taraftarı. Hangi planı onaylıyorsunuz?",
+      "choices": [
+        {
+          "text": "Sağ ve sol kanatları çevirme düzeninde hazırla; topçu ve erzak tam oturunca vur.",
+          "resultTitle": "KUŞATMA PLANI",
+          "resultText": "Üç tümen eksiksiz eşgüdüme geçti; sabırsız zabitler homurdansa da plan kusursuz işledi.",
+          "posture": "ISTIHBARAT",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": 2,
+            "cepheIkmal": -1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Erzurum": 1,
+            "Sarikamis": 1
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 10,
+            "Deli Halit Bey": 6
+          }
+        },
+        {
+          "text": "Halit Bey'in önerisini seç: topçuyu beklemeden şok baskınla cepheyi yar.",
+          "resultTitle": "YILDIRIM RİSKİ",
+          "resultText": "Baskın etkisi yüksek ama ağır destek eksikliği taarruzda daha fazla zayiat riski doğurdu.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": -1,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Sarikamis": 2
+          },
+          "relationshipChanges": {
+            "Deli Halit Bey": 12,
+            "Albay Rüştü Bey": -6
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e39_sihhiye_ve_carik",
+      "title": "Yağmur, Çarık ve Sahra Sıhhiyesi (Eylül 1920)",
+      "speaker": "Kolordu Levazım Müdürü Binbaşı Fuat Bey",
+      "audio": "voice/ch4/ch4_e39_sihhiye_ve_carik.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "10 Eylül 1920",
+      "historicalNote": "Sonbahar yağmurları başlarken Doğu Cephesi birliklerinin en büyük eksiği çarık, kaput, at nalı ve sahra sıhhiye malzemesiydi.",
+      "text": "Paşam, gece yağışları başladı; yüksek geçitlerde ilk kırağı düştü. Taburların üçte birinin kaputu ince, yüzlerce neferin çarığı su çekiyor. Son kuruşu mermiye mi yatıralım, yoksa ayakkabı ve seyyar sıhhiyeye mi?",
+      "choices": [
+        {
+          "text": "Her şeyi dağ topu mermisine harca; asker idare eder, ateş gücü zaferi getirir.",
+          "resultTitle": "MERMİ ÖNCELİĞİ",
+          "resultText": "Bataryalar doldu fakat ıslak ayakkabılar ve soğuk yüzünden hastalık hızla arttı.",
           "posture": "EKONOMI",
           "statChanges": {
             "cepheIkmal": 2,
-            "halkVeYetimler": -2,
+            "kolorduGucu": -2,
+            "halkVeYetimler": -1
+          }
+        },
+        {
+          "text": "Ayakkabı, kaput ve sıhhiye çantalarını tamamla; soğuktan kırılmadan Kars'a ulaşalım.",
+          "resultTitle": "DİRİ TABURLAR",
+          "resultText": "Mermi sandıkları biraz azaldı ama yağmurda yürüyen taburlar ayakta kaldı.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": 2,
+            "cepheIkmal": -2,
+            "halkVeYetimler": 1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          },
+          "relationshipChanges": {
+            "Dr. İbrahim Tali Bey": 10
+          }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "sihhiye_ag_kuruldu",
+          "extraText": "Binbaşı Fuat Bey ekler: \"Geçen kış Dr. İbrahim Tali Bey'in kurduğu sıhhiye ağı ve etüv kazanları hâlâ sağlam, salgın riski çok daha düşük Paşam.\""
+        }
+      ]
+    },
+    {
+      "id": "ch4_e40_tbmm_taarruz_emri",
+      "title": "TBMM'nin Taarruz Emri (Eylül 1920)",
+      "speaker": "Ankara Şifre Memuru Şevket Efendi",
+      "audio": "voice/ch4/ch4_e40_tbmm_taarruz_emri.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "20 Eylül 1920",
+      "historicalNote": "TBMM Hükûmeti 20 Eylül 1920'de Doğu Cephesi Komutanlığı'na sınır güvenliğini sağlamak üzere Sarıkamış–Kars yönünde karşı taarruz yetkisi verdi.",
+      "text": "Paşam, beklenen şifre çözüldü! Ankara hükûmeti resmen taarruz yetkisini verdi: 'Allah yardımcınız olsun, milletin gözü Şark'tadır.' Bütün alaylar çadırlarını topladı; gece sessizce mi yürüyüşe geçelim, yoksa şafak borusuyla mı?",
+      "choices": [
+        {
+          "text": "Gece karanlığında, ateş yakmadan yaklaş; düşman şafakta sırtlarımızda uyanacak.",
+          "resultTitle": "SESSİZ YAKLAŞMA",
+          "resultText": "Tümenler dondurucu karanlıkta yorulsa da tek bir keşif uçağına bile görünmeden mevzilendi.",
+          "posture": "ISTIHBARAT",
+          "historicalChoice": true,
+          "criticalDecision": true,
+          "statChanges": {
+            "kolorduGucu": -1,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Sarikamis": 2
+          }
+        },
+        {
+          "text": "Askeri sıcak yemekle dinlendirip gün ışığında düzenli topçu hazırlığıyla yürü.",
+          "resultTitle": "GÜNDÜZ YÜRÜYÜŞÜ",
+          "resultText": "Erler diri kaldı fakat karşı birlikler top sesleriyle erken siper kazma fırsatı buldu.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "cepheIkmal": -2,
             "isgalTehdidi": 1
           },
           "regionChanges": {
-            "Sarikamis": 2,
-            "Van": -1
+            "Sarikamis": 1
+          }
+        }
+      ],
+      "criticalEvent": true
+    },
+    {
+      "id": "ch4_e41_sarikamis_gece",
+      "title": "Allahuekber Eteklerinde Gece Taarruzu (28 Eylül 1920)",
+      "speaker": "12. Tümen Komutanı Yarbay Osman Nuri Bey",
+      "audio": "voice/ch4/ch4_e41_sarikamis_gece.mp3",
+      "focusRegion": "Sarikamis",
+      "historicalDate": "28 Eylül 1920",
+      "historicalNote": "28 Eylül 1920 gecesi 15. Kolordu birlikleri sis ve soğuk altında Sarıkamış çevresindeki hâkim tepelere ilerleyerek harekâtı fiilen başlattı.",
+      "text": "Paşam, 12. Tümen sis içinde kayalık sırtlara tırmandı. Hava keskin ayaz, soluklar buhar oluyor. İki taburumuz yol şaşırıp dere yatağında gecikti; hücum saatini erteleyelim mi, yoksa mevcut kuvvetle şafağı bekleyip vuralım mı?",
+      "choices": [
+        {
+          "text": "Bir saat bekle ve kılavuz gönder; bütün tümen eksiksiz hatta otursun.",
+          "resultTitle": "DÜZENLİ TAARRUZ",
+          "resultText": "Kayıplar azaldı lakin düşman artçıları kıymetli erzak vagonlarını yakıp kaçmaya vakit buldu.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "cepheIkmal": -2
+          },
+          "regionChanges": {
+            "Sarikamis": 1
+          }
+        },
+        {
+          "text": "Zaman kaybetme; öncü alaylarla baskını başlat, geciken taburlar kanatları kapatsın.",
+          "resultTitle": "ŞAFAK BASKINI",
+          "resultText": "Sürpriz bozulmadı ama dik sırtlarda göğüs göğüse çatışma birlikleri zorladı.",
+          "posture": "ASKERI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": -1,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Sarikamis": 2
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 6
           }
         }
       ]
     },
     {
       "id": "ch4_08_sarikamis_harekati",
-      "title": "Sarıkamış'ın Kurtuluşu (Eylül 1920)",
-      "speaker": "Tümen Komutanı",
+      "title": "Sarıkamış'ın Kurtuluşu (29 Eylül 1920)",
+      "speaker": "Tümen Kurmay Başkanı Binbaşı Ziya Bey",
       "audio": "voice/ch4/ch4_08_sarikamis_harekati.mp3",
       "focusRegion": "Sarikamis",
       "historicalDate": "29 Eylül 1920",
       "historicalNote": "15. Kolordu'nun ustalıkla yürüttüğü kuşatma harekâtı sonucu Sarıkamış, 29 Eylül 1920'de kurtarıldı ve çok sayıda silah ile mühimmat ele geçirildi.",
-      "text": "Paşam, altı yıl önce doksan bin evladımızın şehit düştüğü Allahuekber eteklerindeyiz. Rüzgâr aynı rüzgâr ama bu kez askerin gözünde korku değil, çelik bir vatan aşkı var! Sarıkamış'ı hangi planla geri alalım?",
+      "text": "Paşam, altı yıl önce doksan bin evladımızın şehit düştüğü Allahuekber eteklerindeyiz. Rüzgâr aynı rüzgâr ama bu kez askerin gözünde korku değil, sarsılmaz bir kararlılık var! Sarıkamış kasabasını hangi planla teslim alalım?",
       "choices": [
         {
-          "text": "Gece kuşatması ve dağ yürüyüşüyle düşmanı geriden çevir.",
-          "resultTitle": "SARIKAMIŞ HÜR!",
-          "resultText": "Az kayıpla Sarıkamış kurtarıldı! Ele geçirilen ganimet silahlar Batı Cephesi için paha biçilmez bir hazineye dönüştü.",
-          "posture": "ASKERI",
-          "historicalChoice": true,
-          "statChanges": {
-            "kolorduGucu": 2,
-            "cepheIkmal": 4,
-            "halkVeYetimler": 3,
-            "isgalTehdidi": -2
-          },
-          "regionChanges": {
-            "Sarikamis": 7,
-            "Kars": 3
-          }
-        },
-        {
-          "text": "Yoğun topçu ateşiyle doğrudan cepheyi yar.",
+          "text": "Yoğun topçu ateşiyle kasaba girişindeki siperleri doğrudan yar.",
           "resultTitle": "AĞIR AMA KESİN ZAFER",
-          "resultText": "Şehir alındı; lakin kıymetli top mermilerinin önemli bölümü bu taarruzda harcandı.",
+          "resultText": "Şehir alındı; lakin kıymetli top mermilerinin büyük bölümü bu hücumda harcandı.",
           "posture": "ASKERI",
           "statChanges": {
             "kolorduGucu": 1,
-            "cepheIkmal": -2,
+            "cepheIkmal": -3,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Sarikamis": 3,
+            "Kars": 1
+          }
+        },
+        {
+          "text": "Gece kuşatması ve dağ yürüyüşüyle kasabayı geriden çevirip az kayıpla kurtar.",
+          "resultTitle": "SARIKAMIŞ HÜR!",
+          "resultText": "Az kayıpla Sarıkamış kurtarıldı! Sağlam ele geçen silah ve vagonlar cepheye taze güç kattı.",
+          "posture": "ISTIHBARAT",
+          "historicalChoice": true,
+          "criticalDecision": true,
+          "statChanges": {
+            "kolorduGucu": 2,
+            "cepheIkmal": 3,
+            "halkVeYetimler": 2,
             "isgalTehdidi": -2
           },
           "regionChanges": {
             "Sarikamis": 5,
             "Kars": 2
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 10,
+            "Deli Halit Bey": 10
+          }
+        }
+      ],
+      "criticalEvent": true
+    },
+    {
+      "id": "ch4_e43_selim_merdenik",
+      "title": "Selim ve Merdenik İleri Harekâtı (30 Eylül 1920)",
+      "speaker": "Yüzbaşı Şakir Bey",
+      "audio": "voice/ch4/ch4_e43_selim_merdenik.mp3",
+      "focusRegion": "Sarikamis",
+      "historicalDate": "30 Eylül 1920",
+      "historicalNote": "Sarıkamış'ın hemen ardından 30 Eylül 1920'de Selim ve Merdenik (Göle) kurtarıldı; birlikler Kars ovasına ve Ardahan yoluna yaklaştı.",
+      "text": "Paşam, Sarıkamış geride kaldı ama yağmur yolları çamura çevirdi. Önümüzde Selim ovası ve Merdenik geçidi duruyor. Kağnılar arkada saplanıp kaldı. Yürüyüşü ikiye bölüp hızla Kars eşiğine mi dayanalım, yoksa ikmal kolunun yetişmesini mi bekleyelim?",
+      "choices": [
+        {
+          "text": "İki gün dinlen, çamurlu yolları taşla doldurup arabaları ileri çek.",
+          "resultTitle": "SAĞLAM ADIM",
+          "resultText": "Silah ve erzak tam ulaştı; lakin karşı taraf Kars tabyalarında tel örgü örmeye vakit buldu.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "cepheIkmal": 1,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Sarikamis": 1
+          }
+        },
+        {
+          "text": "Hafif birliklerle Selim ve Merdenik'e gir; Kars'ın dış çemberini dağılmadan yakala.",
+          "resultTitle": "KARS EŞİĞİNDE",
+          "resultText": "İleri çıkış hızlı oldu fakat yiyecek kolu geride kaldığı için asker iki gün peksimetle yürüdü.",
+          "posture": "ASKERI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": -1,
+            "cepheIkmal": -2,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Sarikamis": 2,
+            "Kars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e44_kagizman_tuzluca",
+      "title": "Kağızman ve Tuzluca'nın Kurtuluşu (Ekim 1920)",
+      "speaker": "Aşiret Süvari Reisi Halit Ağa",
+      "audio": "voice/ch4/ch4_e44_kagizman_tuzluca.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "7 Ekim 1920",
+      "historicalNote": "1 Ekim 1920'de Kağızman ve 7 Ekim'de Tuzluca'nın kurtarılmasıyla Aras vadisi güvenceye alındı ve Iğdır–Nahçıvan yolu açıldı.",
+      "text": "Paşam, Aras boyunun bütün patikalarını avucumuz gibi biliriz! Kağızman'dan sonra Tuzluca da bizde. Güney kanadını yerli süvarilerle koruyalım mı, yoksa oraya düzenli alay mı ayıracaksınız?",
+      "choices": [
+        {
+          "text": "Kılavuzluğunuzla süvarileri görevlendir; düzenli alayların tamamını Kars kuşatmasında tut.",
+          "resultTitle": "ARAS GÜVENCESİ",
+          "resultText": "Kars üzerindeki baskı bölünmedi; ancak yerel birliklerde erzak ve disiplin kaygısı oluştu.",
+          "posture": "ISTIHBARAT",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": 1,
+            "cepheIkmal": -1
+          },
+          "regionChanges": {
+            "Kars": 2,
+            "Van": 1
+          }
+        },
+        {
+          "text": "Bir düzenli piyade alayını Tuzluca'da bırakarak güney kanadı kesin emniyete al.",
+          "resultTitle": "SAĞLAM GÜNEY KANADI",
+          "resultText": "Halk gönül rahatlığıyla köylerine döndü; ne var ki Kars önündeki hücum gücü biraz zayıfladı.",
+          "posture": "ADALET",
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "kolorduGucu": -2
+          },
+          "regionChanges": {
+            "Van": 2,
+            "Kars": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e45_kars_yaklasma",
+      "title": "Kars Tabyaları Önünde Kar Korkusu (Ekim 1920)",
+      "speaker": "İstihkâm Yüzbaşısı Nurettin Bey",
+      "audio": "voice/ch4/ch4_e45_kars_yaklasma.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "18 Ekim 1920",
+      "historicalNote": "Ekim 1920 ortasında Doğu Anadolu'da erken kış tehlikesi belirince Kars Kalesi'nin uzun kuşatmaya bırakılmadan hızlı kuşatma–taarruzla alınması kararlaştırıldı.",
+      "text": "Paşam, Kars ovasında rüzgâr ters döndü, yüksek tepelere ilk kar düştü! Tabyalar kalın taş duvarlı; uzun kuşatmaya girersek don ve tifüs bizi düşmandan önce yer. Ağır topları öne çekip kararlı hücuma mı hazırlanalım, yoksa kışla sığınağı kurup baharı mı bekleyelim?",
+      "choices": [
+        {
+          "text": "Ağır hücumu ertele; topçu ateşiyle yıpratıp kayıpları en aza indir.",
+          "resultTitle": "UZAYAN SİPER",
+          "resultText": "Can kaybı düşük kaldı lakin ağır kış yağışı ve soğuk mühimmatla birlikte erzakı da tüketti.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "cepheIkmal": -3,
+            "kolorduGucu": -1,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Kars": 1
+          }
+        },
+        {
+          "text": "Baharı beklemek Kars'ı kaptırmaktır; istihkâm kollarıyla yol açıp hemen kuşatmayı sıkılaştır.",
+          "resultTitle": "KARLI KUŞATMA",
+          "resultText": "Soğuk askerleri yordu ama bütün yollar kesildi; Kars garnizonu çembere alındı.",
+          "posture": "ASKERI",
+          "historicalChoice": true,
+          "statChanges": {
+            "kolorduGucu": -1,
+            "cepheIkmal": -2,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Kars": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e46_esir_ve_sivil_disiplin",
+      "title": "Kars Öncesi Harp Hukuku ve Sivil Emri (Ekim 1920)",
+      "speaker": "Süvari Alayı Binbaşısı Emin Bey",
+      "audio": "voice/ch4/ch4_e46_esir_ve_sivil_disiplin.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "27 Ekim 1920",
+      "historicalNote": "Kars taarruzu öncesinde Kazım Karabekir Paşa kesin bir ordu emri yayımlayarak yağmayı yasakladı, sivil halka ve teslim olan askerlere şefkatle davranılmasını emretti.",
+      "text": "Paşam, asker yıllardır evini barkını kaybetmiş, yürekleri yanık. Kars'a girdiğimiz gün yağma yahut intikam taşkınlığı çıkmasından endişe ederiz; ayrıca dış basın her adımı büyüteçle izliyor. Alaylara nasıl bir kesin emir okuyalım?",
+      "choices": [
+        {
+          "text": "Yağma ve sivil zararına idam dahil en ağır ceza ilan et; teslim olanlara askerî onurla muamele edilsin.",
+          "resultTitle": "TEMİZ ZAFERİN ŞEREFİ",
+          "resultText": "Subaylar ve neferler bu ahlaki ölçüyü benimsedi; hem dünyanın hem şehrin gözünde ordu büyüdü.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "ankaraBirligi": 1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Kars": 2
+          },
+          "relationshipChanges": {
+            "Yetimhane Eğitimcileri": 10,
+            "Müdafaa-i Hukuk Heyeti": 8
+          }
+        },
+        {
+          "text": "Sadece subaylara sözlü uyarı yap; askerî heyecanı kırmamak için yazılı ağır yasak okuma.",
+          "resultTitle": "RİSKLİ SERBESTİ",
+          "resultText": "Bazı birliklerde disiplin gevşedi ve şehirde çıkabilecek olaylar büyük endişe yarattı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "halkVeYetimler": -3,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Kars": -1
           }
         }
       ]
@@ -559,40 +2310,56 @@
       "focusRegion": "Kars",
       "historicalDate": "30 Ekim 1920",
       "historicalNote": "Kazım Karabekir Paşa komutasındaki Türk birlikleri, 30 Ekim 1920 sabahı Kars Kalesi'ne ay yıldızlı bayrağı çekerek 1878'den itibaren 40 yılı Rus idaresinde geçen toplam 42 yıllık ayrılığa son verdi.",
-      "text": "Paşam, Kars Kalesi ufukta göründü! Kırk yılı aşkın süredir hasretle beklenen ay yıldızlı bayrak yeniden burçlara çekilecek. Düşman çekilirken kargaşa çıkmasından korkulur; şehre nasıl girelim?",
+      "text": "Paşam, Kars Kalesi sisin içinden göründü! Kırk yılı aşkın süredir hasretle beklenen bayrağımız yeniden burçlara çekilecek. Karşı birlikler çekilirken kargaşa çıkmasından korkulur. Şehre hangi tertiple girelim?",
       "choices": [
+        {
+          "text": "Düşman toparlanmadan süratle Arpaçay hattına kadar kovala.",
+          "resultTitle": "YILDIRIM TAKİBİ",
+          "resultText": "Karşı kuvvetler dağıldı ve Gümrü kapısı açıldı; ne var ki ikmal hatları ve şehir düzeni geride kaldı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "cepheIkmal": -2,
+            "isgalTehdidi": -3
+          },
+          "regionChanges": {
+            "Kars": 4,
+            "Batum": 1
+          }
+        },
         {
           "text": "Sivillere tek bir zarar vermeden şehri teslim al ve ganimetleri eksiksiz kayıt altına geçir.",
           "resultTitle": "ŞARK FATİHİ KARS'TA!",
-          "resultText": "30 Ekim 1920 sabahı Kars Kalesi'nde tekbir ve marşlar yükseldi! Yüzlerce top ve binlerce tüfek tek bir envanter kaybı olmadan milletin hizmetine girdi.",
+          "resultText": "30 Ekim 1920 sabahı Kars Kalesi'nde marşlar yükseldi! Yüzlerce top ve binlerce tüfek tek envanter kaybı olmadan milletin hizmetine girdi.",
           "posture": "ADALET",
           "historicalChoice": true,
+          "criticalDecision": true,
           "statChanges": {
-            "kolorduGucu": 3,
-            "cepheIkmal": 5,
-            "halkVeYetimler": 3,
+            "kolorduGucu": 2,
+            "cepheIkmal": 4,
+            "halkVeYetimler": 2,
             "ankaraBirligi": 2,
             "isgalTehdidi": -3
           },
           "regionChanges": {
-            "Kars": 10,
+            "Kars": 6,
             "Sarikamis": 2
           },
           "setFlags": [
             "kars_kurtuldu"
           ],
-          "criticalDecision": true,
           "relationshipChanges": {
-            "Albay Rüştü Bey": 18,
-            "Müdafaa-i Hukuk Heyeti": 16
+            "Albay Rüştü Bey": 14,
+            "Deli Halit Bey": 12,
+            "Müdafaa-i Hukuk Heyeti": 12
           },
-          "memoryNote": "Kars Kalesi'ne çekilen bayrak, 42 yıllık ayrılığın sonunu mühürledi.",
+          "memoryNote": "Kars Kalesi'ne çekilen bayrak, 42 yıllık ayrılığın sonunu getirdi.",
           "delayedEffect": {
             "id": "ch4_echo_kars",
-            "afterTurns": 3,
-            "speaker": "Ateşkes Heyeti Başkanı",
+            "afterTurns": 4,
+            "speaker": "Ateşkes Heyeti Başkanı Hamit Bey",
             "title": "Kars Zaferinin Diplomatik Ağırlığı",
-            "text": "Kars'ın kurtuluşu, müzakere masasında Doğu Cephesi'nin elini tartışmasız biçimde güçlendirdi.",
+            "text": "Kars'ın disiplinli teslim alınışı, Gümrü masasında Doğu Cephesi'nin elini tartışmasız biçimde güçlendirdi.",
             "statChanges": {
               "ankaraBirligi": 1,
               "isgalTehdidi": -1
@@ -601,58 +2368,228 @@
               "Müdafaa-i Hukuk Heyeti": 8
             }
           }
-        },
-        {
-          "text": "Düşman toparlanmadan süratle Arpaçay hattına kadar kovala.",
-          "resultTitle": "YILDIRIM TAKİBİ",
-          "resultText": "Karşı kuvvetler dağıldı ve Gümrü kapısı açıldı; ne var ki ikmal hatları bir hayli geride kaldı.",
-          "posture": "ASKERI",
-          "statChanges": {
-            "kolorduGucu": 2,
-            "cepheIkmal": -1,
-            "isgalTehdidi": -3
-          },
-          "regionChanges": {
-            "Kars": 8,
-            "Batum": 2
-          }
         }
       ],
       "criticalEvent": true
     },
     {
+      "id": "ch4_e48_kars_ganimet_sayim",
+      "title": "Kars Cephaneliğinin Envanteri (31 Ekim 1920)",
+      "speaker": "Sayım Komisyonu Reisi Yarbay Remzi Bey",
+      "audio": "voice/ch4/ch4_e48_kars_ganimet_sayim.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "31 Ekim 1920",
+      "historicalNote": "Kars'ta ele geçirilen büyük miktarda top, tüfek, makineli tüfek, cephane ve gıda stoku tek tek kayıt altına alındı; ileride Batı Cephesi'ne sevk edilecek mühimmatın temelini oluşturdu.",
+      "text": "Paşam, kışla ve tabyaların içi ağzına kadar dolu: Rus yapımı toplar, sağlam tüfek sandıkları, telefon telleri ve un çuvalları. Askerin üstü başı yırtık, bazıları hemen kendi bölüğüne dağıtmamızı istiyor. Ganimetin tamamını sıkı defterle koruma altına alalım mı?",
+      "choices": [
+        {
+          "text": "Tek bir iğne bile kayda girmeden çıkmayacak; fazlası Batı Cephesi ve okullara ayrılacak.",
+          "resultTitle": "KURUMLARDA TİTİZLİK",
+          "resultText": "Kayıp ve israf önlendi; gelecek yıl Batı'ya gönderilecek kervanın kaynağı burada doğdu.",
+          "posture": "EKONOMI",
+          "historicalChoice": true,
+          "statChanges": {
+            "cepheIkmal": 3,
+            "ankaraBirligi": 2,
+            "kolorduGucu": -1
+          },
+          "regionChanges": {
+            "Kars": 2
+          },
+          "condition": {
+            "requiredFlags": [
+              "kars_kurtuldu"
+            ]
+          }
+        },
+        {
+          "text": "Önce yorgun Doğu alaylarına cömertçe dağıt; geride kalanı Ankara için yazdır.",
+          "resultTitle": "DOĞU'NUN RAHATLAMASI",
+          "resultText": "Alaylar hızla ısındı ve donandı fakat Batı için ayrılan stok belirgin biçimde küçüldü.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 2,
+            "cepheIkmal": -1,
+            "ankaraBirligi": -1
+          },
+          "regionChanges": {
+            "Erzurum": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e49_arpacay_gumru_yuruyus",
+      "title": "Arpaçay ve Gümrü'ye Giriş (Kasım 1920)",
+      "speaker": "Öncü Alay Komutanı Yarbay Kazım Bey",
+      "audio": "voice/ch4/ch4_e49_arpacay_gumru_yuruyus.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "7 Kasım 1920",
+      "historicalNote": "Kars zaferinin ardından Türk birlikleri Arpaçay hattını aşarak 7 Kasım 1920'de Gümrü'ye girdi ve Ermenistan hükûmetini ateşkes istemeye mecbur bıraktı.",
+      "text": "Paşam, Arpaçay köprüsünden geçtik, Gümrü istasyonu elimizde! Karşı hükûmet ateşkes istiyor. Fakat hatlarımız Kars'tan hayli uzaklaştı, kömür kıt, kış bastırmak üzere. Gümrü'den Erivan'a doğru baskıyı mı artıralım, yoksa durup ateşkes masasını mı kuralım?",
+      "choices": [
+        {
+          "text": "Erivan yönüne bir baskı yürüyüşü daha yap; masada daha ağır şartlar dikte et.",
+          "resultTitle": "SOĞUKTA ZORLU İLERLEYİŞ",
+          "resultText": "Baskı arttı ama uzayan ikmal ve Bolşevik hareketliliği kolorduyu fena yordu.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": -2,
+            "cepheIkmal": -3,
+            "isgalTehdidi": 1
+          },
+          "regionChanges": {
+            "Kafkas": 2
+          }
+        },
+        {
+          "text": "Gümrü'de dur, ateşkes masasını aç; sınır ötesi maceraya girip orduyu kırmadan barış kopar.",
+          "resultTitle": "GERÇEKÇİ ZAFER",
+          "resultText": "Gereksiz kış kayıpları önlendi; hem Ankara hem de askerî kurmay bu ölçüyü övdü.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "cepheIkmal": -1,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Kars": 2
+          }
+        }
+      ]
+    },
+    {
       "id": "ch4_09b_igdir_nahcivan",
-      "title": "Iğdır ve Nahçıvan Koridoru (Kasım 1920)",
+      "title": "Iğdır ve Nahçıvan Koridoru (14 Kasım 1920)",
       "speaker": "Süvari Alay Komutanı",
       "audio": "voice/ch4/ch4_09b_igdir_nahcivan.mp3",
       "focusRegion": "Kars",
       "historicalDate": "14 Kasım 1920",
-      "historicalNote": "Tuzluca (7 Ekim 1920) ve Kars'ın (30 Ekim 1920) ardından 14 Kasım 1920'de Iğdır da kurtarılarak Nahçıvan ile Türkiye arasında tarihsel bir kara bağlantısı ve güvenlik koridoru oluşturuldu.",
-      "text": "Paşam, Kars'tan esen zafer yeli Aras boyuna ulaştı! Önümüzde Iğdır ve Nahçıvan'a açılan tarihî kapı duruyor. Birlikleri ileri sürüp bu kardeşlik koridorunu güvenceye alalım mı, yoksa soluklanıp doğrudan barış masasına mı oturalım?",
+      "historicalNote": "Tuzluca ve Kars'ın ardından 14 Kasım 1920'de Iğdır kurtarılarak Nahçıvan ile Türkiye arasında tarihsel bir kara bağlantısı ve güvenlik koridoru oluşturuldu.",
+      "text": "Paşam, Kars'tan esen rüzgâr Aras boyuna ulaştı! Önümüzde Iğdır ovası ve Nahçıvan'a açılan tarihî geçit duruyor. Birlikleri ileri sürüp bu koridoru güvenceye alalım mı, yoksa soluklanıp doğrudan Gümrü masasına mı odaklanalım?",
       "choices": [
         {
-          "text": "Iğdır'ı kurtar; Nahçıvan ile kardeşlik ve güvenlik koridorunu kur.",
-          "resultTitle": "TÜRK DÜNYASI'NA AÇILAN KAPI",
-          "resultText": "Ağrı Dağı eteklerinde bayrağımız dalgalandı; Nahçıvan'ın geleceği için tarihî bir diplomasi zemini doğdu.",
+          "text": "Doğrudan Gümrü masasına odaklan ve yorgun alayları Kars'ta kışlığa çek.",
+          "resultTitle": "DENGELİ DİNLENME",
+          "resultText": "Askerin sağlığı ve cephanesi korundu; ancak Nahçıvan koridoru belirsiz kaldı.",
+          "posture": "DIPLOMASI",
+          "statChanges": {
+            "cepheIkmal": 1,
+            "ankaraBirligi": -1
+          },
+          "regionChanges": {
+            "Kars": 1
+          }
+        },
+        {
+          "text": "Iğdır'ı kurtar; Nahçıvan ile kardeşlik ve güvenlik koridorunu açık tut.",
+          "resultTitle": "ARAS'TA KARDEŞLİK KAPISI",
+          "resultText": "Ağrı Dağı eteklerinde bayrağımız dalgalandı; Nahçıvan'ın geleceği için sağlam bir diplomasi zemini doğdu.",
           "posture": "ASKERI",
           "historicalChoice": true,
           "statChanges": {
-            "kolorduGucu": 1,
+            "kolorduGucu": -1,
             "halkVeYetimler": 2,
             "isgalTehdidi": -1
           },
           "regionChanges": {
             "Kars": 2,
             "Van": 2
+          },
+          "relationshipChanges": {
+            "Dr. İbrahim Tali Bey": 8
+          }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "baku_ikmal_acildi",
+          "extraText": "Süvari Alay Komutanı ekler: \"Ağustos ayında açtığınız Nahçıvan ikmal hattı sayesinde bu ovaya kılavuzsuz girmiyoruz Paşam.\""
+        }
+      ]
+    },
+    {
+      "id": "ch4_e51_hatisyan_masasi",
+      "title": "Gümrü'de İlk Müzakere Gecesi (Kasım 1920)",
+      "speaker": "Ermeni Heyeti Tercümanı Agop Efendi",
+      "audio": "voice/ch4/ch4_e51_hatisyan_masasi.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "25 Kasım 1920",
+      "historicalNote": "Gümrü görüşmelerinde Doğu Cephesi heyeti, eski Başbakan Aleksandr Hatisyan başkanlığındaki Ermenistan heyetiyle Sevr'in reddi ve sınırların tanınması için çetin pazarlık yürüttü.",
+      "text": "Paşam, Aleksandr Hatisyan heyeti masaya oturdu. Sesleri yorgun ama Sevr umudunu hâlâ tamamen bırakmış değiller; mülteciler ve demiryolu hattı için ağır şartlar istiyorlar. Masada katı ve kısa ültimatom dili mi kullanalım, yoksa kalıcı barış için esnek ama kararlı bir çerçeve mi sunalım?",
+      "choices": [
+        {
+          "text": "Kısa süre tanı ve kabul edilmezse yürüyüşün süreceğini açıkça söyle.",
+          "resultTitle": "SERT ÜLTİMATOM",
+          "resultText": "İmza hızlandı lakin Kafkasya'daki yeni Sovyet çevreleri bu üslubu kuşkuyla izledi.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Kars": 1,
+            "Kafkas": -1
           }
         },
         {
-          "text": "Doğrudan Gümrü masasına odaklan ve yorgun alayları Kars'ta dinlendir.",
-          "resultTitle": "DENGELİ DİNLENME",
-          "resultText": "Askerin sağlığı ve cephanesi korundu; birlikler yeni görevlere diri çıktı.",
+          "text": "Sevr'in hükümsüz olduğunu kayda geçir; adil sivil dönüşü ve karşılıklı güven maddelerini ekle.",
+          "resultTitle": "DEVLET ADAMI DİLİ",
+          "resultText": "Karşı heyet direnmeyi bıraktı; masadan çıkacak antlaşmanın meşruiyeti güçlendi.",
           "posture": "DIPLOMASI",
+          "historicalChoice": true,
           "statChanges": {
-            "cepheIkmal": 2
+            "ankaraBirligi": 2,
+            "halkVeYetimler": 1,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Kars": 2
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e52_sivas_ankara_onayi",
+      "title": "Erivan'da Sovyet İlanı ve Ankara'nın Telgrafı (Kasım 1920)",
+      "speaker": "TBMM Hariciye Vekâleti Kâtibi Celal Bey",
+      "audio": "voice/ch4/ch4_e52_sivas_ankara_onayi.mp3",
+      "focusRegion": "Ankara",
+      "historicalDate": "30 Kasım 1920",
+      "historicalNote": "Gümrü görüşmeleri sürerken Erivan'da Sovyet yönetimi ilan edildi; bu durum antlaşmanın hızlıca imzalanmasını ve ardından Moskova ile yeni bir görüşme zeminini zorunlu kıldı.",
+      "text": "Paşam, acil şifre: Erivan'da Kızıl Ordu destekli yeni bir yönetim ilan edildi! Eski hükûmetin ömrü birkaç gün ya var ya yok. Gümrü imzasını hemen mi tamamlayalım, yoksa yeni Sovyet yönetiminin muhatap olmasını mı bekleyelim?",
+      "choices": [
+        {
+          "text": "Taslağı beklemeden imzala; TBMM'nin ilk yazılı zafer belgesini tarihe geçir!",
+          "resultTitle": "İLK DİPLOMATİK BELGE",
+          "resultText": "Hukukî süreç ileride Moskova ve Kars'la yenilenecek olsa da Türkiye'nin doğu tezi ilk kez kâğıda düştü.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Ankara": 1,
+            "Kars": 1
+          }
+        },
+        {
+          "text": "İmzayı ertele ve doğrudan Sovyet yetkilileriyle yeni baştan pazarlığa otur.",
+          "resultTitle": "KAÇAN FIRSAT",
+          "resultText": "Gümrü metni sürüncemede kaldı; soğukta bekleyen birlikler ve belirsizlik cepheyi yordu.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "ankaraBirligi": -2,
+            "isgalTehdidi": 2,
+            "cepheIkmal": -1
+          },
+          "regionChanges": {
+            "Kars": -1
           }
         }
       ]
@@ -660,155 +2597,398 @@
     {
       "id": "ch4_10_gumru_yol_ayrimi",
       "title": "Gümrü Antlaşması ve Büyük Yol Ayrımı (Aralık 1920)",
-      "speaker": "Ateşkes Heyeti Başkanı",
+      "speaker": "Ateşkes Heyeti Başkanı Hamit Bey",
       "audio": "voice/ch4/ch4_10_gumru_yol_ayrimi.mp3",
       "focusRegion": "Kars",
       "historicalDate": "2–3 Aralık 1920",
-      "historicalNote": "2–3 Aralık 1920 gecesi imzalanan Gümrü Antlaşması, Türkiye Büyük Millet Meclisi'nin uluslararası alanda imzaladığı ilk antlaşma oldu ve Sevr'in doğu hükümlerini fiilen yırttı.",
-      "text": "Paşam, karşı heyet ateşkes ve barış için masada hazır bekliyor! Bu imza, Büyük Millet Meclisi'nin dünyaya kabul ettirdiği ilk antlaşma olacaktır. Şark zaferi kazanıldı; bundan sonra kolordunun gücünü hangi istikamete çevirelim?",
+      "historicalNote": "2–3 Aralık 1920 gecesi imzalanan Gümrü Antlaşması, Türkiye Büyük Millet Meclisi'nin uluslararası alanda imzaladığı ilk antlaşma oldu ve Sevr'in doğu hükümlerini fiilen geçersiz kıldı.",
+      "text": "Paşam, karşı heyet son sayfayı imzalamaya hazır! Bu imza Büyük Millet Meclisi'nin dünyaya kabul ettirdiği ilk antlaşmadır. Şark'ta ateş sustu; bundan sonra Doğu Cephesi'nin emeğini, tüfeklerini ve bütçesini hangi ana istikamete yöneltelim?",
       "choices": [
         {
-          "text": "Gümrü Antlaşması'nı imzala; doğu sınırını güvenceye alıp diplomatik zaferi taçlandır.",
-          "resultTitle": "GÜMRÜ ZAFERİ",
-          "resultText": "Kalem kâğıda değdi, Sevr tarihin çöp sepetine atıldı! Doğu Anadolu rahat bir nefes aldı.",
-          "posture": "DIPLOMASI",
-          "historicalChoice": true,
+          "text": "Ardahan, Artvin ve Batum hattında sıkı askerî baskı tut; Kafkasya pazarlığında elini sert tut.",
+          "resultTitle": "KAFKAS DENGE HATTI",
+          "resultText": "Batum ve Kafkas geçitlerinde kararlı bir duruş sergilendi; ancak Moskova ile gerilim arttı.",
+          "posture": "ASKERI",
+          "criticalDecision": true,
           "statChanges": {
-            "ankaraBirligi": 3,
-            "halkVeYetimler": 2,
-            "isgalTehdidi": -3
+            "kolorduGucu": 1,
+            "isgalTehdidi": 2,
+            "ankaraBirligi": -2
           },
           "regionChanges": {
-            "Kars": 4,
-            "Ankara": 2
+            "Batum": 4,
+            "Kafkas": 2
           },
-          "setRoute": "GUMRU_ZAFERI"
+          "setRoute": "KAFKAS_DENGESI",
+          "relationshipChanges": {
+            "Deli Halit Bey": 12
+          }
         },
         {
-          "text": "Barışı hemen bağla; bütün tümen ve silahları Batı Cephesi'ne sevk et!",
-          "resultTitle": "BATI'YA ZAFER KÖPRÜSÜ",
-          "resultText": "Trenler ve kağnılar Sakarya ile İnönü için hazırlandı. Bütün milletin gözü artık tek cephede birleşiyor!",
-          "posture": "ASKERI",
+          "text": "Gümrü barışını pekiştir; Kars–Erzurum hattında düzenli ve caydırıcı bir Doğu ordusu koru.",
+          "resultTitle": "ŞARK FATİHİ ROTASI",
+          "resultText": "Doğu hududu sarsılmaz bir kalkan kazandı; bölge halkı yıllar sonra ilk kez huzurlu bir kışa girdi.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "criticalDecision": true,
           "statChanges": {
-            "ankaraBirligi": 5,
+            "kolorduGucu": 2,
             "cepheIkmal": 2,
-            "kolorduGucu": -1,
+            "ankaraBirligi": 1,
             "isgalTehdidi": -2
           },
           "regionChanges": {
-            "Ankara": 5,
-            "Trabzon": 3
+            "Kars": 3,
+            "Erzurum": 2
           },
-          "setRoute": "BATIYA_DESTEK"
+          "setRoute": "SARK_FATIHI",
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 12
+          }
         },
         {
-          "text": "Kafkasya ve Batum hattında çelik bir askerî duruş tutarak baskıyı sürdür.",
-          "resultTitle": "KAFKAS DENGE HATTI",
-          "resultText": "Sınırda tavizsiz bir duvar kuruldu. Moskova heyeti Ankara ile artık çok daha ciddi şartlarla masaya oturmak zorunda kaldı.",
+          "text": "Tümenleri ve Kars cephaneliğini en kısa sürede Batı Cephesi'ne, Sakarya ve İnönü'ye sevk et!",
+          "resultTitle": "BATI'YA ZAFER KÖPRÜSÜ",
+          "resultText": "Trenler ve kağnılar Batı için hazırlandı. Doğu'nun fedakârlığı Ankara'nın omuzunu doğrulttu!",
           "posture": "ASKERI",
+          "criticalDecision": true,
           "statChanges": {
-            "kolorduGucu": 3,
-            "isgalTehdidi": 1,
-            "ankaraBirligi": -1
+            "ankaraBirligi": 4,
+            "cepheIkmal": 1,
+            "kolorduGucu": -2,
+            "isgalTehdidi": -1
           },
           "regionChanges": {
-            "Batum": 6,
-            "Kars": 3
+            "Ankara": 4,
+            "Trabzon": 2
           },
-          "setRoute": "KAFKAS_ILERLEYISI"
+          "setRoute": "BATIYA_DESTEK",
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 10
+          }
+        },
+        {
+          "text": "Bütçe ve emeğin ağırlığını yetimhanelere, Sanayi Mektebine, demiryolu ve Doğu'nun imarına ver.",
+          "resultTitle": "İMAR VE İRFAN YOLU",
+          "resultText": "Kışlalar yavaş yavaş atölyeye ve sınıfa döndü; Doğu'nun yaralı şehirleri yeniden ayağa kalkmaya başladı.",
+          "posture": "ADALET",
+          "criticalDecision": true,
+          "statChanges": {
+            "halkVeYetimler": 4,
+            "kolorduGucu": -1,
+            "cepheIkmal": -1
+          },
+          "regionChanges": {
+            "Erzurum": 4,
+            "Van": 2
+          },
+          "setRoute": "IMAR_VE_EGITIM",
+          "relationshipChanges": {
+            "Yetimhane Eğitimcileri": 16
+          },
+          "condition": {
+            "requiredFlags": [
+              "gurbuz_cocuklar"
+            ]
+          }
         }
       ],
+      "criticalEvent": true,
       "dialogueVariants": [
         {
           "requiredRelationshipId": "Albay Rüştü Bey",
-          "minTrust": 65,
-          "extraText": "Ateşkes Heyeti Başkanı not düşer: \"Albay Rüştü Bey ve 9. Kafkas Tümeni'nin size olan sarsılmaz güveni, masada elimizi çelik gibi tutuyor.\""
+          "minTrust": 60,
+          "extraText": "Hamit Bey fısıldar: \"Albay Rüştü Bey'in 3. Kafkas Tümeni'ndeki sarsılmaz disiplini, masada sesimize ağırlık katıyor Paşam.\""
+        }
+      ]
+    },
+    {
+      "id": "ch4_e54_gumru_sonrasi_kis",
+      "title": "1920 Sonu Kışı ve Yorgun Alaylar (Aralık 1920)",
+      "speaker": "Tabip Yüzbaşı Asım Bey",
+      "audio": "voice/ch4/ch4_e54_gumru_sonrasi_kis.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "22 Aralık 1920",
+      "historicalNote": "Gümrü zaferine rağmen 1920–1921 kışı ağır geçti. Aylardır evine dönmeyen erler, yıpranan koşum hayvanları ve sınırlı ilaç stoğu orduda ciddi yorgunluk yarattı.",
+      "text": "Paşam, zafer kutlaması bitti, şimdi ayazın gerçek faturası önümüzde. Birliklerde donma vakaları başladı, kırk kadar koşum hayvanı telef oldu. Köylerinden üç yıldır uzak olan erler terhis fısıldıyor. Kış için hangi zor kararı alalım?",
+      "choices": [
+        {
+          "text": "Hastaneleri büyüt, kıdemli erlerin bir kısmına nöbetleşe kış izni ver.",
+          "resultTitle": "SOLUKLANAN KOLORDU",
+          "resultText": "Erlerin gönlü ferahladı ve donmalar azaldı; ancak sınır nöbetleri seyreldi.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "kolorduGucu": -2,
+            "cepheIkmal": -2
+          },
+          "regionChanges": {
+            "Kars": 1
+          }
+        },
+        {
+          "text": "İzinleri yasakla; soğuğa rağmen bütün tümenleri tam kadro mevzide tut.",
+          "resultTitle": "SOĞUKTA YIPRANMA",
+          "resultText": "Hat boş kalmadı fakat bitkinlik, firar ve soğuk kayıpları ağır biçimde arttı.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": -3,
+            "halkVeYetimler": -2,
+            "isgalTehdidi": -1
+          }
+        },
+        {
+          "text": "Ağır silahlardan bazılarını kapalı depoya çekip bakım ve tamire al.",
+          "resultTitle": "BAKIMDAKİ TOPLAR",
+          "resultText": "Kıymetli toplar pastan kurtuldu lakin olası ani baskınlara karşı ateş gücü geçici olarak düştü.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "cepheIkmal": 1,
+            "isgalTehdidi": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e55_birinci_inonu_trabzon",
+      "title": "I. İnönü Müjdesi ve Karadeniz Kış Sevkiyatı (Ocak 1921)",
+      "speaker": "Trabzon İskele Kumandanı Yüzbaşı İzzet Bey",
+      "audio": "voice/ch4/ch4_e55_birinci_inonu_trabzon.mp3",
+      "focusRegion": "Trabzon",
+      "historicalDate": "15 Ocak 1921",
+      "historicalNote": "10 Ocak 1921'de kazanılan I. İnönü zaferinin hemen ardından Doğu Cephesi'nden toplanan ilk tüfek ve cephane partileri fırtınalı Karadeniz'den İnebolu'ya taşındı.",
+      "text": "Paşam, Batı'dan I. İnönü zaferi haberi ulaştı! Yunan taarruzu durduruldu ama cephe mermi diye yanıyor. Trabzon iskelesinde takalar yüklü, lakin Karadeniz kara kışta kuduruyor. Fırtınaya rağmen hemen mi açılalım, yoksa ilk sakin havayı mı bekleyelim?",
+      "choices": [
+        {
+          "text": "Deniz yatışana dek bekle; sandıkları kuru depoda tutup kayıp verme.",
+          "resultTitle": "KAYIPSIZ BEKLEYİŞ",
+          "resultText": "Sandıklar korundu ama Batı'daki mevziler kritik iki hafta boyunca dar mermiyle dayandı.",
+          "posture": "ISTIHBARAT",
+          "statChanges": {
+            "cepheIkmal": 1,
+            "ankaraBirligi": -2
+          },
+          "regionChanges": {
+            "Trabzon": 1
+          }
+        },
+        {
+          "text": "Hafif ve dayanıklı takalarla gece vakti İnebolu'ya açıl; Batı'yı nefessiz bırakma.",
+          "resultTitle": "FIRTINADA İKMAL",
+          "resultText": "Birkaç sandık dalgalara karıştı ama büyük bölümü İnebolu'ya ulaşıp kağnılara yüklendi.",
+          "posture": "EKONOMI",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "cepheIkmal": -2
+          },
+          "regionChanges": {
+            "Trabzon": 2,
+            "Ankara": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e56_ardahan_artvin_batum",
+      "title": "Ardahan, Artvin ve Batum Düğümü (Şubat 1921)",
+      "speaker": "Deli Halit Bey",
+      "audio": "voice/ch4/ch4_e56_ardahan_artvin_batum.mp3",
+      "focusRegion": "Batum",
+      "historicalDate": "23 Şubat 1921",
+      "historicalNote": "TBMM hükûmetinin 23 Şubat 1921 ültimatomunun ardından Ardahan ve Artvin Gürcistan idaresinden kurtarıldı; Batum ise Moskova'daki pazarlığın en çetin düğümü hâline geldi.",
+      "text": "Paşam, Gürcü kuvvetleri Ardahan ve Artvin'den çekiliyor! İleri kolumuz Batum kapısına kadar indi. Bir emrinizle limana gireriz; lakin Kızıl Ordu da kuzeyden Tiflis'e yürüyor. Moskova'da çatışma riski göze alınıp Batum'a girilsin mi, yoksa Ardahan ve Artvin'de duralım mı?",
+      "choices": [
+        {
+          "text": "Ardahan ve Artvin'de dur; Batum'un kaderini Ankara'nın Moskova'daki pazarlığına bırak.",
+          "resultTitle": "ÖLÇÜLÜ HUDUT ADIMI",
+          "resultText": "Ardahan ve Artvin tek damla kan dökülmeden yurda döndü; Sovyetlerle büyük bir çatışma önlendi.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "isgalTehdidi": -1,
+            "halkVeYetimler": 1
+          },
+          "regionChanges": {
+            "Batum": -1,
+            "Kars": 2
+          },
+          "relationshipChanges": {
+            "Albay Rüştü Bey": 8
+          }
+        },
+        {
+          "text": "Batum limanına girip halkın iradesini sahada fiilî gerçek hâline getir!",
+          "resultTitle": "BATUM RİSKİ",
+          "resultText": "Limanda büyük sevinç yaşandı fakat Sovyet tepkisi sertleşti ve cephede ağır gerilim doğdu.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": -2,
+            "isgalTehdidi": 3,
+            "ankaraBirligi": -2
+          },
+          "regionChanges": {
+            "Batum": 4
+          },
+          "relationshipChanges": {
+            "Deli Halit Bey": 10
+          }
         }
       ]
     },
     {
       "id": "ch4_11b_moskova_batum",
-      "title": "Batum ve Moskova Antlaşması Dengesi (Mart 1921)",
+      "title": "Moskova Antlaşması ve Batum Dengesi (Mart 1921)",
       "speaker": "Moskova Heyeti Kâtibi",
       "audio": "voice/ch4/ch4_11b_moskova_batum.mp3",
       "focusRegion": "Batum",
       "historicalDate": "16 Mart 1921",
-      "historicalNote": "16 Mart 1921'de imzalanan Moskova Antlaşması ile TBMM önemli diplomatik destek, silah, mühimmat ve altın yardımı kazandı; Batum'un statüsü ise daha sonraki Kars Antlaşması'na zemin hazırladı.",
-      "text": "Paşam, Moskova'dan kritik rapor ulaştı! Sovyetler, Batum konusunda uzlaşı karşılığında Batı Cephesi'ne altın, tüfek ve top mermisi yardımı öneriyor. Doğu'nun komutanı olarak Ankara'ya hangi askerî görüşü bildirelim?",
+      "historicalNote": "16 Mart 1921'de imzalanan Moskova Antlaşması ile TBMM önemli diplomatik destek, silah, mühimmat ve altın yardımı kazandı; Batum ise özerklik şartıyla Sovyet Gürcistanı'na bırakıldı.",
+      "text": "Paşam, Moskova'dan kritik rapor ulaştı! Sovyetler, Batum konusunda uzlaşı karşılığında Kars, Ardahan ve Artvin'i tanımayı; ayrıca Batı Cephesi'ne altın, tüfek ve top mermisi yollamayı teklif ediyor. Doğu'nun komutanı olarak Ankara'ya hangi görüşü bildirelim?",
       "choices": [
         {
-          "text": "Kars, Ardahan ve Artvin'i koru; Batı'ya silah ve altın yardımını güvenceye al.",
+          "text": "Batum'dan asla taviz verilmesin diye sert askerî rapor gönder.",
+          "resultTitle": "KARARLI HUDUT DURUŞU",
+          "resultText": "Batum üzerindeki ağırlığınız korundu; lakin Batı'ya gelecek dış cephane ve altın yardımı gecikti.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "cepheIkmal": -2,
+            "ankaraBirligi": -2,
+            "isgalTehdidi": 2
+          },
+          "regionChanges": {
+            "Batum": 3
+          }
+        },
+        {
+          "text": "Kars, Ardahan ve Artvin'i koru; Batı'ya gidecek altın ve silah yardımını güvenceye al.",
           "resultTitle": "STRATEJİK UZLAŞI",
-          "resultText": "Batum acı bir fedakârlık olarak kaldı ama Doğu sınırı büyük ölçüde korundu; Batı Cephesi'ne can suyu olacak altın ve silah akışı başladı.",
+          "resultText": "Batum acı bir fedakârlık olarak kaldı ama Doğu sınırı büyük ölçüde korundu; Batı Cephesi'ne can suyu olacak yardım akmaya başladı.",
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
             "ankaraBirligi": 2,
             "cepheIkmal": 2,
+            "halkVeYetimler": -1,
             "isgalTehdidi": -1
           },
           "regionChanges": {
             "Trabzon": 1,
             "Batum": -2
+          },
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 8
+          }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "rawlinson_gozetim",
+          "extraText": "Kâtip ekler: \"Erzurum'da gözetim altında tuttuğunuz Rawlinson heyeti de Londra'ya baskı yaratıp Ankara'nın elini güçlendirdi Paşam.\""
+        }
+      ]
+    },
+    {
+      "id": "ch4_e58_ikinci_inonu_ve_kafkas",
+      "title": "II. İnönü ve Kafkas Cumhuriyetleriyle Temas (Nisan 1921)",
+      "speaker": "Kafkasya Ataşesi Teğmen Cemal Bey",
+      "audio": "voice/ch4/ch4_e58_ikinci_inonu_ve_kafkas.mp3",
+      "focusRegion": "Kafkas",
+      "historicalDate": "Nisan 1921",
+      "historicalNote": "31 Mart 1921 II. İnönü zaferinin ardından Doğu Cephesi, Kafkas cumhuriyetleriyle (Azerbaycan, Gürcistan, Ermenistan) dostluk ve sınır görüşmelerinin zeminini hazırladı.",
+      "text": "Paşam, II. İnönü müjdesi Tiflis ve Bakü'de bile yankılandı! Artık Kafkas heyetleri bize eskisi gibi yüksekten bakamıyor. Bakü'den gelen petrol ve tahıl vagonlarının yanında sınırda kalıcı konferans hazırlığı da konuşuluyor. Önceliği neye verelim?",
+      "choices": [
+        {
+          "text": "Azerbaycan ile petrol ve dostluk bağını sıkı tut; Kars'ta toplanacak büyük sınır konferansına hazırlan.",
+          "resultTitle": "KAFKASYA'DA AĞIRLIK",
+          "resultText": "Doğu'da barışçı zemin güçlendi; petrol ve demiryolu işleyişi rahat nefes aldı.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "cepheIkmal": 2,
+            "isgalTehdidi": -1,
+            "ankaraBirligi": 1
+          },
+          "regionChanges": {
+            "Kafkas": 2,
+            "Kars": 1
           }
         },
         {
-          "text": "Batum'dan asla taviz verilmesin diye sert askerî rapor gönder.",
-          "resultTitle": "KARARLI HUDUT DURUŞU",
-          "resultText": "Batum hattında ağırlığınız korundu; lakin Batı'ya gelecek dış cephane desteği bir süre gecikti.",
-          "posture": "ASKERI",
+          "text": "Konferans hazırlığını yavaşlat; bütün kamyon ve trenleri doğrudan silah taşımaya ayır.",
+          "resultTitle": "LOJİSTİK SEFERBERLİĞİ",
+          "resultText": "Mühimmat akışı hızlandı ama Kafkasya'daki yumuşama fırsatı geçici olarak soğudu.",
+          "posture": "EKONOMI",
           "statChanges": {
-            "kolorduGucu": 2,
-            "cepheIkmal": -1,
-            "ankaraBirligi": -1
+            "cepheIkmal": 3,
+            "isgalTehdidi": 1
           },
           "regionChanges": {
-            "Batum": 3
+            "Trabzon": 2
           }
         }
       ]
     },
     {
       "id": "ch4_11_batiya_sevkiyat",
-      "title": "Batı Cephesi'ne Silah ve Tümen Sevkiyatı (1921 Yaz)",
+      "title": "Batı Cephesi'ne 40.000 Tüfek ve Tümen Sevkiyatı (1921 Yaz)",
       "speaker": "Lojistik Subayı",
       "audio": "voice/ch4/ch4_11_batiya_sevkiyat.mp3",
       "focusRegion": "Trabzon",
-      "historicalDate": "1921 Yaz Sevkiyatı",
-      "historicalNote": "Doğu Cephesi zaferinin ve Moskova Antlaşması'nın ardından Kars ile Erzurum'dan toplanan top, tüfek ve mühimmat ile seçkin birlikler Trabzon–İnebolu hattıyla Batı Cephesi'ne gönderildi.",
-      "text": "Paşam, Batı'dan acil telgraf üstüne telgraf geliyor! Yunan taarruzu şiddetlendi; tek bir sandık mermi bile hayat memat meselesidir. Trabzon iskelesinde gemiler istim tutar; Doğu depolarındaki silah ve tümenlerden ne kadarını yola çıkaralım?",
+      "historicalDate": "Haziran 1921",
+      "historicalNote": "1921 yazında Doğu Cephesi zaferinin ve Moskova Antlaşması'nın ardından Kars ve Erzurum'dan toplanan kırk binden fazla tüfek, toplar ve seçkin birlikler (12. Tümen ve 3. Kafkas Tümeni gibi) Batı Cephesi'ne sevk edildi.",
+      "text": "Paşam, Batı'dan acil telgraf üstüne telgraf geliyor! Kütahya–Eskişehir önlerinde çatışma sertleşti; tek sandık mermi bile hayat memat meselesi. Trabzon iskelesinde gemiler hazır bekliyor ama Doğu'nun cephaneliğini boşaltmak da büyük risktir. Ne kadar kuvvet ve silah yollayalım?",
       "choices": [
         {
-          "text": "Seçkin bir tümeni ve cephaneliğin yarısını derhal Trabzon'dan İnebolu'ya yolla!",
-          "resultTitle": "İSTİKLAL KERVANI",
-          "resultText": "Karadeniz'i aşan sandıklar kağnılarla cepheye ulaştı. Doğu'nun fedakârlığı Batı Cephesi'nin belkemiği oldu!",
-          "posture": "EKONOMI",
-          "historicalChoice": true,
+          "text": "Sınırlı sevkiyat yap; Kafkas riskine karşı Doğu'da güçlü ihtiyat tut.",
+          "resultTitle": "İHTİYATLI SEVKİYAT",
+          "resultText": "Doğu Cephesi dimdik kaldı ancak Batı'daki mühimmat açığı ağır bir endişe yarattı.",
+          "posture": "ASKERI",
           "statChanges": {
-            "ankaraBirligi": 4,
-            "cepheIkmal": 3,
-            "kolorduGucu": -1,
-            "halkVeYetimler": 2
+            "kolorduGucu": 2,
+            "ankaraBirligi": -3,
+            "cepheIkmal": 1,
+            "isgalTehdidi": 1
           },
           "regionChanges": {
-            "Trabzon": 4,
+            "Kars": 2,
+            "Batum": 1
+          }
+        },
+        {
+          "text": "Seçkin 12. Tümen'i ve cephaneliğin yarısını derhal Trabzon'dan İnebolu'ya yolla!",
+          "resultTitle": "İSTİKLAL KERVANI",
+          "resultText": "Karadeniz'i aşan sandıklar kağnılarla cepheye ulaştı. Doğu'nun bu büyük fedakârlığı Batı Cephesi'nin belkemiği oldu!",
+          "posture": "EKONOMI",
+          "historicalChoice": true,
+          "criticalDecision": true,
+          "statChanges": {
+            "ankaraBirligi": 4,
+            "kolorduGucu": -3,
+            "cepheIkmal": -2,
+            "halkVeYetimler": 1
+          },
+          "regionChanges": {
+            "Trabzon": 3,
             "Ankara": 4
           },
           "setFlags": [
             "batiya_yardim_gitti"
           ],
-          "criticalDecision": true,
           "relationshipChanges": {
-            "Dr. İbrahim Tali Bey": 14,
-            "Albay Rüştü Bey": 12
+            "Dr. İbrahim Tali Bey": 10,
+            "Albay Rüştü Bey": 8
           },
-          "memoryNote": "Doğu'dan Batı'ya yollanan zafer kervanları Sakarya'nın mühür taşlarından biri oldu.",
+          "memoryNote": "Doğu'dan Batı'ya yollanan zafer kervanları Sakarya'nın dönüm taşlarından biri oldu.",
           "delayedEffect": {
             "id": "ch4_echo_sevkiyat",
             "afterTurns": 1,
             "speaker": "Meclis Özel Ulağı",
             "title": "Batı Cephesi'nden Teşekkür Telgrafı",
-            "text": "İnebolu ve Ankara üzerinden cepheye ulaşan doğu mühimmatı, TBMM'de büyük sevinç ve güvenle karşılandı.",
+            "text": "İnebolu üzerinden cepheye ulaşan doğu mühimmatı, TBMM'de büyük sevinç ve güvenle karşılandı.",
             "statChanges": {
               "ankaraBirligi": 1
             },
@@ -818,41 +2998,26 @@
           }
         },
         {
-          "text": "Kars Kalesi'nde ele geçirilen topları ve tüfekleri düzenli kafilelerle Batı'ya aktar.",
-          "resultTitle": "KARS GANİMETİ BATI'DA",
-          "resultText": "Ekim ayında Kars burçlarında tek tek kayıt altına aldığınız toplar artık Sakarya sırtlarında gürlemeye hazır!",
-          "condition": {
-            "requiredFlags": [
-              "kars_kurtuldu"
-            ]
-          },
-          "posture": "EKONOMI",
+          "text": "Kars Kalesi'nde kayıt altına alınan topları ve tüfekleri düzenli kafilelerle Batı'ya aktar.",
+          "resultTitle": "KARS CEPHANELİĞİ BATI'DA",
+          "resultText": "Ekim ayında Kars burçlarında tek tek saydığınız toplar artık Sakarya sırtlarına doğru yolda!",
+          "posture": "ISTIHBARAT",
           "statChanges": {
             "ankaraBirligi": 4,
-            "cepheIkmal": 4,
-            "kolorduGucu": -1
+            "cepheIkmal": -1,
+            "kolorduGucu": -2
           },
           "regionChanges": {
-            "Trabzon": 4,
+            "Trabzon": 3,
             "Ankara": 5
           },
           "setFlags": [
             "batiya_yardim_gitti"
-          ]
-        },
-        {
-          "text": "Sınırlı sevkiyat yap; Kafkas riskine karşı Doğu'da güçlü ihtiyat tut.",
-          "resultTitle": "İHTİYATLI SEVKİYAT",
-          "resultText": "Doğu Cephesi dimdik kaldı ancak Batı'daki mühimmat açığı bir süre daha sürdü.",
-          "posture": "ASKERI",
-          "statChanges": {
-            "kolorduGucu": 2,
-            "ankaraBirligi": -1,
-            "cepheIkmal": 1
-          },
-          "regionChanges": {
-            "Kars": 2,
-            "Batum": 2
+          ],
+          "condition": {
+            "requiredFlags": [
+              "kars_kurtuldu"
+            ]
           }
         }
       ],
@@ -860,57 +3025,317 @@
       "dialogueVariants": [
         {
           "requiredFlag": "kars_kurtuldu",
-          "extraText": "Lojistik Subayı heyecanla bildirir: \"Kars'ta ele geçen temiz mühimmat sandıkları ilk trenlerle Batı'ya sevk edilmek üzere hazır Paşam.\""
+          "extraText": "Lojistik Subayı heyecanla bildirir: \"Kars'ta saydığımız temiz mühimmat sandıkları ilk trenlerle Trabzon'a inmek üzere hazır Paşam.\""
+        }
+      ]
+    },
+    {
+      "id": "ch4_e60_sakarya_yankisi",
+      "title": "Sakarya Zaferi'nin Müjdesi (Eylül 1921)",
+      "speaker": "Batı Cephesi Ulağı Çavuş Bekir",
+      "audio": "voice/ch4/ch4_e60_sakarya_yankisi.mp3",
+      "focusRegion": "Ankara",
+      "historicalDate": "13 Eylül 1921",
+      "historicalNote": "23 Ağustos – 13 Eylül 1921 Sakarya Meydan Muharebesi'nde Türk ordusu kesin bir savunma zaferi kazandı; Doğu'dan gönderilen birlik ve mühimmat zaferde büyük rol oynadı.",
+      "text": "Paşam, müjde! Yirmi iki gün yirmi iki gece süren Sakarya muharebesi zaferle bitti! Düşman çekiliyor; sizin gönderdiğiniz toplar ve Doğu'nun evlatları sırtları bırakmadı. Şimdi Erzurum ve Kars'ta halk bayram ederken konferans hazırlığı da başladı. Ne emredersiniz?",
+      "choices": [
+        {
+          "text": "Zaferi şehir meydanlarında kutlat; aynı gece Kars konferans heyetlerini ağırlayacak salonu hazırla.",
+          "resultTitle": "İKİ CEPHENİN SEVİNCİ",
+          "resultText": "Sakarya'nın özgüveni Kars'taki diplomasi masasına doğrudan taşındı.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "ankaraBirligi": 2,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Ankara": 2,
+            "Kars": 2
+          }
+        },
+        {
+          "text": "Kutlamayı kısa tut; terhis baskısına rağmen bütün cepheyi teyakkuzda bırak.",
+          "resultTitle": "SOĞUKKANLI NÖBET",
+          "resultText": "Konferans boyunca güvenlik tam kaldı lakin yorgun erlerin morali biraz daha düştü.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": -1,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Kars": 1
+          }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "batiya_yardim_gitti",
+          "extraText": "Çavuş Bekir gözleri dolarak selam verir: \"Polatlı'daki topçular 'bu mermiler Kars'tan geldi' diye bağırarak ateş etti Paşam!\""
         }
       ]
     },
     {
       "id": "ch4_12_kars_antlasmasi_final",
-      "title": "Kars Antlaşması — Şark Cephesi'nin Mührü (Ekim 1921)",
-      "speaker": "Anlatıcı",
+      "title": "Kars Antlaşması — Doğu Sınırının Mührü (Ekim 1921)",
+      "speaker": "Kars Konferansı Kâtibi Ferit Bey",
       "audio": "voice/ch4/ch4_12_kars_antlasmasi_final.mp3",
       "focusRegion": "Kars",
       "historicalDate": "13 Ekim 1921",
-      "historicalNote": "Sakarya Meydan Muharebesi zaferinin hemen ardından 13 Ekim 1921'de imzalanan Kars Antlaşması, Türkiye'nin bugünkü doğu sınırını uluslararası güvenceye kavuşturdu.",
-      "text": "13 Ekim 1921. Kars'ta masalar kuruldu, Doğu sınırımız artık ebedî olarak çiziliyor. Arkada kurtarılmış şehirler, okula kavuşmuş binlerce yetim ve Batı'ya gönderilen zafer mühimmatı var. Son imzayı atma vaktidir.",
+      "historicalNote": "Sakarya Meydan Muharebesi zaferinin hemen ardından 13 Ekim 1921'de TBMM ile Azerbaycan, Gürcistan ve Ermenistan arasında imzalanan Kars Antlaşması, Türkiye'nin bugünkü doğu sınırını kesinleştirdi.",
+      "text": "Paşam, 13 Ekim 1921. Kars'ta masalar kuruldu, Kafkas cumhuriyetlerinin temsilcileri son metni imzalamaya hazır. Arkada kurtarılmış şehirler, okula kavuşmuş yetimler ve Batı'ya gönderilen zafer kervanı var. İmza öncesi son sözü nasıl koyalım?",
       "choices": [
         {
-          "text": "Kars Antlaşması'nı imzala ve Doğu'nun zaferini Batı'nın zaferiyle birleştir.",
-          "resultTitle": "ŞARK'TAN YÜKSELEN BAĞIMSIZLIK",
-          "resultText": "Kalem kâğıda değdi. Doğu sınırımız mühürlendi; bütün vatan tek yürek hâlinde Büyük Taarruz'a yürüdü.",
-          "posture": "DIPLOMASI",
-          "historicalChoice": true,
-          "endGame": true
+          "text": "Batı Cephesi bitmedi; antlaşmayı imzalar imzalamaz kalan sağlam birlikleri de Ankara'nın emrine ver.",
+          "resultTitle": "BÜTÜN GÜÇ BATI'YA",
+          "resultText": "Doğu sınırı güvenceye alındı; ancak kışın eşiğindeki Doğu garnizonu neredeyse yarı yarıya seyreldi.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "ankaraBirligi": 3,
+            "kolorduGucu": -3,
+            "cepheIkmal": -2,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Ankara": 3,
+            "Kars": 2
+          },
+          "setFlags": [
+            "kars_antlasmasi_imza"
+          ]
         },
         {
-          "text": "Batı'ya yolladığın zafer kervanının Sakarya'da açtığı özgüvenle masada başı dik dur.",
-          "resultTitle": "İKİ CEPHENİN TEK ZAFERİ",
-          "resultText": "Trabzon'dan İnebolu'ya yolladığınız toplar Sakarya'da gürledi; şimdi Kars masasında Türk milletinin sözü kesindir.",
+          "text": "Sınır güvenliğinin yanında ticaret, demiryolu ve sivil geçiş maddelerini güçlü tutarak imzala.",
+          "resultTitle": "KALICI DOĞU SINIRI",
+          "resultText": "Türkiye'nin bugünkü doğu sınırı uluslararası güvenceye kavuştu; Kars ve Sarıkamış barışa uyandı.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "criticalDecision": true,
+          "statChanges": {
+            "ankaraBirligi": 2,
+            "halkVeYetimler": 2,
+            "isgalTehdidi": -3
+          },
+          "regionChanges": {
+            "Kars": 4,
+            "Ankara": 2
+          },
+          "setFlags": [
+            "kars_antlasmasi_imza"
+          ],
+          "relationshipChanges": {
+            "Müdafaa-i Hukuk Heyeti": 12
+          }
+        }
+      ],
+      "criticalEvent": true
+    },
+    {
+      "id": "ch4_e62_varlik_ve_demiryolu",
+      "title": "Varlık Gazetesi ve Doğu'nun İmarı (Mayıs 1922)",
+      "speaker": "Erzurum Matbaa Ustası Sabri Efendi",
+      "audio": "voice/ch4/ch4_e62_varlik_ve_demiryolu.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "Mayıs 1922",
+      "historicalNote": "1922 yılında Kazım Karabekir Paşa Doğu'da eğitim ve imar çalışmalarını genişletti; Sarıkamış'ta çıkarılan Varlık gazetesi, okullar, köprüler ve demiryolu onarımları barış dönemine hazırlık oldu.",
+      "text": "Paşam, silahlar sustukça şehirlerin gerçek yarası görünür oldu. Köprüler kırık, demiryolu traversleri çürümüş, okullarda ise defter ve kâğıt yetişmiyor. Sınırlı paramızı demiryolu tamirine mi yatıralım, yoksa matbaa ve okullara mı?",
+      "choices": [
+        {
+          "text": "Önce Erzurum–Sarıkamış demiryolunu ve köprüleri onar; ticaret yeniden aksın.",
+          "resultTitle": "DEMİRYOLU CANLANDI",
+          "resultText": "Erzak ve kereste köylerden şehirlere rahatça taşındı; ikmal hattı güçlendi.",
+          "posture": "EKONOMI",
+          "statChanges": {
+            "cepheIkmal": 3,
+            "halkVeYetimler": 1
+          },
+          "regionChanges": {
+            "Erzurum": 2,
+            "Sarikamis": 2
+          }
+        },
+        {
+          "text": "Okullar, Varlık gazetesi ve Sanayi Mektebine yatırım yap; yarınların ustalarını yetiştir.",
+          "resultTitle": "İRFAN VE SANAT SEFERBERLİĞİ",
+          "resultText": "Sanayi Mektebinden çıkan gençler Doğu'nun ilk matbaacı, demirci ve öğretmenleri oldu.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 3,
+            "cepheIkmal": -2
+          },
+          "regionChanges": {
+            "Erzurum": 2,
+            "Kars": 1
+          },
+          "relationshipChanges": {
+            "Yetimhane Eğitimcileri": 14
+          }
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "gurbuz_cocuklar",
+          "extraText": "Sabri Efendi gururla gülümser: \"Yetimhaneden yetişen genç çıraklar bugün dizgi tezgâhının başında gazete basıyor Paşam.\""
+        }
+      ]
+    },
+    {
+      "id": "ch4_e63_buyuk_taarruz_izmir",
+      "title": "Büyük Taarruz ve İzmir'in Kurtuluşu (Eylül 1922)",
+      "speaker": "İzmir Telgrafçısı Necati Efendi",
+      "audio": "voice/ch4/ch4_e63_buyuk_taarruz_izmir.mp3",
+      "focusRegion": "Anadolu",
+      "historicalDate": "9 Eylül 1922",
+      "historicalNote": "26 Ağustos 1922'de başlayan Büyük Taarruz, 30 Ağustos Dumlupınar ve 9 Eylül 1922 İzmir'in kurtuluşuyla taçlandı. Doğu'dan gönderilen 40.000'i aşkın tüfek ve deneyimli birlikler zaferde doğrudan pay sahibi oldu.",
+      "text": "Paşam, telgraf telleri şafaktan beri bayram taşıyor! 26 Ağustos'ta başlayan Büyük Taarruz zaferle taçlandı, ordumuz 9 Eylül'de İzmir'e girdi! Yıllar süren hasret bitti. Kars'ta ve Erzurum'da halk sokaklara döküldü; bu büyük müjdeyi nasıl karşılayalım?",
+      "choices": [
+        {
+          "text": "Zafer coşkusu içinde dahi sınır birliklerinin disiplini ve kış hazırlığını gevşetme.",
+          "resultTitle": "AYIK ZAFER",
+          "resultText": "Disiplin tavizsiz korundu ama uzun yıllar süren yorgunluğun ardından halk daha sıcak bir kutlama bekledi.",
+          "posture": "ASKERI",
+          "statChanges": {
+            "kolorduGucu": 1,
+            "halkVeYetimler": -1,
+            "isgalTehdidi": -1
+          },
+          "regionChanges": {
+            "Kars": 2
+          }
+        },
+        {
+          "text": "Şehitler için sade bir anma yap, ardından bütün mekteplerde bayram marşları okut.",
+          "resultTitle": "BÜYÜK ZAFERİN VAKARI",
+          "resultText": "Sevinç gözyaşları dualara karıştı; millet Doğu'nun da Batı'nın da aynı destanda birleştiğini gördü.",
+          "posture": "ADALET",
+          "historicalChoice": true,
+          "statChanges": {
+            "halkVeYetimler": 2,
+            "ankaraBirligi": 2,
+            "isgalTehdidi": -2
+          },
+          "regionChanges": {
+            "Ankara": 3,
+            "Erzurum": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e64_cocuklar_ve_terhis",
+      "title": "Terhis Edilen Erler ve Çocukların Geleceği (Nisan 1923)",
+      "speaker": "Mezun Öğrenci Mustafa",
+      "audio": "voice/ch4/ch4_e64_cocuklar_ve_terhis.mp3",
+      "focusRegion": "Erzurum",
+      "historicalDate": "Nisan 1923",
+      "historicalNote": "1923 baharında barış sürecinin ilerlemesiyle birlikte terhis edilen erler tarlalarına döndü; Doğu'daki yetimhane okullarında yetişen binlerce çocuk genç Cumhuriyet'in ilk meslek ve eğitim kuşağına katıldı.",
+      "text": "Paşam, dört yıl önce kışla avlusuna yalınayak geldiğimde ne adımın yazılı olduğu bir defterim ne de bir zanaatım vardı. Bugün keman da çalıyorum, yazı da yazıyorum. Köyüne dönen abilerimiz ise tohumluk buğday ve saban bekliyor. Barışın ilk bütçesini kime ayıralım?",
+      "choices": [
+        {
+          "text": "Kalan kolordu erzakını terhis olan çiftçilere tohumluk olarak dağıt; köyler yeniden canlansın.",
+          "resultTitle": "SABANIN DÖNÜŞÜ",
+          "resultText": "Savaşın yorduğu tarlalar yeniden sürüldü; Doğu'da açlık korkusu yerini berekete bıraktı.",
+          "posture": "EKONOMI",
+          "historicalChoice": true,
+          "statChanges": {
+            "cepheIkmal": 2,
+            "halkVeYetimler": 2,
+            "kolorduGucu": -1
+          },
+          "regionChanges": {
+            "Erzurum": 2,
+            "Van": 2
+          }
+        },
+        {
+          "text": "Bütçeyi okullara, öğretmen yetiştirmeye ve çocukların büyük şehirlerdeki tahsiline aktar.",
+          "resultTitle": "AYDINLIK NESİL",
+          "resultText": "Yetimhanelerin bahçesinden yeni Cumhuriyet'in doktorları, mühendisleri ve muallimleri yürümeye başladı.",
+          "posture": "ADALET",
+          "statChanges": {
+            "halkVeYetimler": 3,
+            "cepheIkmal": -2
+          },
+          "regionChanges": {
+            "Erzurum": 3
+          },
+          "relationshipChanges": {
+            "Yetimhane Eğitimcileri": 14
+          },
+          "condition": {
+            "requiredFlags": [
+              "gurbuz_cocuklar"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4_e65_cumhuriyet_safagi_final",
+      "title": "Cumhuriyet Şafağında Doğu Cephesi (Ekim 1923)",
+      "speaker": "Anlatıcı",
+      "audio": "voice/ch4/ch4_e65_cumhuriyet_safagi_final.mp3",
+      "focusRegion": "Kars",
+      "historicalDate": "Ekim 1923",
+      "historicalNote": "Lozan Barış Antlaşması'nın (24 Temmuz 1923) ardından 29 Ekim 1923'te Türkiye Cumhuriyeti ilan edildi. Kâzım Karabekir Paşa'nın 1918–1923 arası askerî, diplomatik ve eğitsel emeği genç Cumhuriyet'in temellerinden biri oldu.",
+      "text": "Ekim 1923. 1918'in dondurucu Erzincan sabahından Mondros'un acı telgrafına, Erzurum Kongresi'nden yetimhanelerin keman seslerine, Kars Kalesi'nden Sakarya'ya yollanan toplara kadar beş uzun yıl geçti. Şimdi Cumhuriyet'in şafağında, Doğu Cephesi'nin tarihî mirasına son mührü vurma vaktidir.",
+      "choices": [
+        {
+          "text": "Batı'ya gönderilen zafer kervanlarının ve Sakarya kardeşliğinin hatırasını selamla.",
+          "resultTitle": "İKİ CEPHENİN ZAFERİ",
+          "resultText": "Trabzon'dan İnebolu'ya taşınan her sandık, tam bağımsızlığın değişmez hatırasına dönüştü.",
+          "posture": "ASKERI",
           "condition": {
             "requiredFlags": [
               "batiya_yardim_gitti"
             ]
           },
-          "posture": "ASKERI",
           "endGame": true
         },
         {
-          "text": "Gürbüz Çocuklar Ordusu'nun marşları eşliğinde ay yıldızlı bayrağı Kars Kalesi'nde selamla.",
-          "resultTitle": "İSTİKLALİN İMZASI",
-          "resultText": "Tarih hem Şark Fatihi'ni hem de yetim evlatların gür sesiyle büyüyen hür yarınları altın harflerle yazdı.",
+          "text": "Gürbüz Çocuklar Ordusu'nun marşları eşliğinde mekteplerden yükselen geleceğe yürü.",
+          "resultTitle": "YETİMLERİN ŞAFAĞI",
+          "resultText": "Kışın ve açlığın ortasında büyütülen o evlatlar, yeni Cumhuriyet'in en parlak mirası oldu.",
+          "posture": "ADALET",
           "condition": {
             "requiredFlags": [
               "gurbuz_cocuklar"
             ]
           },
+          "endGame": true
+        },
+        {
+          "text": "Temmuz 1919'da Erzurum'da verilen 'Emrinizdeyiz' sözünün Cumhuriyet'le taçlanışını selamla.",
+          "resultTitle": "ERZURUM'DAN CUMHURİYET'E",
+          "resultText": "Bir kolordunun sadakati ve bir milletin sabrı, hür bir vatan olarak tarihe geçti.",
+          "posture": "ADALET",
+          "condition": {
+            "requiredFlags": [
+              "emrinizdeyiz"
+            ]
+          },
+          "endGame": true
+        },
+        {
+          "text": "Şehitlerin aziz hatırası önünde eğil ve Doğu'nun karlı dağlarında barışı selamla.",
+          "resultTitle": "MÜHÜRLENEN BEŞ YIL",
+          "resultText": "Ağır bedellerle kazanılan özgürlük, dağların ardında sessiz ama sarsılmaz bir şafak açtı.",
           "posture": "ADALET",
           "endGame": true
         },
         {
-          "text": "Şehitlerin aziz hatırası önünde eğil ve ay yıldızlı sancağı Kars Kalesi'nde selamla.",
-          "resultTitle": "MÜHÜRLENEN HUDUT",
-          "resultText": "Kars burçlarında dalgalanan bayrak artık ebediyen hür kalacaktır.",
-          "posture": "ADALET",
+          "text": "Kars Antlaşması'yla çizilen doğu sınırını ve ordunun disiplinini genç devlete emanet et.",
+          "resultTitle": "EMİN HUDUT",
+          "resultText": "Kars burçlarında bayrak dalgalanırken Doğu'nun huzuru Cumhuriyet'in güvencesi oldu.",
+          "posture": "DIPLOMASI",
+          "historicalChoice": true,
+          "condition": {
+            "requiredFlags": [
+              "kars_antlasmasi_imza"
+            ]
+          },
           "endGame": true
         }
       ]
@@ -920,27 +3345,15 @@
     {
       "id": "batida_zafer_koprusu",
       "title": "BATIDA ZAFER KÖPRÜSÜ — TAM BAĞIMSIZLIK",
-      "rank": "İstiklal'in Çelik Köprüsü",
+      "rank": "İstiklal'in Doğu Köprüsü",
       "tone": "GOOD",
-      "text": "Gümrü ve Kars zaferleriyle Doğu'yu kurtardınız, sonra da silah ve tümenlerinizi Batı'ya sevk ederek Sakarya ve Büyük Taarruz'un önünü açtınız. Hem Ankara'da hem halkın gönlünde Cumhuriyet'in kurucu kahramanlarından biri olarak ebedîleştiniz.",
+      "text": "Gümrü ve Kars zaferleriyle Doğu'yu güvenceye aldınız, ardından tüfekleri ve 12. Tümen'i Batı'ya yollayarak Sakarya ile Büyük Taarruz'un önünü açtınız. Hem Ankara'da hem halkın gönlünde Cumhuriyet'in kurucu önderlerinden biri olarak anıldınız.",
       "condition": {
         "route": "BATIYA_DESTEK",
         "minStats": {
           "ankaraBirligi": 20,
-          "halkVeYetimler": 16
-        }
-      }
-    },
-    {
-      "id": "sark_fatihi",
-      "title": "ŞARK FATİHİ — KAZIM KARABEKİR",
-      "rank": "Yetimlerin Babası & Şark Fatihi",
-      "tone": "GOOD",
-      "text": "15. Kolordu'yu dağıtmayarak Millî Mücadele'nin ilk kıvılcımını korudunuz, Sarıkamış ve Kars'ı kurtarıp Gümrü ve Kars antlaşmalarıyla Sevr'i tarihe gömdünüz. Binlerce yetim evladımız sizin kurduğunuz okullardan geleceğe yürüdü.",
-      "condition": {
-        "minStats": {
-          "kolorduGucu": 18,
-          "cepheIkmal": 16
+          "halkVeYetimler": 14,
+          "cepheIkmal": 10
         },
         "maxStats": {
           "isgalTehdidi": 8
@@ -948,34 +3361,89 @@
       }
     },
     {
-      "id": "kafkas_dengesi",
-      "title": "KAFKAS DENGESİ — ÇELİK HUDUT",
-      "rank": "Doğu Sınırının Muhafızı",
-      "tone": "NEUTRAL",
-      "text": "Kafkasya ve Batum hattında kararlı bir güç dengesi kurdunuz. Doğu sınırı güvenle çizildi; Batı'daki mücadele daha zorlu sürse de Türk milleti Doğu'dan gelen bu kararlılıkla ayakta kaldı.",
+      "id": "yetimlerin_safagi",
+      "title": "GÜRBÜZ ÇOCUKLARIN ŞAFAĞI — İMAR VE İRFAN",
+      "rank": "Yetimlerin Babası",
+      "tone": "GOOD",
+      "text": "Savaşın ve soğuğun ortasında bile mektepleri, atölyeleri ve müzik salonlarını açık tuttunuz. Demiryollarını onardınız, binlerce yetim çocuğu genç Cumhuriyet'in ilk muallim, usta ve sanatkârları olarak hayata kazandırdınız.",
       "condition": {
+        "route": "IMAR_VE_EGITIM",
+        "requiredFlags": [
+          "gurbuz_cocuklar"
+        ],
         "minStats": {
-          "kolorduGucu": 14
+          "halkVeYetimler": 18,
+          "cepheIkmal": 7
+        }
+      }
+    },
+    {
+      "id": "sark_fatihi",
+      "title": "ŞARK FATİHİ — KAZIM KARABEKİR",
+      "rank": "Doğu Cephesi'nin Muzaffer Komutanı",
+      "tone": "GOOD",
+      "text": "1918 kışından 1923 şafağına dek ordunuzu dağıtmadan ayakta tuttunuz, Sarıkamış ve Kars'ı kurtardınız; Gümrü ve Kars antlaşmalarıyla Sevr'in doğu hükümlerini yırtıp kalıcı sınırı güvenceye aldınız.",
+      "condition": {
+        "route": "SARK_FATIHI",
+        "minStats": {
+          "kolorduGucu": 12,
+          "cepheIkmal": 9
         },
         "maxStats": {
-          "isgalTehdidi": 12
+          "isgalTehdidi": 9
+        }
+      }
+    },
+    {
+      "id": "kafkas_dengesi",
+      "title": "KAFKAS DENGESİ — SERHAT MUHAFIZI",
+      "rank": "Doğu Sınırının Muhafızı",
+      "tone": "NEUTRAL",
+      "text": "Ardahan, Artvin ve Batum hattında kararlı bir denge gözettiniz. Doğu sınırı korunsa da Kafkasya'daki gerilim ve ağır kış şartları Ankara ile uyumu ve cephe kaynaklarını zaman zaman zorladı.",
+      "condition": {
+        "route": "KAFKAS_DENGESI",
+        "minStats": {
+          "kolorduGucu": 9
+        },
+        "maxStats": {
+          "isgalTehdidi": 13
+        }
+      }
+    },
+    {
+      "id": "yorulan_zafer",
+      "title": "AĞIR BEDELLİ ZAFER — YORULAN ŞARK",
+      "rank": "Zorlu Yılların Komutanı",
+      "tone": "NEUTRAL",
+      "text": "Doğu sınırları ayakta kaldı ve Cumhuriyet'in şafağı görüldü; ancak tifüs, ağır kış, kıt ikmal ve zorlu kararlar hem kolorduyu hem de şehirleri derinden yordu. Barış, ağır bir nefesle karşılandı.",
+      "condition": {
+        "minStats": {
+          "kolorduGucu": 8,
+          "cepheIkmal": 5,
+          "halkVeYetimler": 12,
+          "ankaraBirligi": 12
+        },
+        "maxStats": {
+          "isgalTehdidi": 13
         }
       }
     },
     {
       "id": "sarsilan_cephe",
       "title": "SARSILAN CEPHE — ZORLU BARIŞ",
-      "rank": "Yalnız Mücadele Komutanı",
+      "rank": "Yıpranan Cephenin Komutanı",
       "tone": "BAD",
-      "text": "İkmal yetersizliği ve Ankara ile yaşanan kopukluklar cepheyi zayıflattı. Doğu'nun bir kısmı kurtarılsa da beklenen büyük zafer ve barış çok ağır bedellerle geldi."
+      "text": "Kış yıpranması, ikmal açıkları, hastalık ve Ankara ile yaşanan kopukluklar cephenin direncini sarstı. Şark'ta kazanılan başarılar ağır fedakârlıkların gölgesinde kaldı; genç devlete onarılması güç yaralar devredildi."
     }
   ],
   "closingTribute": "Şark Fatihi Kazım Karabekir Paşa ve tüm İstiklal Harbi şehitlerimize minnetle.",
-  "realHistorySummary": "Gerçek tarihte Kazım Karabekir Paşa 15. Kolordu'yu dağıtmayarak Erzurum Kongresi'ni korudu, binlerce yetime sahip çıktı, Sarıkamış ve Kars'ı kurtardı; Gümrü (1920) ve Kars (1921) antlaşmalarıyla doğu sınırını kesinleştirip Batı Cephesi'ne hayati silah ve tümen desteği gönderdi.",
+  "realHistorySummary": "Gerçek tarihte Kazım Karabekir Paşa 1918'de Erzincan, Erzurum, Sarıkamış ve Kars'ı kurtardı; Mondros sonrası 15. Kolordu'yu dağıtmayarak Erzurum Kongresi'ni korudu, binlerce yetime okul ve zanaat kazandırdı, 1920'de Sarıkamış ve Kars'ı yeniden kurtarıp Gümrü (1920) ve Kars (1921) antlaşmalarıyla doğu sınırını kesinleştirdi ve Batı Cephesi'ne 40.000'i aşkın tüfek, top ve tümen desteği gönderdi.",
   "initialRelationships": {
-    "Albay Rüştü Bey": 42,
+    "Albay Rüştü Bey": 40,
     "Dr. İbrahim Tali Bey": 38,
     "Müdafaa-i Hukuk Heyeti": 32,
-    "Yetimhane Eğitimcileri": 45
+    "Yetimhane Eğitimcileri": 44,
+    "Deli Halit Bey": 36,
+    "Cevat Dursunoğlu": 35
   }
 }

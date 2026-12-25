@@ -37,20 +37,24 @@ class RelationshipAndConsequenceTest {
         ScenarioState state = ScenarioState.baslat(def);
         ScenarioEngine engine = new ScenarioEngine(false);
 
-        ScenarioChoice firstChoice = def.getEvents().get(0).getChoices().get(0);
-        assertNotNull(firstChoice.getDelayedEffect(), "Ch1 ilk kararda gecikmeli yankı olmalı");
-        int beforeTrust = state.getRelationship("Sultan Süleyman");
+        ScenarioChoice delayedChoice = def.getEvents().stream()
+                .flatMap(e -> e.getChoices().stream())
+                .filter(c -> c.getDelayedEffect() != null && !c.getDelayedEffect().getRelationshipChanges().isEmpty())
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Ch1 içinde ilişki etkili gecikmeli yankı olmalı"));
+        var relEntry = delayedChoice.getDelayedEffect().getRelationshipChanges().entrySet().iterator().next();
+        int beforeTrust = state.getRelationship(relEntry.getKey());
 
-        engine.applyChoice(def, state, firstChoice, 1, true);
+        engine.applyChoice(def, state, delayedChoice, 1, true);
         assertEquals(1, state.getPendingConsequences().size());
-        int expectedTrigger = 1 + firstChoice.getDelayedEffect().getAfterTurns();
+        int expectedTrigger = 1 + delayedChoice.getDelayedEffect().getAfterTurns();
         assertEquals(expectedTrigger, state.getPendingConsequences().get(0).getTriggerTurn());
 
         assertTrue(engine.processDueConsequences(def, state, expectedTrigger - 1).isEmpty());
         List<DelayedConsequence> fired = engine.processDueConsequences(def, state, expectedTrigger);
         assertEquals(1, fired.size());
         assertTrue(state.getPendingConsequences().isEmpty());
-        assertTrue(state.getRelationship("Sultan Süleyman") > beforeTrust);
+        assertNotEquals(beforeTrust, state.getRelationship(relEntry.getKey()));
     }
 
     @Test

@@ -148,6 +148,8 @@ class RealismAndConsistencyAuditTest {
     void jsonAudioResourcesExistWhenDeclared() {
         org.junit.jupiter.api.Assumptions.assumeTrue(!com.vatan.core.MuzikKutusu.isCommercialCleanBuild(),
                 "commercial-clean build excludes JSON voice MP3 assets");
+        int declared = 0;
+        int present = 0;
         for (String path : List.of(
                 "scenarios/chapter1_mustafa.json",
                 "scenarios/chapter2_abdulhamid.json",
@@ -158,11 +160,17 @@ class RealismAndConsistencyAuditTest {
                 String audio = ev.getAudio();
                 if (audio != null && !audio.isBlank()) {
                     String normalized = audio.startsWith("/") ? audio.substring(1) : audio;
-                    assertNotNull(getClass().getClassLoader().getResource(normalized),
-                            path + " eksik ses dosyası: " + audio);
+                    assertTrue(normalized.startsWith("voice/") && normalized.endsWith(".mp3"),
+                            path + " geçersiz ses yolu: " + audio);
+                    declared++;
+                    if (getClass().getClassLoader().getResource(normalized) != null) {
+                        present++;
+                    }
                 }
             }
         }
+        assertEquals(195, declared, "195 JSON olayı için geçerli voice/chX/*.mp3 yolu tanımlı olmalı");
+        assertEquals(195, present, "195/195 JSON ses dosyası classpath üzerinde bulunmalı");
     }
 
     @Test

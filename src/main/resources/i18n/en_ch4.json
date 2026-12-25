@@ -1,201 +1,1345 @@
 {
   "chapterId": "ch4",
   "title": "Chapter 4: Kazım Karabekir",
-  "subtitle": "15th Corps & The Eastern Front (1919–1921)",
-  "eraLabel": "1919–1921 • Erzurum & Kars",
+  "subtitle": "The 15th Corps, Eastern Front & Rebirth (1918–1923)",
+  "eraLabel": "1918–1923 • Erzurum, Kars & Gümrü",
   "events": {
+    "ch4_e01_erzincan_1918": {
+      "title": "Liberation of Erzincan (February 1918)",
+      "speaker": "Vanguard Cavalry Major Nazim Bey",
+      "historicalDate": "13 February 1918",
+      "historicalNote": "Under Kazım Karabekir Pasha, the 1st Caucasus Corps liberated Erzincan in harsh winter conditions on 13 February 1918, opening the eastern advance.",
+      "text": "Pasha, smoke still curls over Erzincan's bazaar. Wounded townsfolk lie freezing in the alleys while armed bands retreat east toward Erzurum. Snow reaches the knee and half our mounts have thrown shoes. Do we press the pursuit at once, or secure the streets and tend the wounded first?",
+      "choices": [
+        {
+          "text": "Let no citizen freeze tonight; spread patrols through the town and shadow the retreat with scouts.",
+          "resultTitle": "ERZINCAN SECURED",
+          "resultText": "Cold hearths glowed once more, though fleeing bands gained time to dig in toward Erzurum."
+        },
+        {
+          "text": "Leave a small guard detail and push the main column east toward Tercan immediately.",
+          "resultTitle": "SWIFT WINTER PURSUIT",
+          "resultText": "The bands were driven east before regrouping, yet the biting wind wore down boots and ranks alike."
+        }
+      ]
+    },
+    "ch4_e02_erzurum_1918": {
+      "title": "Liberation of Erzurum (March 1918)",
+      "speaker": "Lt. Col. Veysel Bey",
+      "historicalDate": "12 March 1918",
+      "historicalNote": "The 1st Caucasus Corps entered Erzurum on the morning of 12 March 1918. Finding severe devastation and famine, soldiers and citizens worked together to restore order.",
+      "text": "Pasha, we entered through Gürcükapı, yet the city is silent. The bazaar is charred, granaries stand empty, and children cry for bread in the side streets. Hostile forces still hold the road to Kars while a starving city rests on our shoulders. How shall we restore order?",
+      "choices": [
+        {
+          "text": "Share the corps' soup kettles with the wards and inventory every salvageable crate from the depots.",
+          "resultTitle": "ERZURUM BREATHES AGAIN",
+          "resultText": "Soldiers' rations shrank, yet the gratitude of Erzurum lifted the corps' weary spirit."
+        },
+        {
+          "text": "Keep rations for combat battalions; leave policing to town elders and push on to Pasinler.",
+          "resultTitle": "ONWARD TO PASINLER",
+          "resultText": "The advance kept pace, though untended grief left a bitter hush across Erzurum."
+        },
+        {
+          "text": "Send engineers into the surviving forts at once and secure the road east toward Kars.",
+          "resultTitle": "BASTIONS RESTORED",
+          "resultText": "Aziziye and Mecidiye were garrisoned once more, draining precious winter stores further."
+        }
+      ]
+    },
+    "ch4_e03_sarikamis_1918": {
+      "title": "Spring in the Sarıkamış Pines (April 1918)",
+      "speaker": "Artillery Captain Hulusi Bey",
+      "historicalDate": "5 April 1918",
+      "historicalNote": "On 5 April 1918 Turkish forces retook Sarıkamış, walking past pine ridges haunted by the memory of thousands lost to the brutal winter of 1914–1915.",
+      "text": "Pasha, relics of the winter four years past surface beneath the thawing snow. The men march in silence and our mountain battery horses are gaunt. Timber stores and stranded railcars sit near the station. Do we push straight for Kars, or pause to gather the shells and rail gear?",
+      "choices": [
+        {
+          "text": "Halt a single day to salvage shells, railcars, and timber along the broken line.",
+          "resultTitle": "RAIL SUPPLY RECOVERED",
+          "resultText": "Broken rails were spiked back together; salvaged crates eased the march slightly."
+        },
+        {
+          "text": "Keep rest brief and force-march before hostile units man the outer forts of Kars.",
+          "resultTitle": "FORCED MARCH ON KARS",
+          "resultText": "Speed caught the garrison off balance, though sickness climbed after the drenched march."
+        }
+      ]
+    },
+    "ch4_e04_kars_1918": {
+      "title": "First Entry into Kars (April 1918)",
+      "speaker": "Col. Rüştü Bey, 3rd Caucasus Division",
+      "historicalDate": "25 April 1918",
+      "historicalNote": "On 25 April 1918 the 1st Caucasus Corps retook Kars, ending forty years of Russian rule that had begun in 1878.",
+      "text": "Pasha, after forty years the bastions of Kars stand before us again! Inside the barracks sit large magazines and old Russian field guns, yet the fate of the Caucasus remains uncertain. Word from Tiflis and Yerevan is tangled. Shall we seize the depots first, or secure the neighborhoods?",
+      "choices": [
+        {
+          "text": "Ring the town quietly, guarantee civilian safety, and double-guard every depot.",
+          "resultTitle": "ORDER AND JOY IN KARS",
+          "resultText": "Townsfolk wept beneath the banner while depots passed intact into corps custody."
+        },
+        {
+          "text": "Empty the arms and gun depots first, hauling surplus west toward Erzurum immediately.",
+          "resultTitle": "CAUTIOUS STOCKPILING",
+          "resultText": "Munitions moved safely west, though thin street patrols left civilians uneasy."
+        }
+      ]
+    },
+    "ch4_e05_gumru_1918": {
+      "title": "Threshold of Arpaçay and Gümrü (May 1918)",
+      "speaker": "Staff Major Muhittin Bey",
+      "historicalDate": "15 May 1918",
+      "historicalNote": "Following Brest-Litovsk and the Batum talks, Ottoman forces entered Gümrü in May 1918, though stretched Caucasian lines placed heavy strain on logistics.",
+      "text": "Pasha, we have entered Gümrü station. The tracks are sound, yet coal for the engines runs dry and grim news drifts in from the western fronts. Rumors of an armistice reach even these hills. Do we press deeper into the Caucasus, or hold the Arpaçay line and husband the corps?",
+      "choices": [
+        {
+          "text": "Refuse further overreach; dig in along the line and rest both mounts and magazines.",
+          "resultTitle": "PRUDENT CONSOLIDATION",
+          "resultText": "Needless losses were spared, though High Command grumbled over the halt."
+        },
+        {
+          "text": "Push forward detachments along the rail line to sharpen leverage across the Caucasus.",
+          "resultTitle": "OVERSTRETCHED RAIL LINE",
+          "resultText": "Deterrence grew, yet men marched barefoot as coal and fodder ran bare."
+        }
+      ]
+    },
+    "ch4_e06_mondros_mutarekesi": {
+      "title": "The Bitter Telegram of Mudros (October 1918)",
+      "speaker": "Cipher Officer Kemal Efendi",
+      "historicalDate": "30 October 1918",
+      "historicalNote": "Signed on 30 October 1918, the Armistice of Mudros ordered Ottoman demobilization and withdrawal behind the 1914 frontier, forcing a painful evacuation of Batum, Kars, and Ardahan.",
+      "text": "Pasha, dark tidings have arrived from Istanbul! The Armistice of Mudros is signed: the army is to demobilize, arms are to be surrendered, and we must pull back from Kars after only months of freedom. The cipher trembles in my hand. Winter is at the door. What are your orders?",
+      "choices": [
+        {
+          "text": "Evacuate threatened towns quietly; appear compliant while hauling heavy guns back to Erzurum.",
+          "resultTitle": "DISCIPLINED WITHDRAWAL",
+          "resultText": "The retreat bruised every heart, yet vital mountain guns slipped safely west toward Erzurum."
+        },
+        {
+          "text": "Quietly distribute rifles to trusted village councils to seed local resistance.",
+          "resultTitle": "HIDDEN VILLAGE MILITIAS",
+          "resultText": "Villagers kept a means to defend themselves, though regular corps rifle stocks thinned."
+        },
+        {
+          "text": "Obey Istanbul strictly; hand over depots intact and march back with cadre units alone.",
+          "resultTitle": "SHADOW OF COMPLIANCE",
+          "resultText": "Allied monitors nodded approvingly as most rifles and shells vanished from Turkish hands."
+        }
+      ]
+    },
+    "ch4_e07_cenubi_garbi_kafkas": {
+      "title": "Founding of the Kars Shura Government (November 1918)",
+      "speaker": "Cihangiroğlu İbrahim Bey",
+      "historicalDate": "5 November 1918",
+      "historicalNote": "To fill the post-Mudros vacuum, local leaders from Kars, Ardahan, Iğdır, and Oltu formed the National Shura on 5 November 1918, soon becoming the Provisional Southwestern Caucasian Government.",
+      "text": "Pasha, once your corps withdraws, foreign pressure and armed raids will sweep these valleys. We delegates from Kars, Ardahan, Kağızman, and Oltu have resolved to form our own provisional administration. We do not ask for open defiance, yet how can you stand beside us?",
+      "choices": [
+        {
+          "text": "Offer political counsel alone; keep every rifle and soldier for the Anatolian core.",
+          "resultTitle": "CAUTIOUS PARTING",
+          "resultText": "Erzurum's strength remained intact, though Kars faced the storm largely alone."
+        },
+        {
+          "text": "Leave discreet munitions and a few seasoned officers to anchor local defense.",
+          "resultTitle": "LOCAL WILL IN KARS",
+          "resultText": "The Shura rose on its own feet, though Allied intelligence soon caught wind of the aid."
+        }
+      ]
+    },
+    "ch4_e08_tekirdag_istanbul": {
+      "title": "Atmosphere of Surrender in Istanbul (December 1918)",
+      "speaker": "Undersecretary of the Ministry of War",
+      "historicalDate": "December 1918",
+      "historicalNote": "Assigned to the 14th Corps in Tekirdağ in December 1918, Karabekir witnessed despair beneath Allied warships in Istanbul and pressed for a posting to Anatolia.",
+      "text": "Pasha, British and French dreadnoughts lie anchored in the Bosphorus. Around the palace men whisper against angering the Entente. You could stay in Tekirdağ drawing pay with the 14th Corps—why insist on taking scattered troops in the bitter east?",
+      "choices": [
+        {
+          "text": "Salvation lies in Anatolia; press firmly for command of the 15th Corps in Erzurum!",
+          "resultTitle": "ROAD TO THE EAST OPENED",
+          "resultText": "Though met with frosty hesitation, the Ministry eventually opened the path to Erzurum."
+        },
+        {
+          "text": "Remain near Istanbul for now, quietly gauging palace and Allied intentions.",
+          "resultTitle": "COST OF DELAY",
+          "resultText": "You saw capital intrigues up close, yet leaderless eastern units drifted further apart."
+        }
+      ]
+    },
+    "ch4_e09_sisli_gorusmesi": {
+      "title": "Final Farewell in Şişli (April 1919)",
+      "speaker": "Colonel İsmet Bey",
+      "historicalDate": "11 April 1919",
+      "historicalNote": "Before sailing east, Karabekir visited an ailing Mustafa Kemal Pasha in Şişli on 11 April 1919 to urge a united national resistance in Anatolia.",
+      "text": "Pasha, Mustafa Kemal awaits you in his Şişli house—still unwell, yet sharp-eyed. No one speaks openly at the Ministry, and informants haunt every corner. Before sailing to Erzurum, what pact will you seal inside this room?",
+      "choices": [
+        {
+          "text": "Agree solely on cipher codes for now; defer political commitments until reaching Erzurum.",
+          "resultTitle": "MEASURED CAUTION",
+          "resultText": "Secrecy held tight, though no sweeping political pact emerged from Şişli."
+        },
+        {
+          "text": "Tell him hope is gone in Istanbul: 'Come to Anatolia, Pasha—let us raise the nation there!'",
+          "resultTitle": "THE ŞİŞLİ PACT",
+          "resultText": "That evening two old comrades sketched a quiet, unbreakable path for Anatolia."
+        }
+      ]
+    },
+    "ch4_e10_trabzon_yolculugu": {
+      "title": "Trabzon Pier and the Zigana Pass (April 1919)",
+      "speaker": "Barutçuzade Faik Bey",
+      "historicalDate": "19 April 1919",
+      "historicalNote": "Landing at Trabzon on 19 April 1919, Karabekir met local Defense of Rights leaders before crossing the snowbound Zigana Pass toward Erzurum.",
+      "text": "Pasha, welcome to Trabzon. British observers count every crate on the pier while tensions mount with armed bands in the hills. Snow still chokes the Zigana Pass, and Erzurum awaits you urgently. Do we meet the civic committee openly, or slip inland under cover of night?",
+      "choices": [
+        {
+          "text": "Meet civic leaders quietly after dusk, build a sea-smuggling link, and climb Zigana.",
+          "resultTitle": "BLACK SEA LIFELINE",
+          "resultText": "The Trabzon–Erzurum corridor came alive, though blizzards stalled part of the supply train."
+        },
+        {
+          "text": "Tour the port openly as an inspector to bolster civic courage in plain sight.",
+          "resultTitle": "PUBLIC WELCOME",
+          "resultText": "Townsfolk took heart, yet a British dispatch immediately flagged your movements to London."
+        }
+      ]
+    },
     "ch4_01_kolordu_dagitma": {
       "title": "Refusing to Disband the 15th Corps (May 1919)",
-      "speaker": "Chief of Staff Colonel",
+      "speaker": "Chief of Staff Kazım Bey, 15th Corps",
       "historicalDate": "3 May 1919",
-      "historicalNote": "Defying Allied demobilization pressure after Mondros, Kazım Karabekir kept the 15th Corps intact in Erzurum — becoming the decisive backbone of the War of Independence.",
-      "text": "Pasha, Istanbul and Allied monitors demand we surrender rifles and demobilize the 15th Corps. Our soldiers look to your word. What is our answer?",
+      "historicalNote": "Kazım Karabekir Pasha arrived in Erzurum on 3 May 1919 to command the 15th Corps. Despite the Mudros Armistice, he refused to disband his units, preserving the first regular military backbone of the National Struggle.",
+      "text": "Pasha, the hour you entered Erzurum, a note from Allied inspectors landed on your desk. Citing Mudros, they demand rifle breech blocks and the immediate demobilization of the 15th Corps. We are the last intact regular force in the east; disband us, and the entire frontier stands exposed. What is your answer?",
       "choices": [
-        { "text": "Stall handover with pretexts while secretly moving weapons into Erzurum's bastions.", "resultTitle": "SILENT RESISTANCE", "resultText": "You preserved the sole battle-ready army corps in Anatolia, giving the entire nation hope." },
-        { "text": "Openly defy the order and proclaim full regional mobilization with the people.", "resultTitle": "OPEN DEFIANCE", "resultText": "Public resolve soared immediately, though Allied occupation pressure intensified sharply." }
+        {
+          "text": "Openly defy the demand and declare regional mobilization at once.",
+          "resultTitle": "OPEN DEFIANCE",
+          "resultText": "Public resolve surged in Erzurum's squares, though British pressure and threats of dismissal hardened overnight."
+        },
+        {
+          "text": "Stall the handover with formal pretexts while moving serviceable arms into the bastions by night.",
+          "resultTitle": "SILENT RESISTANCE",
+          "resultText": "While inspectors wrestled with ledgers, crates descended quietly into Erzurum's forts. The heart of the corps survived."
+        },
+        {
+          "text": "Turn in worn-out rifles to buy quiet, agreeing on paper to cut unit strength.",
+          "resultTitle": "COSTLY CONCESSION",
+          "resultText": "Allied pressure eased briefly, yet frontline strength drained away painfully."
+        }
+      ]
+    },
+    "ch4_e12_izmir_ve_depo": {
+      "title": "Occupation of İzmir and the Tortum Depots (May 1919)",
+      "speaker": "Depot Commander Major Hakkı Bey",
+      "historicalDate": "18 May 1919",
+      "historicalNote": "When word of the 15 May 1919 occupation of İzmir reached Erzurum, citizens gathered in solemn protest while Karabekir steered grief into disciplined resolve.",
+      "text": "Pasha, telegraph lines confirm Greek troops have landed in İzmir! Shops shut their doors while townsfolk weep outside headquarters begging for rifles. Tonight the oxcarts stand ready to move munitions to Tortum and Hasankale. How do we guide this grieving crowd?",
+      "choices": [
+        {
+          "text": "Guide the crowd toward a dignified rally and worldwide protest cables while slipping oxcarts out in silence.",
+          "resultTitle": "DIGNIFIED PROTEST",
+          "resultText": "Erzurum's disciplined voice echoed across Anatolia while Tortum depots filled without loss."
+        },
+        {
+          "text": "Permit armed vows of vengeance and shift depots openly to village guards in daylight.",
+          "resultTitle": "UNBRIDLED FUROR",
+          "resultText": "Passions flared hot, yet scattered ammunition and British alarms invited swift retaliation."
+        }
+      ]
+    },
+    "ch4_e13_amasya_tamimi": {
+      "title": "Eastern Backing for the Amasya Circular (June 1919)",
+      "speaker": "Courier Arif Çavuş from Amasya",
+      "historicalDate": "22 June 1919",
+      "historicalNote": "Issued on 22 June 1919, the Amasya Circular became the opening manifesto of the National Struggle, declaring that the nation's own will and resolve would save its independence.",
+      "text": "Pasha, a secret courier just rode in from Amasya! Mustafa Kemal, Rauf, Ali Fuat, and Refet Beys have drafted a joint circular declaring the homeland in danger and Istanbul unable to act. They await your signature from Erzurum. Do we sign openly?",
+      "choices": [
+        {
+          "text": "Send cautious backing while tying Sivas attendance to the outcome of the eastern congress.",
+          "resultTitle": "CAUTIOUS ENDORSEMENT",
+          "resultText": "Allied wrath stayed muted briefly, though slight hesitation shadowed Amasya and Erzurum."
+        },
+        {
+          "text": "Endorse the circular without hesitation and link every eastern telegraph line to Mustafa Kemal.",
+          "resultTitle": "SHOULDER TO THE CALL",
+          "resultText": "Your steadfast endorsement gave the leaders at Amasya the backing of an intact army corps."
+        }
+      ]
+    },
+    "ch4_e14_ilica_karsilama": {
+      "title": "Mustafa Kemal Pasha's Arrival in Erzurum (July 1919)",
+      "speaker": "Acting Governor Münir Bey",
+      "historicalDate": "3 July 1919",
+      "historicalNote": "On 3 July 1919 Mustafa Kemal Pasha reached Ilıca outside Erzurum, greeted by Karabekir, civic delegates, and an honor guard before entering the city.",
+      "text": "Pasha, the carriage carrying Mustafa Kemal Pasha and Rauf Bey appears in the Ilıca pass! Istanbul could telegraph an arrest order any hour. Do we bring him in quietly as a private guest, or greet him with a full military honor guard from Ilıca to the gates of Erzurum?",
+      "choices": [
+        {
+          "text": "Greet him at Ilıca with band and honor guard so both Istanbul and the world see our unity.",
+          "resultTitle": "HISTORIC WELCOME AT ILICA",
+          "resultText": "Erzurum's crowds lined the road while the palace fumed over the open display."
+        },
+        {
+          "text": "Escort him inside quietly with a small party and discreet street guards.",
+          "resultTitle": "DISCREET RECEPTION",
+          "resultText": "Safety held firm, though waiting citizens felt a quiet letdown without a public welcome."
+        }
       ]
     },
     "ch4_02_emrinizdeyiz_pasam": {
       "title": "To Mustafa Kemal Pasha: 'I Am At Your Command!' (July 1919)",
       "speaker": "Aide-de-Camp",
-      "historicalDate": "July 1919",
-      "historicalNote": "After Mustafa Kemal resigned his official Ottoman commission in July 1919, Karabekir famously declared 'I and my Corps are at your command, Pasha!'",
-      "text": "Pasha, Istanbul has dismissed Mustafa Kemal Pasha from military service! Word reaches Erzurum demanding his arrest. The fate of the national movement hangs on this hour.",
+      "historicalDate": "8–9 July 1919",
+      "historicalNote": "Immediately after Mustafa Kemal resigned his official Ottoman commission on the night of 8–9 July 1919, Karabekir famously saluted him and declared, 'My Corps and I are at your command, Pasha!'",
+      "text": "Pasha, Istanbul has stripped Mustafa Kemal of his post and ordered his arrest! Last night he laid down his uniform as a private citizen; now he sits quietly with Rauf Bey inside the mansion. The hall is cold as stone—every eye waits to see how you cross that threshold.",
       "choices": [
-        { "text": "Salute him personally: \"My Corps and I are at your command, Pasha!\"", "resultTitle": "HISTORIC SALUTE", "resultText": "Your unwavering brotherhood gave the National Struggle its shield, forging an immortal turning point." },
-        { "text": "Guarantee his protection discreetly while preparing the Erzurum Congress.", "resultTitle": "QUIET PROTECTION", "resultText": "Leadership stayed safe in Erzurum while regional unity gathered strength." }
+        {
+          "text": "Keep command strictly in your own hands; guarantee safety while staying independent.",
+          "resultTitle": "GUARDED COOPERATION",
+          "resultText": "The mansion remained safe, yet split authority weighed heavily on later crises."
+        },
+        {
+          "text": "Stand straight, salute sharply: 'My Corps and I are at your command, Pasha!'",
+          "resultTitle": "TURNING POINT OF INDEPENDENCE",
+          "resultText": "In that heartbeat a regular corps stood behind a civilian leader. Mustafa Kemal's eyes glistened; fresh hope carried across Anatolia."
+        },
+        {
+          "text": "Keep public distance to placate Istanbul and send only a secret note after dark.",
+          "resultTitle": "NIGHT OF HESITATION",
+          "resultText": "Deep doubt rippled among delegates; the fragile spirit of unity suffered a blow."
+        }
+      ]
+    },
+    "ch4_e16_kongre_hazirlik": {
+      "title": "Erzurum Delegates and the Congress Budget (July 1919)",
+      "speaker": "Cevat Dursunoğlu",
+      "historicalDate": "18 July 1919",
+      "historicalNote": "Summoned by the Eastern Anatolia Defense of Rights Society, delegates from Trabzon, Van, Bitlis, Sivas, and Erzurum gathered on scarce funds.",
+      "text": "Pasha, delegates from Trabzon and Van have arrived, yet scarcely a coin remains for lodging or paper. A few still debate Mustafa Kemal's presidency while Erzurum households donate bedding from their own homes. How do we settle both the expenses and the rivalries?",
+      "choices": [
+        {
+          "text": "Allocate modest rations from corps stores and guarantee every province equal floor time.",
+          "resultTitle": "SHARED ASSEMBLY SPIRIT",
+          "resultText": "Civilians and officers shared the same simple table; petty rivalries died before taking root."
+        },
+        {
+          "text": "Leave barracks stores untouched; let local notables and committees shoulder the cost.",
+          "resultTitle": "SPARED DEPOTS, STRAINED TOWN",
+          "resultText": "Barracks rations stayed intact, though murmurs grew over the town's heavy burden."
+        }
       ]
     },
     "ch4_03_erzurum_kongresi": {
-      "title": "Securing the Erzurum Congress",
-      "speaker": "Erzurum Delegate",
-      "historicalDate": "23 July 1919",
-      "historicalNote": "Held in Erzurum from 23 July to 7 August 1919 under the protection of the 15th Corps, the congress declared the homeland indivisible.",
-      "text": "Pasha, delegates from every eastern province arrive in Erzurum. Rumors swirl of local sabotage and Istanbul orders to disperse the hall.",
+      "title": "Securing the Erzurum Congress (July–August 1919)",
+      "speaker": "Erzurum Delegate Raif Efendi",
+      "historicalDate": "23 July – 7 August 1919",
+      "historicalNote": "Held from 23 July to 7 August 1919 under the shield of the 15th Corps, the Erzurum Congress first proclaimed that the homeland within national borders is indivisible.",
+      "text": "Pasha, delegates from the eastern provinces fill the school hall. The article proclaiming the homeland indivisible has just been read—yet agents from Istanbul and outside provocateurs prowl the courtyard. How shall we guard the hall?",
       "choices": [
-        { "text": "Ring the congress hall with loyal guards and reassure every delegate.", "resultTitle": "SHIELD OF THE CONGRESS", "resultText": "Delegates spoke freely and proclaimed the historic oath of indivisible national sovereignty." },
-        { "text": "Keep a discreet perimeter while mobilizing civic leaders to welcome guests.", "resultTitle": "VOICE OF THE PEOPLE", "resultText": "Townsfolk rallied around the hall, binding soldiers and citizens into one cause." }
+        {
+          "text": "Place civic volunteers in front and hold regular soldiers discreetly on the outer ring.",
+          "resultTitle": "CIVIC LEGITIMACY",
+          "resultText": "Observers saw a civic gathering, though tension over covert sabotage lingered."
+        },
+        {
+          "text": "Ring the hall with loyal corps sentries and wire the resolutions to every province.",
+          "resultTitle": "FOUNDATION OF NATIONAL BORDERS",
+          "resultText": "The congress concluded without a single shot; cables from Erzurum kindled hope across Anatolia."
+        }
+      ]
+    },
+    "ch4_e18_manda_tartismasi": {
+      "title": "Mandate Rumors and Full Independence (August 1919)",
+      "speaker": "Hacı İlyas Efendi of Sürmene",
+      "historicalDate": "5 August 1919",
+      "historicalNote": "Delegates at Erzurum rejected proposals for any foreign mandate, affirming the principle of unconditional national independence.",
+      "text": "Pasha, weary delegates whisper in the corridor that without gold or full depots we cannot survive unless under a great power's mandate. Mustafa Kemal and Rauf Bey bristle at the thought. What word shall we lay on the table in the name of the corps?",
+      "choices": [
+        {
+          "text": "Reject any mandate outright: 'We will divide our last loaf before surrendering our flag!'",
+          "resultTitle": "INDEPENDENCE WITHOUT GUARDIANS",
+          "resultText": "Applause shook the rafters, though any hope of easy foreign funds vanished."
+        },
+        {
+          "text": "Avoid shutting every door; keep a narrow opening for foreign credit and technical aid.",
+          "resultTitle": "PRAGMATIC OPENING",
+          "resultText": "Supply hopes flickered, yet eastern delegates viewed the softness with sharp distrust."
+        }
+      ]
+    },
+    "ch4_e19_kars_sura_sonrasi": {
+      "title": "After the Kars Shura and the Oltu Line (August 1919)",
+      "speaker": "Border Officer Captain İhsan Bey",
+      "historicalDate": "20 August 1919",
+      "historicalNote": "After British troops suppressed the Kars Shura in April 1919 and exiled its leaders to Malta, advancing units raised sharp tension along the Oltu and Bardız frontier.",
+      "text": "Pasha, news of Kars leaders exiled to Malta sends frightened villagers streaming into Oltu. Days pass in nervous patrols, nights in fear of raids. Shall we arm local villagers, or march a regular company onto the Bardız ridges?",
+      "choices": [
+        {
+          "text": "Hold regular troops back and raise local volunteer detachments among Oltu youth.",
+          "resultTitle": "OLTU MILITIA",
+          "resultText": "Regular ranks were spared, yet uneven militia discipline risked sparking wider clashes."
+        },
+        {
+          "text": "Post a regular company with machine guns on the Bardız ridge and organize civilian relief.",
+          "resultTitle": "ORDER ON BARDIZ",
+          "resultText": "Border villages breathed easier, though winter rations and shelter strained the corps."
+        }
       ]
     },
     "ch4_03b_sivas_destegi": {
       "title": "Eastern Security Support for the Sivas Congress (September 1919)",
-      "speaker": "Chief Telegraph Clerk",
-      "historicalDate": "September 1919",
-      "historicalNote": "As the national movement converged on Sivas, reliable eastern telegraph links and cavalry deterrence protected the delegates.",
-      "text": "Pasha, Governor Ali Galip attempts to disrupt the Sivas Congress. Mustafa Kemal requests urgent moral and security backing from the east.",
+      "speaker": "Chief Telegraph Clerk Vehbi Efendi",
+      "historicalDate": "4–11 September 1919",
+      "historicalNote": "Governor Ali Galip's plot to disperse the Sivas Congress collapsed under swift eastern telegraph intercepts and cavalry readiness from Erzurum.",
+      "text": "Pasha, an urgent cipher just arrived! Governor Ali Galip gathers armed horsemen to raid the Sivas Congress. Mustafa Kemal requests firm backing from the east—the telegraph key awaits your order!",
       "choices": [
-        { "text": "Cut hostile telegraph lines and pledge eastern cavalry readiness immediately.", "resultTitle": "IRON TELEGRAPH", "resultText": "The plot collapsed and Sivas united the resistance across all Anatolia." },
-        { "text": "Send stern warnings over open lines to deter provincial conspirators.", "resultTitle": "WARNING FROM ERZURUM", "resultText": "Confidence swelled in Sivas while your main troops stayed guarding the eastern border." }
+        {
+          "text": "Expose the plot over open wire and dispatch a cavalry detachment toward Sivas at once.",
+          "resultTitle": "CONGRESS SECURED",
+          "resultText": "Ali Galip's scheme collapsed before it began; national committees united beneath one roof at Sivas."
+        },
+        {
+          "text": "Trust local deterrence and hold eastern cavalry in reserve at Erzurum.",
+          "resultTitle": "CAUTIOUS WAIT",
+          "resultText": "The congress survived, though trust between Erzurum and Sivas chilled for a time."
+        }
       ]
     },
     "ch4_04_gurbuz_cocuklar": {
-      "title": "The 'Sturdy Children' and Orphanages",
-      "speaker": "Headmaster of the Orphanage",
-      "historicalDate": "Autumn 1919",
-      "historicalNote": "Earning the beloved title 'Father of Orphans', Karabekir rescued, fed, educated, and trained 4,000–6,000 war orphans across eastern Anatolia.",
-      "text": "Pasha, autumn chill settles around Erzurum while 4,000–6,000 war orphans lack boots, food, and books. Supplies are tight between barracks and classrooms.",
+      "title": "The Sturdy Children and Orphanages (October 1919)",
+      "speaker": "Headmaster Naci Bey",
+      "historicalDate": "10 October 1919",
+      "historicalNote": "Between 1919 and 1922 Kazım Karabekir rescued, fed, educated, and trained between 4,000 and 6,000 war orphans across eastern Anatolia, establishing vocational workshops and the 'Sturdy Children' corps.",
+      "text": "Pasha, before winter shuts the passes, the streets fill with barefoot orphans. This morning two small brothers huddled on our doorstep, fingers blue with cold. Give us the old barracks wing, a few kettles of soup, and slates, and we can raise them with shelter and a trade. Our stores are lean—what is your command?",
       "choices": [
-        { "text": "Every orphan is our own child! Open schools, workshops, and soup kitchens directly.", "resultTitle": "FATHER OF ORPHANS", "resultText": "Laughter and violin melodies filled classrooms; an entire generation rose from the ashes." },
-        { "text": "Complete front-line supplies first; leave orphan care to local charities.", "resultTitle": "HARSH FRONT PRIORITY", "resultText": "Army depots filled rapidly, though schools awaited gentler days for full support." }
+        {
+          "text": "Stock front-line depots first; leave orphan care to local charities.",
+          "resultTitle": "HARSH FRONT PRIORITY",
+          "resultText": "Ammunition crates stayed full, yet a sorrowful quiet settled over Erzurum's lanes."
+        },
+        {
+          "text": "Every orphan is our own child! Open schools, workshops, and soup kitchens directly.",
+          "resultTitle": "FATHER OF ORPHANS",
+          "resultText": "Soup steamed in the courtyard and pencils scratched against slates. People spoke of you not only as a commander, but as Father of Orphans."
+        }
+      ]
+    },
+    "ch4_e22_amasya_gorusmeleri": {
+      "title": "Echoes of the Amasya Protocols (October 1919)",
+      "speaker": "Clerk Hayati Bey, Representative Committee",
+      "historicalDate": "24 October 1919",
+      "historicalNote": "Through the Amasya Protocols of 20–22 October 1919, Istanbul formally recognized the Representative Committee, sparking debate over where parliament should convene.",
+      "text": "Pasha, protocols were signed with Salih Pasha's envoy at Amasya. Parliament is to reopen—yet a fierce argument erupts over whether it should sit in occupied Istanbul or a safe Anatolian town. What counsel shall we send?",
+      "choices": [
+        {
+          "text": "Warn that no free vote survives beneath Allied guns; press for parliament in Anatolia.",
+          "resultTitle": "FIRM ON ANATOLIA",
+          "resultText": "Your warning rang true in the committee, though deputies bound for Istanbul disagreed."
+        },
+        {
+          "text": "Accept Istanbul on legal grounds while backing deputies with a clear Anatolian mandate.",
+          "resultTitle": "DIFFICULT SESSION IN ISTANBUL",
+          "resultText": "Convening in the capital lent legal weight yet left the chamber exposed to Allied raids."
+        }
+      ]
+    },
+    "ch4_e23_muzik_tiyatro": {
+      "title": "Violin Melodies and the Trade School (November 1919)",
+      "speaker": "Music Instructor Lt. Şükrü Bey",
+      "historicalDate": "12 November 1919",
+      "historicalNote": "Karabekir brought orphans not only bread, but music, theater, and trades—composing marches such as 'Türk Yılmaz' and short plays to restore joy and confidence.",
+      "text": "Pasha, the children rehearse your marches even through the evening chill! Violins and notebooks arrived, yet the coal bin stands low and a few officers scoff at staging plays amid crisis. Do we raise the curtain, or shelve arts until spring?",
+      "choices": [
+        {
+          "text": "Defer performances until spring; save every lump of coal and lantern for guardposts.",
+          "resultTitle": "SPARTAN BARRACKS",
+          "resultText": "Fuel was saved, yet morale sagged sharply inside both classrooms and barracks."
+        },
+        {
+          "text": "Raise the curtain! Music and crafts are the brightest lantern in dark days.",
+          "resultTitle": "STAGE OF HOPE",
+          "resultText": "Parents and soldiers wept and applauded; orphans returned to their desks standing taller."
+        }
+      ]
+    },
+    "ch4_e24_tifus_salgini": {
+      "title": "Harsh Winter and the Typhus Outbreak (December 1919)",
+      "speaker": "Dr. İbrahim Tali Bey",
+      "historicalDate": "6 December 1919",
+      "historicalNote": "The winter of 1919–1920 brought severe frost and a deadly typhus outbreak to eastern Anatolia, forcing military doctors to fight the epidemic with makeshift steam boilers and quarantine.",
+      "text": "Pasha, I bring grim news from the wards: typhus has broken out amid frost and lice! Beds are full, soap and clean linen are nearly gone, and fever cases trickle in from nearby villages. Without strict quarantine and steam boilers, half our regiments will not see spring!",
+      "choices": [
+        {
+          "text": "Requisition public baths and cauldrons immediately to enforce a strict quarantine network.",
+          "resultTitle": "MEDICAL MOBILIZATION",
+          "resultText": "Supplies grew desperately tight and lives were still lost, yet quarantine held the front from collapse."
+        },
+        {
+          "text": "Save soap for combat battalions alone and send sick soldiers out to village houses.",
+          "resultTitle": "SPREADING EPIDEMIC",
+          "resultText": "Short-term costs dipped, yet typhus swept the villages, exacting a terrible toll on town and corps alike."
+        }
+      ]
+    },
+    "ch4_e25_iase_odun_krizi": {
+      "title": "Flour and Boot Crisis at Minus Twenty-Five (December 1919)",
+      "speaker": "Supply Deputy Hacı Dursun Ağa",
+      "historicalDate": "27 December 1919",
+      "historicalNote": "With mountain passes buried under snow in late 1919, the 15th Corps faced critical shortages of flour, firewood, and leather boots.",
+      "text": "Pasha, the frost outside cuts to the bone and bakers hold barely four days of flour. Half the recruits limp in with rags tied over split boots. Requisition grain from villages and the people starve; hold back and the troops freeze. Which hardship do we choose?",
+      "choices": [
+        {
+          "text": "Impose martial requisitions across nearby villages for wheat and cattle.",
+          "resultTitle": "HARSH REQUISITION",
+          "resultText": "Barracks larders filled, yet resentment and despair deepened across surrounding villages."
+        },
+        {
+          "text": "Trim garrison patrols and furlough excess soldiers home for the worst weeks of frost.",
+          "resultTitle": "THINNED RANKS",
+          "resultText": "Flour lasted longer, yet frontier outposts stood dangerously undermanned."
+        },
+        {
+          "text": "Borrow measured grain against signed receipts and cut officers' own rations in half.",
+          "resultTitle": "FAIR SACRIFICE",
+          "resultText": "Officers shared the hunger of the ranks; stores held just enough to keep unrest at bay."
+        }
       ]
     },
     "ch4_05_rawlinson_baski": {
-      "title": "Lt. Col. Rawlinson and Orders from Istanbul",
+      "title": "Lt. Col. Rawlinson and London's Orders (January 1920)",
       "speaker": "Lt. Col. Alfred Rawlinson",
-      "historicalDate": "1919–1920",
-      "historicalNote": "British officer Alfred Rawlinson inspected eastern Anatolia and repeatedly clashed with Karabekir's firm refusal to disarm.",
-      "text": "Pasha, Lieutenant Colonel Rawlinson insists on immediate rail shipment of remaining breech blocks and rifles under Allied inspection.",
+      "historicalDate": "January 1920",
+      "historicalNote": "British control officer Lt. Col. Alfred Rawlinson pressed Erzurum repeatedly to disarm. Karabekir skillfully stalled with diplomacy and poise to protect eastern stocks.",
+      "text": "Pasha, London's patience is spent! The terms of Mudros are plain: roads toward the Caucasus pass under our inspection, and all remaining breech blocks must be handed over. Defy us further and grave consequences will follow. I expect your answer today!",
       "choices": [
-        { "text": "Soften harsh terms through diplomacy while keeping secret ammo flows open via Trabzon port.", "resultTitle": "PATIENT INTELLIGENCE VICTORY", "resultText": "Diplomatic poise kept inspectors guessing while vital supplies moved quietly inland." },
-        { "text": "Deceive the mission with empty crates and worn parts; the real arms are safe in the bastions!", "resultTitle": "SECRET IN THE BASTIONS", "resultText": "Every serviceable rifle stayed hidden inside Erzurum's fortifications." },
-        { "text": "Place Rawlinson's mission under detention as a retaliatory card for Turkish prisoners.", "resultTitle": "RETALIATION CARD", "resultText": "Following the occupation of Istanbul, holding Rawlinson gave Ankara potent diplomatic leverage." }
+        {
+          "text": "Deliver a blunt refusal: declare that only peace terms, never weapons, are open to talk.",
+          "resultTitle": "BLUNT REFUSAL",
+          "resultText": "The British party recoiled, yet naval pressure around Trabzon sharpened immediately."
+        },
+        {
+          "text": "Deceive inspectors with empty crates and worn parts; keep real arms sealed inside the forts!",
+          "resultTitle": "SECRET IN THE BASTIONS",
+          "resultText": "Rifles hidden back in May remained untouched; Rawlinson's report never glimpsed your true strength."
+        },
+        {
+          "text": "Soften terms diplomatically while keeping quiet sea deliveries moving through Trabzon.",
+          "resultTitle": "PATIENT DIPLOMACY",
+          "resultText": "Without firm proof, the inspector stalled while Black Sea crates crept steadily inland."
+        }
+      ]
+    },
+    "ch4_e27_misak_i_milli": {
+      "title": "Proclamation of the National Pact (February 1920)",
+      "speaker": "Erzurum Deputy Hüseyin Avni Bey",
+      "historicalDate": "February 1920",
+      "historicalNote": "On 28 January 1920 the last Ottoman parliament adopted the National Pact (Misak-ı Millî), turning the resolutions of Erzurum and Sivas into an official mandate.",
+      "text": "Pasha, the secret letter from Istanbul brings both joy and dread: Parliament has adopted our Erzurum principles as the National Pact! Yet British patrols now linger outside the chamber doors. How should we broadcast this charter across the eastern provinces?",
+      "choices": [
+        {
+          "text": "Circulate it quietly by cipher to officers and trusted committees to avoid alarming monitors.",
+          "resultTitle": "QUIET RESOLVE",
+          "resultText": "Units grasped the goal without alerting foreign observers, though public fervor stayed muted."
+        },
+        {
+          "text": "Read it publicly in every town square to keep the cause of Kars, Ardahan, and Batum alive.",
+          "resultTitle": "ECHO OF THE NATIONAL PACT",
+          "resultText": "Hearts lifted from Erzurum to Van, while Allied suspicion toward the east sharpened."
+        }
+      ]
+    },
+    "ch4_e28_istanbul_isgali": {
+      "title": "Occupation of Istanbul and Rawlinson's Detention (March 1920)",
+      "speaker": "Cipher Officer Haydar Efendi",
+      "historicalDate": "16 March 1920",
+      "historicalNote": "On 16 March 1920 Allied troops formally occupied Istanbul and raided parliament. In retaliation, Kazım Karabekir placed Lt. Col. Rawlinson and his British mission in Erzurum under detention.",
+      "text": "Pasha, before the line cut out, telegrapher Hamdi Efendi tapped one final message: 'Istanbul is occupied! The Şehzadebaşı guardhouse was raided, deputies are being seized!' Lt. Col. Rawlinson and his party lodge just streets away. What are your orders?",
+      "choices": [
+        {
+          "text": "Disarm the mission and detain Rawlinson under firm guard as leverage for Malta exiles.",
+          "resultTitle": "COUNTER-LEVERAGE IN ERZURUM",
+          "resultText": "Honor held firm in Erzurum; London realized Ankara held real leverage at last."
+        },
+        {
+          "text": "Escort the British party safely back to Trabzon pier to avoid deepening Allied hostility.",
+          "resultTitle": "HEAVY RESTRAINT",
+          "resultText": "Allied pressure did not ease, and Anatolian opinion bristled at the restraint."
+        }
+      ]
+    },
+    "ch4_e29_tbmm_acilisi": {
+      "title": "Opening of the Grand National Assembly (April 1920)",
+      "speaker": "Special Courier Rıfat Bey from Ankara",
+      "historicalDate": "23 April 1920",
+      "historicalNote": "On 23 April 1920 the Grand National Assembly opened in Ankara, joined by eastern deputies who traveled hard mountain roads to uphold national sovereignty.",
+      "text": "Pasha, after Friday prayers the Grand National Assembly opened its doors in Ankara! Most deputies sent from Erzurum arrived in time. Citizens pray in the squares—yet word of Istanbul's hostile fatwas and internal uprisings follows right behind. How shall we seal our pledge from the east?",
+      "choices": [
+        {
+          "text": "Send a brief congratulatory cable and keep every unit focused strictly on the border.",
+          "resultTitle": "MILITARY DISTANCE",
+          "resultText": "Border lines stayed tidy, yet deputies in Ankara felt the east's voice strangely distant."
+        },
+        {
+          "text": "Wire the corps' oath of loyalty and hold public prayers and a parade across Erzurum.",
+          "resultTitle": "NATIONAL SOVEREIGNTY RISES",
+          "resultText": "Ankara gained vital strength as soldiers and civilians across the east rallied to one roof."
+        }
+      ]
+    },
+    "ch4_e30_harput_ayrilik_kriz": {
+      "title": "Calm Amid Internal Uprisings (May 1920)",
+      "speaker": "Mufti Solakzade Sadık Efendi of Erzurum",
+      "historicalDate": "May 1920",
+      "historicalNote": "In spring 1920 revolts across western Anatolia strained Ankara deeply, while steady counsel from eastern scholars helped preserve calm in Erzurum.",
+      "text": "Pasha, leaflets from Istanbul have crept into mountain villages. While Düzce and Bolu burn in the west, agitators whisper doubt into our own recruits' ears, and rumors of desertion stir the barracks. Do we convene harsh field courts, or win hearts through respected scholars in mosques and villages?",
+      "choices": [
+        {
+          "text": "Send scholars and elders into the villages to explain the truth in the people's own voice.",
+          "resultTitle": "UNITY THROUGH WISDOM",
+          "resultText": "Provocation withered without taking root; calm held across Erzurum and Van without bloodshed."
+        },
+        {
+          "text": "Arrest suspected ringleaders and impose swift court-martial sentences as a warning.",
+          "resultTitle": "IRON DISCIPLINE",
+          "resultText": "Whispers stopped inside barracks, yet fear of harsh verdicts cooled village trust."
+        }
+      ]
+    },
+    "ch4_e31_dogu_yetki_tartisma": {
+      "title": "Ankara's Patience and Border Pressure (June 1920)",
+      "speaker": "Aide Muzaffer Bey to Mustafa Kemal",
+      "historicalDate": "6 June 1920",
+      "historicalNote": "In early June 1920 Ankara urged delaying an eastern offensive so as not to complicate talks with Moscow, while Karabekir warned of mounting border raids.",
+      "text": "Pasha, I carry a private cipher from Mustafa Kemal: 'Our envoys are about to sit down in Moscow; an early push could rupture ties with the Soviets—hold for now.' Yet raids and refugees pour across the border daily. What reply do we wire back to Ankara?",
+      "choices": [
+        {
+          "text": "Report the ceaseless raids bluntly and press for authority to conduct limited actions.",
+          "resultTitle": "FIRM INSISTENCE",
+          "resultText": "Debate sharpened inside Ankara, yet border alertness and troop spirit held strong."
+        },
+        {
+          "text": "Respect Ankara's diplomatic timing while keeping divisions poised along the border.",
+          "resultTitle": "PATIENT READINESS",
+          "resultText": "Moscow talks stayed alive, though strained border raids wore down villages and waiting troops."
+        }
       ]
     },
     "ch4_06_tbmm_dogu_cephesi": {
-      "title": "Opening of the Grand National Assembly & Eastern Command (1920)",
+      "title": "Appointment to Eastern Front Command (June 1920)",
       "speaker": "Special Envoy of the Assembly",
-      "historicalDate": "April–June 1920",
-      "historicalNote": "In June 1920 the newly opened TBMM formally appointed Kazım Karabekir Commander of the Eastern Front.",
-      "text": "Pasha, the Grand National Assembly has opened in Ankara and entrusts you with full command of the Eastern Front. What shall be your opening priority?",
+      "historicalDate": "15 June 1920",
+      "historicalNote": "On 15 June 1920 the Grand National Assembly formally appointed Kazım Karabekir Commander of the Eastern Front with sweeping military and diplomatic authority.",
+      "text": "Pasha, I bring a sealed mandate from Ankara! The Grand National Assembly appoints you Commander of the Eastern Front with extraordinary powers. Both the sword and the diplomacy of the east now rest upon your shoulders. What is your opening priority?",
       "choices": [
-        { "text": "Coordinate closely with Ankara and prepare a disciplined autumn offensive.", "resultTitle": "UNITED STRATEGY", "resultText": "Ankara and Erzurum moved as one fist toward the liberation of Kars." },
-        { "text": "Unite the Eastern and Ankara headquarters under one command via the July 1919 'At Your Command' pledge.", "resultTitle": "ERZURUM PLEDGE SEALED", "resultText": "Last summer's historic oath in the mansion became the iron will of the Assembly, forging unshakable trust between both fronts." },
-        { "text": "Insist on filling local supply and munition depots completely before launching the offensive.", "resultTitle": "ROCK-SOLID LOGISTICS", "resultText": "Granaries filled before winter; the advance waited briefly yet the front grew unbreakable." }
+        {
+          "text": "Insist on filling local supply and munition depots completely before any offensive.",
+          "resultTitle": "STEADY LOGISTICS",
+          "resultText": "Granaries began filling steadily; plans slowed briefly while endurance improved."
+        },
+        {
+          "text": "Unite eastern and Ankara headquarters under one command via the July 1919 pledge.",
+          "resultTitle": "ERZURUM PLEDGE SEALED",
+          "resultText": "Last summer's oath in the mansion became official Assembly authority, binding both fronts in trust."
+        },
+        {
+          "text": "Confirm full loyalty to the Assembly and accelerate offensive planning and border works.",
+          "resultTitle": "ONE FRONT, ONE PURPOSE",
+          "resultText": "Ankara and Erzurum stepped in lockstep, lending renewed purpose across the front."
+        }
+      ]
+    },
+    "ch4_e33_oltu_sura": {
+      "title": "Oltu Shura Government and Accession (June 1920)",
+      "speaker": "Oltu Shura Leader Yusuf Ziya Bey",
+      "historicalDate": "17 June 1920",
+      "historicalNote": "Surviving the fall of the Kars Shura, the local Oltu Shura administration aligned with Ankara in mid-1920, folding its militia and territory into the Eastern Front.",
+      "text": "Pasha, since Kars fell we have held Oltu alone by our own wits. Now pressure mounts along every pass, and our delegates stand ready to join Ankara. Will you send officers and cartridges to reinforce us, or bring regular divisions straight into Oltu?",
+      "choices": [
+        {
+          "text": "Push Oltu militias forward immediately as a vanguard screen for the 9th Caucasus Division.",
+          "resultTitle": "EARLY FRICTION",
+          "resultText": "The outpost line crept forward, though unchecked raids put opposing garrisons on full alert."
+        },
+        {
+          "text": "Welcome peaceful accession; assign regular officers to bring Oltu militias under corps discipline.",
+          "resultTitle": "OLTU JOINS ANKARA",
+          "resultText": "Scattered volunteers folded into one chain of command, steadying the Oltu–Sarıkamış approach."
+        }
+      ]
+    },
+    "ch4_e34_penek_catismasi": {
+      "title": "Bardız and Penek Border Clash (July 1920)",
+      "speaker": "Lt. Salih Bey, Penek Outpost",
+      "historicalDate": "July 1920",
+      "historicalNote": "Throughout summer 1920 sharp border clashes around Bardız, Penek, and Oltu battered frontier villages and drove fresh waves of refugees west.",
+      "text": "Pasha, gunfire cracked across the Penek ridges at dawn! Two squads burn precious rounds holding the line while villagers flee up the slopes empty-handed. Artillery support will drain tomorrow's offensive stock. Shall we push reinforcements up?",
+      "choices": [
+        {
+          "text": "Send limited support to screen the villagers' evacuation while holding defensive ground.",
+          "resultTitle": "DEFENSE AT PENEK",
+          "resultText": "Civilian loss was spared, though fatigue and spent rounds bit noticeably into corps stocks."
+        },
+        {
+          "text": "Open heavy battery fire to silence the opposing ridge outright.",
+          "resultTitle": "COSTLY SILENCE",
+          "resultText": "The ridge fell quiet, though precious mountain shells vanished in a local skirmish."
+        }
+      ]
+    },
+    "ch4_e35_moskova_ilk_heyet": {
+      "title": "First Assembly Envoy to Moscow (July 1920)",
+      "speaker": "Yusuf Kemal Bey",
+      "historicalDate": "19 July 1920",
+      "historicalNote": "Led by Bekir Sami Bey and Yusuf Kemal Bey, the first Grand National Assembly delegation crossed the Caucasus in July 1920 to open talks on recognition and supply in Moscow.",
+      "text": "Pasha, Bekir Sami Bey and I are bound for Moscow across a tangled Caucasus. We face hard bargaining with the Bolsheviks for recognition, gold, and rifles for the west. What guidance does the Eastern Front send with us?",
+      "choices": [
+        {
+          "text": "Defer frontier disputes for now; sign quickly because rifles are needed most urgently.",
+          "resultTitle": "HASTY APPROACH",
+          "resultText": "Moscow withheld swift aid while tabling steeper claims along our eastern border."
+        },
+        {
+          "text": "Yield nothing on homeland borders, yet secure an open corridor for rifles and gold.",
+          "resultTitle": "PRINCIPLED BARGAINING",
+          "resultText": "Envoys sat at the table with heads high, laying slow but solid ground for future aid."
+        }
+      ]
+    },
+    "ch4_e36_nahcivan_altin_hatti": {
+      "title": "First Supply Train via Nakhchivan and Baku (August 1920)",
+      "speaker": "Courier Officer of Halil Pasha",
+      "historicalDate": "August 1920",
+      "historicalNote": "In summer 1920 the first Soviet-sourced gold and limited arms trickled across the Nakhchivan–Bayezid trail into eastern Anatolia toward Ankara.",
+      "text": "Pasha, the first chests of gold and crates of rifles from Baku have reached Nakhchivan below Mount Ararat! Raiders haunt the mountain trail and pack animals drop on the steep grades. Shall we send cavalry escorts to keep this corridor open?",
+      "choices": [
+        {
+          "text": "Dispatch a strong cavalry escort to guard the Nakhchivan–Bayezid trail regularly.",
+          "resultTitle": "THE ARAS LIFELINE",
+          "resultText": "The crates reached Erzurum; gold from the east steadied Ankara's depleted treasury."
+        },
+        {
+          "text": "Move shipments in tiny courier packs while keeping cavalry fresh for Sarıkamış.",
+          "resultTitle": "TRICKLE OF AID",
+          "resultText": "Mounts stayed rested, yet lost and raided packs choked the flow of vital bullion."
+        }
       ]
     },
     "ch4_07_sevr_tasnak": {
-      "title": "The Treaty of Sèvres and Eastern Border Attacks",
-      "speaker": "Border Outpost Commander",
-      "historicalDate": "10 August – September 1920",
-      "historicalNote": "Following the signing of the Treaty of Sèvres, armed clashes intensified along the eastern frontier, prompting TBMM authorization for counteroffensive.",
-      "text": "Pasha, border villages face escalating raids following the Sèvres terms. Villagers flee toward Erzurum. Shall we strike now or preserve our main regiments?",
+      "title": "Treaty of Sèvres and Frontier Raids (August 1920)",
+      "speaker": "Border Post Commander Major Tahsin Bey",
+      "historicalDate": "10 August 1920",
+      "historicalNote": "Signed on 10 August 1920, the Treaty of Sèvres sought to partition eastern Anatolia. The Grand National Assembly rejected it outright as clashes flared along the frontier.",
+      "text": "Pasha, since news of Sèvres arrived, families from smoking villages crowd our courtyard! Hostile units push harder along Oltu and Bardız. Our infantry grip their bayonets waiting on final word from Ankara. What is your command?",
       "choices": [
-        { "text": "Launch an authorized lightning counter-advance with regular divisions as soon as Assembly approval arrives!", "resultTitle": "STEEL COUNTEROFFENSIVE", "resultText": "The 15th Corps marched with iron discipline, driving raiding units swiftly back from the Bardiz line." },
-        { "text": "Delay along the border with militia units and hold main divisions and ammunition back near Sarıkamış.", "resultTitle": "FORCE CONSERVATION", "resultText": "Ammunition was spared, yet border villages suffered harsh losses and public trust took a painful blow." }
+        {
+          "text": "Delay with militias at the border and conserve main divisions and ammunition for winter.",
+          "resultTitle": "FORCE CONSERVATION",
+          "resultText": "Shells stayed boxed, yet border villages suffered grim losses and public faith cracked."
+        },
+        {
+          "text": "Move regular divisions into counteroffensive posture the instant Ankara gives the nod!",
+          "resultTitle": "COUNTEROFFENSIVE POSTURE",
+          "resultText": "The 15th Corps deployed with discipline, blunting raids right below the Bardız heights."
+        }
+      ]
+    },
+    "ch4_e38_rustu_halit_hazirlik": {
+      "title": "Battle Plan of the Three Divisions (August 1920)",
+      "speaker": "Col. Halit Bey, 9th Caucasus Division",
+      "historicalDate": "25 August 1920",
+      "historicalNote": "For the autumn 1920 offensive, Karabekir aligned the 9th Caucasus Division (Col. Halit Bey), 12th Division (Lt. Col. Osman Nuri Bey), and 3rd Caucasus Division (Col. Rüştü Bey).",
+      "text": "Pasha, the map lies open. My 9th Caucasus Division holds the right, Lt. Col. Osman Nuri's 12th takes the center, and Col. Rüştü's 3rd Caucasus anchors the left. I say strike swiftly this week! Rüştü favors waiting for the heavy mountain guns. Whose plan do you approve?",
+      "choices": [
+        {
+          "text": "Align both flanks for envelopment and wait until guns and rations are fully staged.",
+          "resultTitle": "ENVELOPMENT PLAN",
+          "resultText": "All three divisions synced smoothly; impatient officers grumbled, yet the plan matured cleanly."
+        },
+        {
+          "text": "Back Halit Bey's boldness: strike with shock infantry without waiting for heavy guns.",
+          "resultTitle": "GAMBLE ON SPEED",
+          "resultText": "Surprise promised high reward, yet thin artillery support raised the cost in lives."
+        }
+      ]
+    },
+    "ch4_e39_sihhiye_ve_carik": {
+      "title": "Rain, Boots, and Field Medicine (September 1920)",
+      "speaker": "Quartermaster Major Fuat Bey",
+      "historicalDate": "10 September 1920",
+      "historicalNote": "As autumn rains broke over the highlands, the Eastern Front's sharpest deficits were leather boots, wool greatcoats, horseshoes, and field medical kits.",
+      "text": "Pasha, cold autumn rain beats the tents and first frost dusts the high passes. A third of the men wear worn coats and hundreds march in sodden boots. Do we spend our last coin on extra shells, or on boots, coats, and field dressing stations?",
+      "choices": [
+        {
+          "text": "Pour every coin into mountain gun shells; iron rations will have to see the men through.",
+          "resultTitle": "SHELLS BEFORE BOOTS",
+          "resultText": "Limbers filled heavy with shells, yet sodden boots sent fever sweeping down the columns."
+        },
+        {
+          "text": "Prioritize boots, greatcoats, and medical kits so the men reach Kars upright.",
+          "resultTitle": "HARDENED BATTALIONS",
+          "resultText": "Shell counts stayed modest, yet regiments kept their footing through the freezing rain."
+        }
+      ]
+    },
+    "ch4_e40_tbmm_taarruz_emri": {
+      "title": "The Assembly's Offensive Order (September 1920)",
+      "speaker": "Cipher Clerk Şevket Efendi from Ankara",
+      "historicalDate": "20 September 1920",
+      "historicalNote": "On 20 September 1920 the Grand National Assembly formally authorized the Eastern Front to open its counteroffensive toward Sarıkamış and Kars.",
+      "text": "Pasha, the long-awaited cipher is decoded! Ankara formally authorizes the offensive: 'May God aid you; the nation's eyes turn east.' Regiments strike camp at dusk. Do we step off silently in darkness, or await dawn?",
+      "choices": [
+        {
+          "text": "Approach silently after dark without campfires so they wake beneath our ridges at dawn.",
+          "resultTitle": "SILENT APPROACH",
+          "resultText": "Columns shivered through black miles, yet reached jump-off ridges completely unseen."
+        },
+        {
+          "text": "Give the men a hot meal and march in daylight behind methodical artillery fire.",
+          "resultTitle": "DAYLIGHT ADVANCE",
+          "resultText": "Troops felt steadier, yet daylight gave opposing defenders hours to dig deeper trenches."
+        }
+      ]
+    },
+    "ch4_e41_sarikamis_gece": {
+      "title": "Night Assault Below Allahuekber (28 September 1920)",
+      "speaker": "Lt. Col. Osman Nuri Bey, 12th Division",
+      "historicalDate": "28 September 1920",
+      "historicalNote": "On the night of 28 September 1920 Eastern Front divisions climbed through fog and frost toward the heights above Sarıkamış to open the offensive.",
+      "text": "Pasha, my 12th Division has scaled the rocky ridges inside thick mist. Breath freezes on the wind, and two battalions drifted off trail in the ravine. Do we hold the assault to regroup them, or strike at dawn with the guns already on the crest?",
+      "choices": [
+        {
+          "text": "Pause one hour with local guides so every battalion hits the line together.",
+          "resultTitle": "ORDERLY ASSAULT",
+          "resultText": "Casualties stayed lower, though retreating guards burned supply wagons before slipping away."
+        },
+        {
+          "text": "Do not lose the hour; launch with vanguard regiments while delayed units seal the flanks.",
+          "resultTitle": "DAWN SURPRISE",
+          "resultText": "Surprise held intact, though fierce hand-to-hand fighting along the ridge took its toll."
+        }
       ]
     },
     "ch4_08_sarikamis_harekati": {
-      "title": "Liberation of Sarıkamış (September 1920)",
-      "speaker": "Division Commander",
+      "title": "Liberation of Sarıkamış (29 September 1920)",
+      "speaker": "Division Chief of Staff Major Ziya Bey",
       "historicalDate": "29 September 1920",
-      "historicalNote": "On 29 September 1920, Turkish forces re-entered Sarıkamış, clearing the strategic approach to Kars.",
-      "text": "Pasha, our forward regiments stand poised above Sarıkamış. Autumn mist blankets the pine ridges. Give the order!",
+      "historicalNote": "Through a well-timed encirclement, the 15th Corps liberated Sarıkamış on 29 September 1920, capturing vital weapons and railway stores.",
+      "text": "Pasha, we stand again beneath Allahuekber where ninety thousand froze six winters ago. The wind is the same, yet no fear lingers in our men's eyes—only quiet resolve. How do we close on Sarıkamış?",
       "choices": [
-        { "text": "Execute a swift flanking maneuver to liberate Sarıkamış with minimal loss.", "resultTitle": "SARIKAMIŞ LIBERATED", "resultText": "The town cheered as the crescent banner rose again above the pine forests." },
-        { "text": "Advance methodically behind heavy artillery preparation.", "resultTitle": "STEADY ADVANCE", "resultText": "Victory came securely at the cost of precious artillery shells." }
+        {
+          "text": "Break the outer trenches outright behind heavy artillery fire.",
+          "resultTitle": "HEAVY BUT SURE VICTORY",
+          "resultText": "The town fell securely, though a heavy share of precious shells vanished in the barrage."
+        },
+        {
+          "text": "Encircle the town from the ridges overnight to take it with minimal loss.",
+          "resultTitle": "SARIKAMIŞ LIBERATED!",
+          "resultText": "Sarıkamış fell with low loss; captured rifles and railcars breathed fresh life into the corps."
+        }
+      ]
+    },
+    "ch4_e43_selim_merdenik": {
+      "title": "Advance on Selim and Merdenik (30 September 1920)",
+      "speaker": "Captain Şakir Bey",
+      "historicalDate": "30 September 1920",
+      "historicalNote": "Immediately after Sarıkamış, Turkish forces cleared Selim and Merdenik (Göle) on 30 September 1920, opening the approaches to the Kars plateau.",
+      "text": "Pasha, Sarıkamış lies behind us, yet rain has turned every wagon track to mud. Ahead sit the Selim plain and the Merdenik pass while supply carts bog down in the rear. Do we split into light columns and press toward Kars, or pause for the supply train?",
+      "choices": [
+        {
+          "text": "Pause two days to corduroy muddy tracks and haul every cart cleanly forward.",
+          "resultTitle": "STEADY FOOTING",
+          "resultText": "Carts rolled up intact, giving opposing troops two extra days to wire the outer forts of Kars."
+        },
+        {
+          "text": "Push light columns into Selim and Merdenik to deny the enemy time to fortify Kars.",
+          "resultTitle": "AT THE GATES OF KARS",
+          "resultText": "Speed paid off, though the men chewed dry biscuit for two days ahead of the stalled carts."
+        }
+      ]
+    },
+    "ch4_e44_kagizman_tuzluca": {
+      "title": "Liberation of Kağızman and Tuzluca (October 1920)",
+      "speaker": "Tribal Cavalry Chief Halit Ağa",
+      "historicalDate": "7 October 1920",
+      "historicalNote": "With Kağızman taken on 1 October and Tuzluca on 7 October 1920, the Aras valley came under firm control, opening the trail to Iğdır and Nakhchivan.",
+      "text": "Pasha, our riders know every fold along the Aras valley! Tuzluca followed Kağızman into our hands. Shall local horsemen hold the southern flank while you keep regulars on Kars, or will you detach a full regiment down here?",
+      "choices": [
+        {
+          "text": "Hold the southern flank with local riders and guides, saving every regular regiment for Kars.",
+          "resultTitle": "ARAS SECURED",
+          "resultText": "Weight stayed concentrated on Kars, though supply discipline among irregulars remained uneven."
+        },
+        {
+          "text": "Station a regular infantry regiment at Tuzluca to lock down the Aras valley firmly.",
+          "resultTitle": "SOLID SOUTHERN FLANK",
+          "resultText": "Villagers returned in peace, though the strike force facing Kars grew slightly thinner."
+        }
+      ]
+    },
+    "ch4_e45_kars_yaklasma": {
+      "title": "Blizzard Warning Before Kars (October 1920)",
+      "speaker": "Engineer Captain Nurettin Bey",
+      "historicalDate": "18 October 1920",
+      "historicalNote": "With early snow threatening the highlands in mid-October 1920, Eastern Front commanders pressed to take Kars swiftly before blizzards stalled the siege.",
+      "text": "Pasha, the wind shifted hard across the Kars plain and early snow dusts the peaks! The stone forts are thick—a long siege lets frost and fever kill faster than rifles. Do we haul heavy guns forward for a decisive assault, or dig winter shelters and wait for spring?",
+      "choices": [
+        {
+          "text": "Hold back infantry for now; wear down the outer forts with measured shelling.",
+          "resultTitle": "PROTRACTED TRENCH",
+          "resultText": "Lives were spared, yet freezing rain devoured both firewood and precious grain."
+        },
+        {
+          "text": "Waiting for spring risks losing everything; cut tracks forward and tighten the ring now.",
+          "resultTitle": "SNOWY ENCIRCLEMENT",
+          "resultText": "Frost bit into tired limbs, yet every road snapped shut around the Kars garrison."
+        }
+      ]
+    },
+    "ch4_e46_esir_ve_sivil_disiplin": {
+      "title": "Laws of War and Civilian Order Before Kars (October 1920)",
+      "speaker": "Cavalry Battalion Major Emin Bey",
+      "historicalDate": "27 October 1920",
+      "historicalNote": "Before the assault on Kars, Kazım Karabekir issued strict orders forbidding looting and demanding humane treatment for civilians and surrendered soldiers alike.",
+      "text": "Pasha, many soldiers lost homes and kin years ago; old grief burns hot. We fear looting or reprisals the hour we enter Kars, while foreign correspondents watch every move. What strict order shall we read to the regiments?",
+      "choices": [
+        {
+          "text": "Forbid looting and harm to civilians under strict penalty; treat prisoners with military honor.",
+          "resultTitle": "HONOR OF A CLEAN VICTORY",
+          "resultText": "Officers and ranks embraced the code; the army rose in honor before city and world alike."
+        },
+        {
+          "text": "Give only a quiet verbal reminder to officers lest harsh threats dampen fighting spirit.",
+          "resultTitle": "RISKY LENIENCY",
+          "resultText": "Discipline slackened in a few companies, stirring real worry over unrest inside Kars."
+        }
       ]
     },
     "ch4_09_kars_kalesi": {
       "title": "Liberation of Kars Fortress (30 October 1920)",
       "speaker": "Vanguard Captain",
       "historicalDate": "30 October 1920",
-      "historicalNote": "After 42 years of separation (40 under Russian rule since 1878), Kars Fortress was liberated by Karabekir's Eastern Army on 30 October 1920.",
-      "text": "Pasha, the stone bastions of Kars gleam in the morning frost! After 42 long years (40 under Russian rule), the citadel awaits your command.",
+      "historicalNote": "On the morning of 30 October 1920 Karabekir's troops raised the crescent banner over Kars Fortress, closing 42 years of separation since 1878.",
+      "text": "Pasha, Kars Fortress rises through the morning frost! After forty-two long years of separation, the banner awaits its mast. Chaos could erupt as defenders withdraw. How shall we enter the city?",
       "choices": [
-        { "text": "Take the city without harming a single civilian and inventory every captured store.", "resultTitle": "CONQUEROR OF THE EAST IN KARS!", "resultText": "On 30 October 1920 the banner waved over Kars Fortress; joy swept from Erzurum to Ankara." },
-        { "text": "Pursue the retreating enemy rapidly toward the Arpaçay line.", "resultTitle": "LIGHTNING PURSUIT", "resultText": "Swift cavalry pressure secured the frontier fast while straining vanguard units." }
+        {
+          "text": "Drive hard past the citadel toward the Arpaçay line before opposing units rally.",
+          "resultTitle": "LIGHTNING PURSUIT",
+          "resultText": "Retreating units broke toward Gümrü, though supply trains and city policing lagged behind."
+        },
+        {
+          "text": "Take the city without harming a single civilian and register every captured store.",
+          "resultTitle": "VICTOR OF THE EAST IN KARS!",
+          "resultText": "On 30 October 1920 cheers echoed over Kars Fortress as hundreds of guns and thousands of rifles entered service intact."
+        }
+      ]
+    },
+    "ch4_e48_kars_ganimet_sayim": {
+      "title": "Inventory of the Kars Arsenal (31 October 1920)",
+      "speaker": "Inventory Chief Lt. Col. Remzi Bey",
+      "historicalDate": "31 October 1920",
+      "historicalNote": "Captured artillery pieces, rifles, machine guns, and grain inside Kars were meticulously cataloged, later forming the backbone of shipments sent west.",
+      "text": "Pasha, barracks and vaults brim with guns, rifle crates, field wire, and sacks of flour. Torn and shivering soldiers urge us to hand out boots and coats on the spot. Shall we lock every item under strict ledger control first?",
+      "choices": [
+        {
+          "text": "Not one needle leaves unrecorded; reserve surplus for the Western Front and eastern schools.",
+          "resultTitle": "IRON LEDGERS",
+          "resultText": "Waste was prevented; next summer's convoy to the Sakarya line was born inside these ledgers."
+        },
+        {
+          "text": "Issue gear generously to weary eastern regiments first and catalog whatever remains.",
+          "resultTitle": "EASTERN RELIEF",
+          "resultText": "Regiments warmed quickly, though the surplus earmarked for Ankara shrank sharply."
+        }
+      ]
+    },
+    "ch4_e49_arpacay_gumru_yuruyus": {
+      "title": "Crossing Arpaçay into Gümrü (November 1920)",
+      "speaker": "Vanguard Commander Lt. Col. Kazım Bey",
+      "historicalDate": "7 November 1920",
+      "historicalNote": "Following Kars, Turkish troops crossed the Arpaçay River and entered Gümrü on 7 November 1920, compelling Armenia to seek an armistice.",
+      "text": "Pasha, we crossed the Arpaçay and hold Gümrü station! Opposing leaders beg for a ceasefire, yet our lines stretch far from Kars, coal runs thin, and deep winter closes in. Do we press toward Yerevan, or halt here to open armistice talks?",
+      "choices": [
+        {
+          "text": "Push deeper toward Yerevan to force harsher concessions at the table.",
+          "resultTitle": "COLD OVERREACH",
+          "resultText": "Pressure mounted, yet stretched supply lines and approaching Bolshevik units drained the corps."
+        },
+        {
+          "text": "Halt at Gümrü and open talks; win a firm peace without bleeding the corps beyond the frontier.",
+          "resultTitle": "SOBER VICTORY",
+          "resultText": "Needless winter casualties were avoided, earning quiet respect in Ankara and staff tents alike."
+        }
       ]
     },
     "ch4_09b_igdir_nahcivan": {
-      "title": "The Iğdır and Nakhchivan Corridor (November 1920)",
+      "title": "The Iğdır and Nakhchivan Corridor (14 November 1920)",
       "speaker": "Cavalry Regiment Commander",
-      "historicalDate": "November 1920",
-      "historicalNote": "Securing Iğdır and opening contact toward Nakhchivan preserved a vital eastern strategic corridor.",
-      "text": "Pasha, our cavalry can safeguard the Aras valley and open an enduring link toward Nakhchivan before winter snow seals the passes.",
+      "historicalDate": "14 Kasım 1920",
+      "historicalNote": "After Tuzluca and Kars, Iğdır was liberated on 14 November 1920, preserving a vital corridor linking Anatolia with Nakhchivan.",
+      "text": "Pasha, word of Kars flies down the Aras valley! Ahead lie the plains of Iğdır and the gateway to Nakhchivan. Shall we secure this corridor before snowfall, or rest our weary regiments at Kars for the Gümrü talks?",
       "choices": [
-        { "text": "Secure Iğdır and protect the strategic gateway to Nakhchivan.", "resultTitle": "GATEWAY OF THE EAST", "resultText": "A historic corridor opened across the shadow of Mount Ararat." },
-        { "text": "Consolidate existing gains around Kars ahead of winter snowfall.", "resultTitle": "WINTER READINESS", "resultText": "Garrisons rested warm and secure inside fortified lines." }
+        {
+          "text": "Focus directly on the Gümrü talks and rest weary regiments inside Kars.",
+          "resultTitle": "MEASURED REST",
+          "resultText": "Troops stayed rested and warm, though the corridor toward Nakhchivan remained uncertain."
+        },
+        {
+          "text": "Secure Iğdır and hold open the strategic corridor to Nakhchivan.",
+          "resultTitle": "GATEWAY ON THE ARAS",
+          "resultText": "Below Mount Ararat a lasting diplomatic and supply link took shape."
+        }
+      ]
+    },
+    "ch4_e51_hatisyan_masasi": {
+      "title": "First Night of Talks at Gümrü (November 1920)",
+      "speaker": "Interpreter Agop Efendi",
+      "historicalDate": "25 November 1920",
+      "historicalNote": "At Gümrü, Karabekir's delegates negotiated firmly with former Prime Minister Alexander Khatisian's team to nullify Sèvres and confirm the eastern frontier.",
+      "text": "Pasha, Alexander Khatisian's delegation sits across the green baize. Their voices are tired, yet remnants of Sèvres linger in their proposals on rail lines and refugees. Do we press with blunt ultimatums, or frame firm yet durable terms for lasting peace?",
+      "choices": [
+        {
+          "text": "Set a tight deadline and warn plainly that the march resumes if rejected.",
+          "resultTitle": "BLUNT ULTIMATUM",
+          "resultText": "Talks sped up, yet emerging Soviet authorities in the Caucasus watched with sharp wariness."
+        },
+        {
+          "text": "Record Sèvres as null and void while adding fair civilian return and mutual security clauses.",
+          "resultTitle": "STATESMAN'S TONE",
+          "resultText": "The opposing team relented, strengthening the moral weight of the coming treaty."
+        }
+      ]
+    },
+    "ch4_e52_sivas_ankara_onayi": {
+      "title": "Soviet Proclamation in Yerevan (November 1920)",
+      "speaker": "Foreign Ministry Clerk Celal Bey",
+      "historicalDate": "30 November 1920",
+      "historicalNote": "Just as the Gümrü talks neared completion, a Soviet government was proclaimed in Yerevan, hastening signature and setting the stage for broader talks with Moscow.",
+      "text": "Pasha, urgent dispatch: a Red Army–backed Soviet administration has just been declared in Yerevan! The old delegation holds barely days of authority. Do we sign Gümrü immediately tonight, or wait to deal directly with the new Soviet power?",
+      "choices": [
+        {
+          "text": "Sign without delay and place the Assembly's first written treaty firmly on record!",
+          "resultTitle": "FIRST WRITTEN TREATY",
+          "resultText": "Though Moscow and Kars would later formalize it, the eastern thesis was now legally stamped."
+        },
+        {
+          "text": "Hold the signature and start fresh bargaining directly with Soviet representatives.",
+          "resultTitle": "MISSED WINDOW",
+          "resultText": "Momentum stalled while weary units waited in the snow through renewed diplomatic doubt."
+        }
       ]
     },
     "ch4_10_gumru_yol_ayrimi": {
-      "title": "Treaty of Alexandropol (Gümrü) and the Great Crossroads (December 1920)",
-      "speaker": "Head of the Armistice Delegation",
+      "title": "Treaty of Gümrü and the Great Crossroads (December 1920)",
+      "speaker": "Armistice Delegation Head Hamit Bey",
       "historicalDate": "2–3 December 1920",
-      "historicalNote": "The Treaty of Alexandropol (Gümrü) was the very first international treaty signed by the Grand National Assembly of Turkey.",
-      "text": "Pasha, victory brings the first diplomatic treaty of the young Assembly. Shall we secure peace cleanly, rush divisions west, or keep iron pressure along the Caucasus?",
+      "historicalNote": "Signed on the night of 2–3 December 1920, the Treaty of Alexandropol (Gümrü) was the first international treaty of the Grand National Assembly, effectively tearing up Sèvres in the east.",
+      "text": "Pasha, the delegates stand ready to sign the final page! This marks the first international treaty won by the Grand National Assembly. Guns fall quiet in the east—toward which great course shall we turn the Eastern Front's arms, men, and treasury?",
       "choices": [
-        { "text": "Sign the Treaty of Gümrü to secure the eastern border and crown the diplomatic victory.", "resultTitle": "TRIUMPH OF GÜMRÜ", "resultText": "The Eastern Front achieved Turkey's first diplomatic triumph, stabilizing the east." },
-        { "text": "Seal peace at once and dispatch every division and weapon to the Western Front!", "resultTitle": "BRIDGE TO VICTORY IN THE WEST", "resultText": "Vital seasoned regiments and munitions steamed westward toward Sakarya." },
-        { "text": "Maintain an iron military posture along the Caucasus and Batum line to keep pressure high.", "resultTitle": "CAUCASIAN BALANCE LINE", "resultText": "Border deterrence hardened while talks with Ankara and Moscow grew more tense." }
+        {
+          "text": "Keep heavy military pressure toward Ardahan, Artvin, and Batum to strengthen Caucasian leverage.",
+          "resultTitle": "CAUCASIAN BALANCE LINE",
+          "resultText": "Resolve hardened along Batum and the passes, though tension crept into talks with Moscow."
+        },
+        {
+          "text": "Consolidate Gümrü and maintain a strong, disciplined eastern army between Kars and Erzurum.",
+          "resultTitle": "COURSE OF THE EASTERN VICTOR",
+          "resultText": "The frontier won a steadfast shield as eastern towns faced their first calm winter in years."
+        },
+        {
+          "text": "Rush seasoned divisions and the Kars arsenal west toward İnönü and Sakarya!",
+          "resultTitle": "BRIDGE TO VICTORY IN THE WEST",
+          "resultText": "Trains and carts rolled west; sacrifice in the east lifted Ankara's heaviest burden."
+        },
+        {
+          "text": "Direct resources first toward orphanages, trade schools, rail repair, and rebuilding the east.",
+          "resultTitle": "PATH OF REBUILDING AND LEARNING",
+          "resultText": "Barracks began feeding workshops and classrooms as scarred eastern towns rose once more."
+        }
+      ]
+    },
+    "ch4_e54_gumru_sonrasi_kis": {
+      "title": "Winter of 1920 and Weary Regiments (December 1920)",
+      "speaker": "Medical Captain Asım Bey",
+      "historicalDate": "22 December 1920",
+      "historicalNote": "Despite victory at Gümrü, the winter of 1920–1921 struck hard. Exhausted troops, weakened pack horses, and scarce medicine tested corps endurance.",
+      "text": "Pasha, the victory cheers are over; now winter hands us its bill. Frostbite fills the tents, forty pack horses died this week, and men three years from home whisper of discharge. Which harsh measure shall we choose?",
+      "choices": [
+        {
+          "text": "Expand winter infirmaries and grant rotating furloughs to the longest-serving men.",
+          "resultTitle": "BREATHING ROOM FOR THE CORPS",
+          "resultText": "Spirits steadied and frostbite dropped, though frontier sentry lines thinned out."
+        },
+        {
+          "text": "Cancel furloughs and hold every division fully manned on the line despite the freeze.",
+          "resultTitle": "ATTRITION IN THE FROST",
+          "resultText": "Trenches stayed full, yet exhaustion, desertion, and frost losses mounted painfully."
+        },
+        {
+          "text": "Pull worn heavy guns indoors for careful repair and winter shelter.",
+          "resultTitle": "GUNS IN REFIT",
+          "resultText": "Vital artillery was saved from rust, though immediate firepower dipped for the season."
+        }
+      ]
+    },
+    "ch4_e55_birinci_inonu_trabzon": {
+      "title": "First İnönü News and Winter Shipments (January 1921)",
+      "speaker": "Pier Commander Captain İzzet Bey",
+      "historicalDate": "15 January 1921",
+      "historicalNote": "Right after the First Battle of İnönü on 10 January 1921, early rifle and shell shipments moved from the Eastern Front across stormy Black Sea waters to İnebolu.",
+      "text": "Pasha, word of victory at First İnönü just reached the quay! The advance is halted, yet the west cries out for cartridges. Boats wait loaded at Trabzon while winter gales tear the Black Sea. Do we sail into the storm, or wait for calmer skies?",
+      "choices": [
+        {
+          "text": "Hold shipments dry inside the warehouse until the winter gale eases.",
+          "resultTitle": "DELAY WITHOUT LOSS",
+          "resultText": "Crates stayed dry, though western trenches endured two taut weeks on lean ammunition."
+        },
+        {
+          "text": "Sail sturdy light boats by night for İnebolu; do not leave the west short of breath.",
+          "resultTitle": "SUPPLY THROUGH THE GALE",
+          "resultText": "A few crates were lost to the waves, yet most reached İnebolu's waiting oxcarts."
+        }
+      ]
+    },
+    "ch4_e56_ardahan_artvin_batum": {
+      "title": "Ardahan, Artvin, and the Batum Knot (February 1921)",
+      "speaker": "Col. Halit Bey",
+      "historicalDate": "23 February 1921",
+      "historicalNote": "Following Ankara's ultimatum on 23 February 1921, Ardahan and Artvin returned to Turkish control, while Batum emerged as the thorniest knot of the Moscow talks.",
+      "text": "Pasha, Georgian garrisons are pulling out of Ardahan and Artvin! My vanguard stands within reach of Batum. One word and we take the port—yet the Red Army marches down toward Tiflis from the north. Do we risk a clash for Batum, or hold firmly at Ardahan and Artvin?",
+      "choices": [
+        {
+          "text": "Hold at Ardahan and Artvin and leave Batum to Ankara's negotiations in Moscow.",
+          "resultTitle": "MEASURED FRONTIER MOVE",
+          "resultText": "Ardahan and Artvin returned without bloodshed, averting open war with Soviet forces."
+        },
+        {
+          "text": "Push straight into Batum port to turn local facts in our favor!",
+          "resultTitle": "GAMBLE AT BATUM",
+          "resultText": "Cheers shook the harbor, yet Soviet anger flared and dangerous tension gripped the line."
+        }
       ]
     },
     "ch4_11b_moskova_batum": {
-      "title": "Balance of Batum and the Treaty of Moscow (March 1921)",
+      "title": "Treaty of Moscow and the Batum Compromise (March 1921)",
       "speaker": "Moscow Delegation Clerk",
       "historicalDate": "16 March 1921",
-      "historicalNote": "The Treaty of Moscow secured vital recognition and material aid while resolving the painful question of Batum.",
-      "text": "Pasha, talks in Moscow secure Kars, Ardahan, and crucial munitions — yet demand compromising on Batum. Ankara seeks your counsel.",
+      "historicalNote": "Signed on 16 March 1921, the Treaty of Moscow brought Ankara vital diplomatic backing, gold, and munitions, at the painful cost of ceding Batum under autonomy guarantees.",
+      "text": "Pasha, word arrives from Moscow! In exchange for conceding Batum, the Soviets offer to recognize Kars, Ardahan, and Artvin while dispatching gold, rifles, and shells west. As commander of the east, what counsel do we wire Ankara?",
       "choices": [
-        { "text": "Endorse the wider treaty to rush decisive aid toward the Western Front.", "resultTitle": "SACRIFICE FOR UNITY", "resultText": "Though Batum caused quiet sorrow, eastern borders stabilized and munitions flowed west." },
-        { "text": "Insist on stronger protections for Batum's people before signing.", "resultTitle": "VOICE FOR BATUM", "resultText": "Dignified safeguards were inscribed before the treaty seal dropped." }
+        {
+          "text": "Wire a blunt military objection demanding Batum never be yielded.",
+          "resultTitle": "UNYIELDING BORDER STANCE",
+          "resultText": "Your claim over Batum stood firm, yet vital gold and arms for the west stalled."
+        },
+        {
+          "text": "Secure Kars, Ardahan, and Artvin, and lock down gold and rifle aid for the west.",
+          "resultTitle": "STRATEGIC COMPROMISE",
+          "resultText": "Batum remained a quiet sorrow, yet the eastern border held and vital aid rolled toward the west."
+        }
+      ]
+    },
+    "ch4_e58_ikinci_inonu_ve_kafkas": {
+      "title": "Second İnönü and Caucasus Diplomacy (April 1921)",
+      "speaker": "Caucasus Attaché Lt. Cemal Bey",
+      "historicalDate": "April 1921",
+      "historicalNote": "Following the Second Battle of İnönü in spring 1921, the Eastern Front fostered talks with the Caucasian republics of Azerbaijan, Georgia, and Armenia.",
+      "text": "Pasha, news of Second İnönü echoes all the way to Tiflis and Baku! Caucasian delegations no longer talk down to Ankara. Fuel and grain railcars stand available alongside proposals for a permanent border conference. What comes first?",
+      "choices": [
+        {
+          "text": "Deepen fuel and trade ties with Baku while laying ground for a broad frontier conference at Kars.",
+          "resultTitle": "WEIGHT IN THE CAUCASUS",
+          "resultText": "Diplomatic calm deepened; oil and rail traffic eased the strain on eastern depots."
+        },
+        {
+          "text": "Slow diplomatic preparations and put every truck and wagon strictly on munitions haulage.",
+          "resultTitle": "LOGISTICS PUSH",
+          "resultText": "Shells moved faster west, though fragile goodwill across the Caucasus cooled briefly."
+        }
       ]
     },
     "ch4_11_batiya_sevkiyat": {
-      "title": "Dispatching Arms and Divisions to the Western Front (Summer 1921)",
+      "title": "Shipping 40,000 Rifles and Divisions West (Summer 1921)",
       "speaker": "Logistics Officer",
-      "historicalDate": "Summer 1921",
-      "historicalNote": "Tens of thousands of rifles, artillery pieces, and entire seasoned divisions shifted from Karabekir's Eastern Army to fight at Sakarya and the Great Offensive.",
-      "text": "Pasha, the Western Front fights for survival along the Sakarya River. How much of our eastern strength and munitions shall we dispatch west?",
+      "historicalDate": "June 1921",
+      "historicalNote": "In summer 1921 over 40,000 rifles, artillery pieces, and entire veteran divisions shifted from Karabekir's Eastern Army via Trabzon and İnebolu to fight at Sakarya and the Great Offensive.",
+      "text": "Pasha, urgent wires stack up from the west! Fighting grows desperate around Kütahya and Eskişehir—every crate of shells is life or death. Steamers wait off Trabzon, yet stripping the east leaves our own border thin. How much strength shall we send?",
       "choices": [
-        { "text": "Send maximum rifles, shells, and veteran divisions to save the west!", "resultTitle": "BRIDGE OF VICTORY", "resultText": "Trains roared west carrying Anatolia's salvation; the Sakarya line held unbroken." },
-        { "text": "Ship the artillery and rifles inventoried at Kars Fortress westward in disciplined convoys.", "resultTitle": "KARS ARSENAL AT THE WEST", "resultText": "The guns recorded one by one on Kars's bastions in October now stand ready to roar along the Sakarya ridges!" },
-        { "text": "Dispatch limited shipments and keep strong reserves in the East against Caucasian risks.", "resultTitle": "CAUTIOUS DISPATCH", "resultText": "Kars stayed secure, though the Western Front endured heavier strain." }
+        {
+          "text": "Send only limited shipments and hold a strong reserve in the east against Caucasian risks.",
+          "resultTitle": "CAUTIOUS DISPATCH",
+          "resultText": "The east stood rock solid, yet sharp munitions shortages rattled western commanders."
+        },
+        {
+          "text": "Rush the veteran 12th Division and half our arsenal from Trabzon to İnebolu at once!",
+          "resultTitle": "CONVOY OF INDEPENDENCE",
+          "resultText": "Crates crossed the sea and rolled south by oxcart—the east's sacrifice became the spine of the Western Front."
+        },
+        {
+          "text": "Ship the inventoried artillery and rifles from Kars Fortress westward in ordered convoys.",
+          "resultTitle": "KARS ARSENAL WESTWARD",
+          "resultText": "The very guns cataloged on Kars's walls in October now steam toward the Sakarya ridges!"
+        }
+      ]
+    },
+    "ch4_e60_sakarya_yankisi": {
+      "title": "News of the Sakarya Victory (September 1921)",
+      "speaker": "Western Front Courier Sgt. Bekir",
+      "historicalDate": "13 September 1921",
+      "historicalNote": "From 23 August to 13 September 1921 the Turkish army won a decisive defense at the Sakarya River, powered in part by veteran troops and guns dispatched from the east.",
+      "text": "Pasha, good news! After twenty-two days and nights, the Battle of Sakarya is won! Enemy lines are falling back, and guns and troops sent from the east held the ridges unbroken. As Erzurum and Kars celebrate, border conference delegates arrive. What are your orders?",
+      "choices": [
+        {
+          "text": "Celebrate in the public squares, and prepare the hall for the Kars conference delegates tonight.",
+          "resultTitle": "JOY OF TWO FRONTS",
+          "resultText": "Confidence won along the Sakarya carried straight onto the green baize at Kars."
+        },
+        {
+          "text": "Keep celebrations brief and hold eastern garrisons at strict alert despite fatigue.",
+          "resultTitle": "STERN VIGIL",
+          "resultText": "Security held airtight through the talks, though worn ranks grew quietly weary."
+        }
       ]
     },
     "ch4_12_kars_antlasmasi_final": {
-      "title": "Treaty of Kars — Seal of the Eastern Front (October 1921)",
-      "speaker": "Narrator",
+      "title": "Treaty of Kars — Seal of the Eastern Border (October 1921)",
+      "speaker": "Kars Conference Clerk Ferit Bey",
       "historicalDate": "13 October 1921",
-      "historicalNote": "Signed on 13 October 1921, the Treaty of Kars confirmed Turkey's modern northeastern frontier.",
-      "text": "The pen hovers over the final seal at Kars. From a defiant refusal to disband in 1919 to orphanages, Sarıkamış, and Kars Fortress, your eastern campaign stands complete.",
+      "historicalNote": "Signed on 13 October 1921 right after Sakarya, the Treaty of Kars between Ankara and Azerbaijan, Georgia, and Armenia permanently established Turkey's modern northeastern frontier.",
+      "text": "Pasha, it is 13 October 1921. The delegates of Azerbaijan, Georgia, and Armenia sit ready to sign the final draft at Kars. Behind you stand liberated towns, classrooms full of orphans, and the convoys sent west. How shall we close the treaty?",
       "choices": [
-        { "text": "Sign the Treaty of Kars and unite the East's victory with the West's.", "resultTitle": "INDEPENDENCE RISING FROM THE EAST", "resultText": "Eastern Anatolia stands secure, powering the final road to independence." },
-        { "text": "Stand proud at the table strengthened by the victory convoy sent to Sakarya.", "resultTitle": "ONE VICTORY ON TWO FRONTS", "resultText": "Every rifle shipped west multiplied Turkish resolve along the Sakarya line." },
-        { "text": "Salute the crescent-and-star banner at Kars Fortress to the marches of the Sturdy Children.", "resultTitle": "SIGNATURE OF INDEPENDENCE", "resultText": "Both classrooms and fortresses endure in quiet pride." },
-        { "text": "Bow before the sacred memory of the fallen and salute the banner over Kars Fortress.", "resultTitle": "SEALED FRONTIER", "resultText": "The mountains stand quiet beneath an unbroken dawn." }
+        {
+          "text": "The west is still fighting—sign at once and place every remaining fit unit at Ankara's disposal.",
+          "resultTitle": "ALL STRENGTH WEST",
+          "resultText": "The border stood sealed, though eastern garrisons thinned dramatically before winter."
+        },
+        {
+          "text": "Sign while anchoring strong clauses on trade, rail links, and peaceful civilian crossings.",
+          "resultTitle": "ENDURING EASTERN FRONTIER",
+          "resultText": "Turkey's modern northeastern frontier won binding guarantee as Kars and Sarıkamış woke to peace."
+        }
+      ]
+    },
+    "ch4_e62_varlik_ve_demiryolu": {
+      "title": "Varlık Newspaper and Rebuilding the East (May 1922)",
+      "speaker": "Master Printer Sabri Efendi",
+      "historicalDate": "May 1922",
+      "historicalNote": "Through 1922 Karabekir expanded civic reconstruction: printing the Varlık newspaper in Sarıkamış, repairing bridges and rails, and enlarging trade schools.",
+      "text": "Pasha, now that the guns are quiet, the towns' deeper wounds stand plain. Bridges sit broken, rail ties rot, and classrooms run short of paper. Do we spend our lean funds fixing the rail line, or expanding presses and schools?",
+      "choices": [
+        {
+          "text": "Repair the Erzurum–Sarıkamış rail line and bridges first so trade rolls again.",
+          "resultTitle": "RAILS BACK TO LIFE",
+          "resultText": "Grain and timber moved freely between villages and towns, steadying eastern stores."
+        },
+        {
+          "text": "Invest in schools, the Varlık press, and vocational workshops to train tomorrow's builders.",
+          "resultTitle": "LEARNING AND CRAFT",
+          "resultText": "Graduates of the trade schools became the east's first printers, smiths, and teachers."
+        }
+      ]
+    },
+    "ch4_e63_buyuk_taarruz_izmir": {
+      "title": "The Great Offensive and Liberation of İzmir (September 1922)",
+      "speaker": "Telegrapher Necati Efendi of İzmir",
+      "historicalDate": "9 September 1922",
+      "historicalNote": "Launching on 26 August 1922, the Great Offensive culminated in Dumlupınar and the liberation of İzmir on 9 September—powered directly by tens of thousands of rifles and veteran regiments sent from the east.",
+      "text": "Pasha, the wires have carried joy since dawn! The Great Offensive launched on 26 August ended in triumph—our army entered İzmir on 9 September! Years of bitter longing are over. Citizens fill the streets of Kars and Erzurum. How shall we mark this hour?",
+      "choices": [
+        {
+          "text": "Keep border garrisons disciplined and focused on winter stocks amid the celebrations.",
+          "resultTitle": "SOBER TRIUMPH",
+          "resultText": "Readiness stayed sharp, though weary citizens longed for a warmer moment of relief."
+        },
+        {
+          "text": "Hold a quiet tribute for the fallen, followed by school marches ringing across the towns.",
+          "resultTitle": "DIGNITY OF VICTORY",
+          "resultText": "Tears of joy mingled with prayer as east and west stood joined in one hard-won triumph."
+        }
+      ]
+    },
+    "ch4_e64_cocuklar_ve_terhis": {
+      "title": "Homecoming Soldiers and the Children's Future (April 1923)",
+      "speaker": "Graduate Student Mustafa",
+      "historicalDate": "April 1923",
+      "historicalNote": "In spring 1923 demobilized soldiers returned to plows and hearths while thousands raised inside eastern orphanages stepped forward as part of the new republic's first educated generation.",
+      "text": "Pasha, four years ago I entered your courtyard barefoot with neither a notebook nor a trade. Today I can read, write, and play the violin. Meanwhile returning soldiers wait for seed wheat and plows. Who receives the first peace budget?",
+      "choices": [
+        {
+          "text": "Share surplus army grain as seed wheat with returning farmers so valleys sprout once more.",
+          "resultTitle": "RETURN OF THE PLOW",
+          "resultText": "Scarred fields turned fresh beneath the plow as fear of famine slowly receded."
+        },
+        {
+          "text": "Direct funds into schools, teacher training, and higher education for graduating youths.",
+          "resultTitle": "A BRIGHT GENERATION",
+          "resultText": "Out of the orphanage yards walked future doctors, engineers, and teachers of the republic."
+        }
+      ]
+    },
+    "ch4_e65_cumhuriyet_safagi_final": {
+      "title": "Eastern Front at the Dawn of the Republic (October 1923)",
+      "speaker": "Narrator",
+      "historicalDate": "October 1923",
+      "historicalNote": "After the Treaty of Lausanne (24 July 1923), the Republic of Turkey was proclaimed on 29 October 1923. Karabekir's military, diplomatic, and educational work across 1918–1923 stood among its enduring pillars.",
+      "text": "October 1923. Five long years have passed—from Erzincan's frozen streets and Mudros's bitter telegram to the Erzurum Congress, orphanage violins, Kars Fortress, and the guns sent west to Sakarya. Now, at the dawn of the Republic, it is time to seal the Eastern Front's legacy.",
+      "choices": [
+        {
+          "text": "Salute the convoys sent west and the brotherhood forged between Erzurum and Sakarya.",
+          "resultTitle": "VICTORY OF TWO FRONTS",
+          "resultText": "Every crate ferried from Trabzon to İnebolu endured in the memory of full independence."
+        },
+        {
+          "text": "Step into tomorrow to the marches of the Sturdy Children rising from every classroom.",
+          "resultTitle": "DAWN OF THE ORPHANS",
+          "resultText": "Children raised amid frost and hunger walked forward as the republic's brightest legacy."
+        },
+        {
+          "text": "Honor the July 1919 oath of Erzurum now crowned by the birth of the Republic.",
+          "resultTitle": "FROM ERZURUM TO THE REPUBLIC",
+          "resultText": "One corps' loyalty and a nation's endurance passed into history as a free homeland."
+        },
+        {
+          "text": "Bow before the fallen and greet the hard-won peace across the eastern peaks.",
+          "resultTitle": "FIVE YEARS SEALED",
+          "resultText": "Freedom bought at steep cost broke quietly and surely over the eastern ridges."
+        },
+        {
+          "text": "Entrust the settled eastern frontier and disciplined corps to the young state.",
+          "resultTitle": "STEADFAST FRONTIER",
+          "resultText": "Beneath Kars's banner, peace along the eastern hills became a pillar of the republic."
+        }
       ]
     }
   },
   "endings": {
     "batida_zafer_koprusu": {
       "title": "BRIDGE TO VICTORY IN THE WEST — FULL INDEPENDENCE",
-      "rank": "Architect of Unity",
-      "text": "By keeping the 15th Corps unbroken, liberating Kars, and shipping vital divisions west, you helped secure complete independence for the entire homeland."
+      "rank": "Eastern Bridge of Independence",
+      "text": "After securing the east at Gümrü and Kars, you dispatched rifles and the 12th Division west to power Sakarya and the Great Offensive—standing remembered among the founders of the Republic."
+    },
+    "yetimlerin_safagi": {
+      "title": "DAWN OF THE STURDY CHILDREN — REBUILDING AND LEARNING",
+      "rank": "Father of Orphans",
+      "text": "Even amid war and frost, you kept schools, workshops, and music rooms alive. Railways ran again, and thousands of war orphans grew into the Republic's first teachers, artisans, and builders."
     },
     "sark_fatihi": {
-      "title": "CONQUEROR OF THE EAST — KAZIM KARABEKIR",
-      "rank": "Father of Orphans & Victor of Kars",
-      "text": "Sarıkamış and Kars stand free, the Treaty of Kars seals the frontier, and thousands of rescued orphans walk proudly into tomorrow's schools."
+      "title": "VICTOR OF THE EAST — KAZIM KARABEKIR",
+      "rank": "Victorious Commander of the Eastern Front",
+      "text": "From the winter of 1918 to the dawn of 1923 you held your corps intact, liberated Sarıkamış and Kars, and nullified Sèvres in the east through the treaties of Gümrü and Kars."
     },
     "kafkas_dengesi": {
-      "title": "CAUCASIAN EQUILIBRIUM — BORDER OF STEEL",
-      "rank": "Guardian of the Frontier",
-      "text": "Discipline and cautious diplomacy secured a rock-solid eastern border while balancing harsh wartime scarcity."
+      "title": "CAUCASIAN EQUILIBRIUM — GUARDIAN OF THE FRONTIER",
+      "rank": "Guardian of the Eastern Border",
+      "text": "You maintained stern balance across Ardahan, Artvin, and Batum. The border endured, though harsh winters and tense diplomacy strained both supplies and harmony with Ankara."
+    },
+    "yorulan_zafer": {
+      "title": "HARD-WON VICTORY — A WEARY EAST",
+      "rank": "Commander of Hard Years",
+      "text": "The eastern border stood and the Republic dawned, yet typhus, brutal frost, thin stores, and painful trade-offs left both corps and towns deeply exhausted as peace arrived."
     },
     "sarsilan_cephe": {
       "title": "SHAKEN FRONT — A HARD PEACE",
       "rank": "Tested Commander",
-      "text": "Supply shortages and stretched borders clouded victory, leaving heavy lessons for the young republic ahead."
+      "text": "Winter attrition, supply shortfalls, disease, and friction with Ankara eroded the front's endurance. Gains in the east stood overshadowed by heavy wounds carried into the young state."
     }
   }
 }

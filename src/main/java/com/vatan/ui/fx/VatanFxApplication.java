@@ -1090,7 +1090,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         menuSubtitleLbl = new Label(UiI18n.tagline());
         menuSubtitleLbl.getStyleClass().add("menu-brand-subtitle");
         Label editionLine = new Label(UiI18n.t("Tarihsel Strateji Simülasyonu  •  Beş Dönem, Yüz Yirmi Yedi Kader Kararı",
-                "Historical Strategy Simulation  •  Five Eras, 127 Fateful Decisions") + "  •  v" + GameVersion.VERSION);
+                "Historical Strategy Simulation  •  Five Eras, 277 Fateful Decisions") + "  •  v" + GameVersion.VERSION);
         editionLine.setStyle("-fx-text-fill: #cbb793; -fx-font-size: 11.5px;");
         brandCol.getChildren().addAll(brand, menuSubtitleLbl, editionLine);
 
@@ -1142,11 +1142,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cards.add(createChapterCard("ch1", "CHAPTER 1  •  1541–1553", UiI18n.t("Şehzade Mustafa", "Prince Mustafa"),
                 UiI18n.t("Amasya Sancağı, Yeniçeri Ocağı ve tahtın gölgesi. Altın Çağda sadakat ile kader.",
                         "Amasya Sanjak, the Janissary Corps, and the shadow of the throne."),
-                UiI18n.t("15 Olay • 4 Son", "15 Events • 4 Endings"), EraTheme.OTTOMAN_GOLDEN), 0, 0);
+                UiI18n.t("65 Olay • 6 Son", "65 Events • 6 Endings"), EraTheme.OTTOMAN_GOLDEN), 0, 0);
         cards.add(createChapterCard("ch2", "CHAPTER 2  •  1876–1908", "Sultan II. Abdülhamid",
                 UiI18n.t("Yıldız Sarayı, Hicaz ve Bağdat Demiryolları. 32 yıllık ince denge siyaseti.",
                         "Yıldız Palace, Hejaz & Baghdad railways. 32 years of delicate balance."),
-                UiI18n.t("15 Olay • 4 Son", "15 Events • 4 Endings"), EraTheme.YILDIZ_PALACE), 1, 0);
+                UiI18n.t("65 Olay • 6 Son", "65 Events • 6 Endings"), EraTheme.YILDIZ_PALACE), 1, 0);
         cards.add(createChapterCard("ch3", "CHAPTER 3  •  1912–1922", UiI18n.t("Enver Paşa", "Enver Pasha"),
                 UiI18n.t("Balkan Harbi, Cihan Harbi ve 6 farklı rota. Pamir'den İstanbul'a kader kararları.",
                         "Balkan War, Great War, and 6 distinct routes from Istanbul to the Pamirs."),
@@ -1154,7 +1154,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cards.add(createChapterCard("ch4", "CHAPTER 4  •  1919–1921", "Kazım Karabekir",
                 UiI18n.t("15. Kolordu, Yetim Babası, Sarıkamış, Kars Kalesi ve Doğu'da kurtuluş.",
                         "15th Corps, Father of Orphans, Sarıkamış, Kars Fortress, and eastern liberation."),
-                UiI18n.t("15 Olay • 4 Son", "15 Events • 4 Endings"), EraTheme.INDEPENDENCE_EAST), 0, 1);
+                UiI18n.t("65 Olay • 6 Son", "65 Events • 6 Endings"), EraTheme.INDEPENDENCE_EAST), 0, 1);
         cards.add(createChapterCard("ch5", "CHAPTER 5  •  1993–1995", "Osman Pamukoğlu",
                 UiI18n.t("Hakkari Dağ ve Komando Tugayı; Cilo, İkiyaka ve Balkaya'da zorlu gece.",
                         "Hakkari Mountain Commando Brigade across Cilo, İkiyaka, and Balkaya peaks."),
@@ -1364,8 +1364,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Label h = new Label(UiI18n.t("Tam Sürüm İçeriği", "Full Edition Chapter"));
         h.getStyleClass().add("event-title");
         Label txt = new Label(UiI18n.t(
-                title + " bölümü VATAN tam sürümünde açılır. Bu ücretsiz demo sürümünde Chapter 1: Şehzade Mustafa'nın tamamını (15 olay, 4 son), 3D Tarihî Atlas'ı ve Karar Akış Şeması'nı oynayabilirsiniz.",
-                title + " is available in the full edition of VATAN. This demo includes the full Chapter 1: Şehzade Mustafa campaign (15 events, 4 endings), 3D Atlas, and Decision Flowchart."));
+                title + " bölümü VATAN tam sürümünde açılır. Bu ücretsiz demo sürümünde Chapter 1: Şehzade Mustafa'nın tamamını (65 olay, 6 son), 3D Tarihî Atlas'ı ve Karar Akış Şeması'nı oynayabilirsiniz.",
+                title + " is available in the full edition of VATAN. This demo includes the full Chapter 1: Şehzade Mustafa campaign (65 events, 6 endings), 3D Atlas, and Decision Flowchart."));
         txt.getStyleClass().add("event-text");
         txt.setWrapText(true);
         Button ok = new Button(UiI18n.t("Chapter 1'i Oyna", "Play Chapter 1"));
@@ -1686,7 +1686,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         briefing.setMaxHeight(Region.USE_PREF_SIZE);
         briefing.maxHeightProperty().bind(hud.heightProperty().multiply(0.34));
         briefing.heightProperty().addListener((obs, oldH, newH) -> {
-            // TODO-3D-MERGE: mapView.setBottomOverlayInset(newH.doubleValue());
+            mapView.setBottomOverlayInset(newH.doubleValue());
         });
 
         outcomeBanner = new Button(UiI18n.t("Son raporu oku", "Read last report"));
@@ -2760,7 +2760,17 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         for (Map.Entry<String, Integer> e : state.getRegions().entrySet()) {
             regions.put(e.getKey(), new HudSnapshot.RegionSnapshot(e.getKey(), e.getValue(), ScenarioState.MAX_REGION));
         }
-        return new HudSnapshot(def.getId(), def.getTitle(), def.getEraLabel(), state.getRoute(), turn, total,
+        String eraLbl = def.getEraLabel();
+        if (UiI18n.isEnglish()) {
+            eraLbl = switch (def.getId() == null ? "" : def.getId().toLowerCase(Locale.ROOT)) {
+                case "ch1" -> "1533–1556 • Manisa, Amasya & Konya";
+                case "ch2" -> "1876–1909 • Yıldız Palace & Balance of Power";
+                case "ch4" -> "1918–1922 • 15th Corps & Eastern Front";
+                default -> eraLbl;
+            };
+        }
+        String routeLbl = UiI18n.isEnglish() ? formatRouteBadge(state.getRoute()) : state.getRoute();
+        return new HudSnapshot(def.getId(), def.getTitle(), eraLbl, routeLbl, turn, total,
                 theme, profile, focus, crisis, stats, regions);
     }
 
@@ -2865,6 +2875,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             case "KAFKAS_ILERLEYISI" -> en ? "Caucasus Advance" : "Kafkas İlerleyişi";
             case "HAKKARI" -> "Hakkâri";
             case "SADAKAT" -> en ? "Loyalty" : "Sadakat";
+            case "DIPLOMASI" -> en ? "Diplomacy" : "Diplomasi";
+            case "TAHT_YURUYUSU" -> en ? "March to the Throne" : "Taht Yürüyüşü";
+            case "ISLAHAT_ITTIHADI" -> en ? "Reform Alliance" : "Islahat İttihadî";
+            case "DENGE_SIYASETI" -> en ? "Balance of Power" : "Denge Siyaseti";
+            case "MESRUTIYET_REFORMU" -> en ? "Constitutional Reform" : "Meşrutiyet Reformu";
+            case "DEMIR_YUMRUK" -> en ? "Iron Fist" : "Demir Yumruk";
+            case "ITTIHAD_UZLASMASI" -> en ? "Unionist Accord" : "İttihad Uzlaşması";
             case "ISYAN", "İSYAN" -> en ? "Rebellion" : "İsyan";
             default -> raw.replace('_', ' ');
         };

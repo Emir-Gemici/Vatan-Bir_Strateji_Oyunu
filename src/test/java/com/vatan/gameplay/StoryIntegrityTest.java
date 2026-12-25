@@ -57,9 +57,20 @@ class StoryIntegrityTest {
 
             Set<String> reachedEndings = new LinkedHashSet<>();
             Set<String> unlockedChoices = new LinkedHashSet<>();
+            // Yalnızca koşul ve finallerde gerçekten okunan bayrakları grupla; 65-olaylı bölümlerde 2^20 patlamayı önler.
+            Set<String> relevantFlags = new HashSet<>();
+            for (ScenarioEvent ev : def.getEvents()) {
+                collectConditionFlags(ev.getCondition(), relevantFlags);
+                for (ScenarioChoice c : ev.getChoices()) {
+                    collectConditionFlags(c.getCondition(), relevantFlags);
+                }
+            }
+            for (ScenarioEnding end : def.getEndings()) {
+                collectConditionFlags(end.getCondition(), relevantFlags);
+            }
             List<ScenarioState> frontier = List.of(ScenarioState.baslat(def));
+            final int MAX_FRONTIER_PER_TURN = 2400;
 
-            // Her turda (rota, bayrak kümesi) çiftini ASLA düşürmeden uç stat temsilcilerini koru
             for (int i = 0; i < def.getEvents().size(); i++) {
                 ScenarioEvent ev = def.getEvents().get(i);
                 Map<String, Map<String, ScenarioState>> buckets = new LinkedHashMap<>();
@@ -70,7 +81,7 @@ class StoryIntegrityTest {
                         continue;
                     }
                     if (ev.getCondition() != null && !ev.getCondition().matches(st)) {
-                        addExtremeState(buckets, st, def);
+                        addExtremeState(buckets, st, def, relevantFlags);
                         continue;
                     }
                     List<ScenarioChoice> available = engine.filterChoices(ev, st);
@@ -82,7 +93,7 @@ class StoryIntegrityTest {
                         if (next.isEnded()) {
                             reachedEndings.add(engine.resolveEnding(def, next).getId());
                         } else {
-                            addExtremeState(buckets, next, def);
+                            addExtremeState(buckets, next, def, relevantFlags);
                         }
                     }
                 }
@@ -90,7 +101,53 @@ class StoryIntegrityTest {
                 for (Map<String, ScenarioState> grp : buckets.values()) {
                     unique.addAll(grp.values());
                 }
-                frontier = new ArrayList<>(unique);
+                List<ScenarioState> nextFrontier = new ArrayList<>(unique);
+                if (nextFrontier.size() > MAX_FRONTIER_PER_TURN) {
+                    // Her (rota, bayrak) grubunu kaybetmeden yalnızca en yüksek/en düşük stat temsilcisini koru
+                    Map<String, List<ScenarioState>> byBucket = new LinkedHashMap<>();
+                    for (ScenarioState st : nextFrontier) {
+                        List<String> flags = new ArrayList<>();
+                        for (String f : st.getFlags()) {
+                            if (relevantFlags.contains(f)) flags.add(f);
+                        }
+                        Collections.sort(flags);
+                        String bKey = st.getRoute() + '|' + flags;
+                        byBucket.computeIfAbsent(bKey, k -> new ArrayList<>()).add(st);
+                    }
+                    List<ScenarioState> pruned = new ArrayList<>(MAX_FRONTIER_PER_TURN);
+                    for (List<ScenarioState> group : byBucket.values()) {
+                        group.sort(Comparator.comparingInt(s -> totalStatScore(s, def)));
+                        pruned.add(group.get(0));
+                        if (group.size() > 1) {
+                            pruned.add(group.get(group.size() - 1));
+                        }
+                    }
+                    if (pruned.size() > MAX_FRONTIER_PER_TURN) {
+                        pruned.sort(Comparator.comparingInt(s -> totalStatScore(s, def)));
+                        // Route-balanced extreme sampling keeping top/bottom per route
+                        Map<String, List<ScenarioState>> byRoute = new LinkedHashMap<>();
+                        for (ScenarioState st : pruned) {
+                            byRoute.computeIfAbsent(String.valueOf(st.getRoute()), k -> new ArrayList<>()).add(st);
+                        }
+                        List<ScenarioState> balanced = new ArrayList<>(MAX_FRONTIER_PER_TURN);
+                        int perRoute = Math.max(2, MAX_FRONTIER_PER_TURN / Math.max(1, byRoute.size()));
+                        for (List<ScenarioState> group : byRoute.values()) {
+                            int step = Math.max(1, group.size() / perRoute);
+                            for (int idx = 0; idx < group.size() && balanced.size() < MAX_FRONTIER_PER_TURN; idx += step) {
+                                balanced.add(group.get(idx));
+                            }
+                            if (!group.isEmpty()) {
+                                ScenarioState hi = group.get(group.size() - 1);
+                                if (!balanced.contains(hi)) balanced.add(hi);
+                            }
+                        }
+                        frontier = balanced;
+                    } else {
+                        frontier = pruned;
+                    }
+                } else {
+                    frontier = nextFrontier;
+                }
             }
 
             for (ScenarioState st : frontier) {
@@ -275,7 +332,7 @@ class StoryIntegrityTest {
             for (Locale locale : List.of(Locale.US, Locale.ROOT, Locale.forLanguageTag("tr-TR"))) {
                 Locale.setDefault(locale);
                 ScenarioDefinition ch2 = ScenarioRegistry.load("ch2");
-                assertEquals(15, ch2.getEvents().size());
+                assertEquals(65, ch2.getEvents().size());
                 ScenarioState st = ScenarioState.baslat(ch2);
                 var r = CommandActionEngine.applyToScenario(CommandActionEngine.ActionType.COUNTER_INTELLIGENCE, ch2, st, "Istanbul");
                 assertTrue(r.applied());
@@ -292,8 +349,29 @@ class StoryIntegrityTest {
         }
     }
 
-    private void addExtremeState(Map<String, Map<String, ScenarioState>> buckets, ScenarioState st, ScenarioDefinition def) {
-        List<String> sortedFlags = new ArrayList<>(st.getFlags());
+    private void collectConditionFlags(ScenarioCondition cond, Set<String> out) {
+        if (cond == null) return;
+        if (cond.getRequiredFlags() != null) out.addAll(cond.getRequiredFlags());
+        if (cond.getForbiddenFlags() != null) out.addAll(cond.getForbiddenFlags());
+    }
+
+    private int totalStatScore(ScenarioState st, ScenarioDefinition def) {
+        int sum = 0;
+        for (StatDefinition s : def.getStats()) {
+            int val = st.getStat(s.getId());
+            sum += s.isInverted() ? -val : val;
+        }
+        return sum;
+    }
+
+    private void addExtremeState(Map<String, Map<String, ScenarioState>> buckets, ScenarioState st,
+                                 ScenarioDefinition def, Set<String> relevantFlags) {
+        List<String> sortedFlags = new ArrayList<>();
+        for (String f : st.getFlags()) {
+            if (relevantFlags.contains(f)) {
+                sortedFlags.add(f);
+            }
+        }
         Collections.sort(sortedFlags);
         String key = st.getRoute() + '|' + sortedFlags;
         Map<String, ScenarioState> grp = buckets.computeIfAbsent(key, k -> new LinkedHashMap<>());

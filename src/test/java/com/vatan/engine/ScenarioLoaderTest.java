@@ -16,8 +16,8 @@ class ScenarioLoaderTest {
             ScenarioDefinition def = ScenarioRegistry.load(id);
             assertNotNull(def);
             assertEquals(id, def.getId());
-            assertEquals(15, def.getEvents().size(), id + " için 15 olay bekleniyor");
-            assertEquals(4, def.getEndings().size(), id + " için 4 son bekleniyor");
+            assertEquals(65, def.getEvents().size(), id + " için 65 olay bekleniyor");
+            assertEquals(6, def.getEndings().size(), id + " için 6 son bekleniyor");
             assertNotNull(def.getRealHistorySummary(), id + " realHistorySummary eksik");
             assertFalse(def.getRealHistorySummary().isBlank());
             assertFalse(def.getStats().isEmpty());

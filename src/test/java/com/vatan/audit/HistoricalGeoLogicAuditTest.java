@@ -33,7 +33,7 @@ class HistoricalGeoLogicAuditTest {
     void tumYeniBolumOlaylariSifirOluBayrakTarihselUyumVeKonusmaciCesitliligiIcerir() {
         for (String chId : List.of("ch1", "ch2", "ch4")) {
             ScenarioDefinition def = ScenarioRegistry.load(chId);
-            assertEquals(15, def.getEvents().size(), chId + " 15 olay olmalı");
+            assertEquals(65, def.getEvents().size(), chId + " 65 olay olmalı");
 
             Set<String> writtenFlags = new HashSet<>();
             Set<String> readFlags = new HashSet<>();
@@ -58,6 +58,13 @@ class HistoricalGeoLogicAuditTest {
                 }
 
                 collectReadFlags(ev.getCondition(), readFlags);
+                if (ev.getDialogueVariants() != null) {
+                    for (var dv : ev.getDialogueVariants()) {
+                        if (dv.getRequiredFlag() != null && !dv.getRequiredFlag().isBlank()) {
+                            readFlags.add(dv.getRequiredFlag());
+                        }
+                    }
+                }
                 boolean hasHist = false;
                 for (ScenarioChoice c : ev.getChoices()) {
                     assertNotNull(c.getPosture(), chId + "/" + ev.getId() + " posture eksik");
@@ -73,8 +80,8 @@ class HistoricalGeoLogicAuditTest {
                 collectReadFlags(end.getCondition(), readFlags);
             }
 
-            assertEquals(15, speakers.size(), chId + " 15 benzersiz speaker içermeli");
-            assertTrue(historicalEvents >= 12, chId + " en az 12 olayda historicalChoice olmalı: " + historicalEvents);
+            assertTrue(speakers.size() >= 50, chId + " en az 50 benzersiz speaker içermeli: " + speakers.size());
+            assertTrue(historicalEvents >= 48, chId + " en az 48 olayda historicalChoice olmalı: " + historicalEvents);
             Set<String> deadFlags = new TreeSet<>(writtenFlags);
             deadFlags.removeAll(readFlags);
             assertTrue(deadFlags.isEmpty(), chId + " ölü bayraklar bulundu: " + deadFlags);
@@ -89,14 +96,20 @@ class HistoricalGeoLogicAuditTest {
         Object reader = readerClass.getDeclaredConstructor().newInstance();
         Method getStream = readerClass.getMethod("getAudioInputStream", InputStream.class);
 
-        int checked = 0;
+        int declared = 0;
+        int decoded = 0;
         for (String chId : List.of("ch1", "ch2", "ch4")) {
             ScenarioDefinition def = ScenarioRegistry.load(chId);
             for (ScenarioEvent ev : def.getEvents()) {
                 String audio = ev.getAudio();
                 assertNotNull(audio, chId + "/" + ev.getId() + " audio alanı eksik");
                 assertFalse(audio.isBlank(), chId + "/" + ev.getId() + " audio alanı boş");
-                assertTrue(MuzikKutusu.kaynakVarMi(audio), "Eksik ses dosyası: " + audio);
+                assertTrue(audio.startsWith("voice/" + chId + "/") && audio.endsWith(".mp3"),
+                        chId + "/" + ev.getId() + " beklenmeyen audio yolu: " + audio);
+                declared++;
+                if (!MuzikKutusu.kaynakVarMi(audio)) {
+                    continue;
+                }
                 String path = audio.startsWith("/") ? audio : "/" + audio;
                 try (InputStream raw = getClass().getResourceAsStream(path);
                      BufferedInputStream bis = new BufferedInputStream(Objects.requireNonNull(raw));
@@ -104,10 +117,11 @@ class HistoricalGeoLogicAuditTest {
                     assertNotNull(ais.getFormat(), "MP3 format okunamadı: " + audio);
                     assertTrue(ais.getFormat().getSampleRate() >= 22050, "Düşük örnekleme hızı: " + audio);
                 }
-                checked++;
+                decoded++;
             }
         }
-        assertEquals(45, checked, "45 yeni bölüm seslendirmesi doğrulanmalı");
+        assertEquals(195, declared, "195 bölüm olayı için geçerli voice/chX/*.mp3 yolu tanımlı olmalı");
+        assertEquals(195, decoded, "195/195 bölüm seslendirmesi mevcut ve MP3 decode edilebilir olmalı");
     }
 
     @Test

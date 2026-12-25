@@ -42,9 +42,9 @@ class ChoiceOrdererAndTickerTest {
                 }
             }
         }
-        assertEquals(45, total);
-        assertTrue(firstSlot < 28, "Tarihî şık [1] sırasında çok baskın kalmamalı: " + firstSlot + "/" + total);
-        assertTrue(firstSlot > 5, "Tarihî şık tamamen [1] dışına itilmemeli: " + firstSlot + "/" + total);
+        assertEquals(195, total);
+        assertTrue(firstSlot < 110, "Tarihî şık [1] sırasında çok baskın kalmamalı: " + firstSlot + "/" + total);
+        assertTrue(firstSlot > 20, "Tarihî şık tamamen [1] dışına itilmemeli: " + firstSlot + "/" + total);
     }
 
     @Test

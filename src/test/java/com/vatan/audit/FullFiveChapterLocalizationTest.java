@@ -10,15 +10,15 @@ import static org.junit.jupiter.api.Assertions.*;
 class FullFiveChapterLocalizationTest {
 
     @Test
-    void allFiveChaptersHaveCompleteEnglishPacksCovering127Events() {
-        assertPackCount("en_ch1", 15, 4);
-        assertPackCount("en_ch2", 15, 4);
+    void allFiveChaptersHaveCompleteEnglishPacksCovering277Events() {
+        assertPackCount("en_ch1", 65, 6);
+        assertPackCount("en_ch2", 65, 6);
         assertPackCount("en_ch3", 65, 9);
-        assertPackCount("en_ch4", 15, 4);
+        assertPackCount("en_ch4", 65, 6);
         assertPackCount("en_ch5", 17, 7);
 
-        int total = 15 + 15 + 65 + 15 + 17;
-        assertEquals(127, total);
+        int total = 65 + 65 + 65 + 65 + 17;
+        assertEquals(277, total);
     }
 
     @Test
