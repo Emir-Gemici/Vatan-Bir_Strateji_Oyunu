@@ -1,5 +1,6 @@
 package com.vatan.ui.fx;
 
+import com.vatan.ui.UiI18n;
 import com.vatan.ui.model.WarMapLayout;
 import javafx.scene.image.Image;
 
@@ -113,39 +114,53 @@ public final class PortraitLibrary {
         String sp = WarMapLayout.normalize(speaker);
         return switch (ch) {
             case "ch1" -> {
-                int year = 1541 + (int) Math.round(progress * 12.0);
-                if (sp.contains("yahya")) yield year + " • Şair & Divan Tanığı";
-                if (sp.contains("lala") || sp.contains("cafer")) yield year + " • Şehzade Lalası";
-                if (sp.contains("yeniceri") || sp.contains("corbaci")) yield year + " • Ocak Temsilcisi";
-                if (sp.isBlank() || sp.contains("mustafa")) yield year + " • Amasya Sancağı (Şehzade " + (26 + (year - 1541)) + " yaş)";
-                yield year + " • Amasya Sancağı";
+                int startYear = totalTurns >= 40 ? 1533 : 1541;
+                int span = totalTurns >= 40 ? 20 : 12;
+                int year = startYear + (int) Math.round(progress * span);
+                String sanjak = year < 1541
+                        ? UiI18n.t("Manisa Sancağı", "Manisa Sanjak")
+                        : (year < 1549
+                                ? UiI18n.t("Amasya Sancağı", "Amasya Sanjak")
+                                : UiI18n.t("Konya (Karaman) Sancağı", "Konya (Karaman) Sanjak"));
+                int age = 18 + (year - 1533); // Şehzade Mustafa (d. 1515)
+                if (sp.contains("yahya")) yield year + " • " + UiI18n.t("Şair & Divan Tanığı", "Poet & Divan Witness");
+                if (sp.contains("lala") || sp.contains("cafer") || (year >= 1549 && sp.contains("ahmed")))
+                    yield year + " • " + UiI18n.t("Şehzade Lalası", "Princely Tutor (Lala)");
+                if (sp.contains("yeniceri") || sp.contains("corbaci"))
+                    yield year + " • " + UiI18n.t("Ocak Temsilcisi", "Janissary Hearth Envoy");
+                if (sp.isBlank() || sp.contains("mustafa"))
+                    yield year + " • " + sanjak + " (" + UiI18n.t("Şehzade " + age + " yaş", "Prince age " + age) + ")";
+                yield year + " • " + sanjak;
             }
             case "ch2" -> {
                 int year = 1876 + (int) Math.round(progress * 32.0);
                 if (sp.isBlank() || sp.contains("abdulhamid") || sp.contains("hunkar") || sp.contains("padisah")) {
-                    yield year + " • Yıldız Sarayı (" + (34 + (year - 1876)) + " yaş)";
+                    int age = 34 + (year - 1876);
+                    yield year + " • " + UiI18n.t("Yıldız Sarayı (" + age + " yaş)", "Yıldız Palace (age " + age + ")");
                 }
-                yield year + " • Yıldız Sarayı Dönemi";
+                yield year + " • " + UiI18n.t("Yıldız Sarayı Dönemi", "Yıldız Palace Era");
             }
             case "ch3" -> {
                 int year = 1912 + (int) Math.round(progress * 10.0);
                 if (sp.isBlank() || sp.contains("enver")) {
-                    yield year + " • Harbiye Nezareti (" + (31 + (year - 1912)) + " yaş)";
+                    int age = 31 + (year - 1912);
+                    yield year + " • " + UiI18n.t("Harbiye Nezareti (" + age + " yaş)", "Ministry of War (age " + age + ")");
                 }
-                yield year + " • Harbiye Nezareti Dönemi";
+                yield year + " • " + UiI18n.t("Harbiye Nezareti Dönemi", "Ministry of War Era");
             }
             case "ch4" -> {
                 int year = 1919 + (int) Math.round(progress * 2.0);
                 if (sp.isBlank() || sp.contains("karabekir") || sp.contains("kazim")) {
-                    yield year + " • Doğu Cephesi (" + (37 + (year - 1919)) + " yaş)";
+                    int age = 37 + (year - 1919);
+                    yield year + " • " + UiI18n.t("Doğu Cephesi (" + age + " yaş)", "Eastern Front (age " + age + ")");
                 }
-                yield year + " • Doğu Cephesi";
+                yield year + " • " + UiI18n.t("Doğu Cephesi", "Eastern Front");
             }
             case "ch5" -> {
                 int year = 1993 + (int) Math.round(progress * 2.0);
-                yield year + " • Hakkari Dağ Tugayı";
+                yield year + " • " + UiI18n.t("Hakkari Dağ Tugayı", "Hakkari Mountain Brigade");
             }
-            default -> "Tarihî Sahne";
+            default -> UiI18n.t("Tarihî Sahne", "Historical Scene");
         };
     }
 

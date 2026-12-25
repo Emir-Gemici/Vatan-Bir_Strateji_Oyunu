@@ -1,9 +1,8 @@
 package com.vatan.ui.fx;
 
-import com.vatan.ui.UiI18n;
-
 import com.vatan.gameplay.FlowchartModel;
 import com.vatan.profile.ProfileManager;
+import com.vatan.ui.UiI18n;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -22,6 +21,7 @@ import java.util.*;
 /**
  * Detroit: Become Human esintili etkileşimli Karar Akış Şeması (Flowchart) ekranı.
  * Altın çizgi: bu oturumda izlenen yol • Turkuaz: önceki keşif • Kesik gri: keşfedilmemiş '?' dalı.
+ * TR / EN dilleri dinamik olarak UiI18n üzerinden sunulur.
  */
 public class DecisionFlowchartView extends BorderPane {
     private static final double COL_W = 209;
@@ -35,6 +35,7 @@ public class DecisionFlowchartView extends BorderPane {
     private final Runnable onClose;
     private final java.util.function.BiPredicate<String, String> hasCheckpoint;
     private final java.util.function.BiConsumer<String, String> onReplayCheckpoint;
+    private final Label badgeLbl = new Label();
     private final Label titleLbl = new Label();
     private final Label progressLbl = new Label();
     private final ProgressBar progressBar = new ProgressBar(0);
@@ -44,10 +45,14 @@ public class DecisionFlowchartView extends BorderPane {
     private double zoomLevel = 1.0;
     private final Label zoomLbl = new Label("100%");
     private final VBox inspectorPane = new VBox(8);
-    private final Label inspectorTitle = new Label("Düğüm İnceleyici");
-    private final Label inspectorBody = new Label("Ayrıntıları görmek için şemadaki herhangi bir düğüme tıklayın.");
-    private final Label inspectorBadge = new Label("DETAY");
-    private final Button replayCheckpointBtn = new Button("Bu Karardan Yeniden Oyna");
+    private final Label inspectorTitle = new Label();
+    private final Label inspectorBody = new Label();
+    private final Label inspectorBadge = new Label();
+    private final Button replayCheckpointBtn = new Button();
+    private final Button closeBtn = new Button();
+    private final Label legendRunLbl = new Label();
+    private final Label legendDiscLbl = new Label();
+    private final Label legendLockedLbl = new Label();
     private String inspectedNodeId;
     private String activeChapterId = "ch1";
     private Map<String, Set<String>> runNodesByChapter = Map.of();
@@ -84,9 +89,8 @@ public class DecisionFlowchartView extends BorderPane {
         HBox top = new HBox(10);
         top.getStyleClass().add("atlas-bar");
         top.setAlignment(Pos.CENTER_LEFT);
-        Label badge = new Label("KARAR AKIŞ ŞEMASI");
-        badge.getStyleClass().add("era-badge");
-        top.getChildren().add(badge);
+        badgeLbl.getStyleClass().add("era-badge");
+        top.getChildren().add(badgeLbl);
 
         String[][] chs = {{"ch1", "Ch1"}, {"ch2", "Ch2"}, {"ch3", "Ch3"}, {"ch4", "Ch4"}, {"ch5", "Ch5"}};
         for (String[] c : chs) {
@@ -111,13 +115,11 @@ public class DecisionFlowchartView extends BorderPane {
         zIn.getStyleClass().add("toolbar-btn");
         zIn.setOnAction(e -> setZoom(zoomLevel + 0.15));
         zoomLbl.setOnMouseClicked(e -> setZoom(1.0));
-        zoomLbl.setTooltip(new Tooltip("Sıfırlamak için tıklayın (Ctrl+Tekerlek)"));
         progressBar.setPrefWidth(130);
         progressBar.setPrefHeight(8);
         progressBar.setStyle("-fx-accent: #56c5e8;");
         progressLbl.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 11.5px; -fx-font-weight: bold;");
 
-        Button closeBtn = new Button("Kapat");
         closeBtn.getStyleClass().add("continue-btn");
         closeBtn.setOnAction(e -> onClose.run());
         top.getChildren().addAll(sp, zOut, zoomLbl, zIn, progressLbl, progressBar, closeBtn);
@@ -178,19 +180,33 @@ public class DecisionFlowchartView extends BorderPane {
         titleLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: 12.5px; -fx-font-weight: bold;");
         Region lsp = new Region();
         HBox.setHgrow(lsp, Priority.ALWAYS);
-        legend.getChildren().addAll(
-                titleLbl, lsp,
-                legendChip("#f6dc93", "● Bu Oturum"),
-                legendChip("#56c5e8", "● Önceki Keşif"),
-                legendChip("#b5c4d8", "◌ Keşfedilmemiş (?)")
-        );
+        styleLegendChip(legendRunLbl, "#f6dc93");
+        styleLegendChip(legendDiscLbl, "#56c5e8");
+        styleLegendChip(legendLockedLbl, "#b5c4d8");
+        legend.getChildren().addAll(titleLbl, lsp, legendRunLbl, legendDiscLbl, legendLockedLbl);
         setBottom(legend);
+
+        applyLocalizedChrome();
     }
 
-    private Label legendChip(String color, String text) {
-        Label l = new Label(text);
+    private void applyLocalizedChrome() {
+        badgeLbl.setText(UiI18n.t("KARAR AKIŞ ŞEMASI", "DECISION FLOWCHART"));
+        closeBtn.setText(UiI18n.t("Kapat", "Close"));
+        zoomLbl.setTooltip(new Tooltip(UiI18n.t("Sıfırlamak için tıklayın (Ctrl+Tekerlek)", "Click to reset (Ctrl+Wheel)")));
+        inspectorBadge.setText(UiI18n.t("DETAY", "DETAILS"));
+        inspectorTitle.setText(UiI18n.t("Düğüm İnceleyici", "Node Inspector"));
+        inspectorBody.setText(UiI18n.t(
+                "Ayrıntıları görmek için şemadaki herhangi bir düğüme tıklayın.",
+                "Click any node in the flowchart to inspect its details."));
+        replayCheckpointBtn.setText(UiI18n.t("Bu Karardan Yeniden Oyna", "Replay From This Decision"));
+        legendRunLbl.setText(UiI18n.t("● Bu Oturum", "● This Run"));
+        legendDiscLbl.setText(UiI18n.t("● Önceki Keşif", "● Previously Discovered"));
+        legendLockedLbl.setText(UiI18n.t("◌ Keşfedilmemiş (?)", "◌ Undiscovered (?)"));
+        if (demoMode) setDemoMode(true);
+    }
+
+    private void styleLegendChip(Label l, String color) {
         l.setStyle("-fx-text-fill: " + color + "; -fx-font-size: 11px; -fx-font-weight: bold;");
-        return l;
     }
 
     public void closeChart() { onClose.run(); }
@@ -203,6 +219,7 @@ public class DecisionFlowchartView extends BorderPane {
     }
 
     public void loadChapter(String chapterId, Map<String, Set<String>> activeRunNodes) {
+        applyLocalizedChrome();
         this.activeChapterId = chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT);
         this.runNodesByChapter = activeRunNodes == null ? Map.of() : activeRunNodes;
         Set<String> runSet = this.runNodesByChapter.getOrDefault(this.activeChapterId, Set.of());
@@ -210,8 +227,9 @@ public class DecisionFlowchartView extends BorderPane {
         Set<String> discEnds = profileManager.discoveredEndingsFor(this.activeChapterId);
 
         FlowchartModel.FlowchartGraph graph = FlowchartModel.build(this.activeChapterId, discNodes, discEnds, runSet);
-        titleLbl.setText(graph.chapterTitle() + "  —  " + graph.discoveredCount() + "/" + graph.totalDiscoverable() + " Düğüm");
-        progressLbl.setText("Keşif: %" + graph.completionPercent());
+        titleLbl.setText(graph.chapterTitle() + "  —  " + graph.discoveredCount() + "/" + graph.totalDiscoverable()
+                + UiI18n.t(" Düğüm", " Nodes"));
+        progressLbl.setText(UiI18n.t("Keşif: %", "Discovered: ") + graph.completionPercent() + (UiI18n.isEnglish() ? "%" : ""));
         progressBar.setProgress(graph.completionPercent() / 100.0);
 
         canvasPane.getChildren().clear();
@@ -282,9 +300,14 @@ public class DecisionFlowchartView extends BorderPane {
             card.getChildren().addAll(lbl, sub);
 
             if (n.lockedHint() != null && !n.lockedHint().isBlank()) {
-                Tooltip.install(card, new Tooltip(n.discovered() ? n.label() + "\nKoşul: " + n.lockedHint() : "Kilitli Yol\nKoşul: " + n.lockedHint()));
+                String condLbl = UiI18n.t("\nKoşul: ", "\nCondition: ");
+                String tipText = n.discovered()
+                        ? n.label() + condLbl + n.lockedHint()
+                        : UiI18n.t("Kilitli Yol", "Locked Path") + condLbl + n.lockedHint();
+                Tooltip.install(card, new Tooltip(tipText));
+            } else {
+                Tooltip.install(card, new Tooltip(n.label() + " • " + n.sublabel()));
             }
-            else Tooltip.install(card, new Tooltip(n.label() + " • " + n.sublabel()));
             card.setStyle("-fx-cursor: hand;");
             card.setOnMouseClicked(ev -> {
                 UiSoundEffects.playSealClick();
@@ -315,7 +338,9 @@ public class DecisionFlowchartView extends BorderPane {
     private void inspectNode(FlowchartModel.FlowNode n) {
         if (n == null) return;
         this.inspectedNodeId = n.id();
-        inspectorBadge.setText(n.visitedThisRun() ? "BU OTURUM" : (n.discovered() ? "KEŞFEDİLDİ" : "KİLİTLİ (?)"));
+        inspectorBadge.setText(n.visitedThisRun()
+                ? UiI18n.t("BU OTURUM", "THIS RUN")
+                : (n.discovered() ? UiI18n.t("KEŞFEDİLDİ", "DISCOVERED") : UiI18n.t("KİLİTLİ (?)", "LOCKED (?)")));
         inspectorTitle.setText(n.label());
         inspectorBody.setText(FlowchartModel.describeNode(activeChapterId, n));
         boolean canReplay = onReplayCheckpoint != null && n.discovered() && hasCheckpoint.test(activeChapterId, n.id());

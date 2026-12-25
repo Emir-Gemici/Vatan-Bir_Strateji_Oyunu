@@ -29,11 +29,11 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT_DIR = REPO_ROOT / "src" / "main" / "resources" / "geo"
-CACHE_DIR = pathlib.Path(__file__).resolve().parent / ".geo_cache"
+CACHE_DIR = pathlib.Path(os.environ.get("VATAN_GEO_CACHE_DIR", str(pathlib.Path(__file__).resolve().parent / ".geo_cache")))
 
 NE_BASE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson"
 TERRARIUM_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
@@ -136,14 +136,19 @@ def write_dem_bin_gz(path: pathlib.Path, bounds, elev: np.ndarray):
 
 
 def compute_hillshade(elev: np.ndarray, azimuth_deg=315.0, altitude_deg=38.0, z_factor=0.0022) -> np.ndarray:
+    """Blended dual-azimuth cartographic relief shading for deeper mountain & valley readability."""
     land = np.maximum(elev, 0.0) * z_factor
     gy, gx = np.gradient(land)
     slope = np.pi / 2.0 - np.arctan(np.sqrt(gx * gx + gy * gy))
     aspect = np.arctan2(-gx, gy)
-    az = math.radians(azimuth_deg)
-    alt = math.radians(altitude_deg)
-    shade = np.sin(alt) * np.sin(slope) + np.cos(alt) * np.cos(slope) * np.cos(az - aspect)
-    return np.clip(shade * 1.18 + 0.14, 0.30, 1.28)
+    az1 = math.radians(azimuth_deg)
+    alt1 = math.radians(altitude_deg)
+    shade1 = np.sin(alt1) * np.sin(slope) + np.cos(alt1) * np.cos(slope) * np.cos(az1 - aspect)
+    az2 = math.radians((azimuth_deg + 100.0) % 360.0)
+    alt2 = math.radians(52.0)
+    shade2 = np.sin(alt2) * np.sin(slope) + np.cos(alt2) * np.cos(slope) * np.cos(az2 - aspect)
+    shade = shade1 * 0.78 + shade2 * 0.22
+    return np.clip(shade * 1.24 + 0.12, 0.28, 1.32)
 
 
 def project_pt(lon, lat, bounds, w, h):
@@ -275,6 +280,13 @@ def render_map_texture(
     sea_rgb = lerp_palette(sea_t, theme_cfg["sea_stops"])
     land_rgb = lerp_palette(land_t, theme_cfg["land_stops"])
 
+    # Subtle bathymetric contour lines and shallow coastal glow in sea basins
+    sea_contour = (~is_land) & (elev < -80) & (np.abs((elev / 650.0) - np.round(elev / 650.0)) < 0.032)
+    sea_rgb[sea_contour] = sea_rgb[sea_contour] * 0.88 + np.array([150, 192, 214], dtype=np.float32) * 0.12
+    shallow = (~is_land) & (elev > -220)
+    shallow_t = np.clip((elev[shallow] + 220.0) / 220.0, 0.0, 1.0)[:, None]
+    sea_rgb[shallow] = sea_rgb[shallow] * (1.0 - 0.18 * shallow_t) + np.array([124, 168, 184], dtype=np.float32) * (0.18 * shallow_t)
+
     rgb = np.where(is_land[:, :, None], land_rgb * shade[:, :, None], sea_rgb)
 
     # Crisp topographic contour lines on land
@@ -284,8 +296,13 @@ def render_map_texture(
     c_col = np.array(theme_cfg["contour_color"], dtype=np.float32)
     rgb[contour] = rgb[contour] * 0.72 + c_col * 0.28
 
-    # Vignette for antique war-table polish
+    # Subtle deterministic fine paper micro-texture (seeded noise, zero diagonal banding)
     yy, xx = np.mgrid[0:h, 0:w]
+    rng = np.random.default_rng(1553 + (w * 31 + h))
+    grain = rng.normal(0.0, 1.35, size=(h, w)).astype(np.float32)
+    rgb = rgb + grain[:, :, None]
+
+    # Vignette for antique war-table polish
     nx = np.abs((xx / (w - 1)) * 2.0 - 1.0)
     ny = np.abs((yy / (h - 1)) * 2.0 - 1.0)
     edge = np.maximum(nx, ny)
@@ -391,46 +408,6 @@ EASTERN_FRONT_1920 = [
     (32.85, 39.93), (35.83, 40.65), (39.72, 41.00), (41.27, 39.90),
     (42.59, 40.33), (43.09, 40.60), (43.84, 40.79)
 ]
-
-
-def draw_cartographic_labels(img: Image.Image, labels: list, bounds, w: int, h: int):
-    font_candidates = [
-        r"C:\Windows\Fonts\palai.ttf",
-        r"C:\Windows\Fonts\georgiai.ttf",
-        r"C:\Windows\Fonts\timesi.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
-        "/System/Library/Fonts/Supplemental/Georgia Italic.ttf",
-    ]
-    font_path = next((p for p in font_candidates if os.path.exists(p)), None)
-    bold_candidates = [
-        r"C:\Windows\Fonts\palab.ttf",
-        r"C:\Windows\Fonts\georgiab.ttf",
-        r"C:\Windows\Fonts\timesbd.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
-        "/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
-    ]
-    bold_path = next((p for p in bold_candidates if os.path.exists(p)), font_path)
-    draw = ImageDraw.Draw(img)
-
-    for item in labels:
-        lon, lat, text, size, color, tracked, bold = item
-        fp = bold_path if bold else font_path
-        try:
-            font = ImageFont.truetype(fp, size) if fp else ImageFont.load_default()
-        except Exception:
-            font = ImageFont.load_default()
-        display = " ".join(text) if tracked else text
-        cx, cy = project_pt(lon, lat, bounds, w, h)
-        bbox = draw.textbbox((0, 0), display, font=font)
-        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-        x, y = cx - tw / 2.0, cy - th / 2.0
-        # Soft dark cartographic halo for crisp readability over relief terrain
-        halo = (10, 12, 16, 175)
-        for ox, oy in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, 2)):
-            draw.text((x + ox, y + oy), display, font=font, fill=halo)
-        draw.text((x, y), display, font=font, fill=color)
 
 
 def main():
@@ -593,53 +570,8 @@ def main():
         [],
     )
 
-    # Apply museum-grade serif calligraphic cartographic labels onto all 5 maps
-    ottoman_labels = [
-        (34.2, 43.3, "KARADENİZ", 20, (164, 206, 226, 210), True, False),
-        (25.2, 34.0, "AKDENİZ", 22, (164, 206, 226, 210), True, False),
-        (25.1, 38.2, "EGE", 14, (164, 206, 226, 195), True, False),
-        (37.2, 22.8, "KIZILDENİZ", 15, (164, 206, 226, 195), True, False),
-        (49.4, 41.2, "HAZAR", 14, (164, 206, 226, 195), True, False),
-        (49.0, 29.0, "BASRA KÖRFEZİ", 11, (164, 206, 226, 190), True, False),
-        (42.9, 38.6, "Van Gölü", 12, (186, 224, 240, 220), False, False),
-        (33.2, 35.1, "KIBRIS", 13, (242, 228, 196, 225), False, True),
-        (24.9, 35.2, "GİRİT", 12, (242, 228, 196, 220), False, True),
-        (34.4, 45.2, "KIRIM", 14, (242, 228, 196, 220), True, True),
-        (44.3, 39.7, "Ağrı Dağı 5.137m", 12, (248, 240, 222, 215), False, False),
-        (33.8, 37.1, "Toroslar", 14, (238, 222, 190, 195), False, False),
-        (44.2, 42.9, "Kafkas Dağları", 15, (238, 222, 190, 200), False, False),
-    ]
-    ch2_extra = [
-        (37.2, 36.8, "Bağdat Demiryolu (1903+)", 12, (255, 208, 110, 235), False, True),
-        (37.4, 29.2, "Hicaz Demiryolu (1900–1908)", 12, (140, 238, 178, 235), False, True),
-    ]
-    for fname, extra in [
-        ("ottoman_ch1_1553.png", []),
-        ("ottoman_ch2_1878.png", ch2_extra),
-        ("ottoman_ch3_1914.png", []),
-        ("ottoman_ch4_1920.png", []),
-    ]:
-        p = OUT_DIR / fname
-        im = Image.open(p).convert("RGBA")
-        lbl_layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        draw_cartographic_labels(lbl_layer, ottoman_labels + extra, OTTOMAN_BOUNDS, im.width, im.height)
-        Image.alpha_composite(im, lbl_layer).convert("RGB").save(p, format="PNG", optimize=True)
-
-    hakkari_labels = [
-        (44.00, 37.43, "CİLO / ULUDORUK (4.135m)", 18, (236, 250, 244, 235), False, True),
-        (44.29, 37.60, "YÜKSEKOVA OVASI", 17, (226, 245, 236, 220), True, False),
-        (44.18, 37.30, "İKİYAKA", 17, (248, 224, 196, 225), False, True),
-        (44.22, 37.09, "BALKAYA (2.487m)", 16, (248, 224, 196, 225), False, True),
-        (43.05, 37.61, "KATO DAĞI", 18, (236, 250, 244, 225), False, True),
-        (42.17, 37.53, "GABAR", 17, (236, 250, 244, 220), False, True),
-        (43.40, 37.02, "TÜRKİYE – IRAK SINIRI", 15, (255, 168, 150, 225), True, True),
-    ]
-    hp = OUT_DIR / "hakkari_ch5_1993.png"
-    him = Image.open(hp).convert("RGBA")
-    hlbl = Image.new("RGBA", him.size, (0, 0, 0, 0))
-    draw_cartographic_labels(hlbl, hakkari_labels, HAKKARI_BOUNDS, him.width, him.height)
-    Image.alpha_composite(him, hlbl).convert("RGB").save(hp, format="PNG", optimize=True)
-    print("Applied calligraphic cartographic labels to all 5 maps.")
+    # Text-free cartographic output (UI-02): labels are rendered dynamically by the game HUD in TR/EN.
+    print("Baked 5 clean, text-free relief & topographic map textures.")
 
     total = sum(p.stat().st_size for p in OUT_DIR.iterdir() if p.is_file())
     print(f"\nDONE! Total digital twin geo assets: {total:,} bytes ({total / (1024 * 1024):.2f} MB)")

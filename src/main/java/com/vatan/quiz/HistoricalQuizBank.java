@@ -1,12 +1,15 @@
 package com.vatan.quiz;
 
+import com.vatan.ui.UiI18n;
+
 import java.util.List;
 
 /**
  * 5 tarihî dönemi kapsayan 25 doğrulanmış tarih ve coğrafya soruluk bilgi meydan okuması.
+ * TR / EN dilleri dinamik olarak UiI18n üzerinden sunulur.
  */
 public final class HistoricalQuizBank {
-    private static final List<QuizQuestion> QUESTIONS = List.of(
+    private static final List<QuizQuestion> QUESTIONS_TR = List.of(
             // Chapter 1: Şehzade Mustafa (5)
             new QuizQuestion("ch1", "Chapter 1 • 1541",
                     "Şehzade Mustafa 1541 yılında hangi sancaktan Amasya Sancağı'na nakledildi?",
@@ -118,19 +121,131 @@ public final class HistoricalQuizBank {
                     "Büyük Ağrı Dağı 5.137 m rakımıyla Türkiye'nin en yüksek zirvesi ve Doğu Anadolu'nun dev volkanik dağıdır.")
     );
 
+    private static final List<QuizQuestion> QUESTIONS_EN = List.of(
+            // Chapter 1: Prince Mustafa (5)
+            new QuizQuestion("ch1", "Chapter 1 • 1541",
+                    "From which province was Prince Mustafa transferred to the Amasya Sanjak in 1541?",
+                    List.of("Manisa (Saruhan)", "Trabzon", "Konya", "Kaffa"), 0,
+                    "From 1533 to 1541 Prince Mustafa governed Manisa, traditionally regarded as the sanjak closest to the throne."),
+            new QuizQuestion("ch1", "Chapter 1 • 1553",
+                    "Where did Prince Mustafa lose his life on 6 October 1553?",
+                    List.of("Aköyük Plain near Konya Ereğli", "Edirne Palace", "Amasya Castle", "Bursa Plain"), 0,
+                    "During the 3rd Persian (Nakhchivan) campaign, the imperial camp was pitched at Aköyük near Konya Ereğli."),
+            new QuizQuestion("ch1", "Chapter 1 • Literature",
+                    "Which classical Ottoman poet composed the famed 'Elegy for Prince Mustafa'?",
+                    List.of("Bâkî", "Taşlıcalı Yahya Bey", "Fuzûlî", "Nef'î"), 1,
+                    "Taşlıcalı Yahya Bey, a member of Mustafa's inner circle, wrote the elegy shortly after the execution."),
+            new QuizQuestion("ch1", "Chapter 1 • 1544",
+                    "Which pasha became Grand Vizier in 1544 and dominated imperial administration?",
+                    List.of("Pargalı İbrahim Pasha", "Damat Rüstem Pasha", "Sokollu Mehmed Pasha", "Lütfi Pasha"), 1,
+                    "Damat Rüstem Pasha took office on 28 November 1544 and became known for strict treasury discipline."),
+            new QuizQuestion("ch1", "Chapter 1 • Tomb",
+                    "In which city's Muradiye Complex was Prince Mustafa buried?",
+                    List.of("Istanbul", "Amasya", "Bursa", "Konya"), 2,
+                    "Prince Mustafa's mausoleum stands in the Muradiye Complex in Bursa."),
+
+            // Chapter 2: Sultan Abdülhamid II (5)
+            new QuizQuestion("ch2", "Chapter 2 • 1876",
+                    "On what date was the first Ottoman constitution (Kanun-ı Esasi) promulgated?",
+                    List.of("23 December 1876", "31 August 1876", "23 July 1908", "19 May 1881"), 0,
+                    "The Kanun-ı Esasi was promulgated on 23 December 1876, opening the First Constitutional Era."),
+            new QuizQuestion("ch2", "Chapter 2 • 1877–1878",
+                    "Which commander defended Plevna for 145 days during the Russo-Ottoman War?",
+                    List.of("Gazi Ahmed Muhtar Pasha", "Gazi Osman Pasha", "Marshal Edhem Pasha", "Nuri Pasha"), 1,
+                    "Gazi Osman Pasha's defense of Plevna remains one of the 19th century's most studied sieges."),
+            new QuizQuestion("ch2", "Chapter 2 • 1897",
+                    "Which decisive pitched battle was won in the 1897 Greco-Ottoman War?",
+                    List.of("Kumanovo", "Domokos", "Çatalca", "Lüleburgaz"), 1,
+                    "On 17 May 1897 Ottoman forces under Marshal Edhem Pasha secured victory at Domokos."),
+            new QuizQuestion("ch2", "Chapter 2 • 1900–1908",
+                    "Which major railway was funded entirely by donations rather than foreign loans?",
+                    List.of("Orient Railway", "Hejaz Railway", "Haydarpaşa–İzmit Line", "Suez Line"), 1,
+                    "The Hejaz Railway ran from Damascus to Medina via Ottoman engineers and public contributions."),
+            new QuizQuestion("ch2", "Chapter 2 • 1881",
+                    "Which 1881 decree restructured the Ottoman Empire's foreign debt?",
+                    List.of("Edict of Gülhane", "Muharrem Decree", "Reform Edict", "Berlin Protocol"), 1,
+                    "The Muharrem Decree of 20 December 1881 established the Ottoman Public Debt Administration."),
+
+            // Chapter 3: Enver Pasha (5)
+            new QuizQuestion("ch3", "Chapter 3 • 1913",
+                    "Which historic former capital was retaken from Bulgaria in the Second Balkan War?",
+                    List.of("Salonica", "Monastir", "Edirne", "Skopje"), 2,
+                    "Troops under Enver Bey recaptured Edirne on 21 July 1913; the Treaty of Constantinople confirmed it on 29 September 1913."),
+            new QuizQuestion("ch3", "Chapter 3 • 1916",
+                    "At which 1916 Mesopotamian siege did General Townshend surrender?",
+                    List.of("Kut al-Amara", "Nablus", "Shaiba", "Gaza"), 0,
+                    "On 29 April 1916 roughly 13,000 British and Indian troops surrendered at Kut al-Amara."),
+            new QuizQuestion("ch3", "Chapter 3 • 1918",
+                    "Which city was entered by the Islamic Army of the Caucasus in September 1918?",
+                    List.of("Tbilisi", "Baku", "Tabriz", "Gyumri"), 1,
+                    "Under Nuri Pasha, the Islamic Army of the Caucasus entered Baku on 15 September 1918."),
+            new QuizQuestion("ch3", "Chapter 3 • 1922",
+                    "Where was Enver Pasha killed on 4 August 1922?",
+                    List.of("Chaghan Hill (Tajikistan)", "Bukhara Citadel", "Tashkent", "Merv"), 0,
+                    "He fell on the morning of Eid al-Adha at Chaghan Hill in the Pamir foothills."),
+            new QuizQuestion("ch3", "Chapter 3 • 1916",
+                    "Who recaptured Muş and Bitlis from Russian forces in August 1916?",
+                    List.of("Mustafa Kemal Pasha", "Liman von Sanders", "Hafız Hakkı Pasha", "Fevzi Pasha"), 0,
+                    "Leading the 16th Corps, Mustafa Kemal Pasha retook Muş and Bitlis on 7–8 August 1916."),
+
+            // Chapter 4: Kazım Karabekir (5)
+            new QuizQuestion("ch4", "Chapter 4 • 1919",
+                    "Which regular Ottoman army corps did Kazım Karabekir refuse to disband in Erzurum?",
+                    List.of("3rd Corps", "9th Corps", "15th Corps", "20th Corps"), 2,
+                    "The 15th Corps formed the first disciplined military backbone of the National Struggle."),
+            new QuizQuestion("ch4", "Chapter 4 • 1920",
+                    "Which frontier fortress did Kazım Karabekir recapture on 30 October 1920?",
+                    List.of("Van", "Kars", "Ardahan", "Batum"), 1,
+                    "Kars Castle returned to Turkish control on 30 October 1920 after 42 years apart."),
+            new QuizQuestion("ch4", "Chapter 4 • Diplomacy",
+                    "Which was the FIRST international treaty signed by the Grand National Assembly?",
+                    List.of("Treaty of Ankara", "Treaty of Alexandropol (Gümrü)", "Treaty of Kars", "Treaty of Lausanne"), 1,
+                    "Signed on 2–3 December 1920, the Treaty of Alexandropol was Ankara's first foreign treaty."),
+            new QuizQuestion("ch4", "Chapter 4 • 1921",
+                    "Which 13 October 1921 treaty finalized Turkey's present-day eastern border?",
+                    List.of("Treaty of Moscow", "Treaty of Kars", "Armistice of Mudanya", "Treaty of Batum"), 1,
+                    "Signed after the Battle of Sakarya, the Treaty of Kars secured the eastern frontier."),
+            new QuizQuestion("ch4", "Chapter 4 • Education",
+                    "What was the name of Karabekir's organization educating thousands of war orphans?",
+                    List.of("Robust Children's Army", "Darüşşafaka Union", "Asakir-i Mansure", "Scout Regiment"), 0,
+                    "His orphan schools across Eastern Anatolia earned him the title 'Father of Orphans.'"),
+
+            // Chapter 5: Osman Pamukoğlu & Geography (5)
+            new QuizQuestion("ch5", "Chapter 5 • Geography",
+                    "What is the approximate real elevation of Mount Cilo / Uludoruk in Hakkari?",
+                    List.of("2,543 m", "3,210 m", "4,135 m", "5,137 m"), 2,
+                    "At 4,135 m, Cilo / Uludoruk is Turkey's second-highest peak after Mount Ararat."),
+            new QuizQuestion("ch5", "Chapter 5 • Command",
+                    "Which unit did Osman Pamukoğlu command between 1993 and 1995?",
+                    List.of("Hakkari Mountain & Commando Brigade", "Kayseri Airborne Brigade", "Eğirdir School", "Bolu Brigade"), 0,
+                    "The Hakkari Mountain and Commando Brigade operated in extreme high-altitude terrain."),
+            new QuizQuestion("ch5", "Chapter 5 • Geography",
+                    "Which deep river valley runs from Hakkari and Çukurca into northern Iraq?",
+                    List.of("Aras Valley", "Zap River Valley", "Yeşilırmak Valley", "Sakarya Valley"), 1,
+                    "The Zap River valley is one of the region's steepest natural mountain corridors."),
+            new QuizQuestion("ch5", "Chapter 5 • Geography",
+                    "What is the average elevation of the Yüksekova Plain above sea level?",
+                    List.of("450 m", "950 m", "1,950 m", "3,100 m"), 2,
+                    "At roughly 1,875–1,950 m, Yüksekova is one of Turkey's highest inhabited plains."),
+            new QuizQuestion("ch5", "Chapter 5 • Geography",
+                    "What is the elevation of Mount Ararat (Ağrı Dağı), Turkey's highest peak?",
+                    List.of("3,917 m", "4,135 m", "4,450 m", "5,137 m"), 3,
+                    "Greater Ararat rises to 5,137 m in Eastern Anatolia as Turkey's highest volcanic summit.")
+    );
+
     private HistoricalQuizBank() {
     }
 
     public static List<QuizQuestion> allQuestions() {
-        return QUESTIONS;
+        return UiI18n.isEnglish() ? QUESTIONS_EN : QUESTIONS_TR;
     }
 
     public static String rankForScore(int correct, int total) {
-        if (total <= 0) return "Mülazım";
+        if (total <= 0) return UiI18n.t("Mülazım", "Lieutenant");
         double pct = (100.0 * correct) / total;
-        if (pct >= 90.0) return "Baş Müverrih & Tarih Üstadı";
-        if (pct >= 70.0) return "Müverrih";
-        if (pct >= 40.0) return "Kıdemli Kurmay";
-        return "Mülazım";
+        if (pct >= 90.0) return UiI18n.t("Baş Müverrih & Tarih Üstadı", "Chief Chronicler & Master of History");
+        if (pct >= 70.0) return UiI18n.t("Müverrih", "Chronicler");
+        if (pct >= 40.0) return UiI18n.t("Kıdemli Kurmay", "Senior Staff Officer");
+        return UiI18n.t("Mülazım", "Lieutenant");
     }
 }
