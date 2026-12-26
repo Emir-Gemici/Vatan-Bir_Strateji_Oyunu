@@ -53,7 +53,7 @@ public final class ChapterMetadataCatalog {
     private static final List<ChapterMeta> ALL_CHAPTERS = List.of(
             new ChapterMeta(
                     "ch1",
-                    "Chapter 1: Şehzade Mustafa",
+                    "Bölüm 1: Şehzade Mustafa",
                     "Chapter 1: Prince Mustafa",
                     "1533–1556",
                     "1533–1556",
@@ -72,7 +72,7 @@ public final class ChapterMetadataCatalog {
             ),
             new ChapterMeta(
                     "ch2",
-                    "Chapter 2: II. Abdülhamid",
+                    "Bölüm 2: II. Abdülhamid",
                     "Chapter 2: Sultan Abdülhamid II",
                     "1876–1909",
                     "1876–1909",
@@ -91,7 +91,7 @@ public final class ChapterMetadataCatalog {
             ),
             new ChapterMeta(
                     "ch3",
-                    "Chapter 3: Enver Paşa",
+                    "Bölüm 3: Enver Paşa",
                     "Chapter 3: Enver Pasha",
                     "1912–1922",
                     "1912–1922",
@@ -110,7 +110,7 @@ public final class ChapterMetadataCatalog {
             ),
             new ChapterMeta(
                     "ch4",
-                    "Chapter 4: Kazım Karabekir",
+                    "Bölüm 4: Kazım Karabekir",
                     "Chapter 4: Kazım Karabekir",
                     "1918–1923",
                     "1918–1923",
@@ -129,7 +129,7 @@ public final class ChapterMetadataCatalog {
             ),
             new ChapterMeta(
                     "ch5",
-                    "Chapter 5: Osman Pamukoğlu",
+                    "Bölüm 5: Osman Pamukoğlu",
                     "Chapter 5: Osman Pamukoğlu",
                     "1993–1995",
                     "1993–1995",

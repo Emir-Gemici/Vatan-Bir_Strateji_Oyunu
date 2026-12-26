@@ -157,7 +157,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private Pane reliefTableFrame;
     private VBox classicBriefingPanel;
     private final javafx.beans.property.BooleanProperty reliefModeActiveProp = new javafx.beans.property.SimpleBooleanProperty(false);
-    private com.vatan.ui.model.VisualPresentationMode presentationMode = com.vatan.ui.model.VisualPresentationMode.RELIEF_TABLE_B;
+    private com.vatan.ui.model.VisualPresentationMode presentationMode = com.vatan.ui.model.VisualPresentationMode.CLASSIC_3D_A;
     private Button replayVoiceBtn;
     private VBox regionIntelCard;
     private Label regionIntelTitle;
@@ -253,11 +253,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         this.primaryStage = stage;
         stage.setTitle(GameVersion.bannerTitle() + UiI18n.t(" — 3D Harekat Odası", " — 3D Command Room"));
 
+        List<String> rawArgs = getParameters().getRaw();
+        DevAccessPolicy.registerCliArgs(rawArgs.toArray(String[]::new));
+        if (com.vatan.profile.VatanProfileGuard.hasProbeCliArgs(rawArgs)) {
+            com.vatan.profile.VatanProfileGuard.assertIsolatedNow();
+        }
         String langArg = getParameters().getNamed().get("lang");
         UiI18n.setLanguage((langArg != null && !langArg.isBlank()) ? langArg : profileManager.getLanguage());
         platformBridge.initialize();
-        List<String> rawArgs = getParameters().getRaw();
-        DevAccessPolicy.registerCliArgs(rawArgs.toArray(String[]::new));
         demoMode = rawArgs.contains("--demo") || "true".equalsIgnoreCase(getParameters().getNamed().get("demo"));
         boolean devRequested = rawArgs.contains("--dev") || "true".equalsIgnoreCase(getParameters().getNamed().get("dev"));
         boolean allowDevProbeCli = DevAccessPolicy.isDevProbeCliAllowed();
@@ -666,8 +669,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String gpuProbeOut = probeAllowed ? getParameters().getNamed().get("gpu-probe-out") : null;
         String loadSavePath = probeAllowed ? getParameters().getNamed().get("load-save") : null;
         String presModeParam = probeAllowed ? getParameters().getNamed().get("presentation-mode") : null;
-        if (presModeParam != null && !presModeParam.isBlank()) {
+        if (presModeParam != null && !presModeParam.isBlank() && !DevAccessPolicy.isReleaseProfile() && !demoMode) {
             presentationMode = com.vatan.ui.model.VisualPresentationMode.fromString(presModeParam);
+        } else {
+            presentationMode = com.vatan.ui.model.VisualPresentationMode.CLASSIC_3D_A;
         }
         boolean hideHudFlag = probeAllowed && (rawArgs.contains("--hide-hud") || "true".equalsIgnoreCase(getParameters().getNamed().get("hide-hud")));
         boolean neutralClayFlag = probeAllowed && (rawArgs.contains("--neutral-clay") || "true".equalsIgnoreCase(getParameters().getNamed().get("neutral-clay")));
@@ -1406,23 +1411,23 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cards.setVgap(14);
         cards.setAlignment(Pos.CENTER);
 
-        cards.add(createChapterCard("ch1", "CHAPTER 1  •  " + ChapterMetadataCatalog.get("ch1").period(), UiI18n.t("Şehzade Mustafa", "Prince Mustafa"),
+        cards.add(createChapterCard("ch1", UiI18n.t("BÖLÜM 1", "CHAPTER 1") + "  •  " + ChapterMetadataCatalog.get("ch1").period(), UiI18n.t("Şehzade Mustafa", "Prince Mustafa"),
                 UiI18n.t("Manisa ve Amasya Sancağı, Yeniçeri Ocağı ve tahtın gölgesi. Sadakat ile kader.",
                         "Manisa & Amasya Sanjaks, the Janissary Corps, and the shadow of the throne."),
                 UiI18n.t("65 Olay • 6 Son", "65 Events • 6 Endings"), EraTheme.OTTOMAN_GOLDEN), 0, 0);
-        cards.add(createChapterCard("ch2", "CHAPTER 2  •  " + ChapterMetadataCatalog.get("ch2").period(), "Sultan II. Abdülhamid",
+        cards.add(createChapterCard("ch2", UiI18n.t("BÖLÜM 2", "CHAPTER 2") + "  •  " + ChapterMetadataCatalog.get("ch2").period(), "Sultan II. Abdülhamid",
                 UiI18n.t("Yıldız Sarayı, Hicaz ve Bağdat Demiryolları. 32 yıllık ince denge siyaseti.",
                         "Yıldız Palace, Hejaz & Baghdad railways. 32 years of delicate balance."),
                 UiI18n.t("65 Olay • 6 Son", "65 Events • 6 Endings"), EraTheme.YILDIZ_PALACE), 1, 0);
-        cards.add(createChapterCard("ch3", "CHAPTER 3  •  " + ChapterMetadataCatalog.get("ch3").period(), UiI18n.t("Enver Paşa", "Enver Pasha"),
+        cards.add(createChapterCard("ch3", UiI18n.t("BÖLÜM 3", "CHAPTER 3") + "  •  " + ChapterMetadataCatalog.get("ch3").period(), UiI18n.t("Enver Paşa", "Enver Pasha"),
                 UiI18n.t("Balkan Harbi, Cihan Harbi ve 6 farklı rota. Pamir'den İstanbul'a kader kararları.",
                         "Balkan War, Great War, and 6 distinct routes from Istanbul to the Pamirs."),
                 UiI18n.t("65 Olay • 6 Rota", "65 Events • 6 Routes"), EraTheme.ENVER_WAR), 2, 0);
-        cards.add(createChapterCard("ch4", "CHAPTER 4  •  " + ChapterMetadataCatalog.get("ch4").period(), "Kazım Karabekir",
+        cards.add(createChapterCard("ch4", UiI18n.t("BÖLÜM 4", "CHAPTER 4") + "  •  " + ChapterMetadataCatalog.get("ch4").period(), "Kazım Karabekir",
                 UiI18n.t("Erzincan, 15. Kolordu, Yetim Babası, Sarıkamış, Kars Kalesi ve Doğu'da kurtuluş.",
                         "Erzincan, 15th Corps, Father of Orphans, Sarıkamış, Kars Fortress, and eastern liberation."),
                 UiI18n.t("65 Olay • 6 Son", "65 Events • 6 Endings"), EraTheme.INDEPENDENCE_EAST), 0, 1);
-        cards.add(createChapterCard("ch5", "CHAPTER 5  •  " + ChapterMetadataCatalog.get("ch5").period(), "Osman Pamukoğlu",
+        cards.add(createChapterCard("ch5", UiI18n.t("BÖLÜM 5", "CHAPTER 5") + "  •  " + ChapterMetadataCatalog.get("ch5").period(), "Osman Pamukoğlu",
                 UiI18n.t("Hakkari Dağ ve Komando Tugayı; Cilo, İkiyaka ve Balkaya'da zorlu gece.",
                         "Hakkari Mountain Commando Brigade across Cilo, İkiyaka, and Balkaya peaks."),
                 UiI18n.t("17 Olay • 7 Son", "17 Events • 7 Endings"), EraTheme.HAKKARI_NIGHT), 1, 1);
@@ -2153,11 +2158,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             return;
         }
         String[] meta = switch (chapterId) {
-            case "ch1" -> new String[]{"CHAPTER 1  •  " + ChapterMetadataCatalog.get("ch1").period(), "Şehzade Mustafa", "Manisa & Amasya • Altın Çağın Gölgesinde", "Tahta en yakın sancaktan koparıldınız. Mühürler, fısıltılar ve babanıza sadakat arasında kaderiniz yazılıyor."};
-            case "ch2" -> new String[]{"CHAPTER 2  •  " + ChapterMetadataCatalog.get("ch2").period(), "Sultan II. Abdülhamid", "Yıldız Sarayı • İnce Denge Siyaseti", "Büyük devletlerin fırtınasında bir imparatorluğu 32 yıl ayakta tutma mücadelesi başlıyor."};
-            case "ch3" -> new String[]{"CHAPTER 3  •  " + ChapterMetadataCatalog.get("ch3").period(), "Enver Paşa", "Harbiye Nezareti • Fırtına Yılları", "Balkan Harbi'nin acısıyla başlayan on yıllık ateş çemberi: tek bir karar imparatorluğun rotasını değiştirir."};
-            case "ch4" -> new String[]{"CHAPTER 4  •  " + ChapterMetadataCatalog.get("ch4").period(), "Kazım Karabekir", "Erzincan, Erzurum & Kars • Şark Fatihi", "Dağıtılmayan 15. Kolordu, binlerce yetim ve Doğu'da yakılan ilk kurtuluş meşalesi."};
-            case "ch5" -> new String[]{"CHAPTER 5  •  " + ChapterMetadataCatalog.get("ch5").period(), "Osman Pamukoğlu", "Hakkari Dağ ve Komando Tugayı", "Cilo ve İkiyaka'nın karlı geçitlerinde zorlu görev ve sarsılmaz komuta iradesi."};
+            case "ch1" -> new String[]{UiI18n.t("BÖLÜM 1", "CHAPTER 1") + "  •  " + ChapterMetadataCatalog.get("ch1").period(), "Şehzade Mustafa", "Manisa & Amasya • Altın Çağın Gölgesinde", "Tahta en yakın sancaktan koparıldınız. Mühürler, fısıltılar ve babanıza sadakat arasında kaderiniz yazılıyor."};
+            case "ch2" -> new String[]{UiI18n.t("BÖLÜM 2", "CHAPTER 2") + "  •  " + ChapterMetadataCatalog.get("ch2").period(), "Sultan II. Abdülhamid", "Yıldız Sarayı • İnce Denge Siyaseti", "Büyük devletlerin fırtınasında bir imparatorluğu 32 yıl ayakta tutma mücadelesi başlıyor."};
+            case "ch3" -> new String[]{UiI18n.t("BÖLÜM 3", "CHAPTER 3") + "  •  " + ChapterMetadataCatalog.get("ch3").period(), "Enver Paşa", "Harbiye Nezareti • Fırtına Yılları", "Balkan Harbi'nin acısıyla başlayan on yıllık ateş çemberi: tek bir karar imparatorluğun rotasını değiştirir."};
+            case "ch4" -> new String[]{UiI18n.t("BÖLÜM 4", "CHAPTER 4") + "  •  " + ChapterMetadataCatalog.get("ch4").period(), "Kazım Karabekir", "Erzincan, Erzurum & Kars • Şark Fatihi", "Dağıtılmayan 15. Kolordu, binlerce yetim ve Doğu'da yakılan ilk kurtuluş meşalesi."};
+            case "ch5" -> new String[]{UiI18n.t("BÖLÜM 5", "CHAPTER 5") + "  •  " + ChapterMetadataCatalog.get("ch5").period(), "Osman Pamukoğlu", "Hakkari Dağ ve Komando Tugayı", "Cilo ve İkiyaka'nın karlı geçitlerinde zorlu görev ve sarsılmaz komuta iradesi."};
             default -> new String[]{"VATAN", chapterId, "", ""};
         };
         introOverlay.getChildren().clear();
@@ -3077,8 +3082,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             };
         }
         String routeLbl = formatRouteBadge(state.getRoute());
-        return new HudSnapshot(def.getId(), def.getTitle(), eraLbl, routeLbl, turn, total,
+        String snapTitle = ChapterMetadataCatalog.get(def.getId()).title();
+        return new HudSnapshot(def.getId(), snapTitle, eraLbl, routeLbl, turn, total,
                 theme, profile, focus, crisis, stats, regions);
+    }
+
+    public static String localizeStatLabelPublic(String id, String fallback) {
+        return localizeStatLabel(id, fallback);
     }
 
     private static String localizeStatLabel(String id, String fallback) {
@@ -3086,9 +3096,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String k = WarMapLayout.normalize((id == null ? "" : id) + " " + (fallback == null ? "" : fallback));
         if (k.contains("yeniceri")) return "Janissary Support";
         if (k.contains("halk") && k.contains("ulema")) return "Public & Ulema";
+        if (k.contains("yetim")) return "Public & Orphans";
         if (k.contains("padisah")) return "Sultan's Trust";
         if (k.contains("divan") || k.contains("saray_nufuz") || k.contains("nufuz")) return "Divan Influence";
         if (k.contains("fitne")) return "Palace Intrigue";
+        if (k.contains("isgal")) return "Invasion Threat";
+        if (k.contains("huzursuz")) return "Internal Unrest";
         if (k.contains("hazine")) return "Treasury";
         if (k.contains("ordu") && !k.contains("kolordu")) return "Army";
         if (k.contains("kolordu")) return "15th Corps";
@@ -3148,7 +3161,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         for (Map.Entry<String, Integer> e : ind.getBolgeler().entrySet()) {
             regions.put(e.getKey(), new HudSnapshot.RegionSnapshot(e.getKey(), e.getValue(), 25));
         }
-        return new HudSnapshot("ch3", en ? "Chapter 3: Enver Pasha" : "Chapter 3: Enver Paşa",
+        return new HudSnapshot("ch3", en ? "Chapter 3: Enver Pasha" : "Bölüm 3: Enver Paşa",
                 en ? "1912 – 1922 • Ministry of War" : "1912 – 1922 • Harbiye Nezareti",
                 formatCh3Route(ind), turn, total, EraTheme.ENVER_WAR, WarMapLayout.MapProfile.OTTOMAN_GRAND,
                 focus, Math.max(ind.getSavasTehlikesi() / 5.0, ind.getBalkanGucu() / 40.0), stats, regions);
@@ -3200,7 +3213,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         regions.put("KuzeyIrak", new HudSnapshot.RegionSnapshot("KuzeyIrak", clamp25(6 + h / 4 - p / 2), 25));
         regions.put("Yuksekova", new HudSnapshot.RegionSnapshot("Yuksekova", clamp25(10 + h / 3 - p / 4), 25));
         regions.put("Cukurca", new HudSnapshot.RegionSnapshot("Cukurca", clamp25(7 + h / 3 - p / 3), 25));
-        return new HudSnapshot("ch5", en ? "Chapter 5: Osman Pamukoğlu" : "Chapter 5: Osman Pamukoğlu",
+        return new HudSnapshot("ch5", en ? "Chapter 5: Osman Pamukoğlu" : "Bölüm 5: Osman Pamukoğlu",
                 en ? "1993 – 1995 • Hakkâri Brigade" : "1993 – 1995 • Hakkari Tugayı",
                 "Hakkâri", turn, total, EraTheme.HAKKARI_NIGHT, WarMapLayout.MapProfile.HAKKARI_MOUNTAINS,
                 focus, p / 20.0, stats, regions);
@@ -3651,7 +3664,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (hudPane == null || classicBriefingPanel == null || reliefPanel == null) {
             return;
         }
-        boolean useB = com.vatan.ui.model.VisualPresentationMode.effectiveForChapter(chapterId, presentationMode)
+        boolean useB = com.vatan.ui.model.VisualPresentationMode.effectiveForChapter(
+                chapterId, presentationMode, !DevAccessPolicy.isReleaseProfile(), demoMode)
                 == com.vatan.ui.model.VisualPresentationMode.RELIEF_TABLE_B;
         reliefModeActiveProp.set(useB);
         hudPane.setBottom(useB ? reliefPanel : classicBriefingPanel);
@@ -3899,7 +3913,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 new javafx.animation.KeyFrame(Duration.seconds(25), new javafx.animation.KeyValue(tensionTimerBar.progressProperty(), 0.0))
         );
         tensionTimeline.setOnFinished(e -> {
-            showPulse("pulse-bad", "⏱ SÜRE DOLDU • İlk seçenek uygulandı");
+            showPulse("pulse-bad", UiI18n.t("⏱ SÜRE DOLDU • İlk seçenek uygulandı", "⏱ TIME UP • First choice applied"));
             submitChoice(min);
         });
         if (!flowchartPane.isVisible() && !modalLayer.isVisible()) tensionTimeline.play();
@@ -3920,11 +3934,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                                     Map<String, Integer> prevVals, Set<String> prevFlags, String prevRoute) {
         List<String[]> queued = new ArrayList<>();
         if (!Objects.equals(prevRoute, state.getRoute())) {
-            queued.add(new String[]{"pulse-cyan", "⚡ KADER DÖNÜMÜ: ROTA → " + state.getRoute()});
+            queued.add(new String[]{"pulse-cyan",
+                    UiI18n.t("⚡ KADER DÖNÜMÜ: ROTA → ", "⚡ TURNING POINT: ROUTE → ")
+                            + RouteLabelCatalog.format(state.getRoute())});
         }
         for (String f : state.getFlags()) {
             if (!prevFlags.contains(f)) {
-                queued.add(new String[]{"pulse-gold", "🔓 MÜHÜRLENDİ: " + FlowchartModel.flagLabel(f)});
+                queued.add(new String[]{"pulse-gold",
+                        UiI18n.t("🔓 MÜHÜRLENDİ: ", "🔓 SEALED: ") + FlowchartModel.flagLabel(f)});
             }
         }
         for (StatDefinition sd : def.getStats()) {
@@ -3935,7 +3952,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 boolean positive = sd.isInverted() ? delta < 0 : delta > 0;
                 String arrow = delta > 0 ? "▲ " : "▼ ";
                 queued.add(new String[]{positive ? "pulse-good" : "pulse-bad",
-                        arrow + sd.getLabel() + " (" + (delta > 0 ? "+" : "") + delta + ")"});
+                        arrow + localizeStatLabel(sd.getId(), sd.getLabel()) + " (" + (delta > 0 ? "+" : "") + delta + ")"});
             }
         }
         int limit = Math.min(4, queued.size());
@@ -6831,7 +6848,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (choice.getStatChanges() != null) {
             for (Map.Entry<String, Integer> e : choice.getStatChanges().entrySet()) {
                 StatDefinition sd = def.findStat(e.getKey());
-                if (sd != null && e.getValue() != 0) parts.add(sd.getLabel() + " " + (e.getValue() > 0 ? "+" : "") + e.getValue());
+                if (sd != null && e.getValue() != 0) {
+                    parts.add(localizeStatLabel(sd.getId(), sd.getLabel()) + " " + (e.getValue() > 0 ? "+" : "") + e.getValue());
+                }
             }
         }
         if (choice.getRegionChanges() != null) {
@@ -6842,7 +6861,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (choice.getSetRoute() != null && !choice.getSetRoute().isBlank()) {
             parts.add(UiI18n.t("Yeni Rota: ", "New Route: ") + RouteLabelCatalog.format(choice.getSetRoute()));
         }
-        return parts.isEmpty() ? "" : "Etki: " + String.join("  •  ", parts);
+        return parts.isEmpty() ? "" : UiI18n.t("Etki: ", "Impact: ") + String.join("  •  ", parts);
     }
 
     private String captureConsole(Runnable action) {

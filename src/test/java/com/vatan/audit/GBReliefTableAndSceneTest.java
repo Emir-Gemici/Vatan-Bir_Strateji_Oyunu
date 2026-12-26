@@ -16,14 +16,24 @@ import static org.junit.jupiter.api.Assertions.*;
 class GBReliefTableAndSceneTest {
 
     @Test
-    void presentationModeScopesReliefTableStrictlyToCh1WithClassicAFallback() {
-        assertEquals(VisualPresentationMode.RELIEF_TABLE_B,
-                VisualPresentationMode.effectiveForChapter("ch1", VisualPresentationMode.RELIEF_TABLE_B));
+    void presentationModeScopesReliefTableStrictlyToCh1LocalDevWithClassicADefault() {
+        assertEquals(VisualPresentationMode.CLASSIC_3D_A, VisualPresentationMode.fromString(null));
+        assertEquals(VisualPresentationMode.CLASSIC_3D_A, VisualPresentationMode.fromString(""));
         assertEquals(VisualPresentationMode.CLASSIC_3D_A,
-                VisualPresentationMode.effectiveForChapter("ch1", VisualPresentationMode.CLASSIC_3D_A));
+                VisualPresentationMode.effectiveForChapter("ch1", VisualPresentationMode.RELIEF_TABLE_B));
+        assertEquals(VisualPresentationMode.RELIEF_TABLE_B,
+                VisualPresentationMode.effectiveForChapter("ch1", VisualPresentationMode.RELIEF_TABLE_B, true, false));
+        assertEquals(VisualPresentationMode.CLASSIC_3D_A,
+                VisualPresentationMode.effectiveForChapter("ch1", VisualPresentationMode.CLASSIC_3D_A, true, false));
+        assertEquals(VisualPresentationMode.CLASSIC_3D_A,
+                VisualPresentationMode.effectiveForChapter("ch1", VisualPresentationMode.RELIEF_TABLE_B, false, false),
+                "Release profile must unconditionally force CLASSIC_3D_A");
+        assertEquals(VisualPresentationMode.CLASSIC_3D_A,
+                VisualPresentationMode.effectiveForChapter("ch1", VisualPresentationMode.RELIEF_TABLE_B, true, true),
+                "Demo mode must unconditionally force CLASSIC_3D_A");
         for (String ch : new String[]{"ch2", "ch3", "ch4", "ch5"}) {
             assertEquals(VisualPresentationMode.CLASSIC_3D_A,
-                    VisualPresentationMode.effectiveForChapter(ch, VisualPresentationMode.RELIEF_TABLE_B),
+                    VisualPresentationMode.effectiveForChapter(ch, VisualPresentationMode.RELIEF_TABLE_B, true, false),
                     ch + " must remain on CLASSIC_3D_A until approved");
         }
         assertEquals(VisualPresentationMode.CLASSIC_3D_A, VisualPresentationMode.fromString("A"));

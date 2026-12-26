@@ -23,7 +23,7 @@ public class SaveManager {
     private final ObjectMapper mapper;
 
     public SaveManager() {
-        this(Paths.get(System.getProperty("user.home"), ".vatan", "saves"));
+        this(com.vatan.profile.VatanProfileGuard.resolveVatanDir().resolve("saves"));
     }
 
     public SaveManager(Path saveDir) {

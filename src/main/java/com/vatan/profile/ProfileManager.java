@@ -25,7 +25,7 @@ public class ProfileManager {
     private PlayerProfile cached;
 
     public ProfileManager() {
-        this(Paths.get(System.getProperty("user.home"), ".vatan", "profile.json"));
+        this(VatanProfileGuard.resolveVatanDir().resolve("profile.json"));
     }
 
     public ProfileManager(Path profilePath) {
