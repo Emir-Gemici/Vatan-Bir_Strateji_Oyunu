@@ -308,19 +308,25 @@ public final class Historical3DAssetBuilder {
                 0.96f, 0.78f, 0.28f, true);
     }
 
-    /** Grounded Anatolian/Ottoman house with deep stone basement plinth, cumba upper floor & terracotta roof. */
+    /** Grounded Anatolian/Ottoman house with deep stone plinth, timber hatıl beam, recessed windows, eaves & regional roof. */
     public static void addOttomanHouse(MeshBuilder mb, float x, float y, float z,
                                        float w, float h, float d, float yawRad,
                                        float wallR, float wallG, float wallB,
                                        float roofR, float roofG, float roofB) {
         // Deep foundation skirt buried into terrain so zero floating on slopes
-        mb.rotBox(x, y - 0.55f, z, w * 1.06f, 1.35f, d * 1.06f, yawRad, 0.44f, 0.39f, 0.32f);
+        mb.rotBox(x, y - 0.65f, z, w * 1.08f, 1.55f, d * 1.08f, yawRad, 0.40f, 0.36f, 0.30f);
         // Stone ground floor
-        mb.rotBox(x, y + h * 0.24f, z, w, h * 0.48f, d, yawRad, wallR * 0.82f, wallG * 0.79f, wallB * 0.74f);
+        mb.rotBox(x, y + h * 0.24f, z, w, h * 0.48f, d, yawRad, wallR * 0.80f, wallG * 0.77f, wallB * 0.72f);
+        // Horizontal dark timber tie-beam (hatıl) framing the cumba overhang
+        mb.rotBox(x, y + h * 0.48f, z, w * 1.11f, h * 0.06f, d * 1.11f, yawRad, 0.24f, 0.17f, 0.11f);
         // Slightly overhanging plastered cumba upper story
-        mb.rotBox(x, y + h * 0.72f, z, w * 1.09f, h * 0.52f, d * 1.09f, yawRad, wallR, wallG, wallB);
-        // Warm terracotta hipped roof
-        mb.pitchedRoof(x, y + h * 0.98f, z, w * 1.15f, h * 0.56f, d * 1.15f, yawRad, roofR, roofG, roofB);
+        mb.rotBox(x, y + h * 0.72f, z, w * 1.09f, h * 0.48f, d * 1.09f, yawRad, wallR, wallG, wallB);
+        // Dark recessed window band on upper facades
+        mb.rotBox(x, y + h * 0.74f, z, w * 1.11f, h * 0.11f, d * 0.62f, yawRad, 0.15f, 0.13f, 0.11f);
+        mb.rotBox(x, y + h * 0.74f, z, w * 0.62f, h * 0.11f, d * 1.11f, yawRad, 0.15f, 0.13f, 0.11f);
+        // Projecting dark timber eaves + weathered regional hipped roof
+        mb.rotBox(x, y + h * 0.96f, z, w * 1.24f, h * 0.05f, d * 1.24f, yawRad, 0.22f, 0.15f, 0.10f);
+        mb.pitchedRoof(x, y + h * 0.99f, z, w * 1.20f, h * 0.54f, d * 1.20f, yawRad, roofR * 0.86f, roofG * 0.86f, roofB * 0.86f);
     }
 
     /** Crenellated stone curtain wall segment with merlons between two ground-anchored points. */
@@ -686,8 +692,8 @@ public final class Historical3DAssetBuilder {
                 Math.min(sampleY(grid, profile, hpx, hpz - 1.1f * s, hpyC),
                          sampleY(grid, profile, hpx, hpz + 1.1f * s, hpyC))));
         float padTopY = Math.max(hpy + 0.25f, y - 0.12f);
-        float plinthBotY = hpy - 2.4f;
-        float plinthH = Math.max(1.2f, padTopY - plinthBotY);
+        float plinthBotY = hpy - 2.9f;
+        float plinthH = Math.max(1.6f, padTopY - plinthBotY);
         mb.box(hpx, plinthBotY + plinthH * 0.5f, hpz, 2.35f * s, plinthH, 2.35f * s, 0.26f, 0.29f, 0.31f);
         mb.cylinder(hpx, padTopY - 0.06f, hpz, 1.15f * s, 1.15f * s, 0.22f, 16, 0.24f, 0.27f, 0.29f, true);
         // Painted yellow H marking
@@ -812,15 +818,16 @@ public final class Historical3DAssetBuilder {
         MeshBuilder mb = new MeshBuilder();
         switch (species) {
             case CYPRESS -> {
-                mb.cylinder(0f, -0.18f, 0f, 0.09f, 0.07f, 0.60f, 6, 0.29f, 0.20f, 0.12f, false);
-                mb.ellipsoid(0f, 1.25f, 0f, 0.26f, 1.05f, 0.26f, 7, 5, baseCol[0] * 0.85f, baseCol[1] * 0.95f, baseCol[2] * 0.82f);
-                mb.cone(0f, 1.85f, 0f, 0.19f, 0.72f, 7, tipCol[0] * 0.92f, tipCol[1] * 0.98f, tipCol[2] * 0.86f);
+                mb.cylinder(0f, -0.35f, 0f, 0.09f, 0.07f, 0.78f, 6, 0.27f, 0.18f, 0.11f, false);
+                mb.ellipsoid(0f, 1.15f, 0f, 0.27f, 0.95f, 0.27f, 7, 5, baseCol[0] * 0.82f, baseCol[1] * 0.92f, baseCol[2] * 0.80f);
+                mb.ellipsoid(0.06f, 1.72f, -0.04f, 0.19f, 0.55f, 0.19f, 6, 4, tipCol[0] * 0.90f, tipCol[1] * 0.96f, tipCol[2] * 0.84f);
             }
             case OAK -> {
-                mb.cylinder(0f, -0.18f, 0f, 0.13f, 0.09f, 0.78f, 6, 0.31f, 0.22f, 0.13f, false);
-                mb.ellipsoid(0f, 0.98f, 0f, 0.54f, 0.42f, 0.50f, 8, 5, baseCol[0] * 1.12f, baseCol[1] * 1.08f, baseCol[2] * 0.90f);
-                mb.ellipsoid(0.28f, 0.88f, 0.18f, 0.38f, 0.32f, 0.36f, 7, 4, tipCol[0] * 1.05f, tipCol[1] * 1.02f, tipCol[2] * 0.85f);
-                mb.ellipsoid(-0.26f, 0.92f, -0.18f, 0.36f, 0.30f, 0.36f, 7, 4, baseCol[0], baseCol[1], baseCol[2] * 0.86f);
+                mb.cylinder(0f, -0.35f, 0f, 0.13f, 0.09f, 0.95f, 6, 0.29f, 0.20f, 0.12f, false);
+                mb.ellipsoid(0f, 0.96f, 0f, 0.56f, 0.42f, 0.52f, 8, 5, baseCol[0] * 1.10f, baseCol[1] * 1.06f, baseCol[2] * 0.88f);
+                mb.ellipsoid(0.30f, 0.86f, 0.18f, 0.40f, 0.34f, 0.38f, 7, 4, tipCol[0] * 1.04f, tipCol[1] * 1.02f, tipCol[2] * 0.84f);
+                mb.ellipsoid(-0.28f, 0.90f, -0.20f, 0.38f, 0.31f, 0.38f, 7, 4, baseCol[0] * 0.94f, baseCol[1] * 0.96f, baseCol[2] * 0.84f);
+                mb.ellipsoid(-0.04f, 1.24f, 0.08f, 0.34f, 0.25f, 0.34f, 6, 4, tipCol[0] * 1.08f, tipCol[1] * 1.06f, tipCol[2] * 0.88f);
             }
             case PINE -> {
                 mb.cylinder(0f, -0.30f, 0f, 0.10f, 0.06f, 0.80f, 6, 0.27f, 0.20f, 0.13f, false);

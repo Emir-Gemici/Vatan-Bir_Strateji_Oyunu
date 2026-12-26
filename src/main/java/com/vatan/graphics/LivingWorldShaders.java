@@ -311,6 +311,8 @@ public final class LivingWorldShaders {
                 float metallic = uMetallic;
                 float hNorm = 0.25;
                 float landMask = 1.0;
+                float bakedLocalAo = 1.0;
+                float reliefHatch = 1.0;
 
                 if (uMaterialMode == 4) {
                     vec3 em = pow(max(vCol, 0.001), vec3(2.2)) * 2.3;
@@ -324,9 +326,11 @@ public final class LivingWorldShaders {
                 }
 
                 if (uMaterialMode == 1) {
-                    vec2 hm = texture(uHeightMap, vUv).rg;
+                    vec4 hm = texture(uHeightMap, vUv);
                     hNorm = hm.r;
-                    landMask = hm.g;
+                    landMask = smoothstep(0.38, 0.56, hm.g);
+                    bakedLocalAo = mix(0.68, 1.0, hm.b);
+                    reliefHatch = hm.a;
                     if (uUseNormalMap == 1 && uEffectStage >= 3) {
                         vec3 mn = texture(uNormalMap, vUv).rgb * 2.0 - 1.0;
                         vec3 mapped = normalize(vec3(mn.x, max(0.22, mn.z), mn.y));
@@ -391,11 +395,14 @@ public final class LivingWorldShaders {
                     metallic = 0.0;
                 }
 
-                // Subtle contact AO under eaves/slopes/tree roots (never muddying sky or HUD!)
+                // Subtle contact AO + CPU-baked valley cavity AO + carved mountain contour hatching
                 float contactAo = vInstAo;
                 if (uEffectStage >= 3) {
-                    if (uMaterialMode == 0 && N.y < 0.35 && N.y > -0.35) contactAo *= 0.91;
-                    if (uMaterialMode == 1) contactAo *= mix(0.84, 1.0, clamp(hNorm * 5.0 + N.y * 0.4, 0.0, 1.0));
+                    if (uMaterialMode == 0 && N.y < 0.35 && N.y > -0.35) contactAo *= 0.90;
+                    if (uMaterialMode == 1) {
+                        contactAo *= bakedLocalAo * mix(0.84, 1.0, clamp(hNorm * 5.0 + N.y * 0.4, 0.0, 1.0));
+                        if (!isClay) base *= mix(0.90, 1.0, reliefHatch);
+                    }
                 }
 
                 // Ref #4: Progressive rain darkening & flat-ground puddle SSR ONLY (NEVER on sloped roofs!)
@@ -596,21 +603,15 @@ public final class LivingWorldShaders {
                 float foam = 0.0;
                 if (!isRiver && insideDem) {
                     vec2 hm = texture(uHeightMap, demUv).rg;
-                    vec2 tx = vec2(1.0 / 260.0, 1.0 / 190.0);
-                    float nb = (texture(uHeightMap, demUv + vec2(tx.x, 0.0)).g
-                              + texture(uHeightMap, demUv - vec2(tx.x, 0.0)).g
-                              + texture(uHeightMap, demUv + vec2(0.0, tx.y)).g
-                              + texture(uHeightMap, demUv - vec2(0.0, tx.y)).g) * 0.25;
-                    float nbFar = (texture(uHeightMap, demUv + vec2(tx.x * 2.2, 0.0)).g
-                                 + texture(uHeightMap, demUv - vec2(tx.x * 2.2, 0.0)).g
-                                 + texture(uHeightMap, demUv + vec2(0.0, tx.y * 2.2)).g
-                                 + texture(uHeightMap, demUv - vec2(0.0, tx.y * 2.2)).g) * 0.25;
-                    float depthHint = clamp(hm.r * 5.2, 0.0, 1.0);
-                    coastal = clamp(nb * 0.58 + nbFar * 0.34 + depthHint * 0.14, 0.0, 1.0);
+                    // Smooth topological SDF shore distance from CPU Chamfer transform (0=deep sea, 0.5=coast)
+                    float shoreDist = hm.g;
+                    float shallowExp = exp(-max(0.0, (0.52 - shoreDist) * 7.5));
+                    coastal = clamp(shallowExp * 0.88 + hm.r * 0.14, 0.0, 1.0);
                     float breakNoise = fbm(vWorldPos.xz * 1.15 + vec2(uTime * 0.12, -uTime * 0.08));
                     float waveBeat = 0.55 + 0.45 * sin(uTime * 1.8 + vWorldPos.x * 1.4 + vWorldPos.z * 1.1);
-                    // Thin organic shoreline surf only (zero thick glowing white halo!)
-                    foam = smoothstep(0.18, 0.62, nb) * (1.0 - hm.g * 0.45) * smoothstep(0.32, 0.78, breakNoise) * waveBeat;
+                    // Thin organic shoreline surf only along SDF coast edge (zero thick white halo!)
+                    foam = smoothstep(0.36, 0.49, shoreDist) * (1.0 - smoothstep(0.51, 0.62, shoreDist))
+                            * smoothstep(0.34, 0.78, breakNoise) * waveBeat;
                 } else if (isRiver) {
                     float edge = abs(vUv.x - 0.5) * 2.0;
                     foam = smoothstep(0.84, 0.99, edge) * (0.22 + 0.22 * sin(uTime * 2.1 + vWorldPos.x * 3.8));

@@ -473,12 +473,12 @@ public final class LivingWorldSceneBuilder {
                 if (dx * dx + dz * dz < minPairDistSq) { tooClose = true; break; }
             }
             if (tooClose) continue;
-            // Enforce full 8-direction open-water hull clearance ring before placing ship!
-            if (grid != null && !isOpenWaterRing(grid, wx, wz, 2.8f)) {
+            // Enforce full 12-direction open-water hull clearance ring before placing ship (Cyprus & capes!)
+            if (grid != null && !isOpenWaterRing(grid, wx, wz, 3.4f)) {
                 continue;
             }
-            float rx = isOpenWaterRing(grid, wx, wz, 4.2f) ? 1.8f : 0.85f;
-            float rz = isOpenWaterRing(grid, wx, wz, 3.6f) ? 1.0f : 0.50f;
+            float rx = isOpenWaterRing(grid, wx, wz, 4.8f) ? 1.6f : 0.75f;
+            float rz = isOpenWaterRing(grid, wx, wz, 4.2f) ? 0.9f : 0.45f;
             list.add(new ShipActor(primaryKind, wx, wz, rx, rz,
                     0.15f + (i % 3) * 0.05f, rnd.nextFloat() * 6.283f, hasSmoke));
         }
@@ -487,8 +487,8 @@ public final class LivingWorldSceneBuilder {
 
     private static boolean isOpenWaterRing(TerrainGrid grid, float wx, float wz, float radius) {
         if (grid == null) return true;
-        for (int k = 0; k < 8; k++) {
-            double ang = (k / 8.0) * Math.PI * 2.0;
+        for (int k = 0; k < 12; k++) {
+            double ang = (k / 12.0) * Math.PI * 2.0;
             double nx = EraWorldBuilder.nxFromWorldX(wx + (float) Math.cos(ang) * radius);
             double nz = EraWorldBuilder.nzFromWorldZ(wz + (float) Math.sin(ang) * radius);
             if (nx < -0.96 || nx > 0.96 || nz < -0.96 || nz > 0.96) return false;

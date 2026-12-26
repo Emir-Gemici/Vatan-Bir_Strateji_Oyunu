@@ -321,14 +321,15 @@
 }
 
 .map-pin-label {
-    -fx-background-color: rgba(18, 14, 10, 0.78);
-    -fx-text-fill: #f0e3c7;
-    -fx-font-size: 10px;
-    -fx-padding: 1 5 1 5;
+    -fx-background-color: rgba(14, 21, 31, 0.90);
+    -fx-text-fill: #f7f0de;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 1.5 5.5 1.5 5.5;
     -fx-background-radius: 3;
-    -fx-border-color: rgba(212, 168, 67, 0.45);
+    -fx-border-color: rgba(212, 168, 67, 0.58);
     -fx-border-radius: 3;
-    -fx-border-width: 0.7;
+    -fx-border-width: 0.8;
 }
 
 .map-pin-label-focus {

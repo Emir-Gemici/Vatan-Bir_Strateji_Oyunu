@@ -2090,28 +2090,108 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         return out;
     }
 
-    /** Dedicated RG8 texture carrying normalized DEM height (R) and true landmask (G). */
+    /**
+     * CPU-baked 2x-upsampled RGBA8 topographic map (zero per-frame GPU cost!):
+     * R = bilinearly smoothed DEM height, G = topological Chamfer SDF shoreline mask
+     * (0=deep sea, 0.5=smooth coast, 1=inland), B = local valley/cavity AO, A = carved slope hatching.
+     */
     private int buildHeightLandMaskTexture(TerrainGrid grid) {
         int rows = grid.getRows(), cols = grid.getCols();
-        ByteBuffer buf = BufferUtils.createByteBuffer(cols * rows * 2);
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                float h = (float) Math.max(0.0, Math.min(1.0, grid.getHeight(r, c)));
+        int sw = cols * 2, sh = rows * 2;
+        float[] hMap = new float[sw * sh];
+        float[] landD = new float[sw * sh];
+        float[] seaD = new float[sw * sh];
+        float inf = 1000f;
+        for (int y = 0; y < sh; y++) {
+            float v = (y + 0.5f) / sh;
+            double nz = v * 2.0 - 1.0;
+            for (int x = 0; x < sw; x++) {
+                float u = (x + 0.5f) / sw;
+                double nx = u * 2.0 - 1.0;
+                float h = (float) Math.max(0.0, Math.min(1.0, grid.sampleHeightNormalized(nx, nz)));
+                int i = y * sw + x;
+                hMap[i] = h;
+                boolean isLand = grid.isLand(Math.min(rows - 1, y / 2), Math.min(cols - 1, x / 2)) || h > 0.012f;
+                landD[i] = isLand ? 0f : inf;
+                seaD[i] = isLand ? inf : 0f;
+            }
+        }
+        // Two-pass 3-4 Chamfer distance transform for smooth organic shoreline SDF
+        chamferPass(landD, sw, sh);
+        chamferPass(seaD, sw, sh);
+
+        ByteBuffer buf = BufferUtils.createByteBuffer(sw * sh * 4);
+        for (int y = 0; y < sh; y++) {
+            int y0 = Math.max(0, y - 3), y1 = Math.min(sh - 1, y + 3);
+            int ym = Math.max(0, y - 1), yp = Math.min(sh - 1, y + 1);
+            for (int x = 0; x < sw; x++) {
+                int i = y * sw + x;
+                float h = hMap[i];
+                float sdf = (seaD[i] - landD[i]) / 14.0f; // positive inland, negative offshore
+                float gMask = Math.max(0f, Math.min(1f, 0.5f + sdf * 0.5f));
+
+                // Local valley/cavity horizon AO (4-direction 3px + 1px ring)
+                float x0 = hMap[y * sw + Math.max(0, x - 3)];
+                float x1 = hMap[y * sw + Math.min(sw - 1, x + 3)];
+                float hN = hMap[y0 * sw + x];
+                float hS = hMap[y1 * sw + x];
+                float avgNb = (x0 + x1 + hN + hS) * 0.25f;
+                float cavity = Math.max(0f, (avgNb - h) * 8.5f);
+                float ao = Math.max(0.55f, Math.min(1.0f, 1.0f - cavity));
+
+                // Subtle carved topographic relief contour + slope hatching
+                float gx = hMap[y * sw + Math.min(sw - 1, x + 1)] - hMap[y * sw + Math.max(0, x - 1)];
+                float gy = hMap[yp * sw + x] - hMap[ym * sw + x];
+                float slope = (float) Math.sqrt(gx * gx + gy * gy) * 18.0f;
+                float contour = (float) Math.abs(Math.sin(h * 52.0));
+                float hatch = (slope > 0.25f && contour < 0.14f) ? Math.max(0.68f, 1.0f - Math.min(0.28f, slope * 0.24f)) : 1.0f;
+
                 buf.put((byte) Math.round(h * 255f));
-                buf.put((byte) (grid.isLand(r, c) ? 255 : 0));
+                buf.put((byte) Math.round(gMask * 255f));
+                buf.put((byte) Math.round(ao * 255f));
+                buf.put((byte) Math.round(hatch * 255f));
             }
         }
         buf.flip();
         int tex = eraRegistry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, tex);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RG8, cols, rows, 0, GL_RG, GL_UNSIGNED_BYTE, buf);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sw, sh, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         return tex;
+    }
+
+    private static void chamferPass(float[] d, int w, int h) {
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int i = y * w + x;
+                float v = d[i];
+                if (x > 0) v = Math.min(v, d[i - 1] + 1.0f);
+                if (y > 0) {
+                    v = Math.min(v, d[i - w] + 1.0f);
+                    if (x > 0) v = Math.min(v, d[i - w - 1] + 1.414f);
+                    if (x + 1 < w) v = Math.min(v, d[i - w + 1] + 1.414f);
+                }
+                d[i] = v;
+            }
+        }
+        for (int y = h - 1; y >= 0; y--) {
+            for (int x = w - 1; x >= 0; x--) {
+                int i = y * w + x;
+                float v = d[i];
+                if (x + 1 < w) v = Math.min(v, d[i + 1] + 1.0f);
+                if (y + 1 < h) {
+                    v = Math.min(v, d[i + w] + 1.0f);
+                    if (x + 1 < w) v = Math.min(v, d[i + w + 1] + 1.414f);
+                    if (x > 0) v = Math.min(v, d[i + w - 1] + 1.414f);
+                }
+                d[i] = v;
+            }
+        }
     }
 
     private int buildNormalTextureFromGrid(TerrainGrid grid, WarMapLayout.MapProfile profile) {
