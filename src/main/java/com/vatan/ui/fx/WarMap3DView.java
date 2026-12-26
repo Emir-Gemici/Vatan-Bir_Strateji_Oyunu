@@ -663,6 +663,13 @@ public class WarMap3DView extends StackPane {
                 1, ps.meshTriangles(), 0, quality.getFoliageTrees(), quality.getParticleCount(), 0, 0);
     }
 
+    public com.vatan.graphics.LwjglOffscreenRenderer.FxPresentationStats getFxPresentationStats() {
+        if (glActive && glBackend instanceof com.vatan.graphics.LwjglOffscreenRenderer lw) {
+            return lw.getFxPresentationStats();
+        }
+        return com.vatan.graphics.LwjglOffscreenRenderer.FxPresentationStats.empty();
+    }
+
     public void setGraphicsQuality(GraphicsQuality newQuality) {
         GraphicsQuality resolved = newQuality == null ? GraphicsQuality.HIGH : newQuality;
         if (this.quality == resolved) {
