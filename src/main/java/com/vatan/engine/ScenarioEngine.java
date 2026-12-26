@@ -38,13 +38,20 @@ public class ScenarioEngine implements RenkliYazici {
 
         try {
             if (startIndex == 0 && def.getIntroText() != null && !def.getIntroText().isBlank()) {
-                fenerYaz("\n=== " + def.getTitle().toUpperCase(java.util.Locale.forLanguageTag("tr-TR")) + " ===");
-                if (def.getSubtitle() != null && !def.getSubtitle().isBlank()) {
-                    sariYaz(def.getSubtitle());
+                boolean en = UiI18n.isEnglish();
+                String chapTitle = ChapterMetadataCatalog.get(def.getId()).title();
+                fenerYaz("\n=== " + chapTitle.toUpperCase(en ? Locale.ROOT : Locale.forLanguageTag("tr-TR")) + " ===");
+                if (en) {
+                    sariYaz(ChapterMetadataCatalog.get(def.getId()).period() + " • " + ChapterMetadataCatalog.get(def.getId()).location());
+                    System.out.println("\n" + ChapterMetadataCatalog.get(def.getId()).fictionPolicy() + "\n");
+                } else {
+                    if (def.getSubtitle() != null && !def.getSubtitle().isBlank()) {
+                        sariYaz(def.getSubtitle());
+                    }
+                    System.out.println("\n" + def.getIntroText() + "\n");
                 }
-                System.out.println("\n" + def.getIntroText() + "\n");
                 if (interactivePrompts) {
-                    GameUI.getActive().awaitContinue("Başlamak için Enter'a basın...");
+                    GameUI.getActive().awaitContinue(UiI18n.t("Başlamak için Enter'a basın...", "Press Enter to begin..."));
                 }
             }
 
@@ -79,7 +86,9 @@ public class ScenarioEngine implements RenkliYazici {
                 durumYazdir(def, state, i + 1, events.size());
 
                 if (interactivePrompts && GameUI.getActive() == CliGameUI.INSTANCE) {
-                    System.out.println("Sıradaki karar için Enter'a basın  |  [k] Kaydet  [g] Geçmiş  [m] Menü");
+                    System.out.println(UiI18n.t(
+                            "Sıradaki karar için Enter'a basın  |  [k] Kaydet  [g] Geçmiş  [m] Menü",
+                            "Press Enter for next decision  |  [k] Save  [g] History  [m] Menu"));
                     String cmd = input.satirOku().trim();
                     if (cmd.equals("Osman") && DevAccessPolicy.isCliCheatAllowed()) {
                         int jump = hileKonsolu.senaryoHileEkrani(def, state, i);
@@ -138,7 +147,15 @@ public class ScenarioEngine implements RenkliYazici {
 
                 ChoiceIdentity.PresentationSlot pickedSlot = cliSlots.get(picked - 1);
                 ScenarioChoice choice = pickedSlot.choice();
-                applyChoice(def, state, choice, i + 1, false);
+                String outTitle = (evTr != null && pickedSlot.rawIndex() >= 0 && pickedSlot.rawIndex() < evTr.resultTitles().length
+                        && !evTr.resultTitles()[pickedSlot.rawIndex()].isBlank())
+                        ? evTr.resultTitles()[pickedSlot.rawIndex()]
+                        : choice.getResultTitle();
+                String outText = (evTr != null && pickedSlot.rawIndex() >= 0 && pickedSlot.rawIndex() < evTr.resultTexts().length
+                        && !evTr.resultTexts()[pickedSlot.rawIndex()].isBlank())
+                        ? evTr.resultTexts()[pickedSlot.rawIndex()]
+                        : choice.getResultText();
+                applyChoiceLocalized(def, state, choice, i + 1, false, outTitle, outText);
 
                 if (kararGecmisi != null) {
                     kararGecmisi.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute(), ev.getId(), pickedSlot.choiceId()));
@@ -171,8 +188,13 @@ public class ScenarioEngine implements RenkliYazici {
     }
 
     public void applyChoice(ScenarioDefinition def, ScenarioState state, ScenarioChoice choice, int currentTurn, boolean sessiz) {
+        applyChoiceLocalized(def, state, choice, currentTurn, sessiz, choice.getResultTitle(), choice.getResultText());
+    }
+
+    private void applyChoiceLocalized(ScenarioDefinition def, ScenarioState state, ScenarioChoice choice,
+                                      int currentTurn, boolean sessiz, String outcomeTitle, String outcomeText) {
         if (!sessiz) {
-            GameUI.getActive().showOutcome(choice.getResultTitle(), choice.getResultText());
+            GameUI.getActive().showOutcome(outcomeTitle, outcomeText);
         }
         if (choice.getStatChanges() != null) {
             for (Map.Entry<String, Integer> e : choice.getStatChanges().entrySet()) {
@@ -211,7 +233,7 @@ public class ScenarioEngine implements RenkliYazici {
         if (choice.getSetRoute() != null && !choice.getSetRoute().isBlank()) {
             state.setRoute(choice.getSetRoute());
             if (!sessiz) {
-                sariYaz("  [Rota] Yeni gidişat: " + choice.getSetRoute());
+                sariYaz(UiI18n.t("  [Rota] Yeni gidişat: ", "  [Route] New course: ") + RouteLabelCatalog.format(choice.getSetRoute()));
             }
         }
         if (choice.getEndingId() != null && !choice.getEndingId().isBlank()) {
@@ -312,10 +334,12 @@ public class ScenarioEngine implements RenkliYazici {
         maviYaz("--------------------------------------------------------------------------");
         StringBuilder sb = new StringBuilder("  ");
         int count = 0;
+        boolean en = UiI18n.isEnglish();
         for (StatDefinition s : def.getStats()) {
             int val = state.getStat(s.getId());
             String color = statColor(val, s);
-            sb.append(s.getLabel()).append(": ").append(color).append(val).append("/").append(s.getMax()).append(RESET);
+            String statLabel = en ? ChoiceSignalFormatter.shortLabel(def, s.getId(), true) : s.getLabel();
+            sb.append(statLabel).append(": ").append(color).append(val).append("/").append(s.getMax()).append(RESET);
             count++;
             if (count % 3 == 0 && count < def.getStats().size()) {
                 sb.append("\n  ");
@@ -399,7 +423,7 @@ public class ScenarioEngine implements RenkliYazici {
         if (saveManager == null) {
             return;
         }
-        System.out.println("\nKayıt slotu seçiniz:");
+        System.out.println(UiI18n.t("\nKayıt slotu seçiniz:", "\nSelect a save slot:"));
         for (int s = 0; s < SaveManager.DEFAULT_SLOTS.size(); s++) {
             System.out.println("[" + (s + 1) + "] " + SaveManager.DEFAULT_SLOTS.get(s));
         }
@@ -413,24 +437,24 @@ public class ScenarioEngine implements RenkliYazici {
         data.setKararGecmisi(gecmis == null ? new ArrayList<>() : new ArrayList<>(gecmis));
         data.setScenarioState(state.copy());
         saveManager.kaydet(slot, data);
-        yesilYaz("Oyun '" + slot + "' slotuna kaydedildi.\n");
+        yesilYaz(UiI18n.t("Oyun '" + slot + "' slotuna kaydedildi.\n", "Game saved to slot '" + slot + "'.\n"));
     }
 
     private int showScenarioMenu(InputHandler input) {
-        System.out.println("\n" + ARKA_MAVI + SARI + "=== OYUN İÇİ MENÜ ===" + RESET);
-        System.out.println("[1] Oyuna Devam Et");
-        System.out.println("[2] Oyunu Kaydet");
-        System.out.println("[3] Karar Geçmişini Göster");
-        System.out.println("[4] Durum Raporunu Yeniden Göster");
-        System.out.println("[5] Kaydet ve Ana Menüye Dön");
-        System.out.println("[6] Kaydetmeden Ana Menüye Dön");
+        System.out.println("\n" + ARKA_MAVI + SARI + UiI18n.t("=== OYUN İÇİ MENÜ ===", "=== IN-GAME MENU ===") + RESET);
+        System.out.println(UiI18n.t("[1] Oyuna Devam Et", "[1] Resume Game"));
+        System.out.println(UiI18n.t("[2] Oyunu Kaydet", "[2] Save Game"));
+        System.out.println(UiI18n.t("[3] Karar Geçmişini Göster", "[3] Show Decision History"));
+        System.out.println(UiI18n.t("[4] Durum Raporunu Yeniden Göster", "[4] Reprint Status Report"));
+        System.out.println(UiI18n.t("[5] Kaydet ve Ana Menüye Dön", "[5] Save and Return to Main Menu"));
+        System.out.println(UiI18n.t("[6] Kaydetmeden Ana Menüye Dön", "[6] Return to Main Menu Without Saving"));
         return input.secimAl(1, 6);
     }
 
     private void printHistory(List<KararKaydi> gecmis) {
-        maviYaz("\n=== KARAR GEÇMİŞİ (VEKAYİNAME) ===");
+        maviYaz(UiI18n.t("\n=== KARAR GEÇMİŞİ (VEKAYİNAME) ===", "\n=== DECISION HISTORY (CHRONICLE) ==="));
         if (gecmis == null || gecmis.isEmpty()) {
-            sariYaz("Henüz kaydedilmiş bir karar yok.\n");
+            sariYaz(UiI18n.t("Henüz kaydedilmiş bir karar yok.\n", "No decisions recorded yet.\n"));
             return;
         }
         for (KararKaydi k : gecmis) {

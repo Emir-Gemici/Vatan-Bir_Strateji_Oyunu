@@ -83,7 +83,11 @@ public class ScenarioState implements RenkliYazici {
         int fark = yeni - eski;
         if (!sessiz && fark != 0) {
             boolean iyi = def.isInverted() ? fark < 0 : fark > 0;
-            String yazi = def.getLabel() + " " + Math.abs(fark) + (fark > 0 ? " arttı" : " azaldı") + " (" + yeni + "/" + def.getMax() + ")\n";
+            boolean en = com.vatan.ui.UiI18n.isEnglish();
+            String lbl = en ? ChoiceSignalFormatter.shortLabel(null, def.getId(), true) : def.getLabel();
+            String yazi = en
+                    ? (lbl + (fark > 0 ? " +" : " -") + Math.abs(fark) + " (" + yeni + "/" + def.getMax() + ")\n")
+                    : (lbl + " " + Math.abs(fark) + (fark > 0 ? " arttı" : " azaldı") + " (" + yeni + "/" + def.getMax() + ")\n");
             if (iyi) {
                 yesilYaz("  [+] " + yazi);
             } else {
@@ -103,7 +107,10 @@ public class ScenarioState implements RenkliYazici {
         regions.put(regionName, yeni);
         int fark = yeni - eski;
         if (!sessiz && fark != 0) {
-            String yazi = regionName + " Hakimiyeti " + Math.abs(fark) + (fark > 0 ? " arttı" : " azaldı") + " (" + yeni + "/" + MAX_REGION + ")\n";
+            boolean en = com.vatan.ui.UiI18n.isEnglish();
+            String yazi = en
+                    ? (regionName + " Control " + (fark > 0 ? "+" : "-") + Math.abs(fark) + " (" + yeni + "/" + MAX_REGION + ")\n")
+                    : (regionName + " Hakimiyeti " + Math.abs(fark) + (fark > 0 ? " arttı" : " azaldı") + " (" + yeni + "/" + MAX_REGION + ")\n");
             if (fark > 0) {
                 yesilYaz("  [◆] " + yazi);
             } else {

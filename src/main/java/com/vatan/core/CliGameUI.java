@@ -17,8 +17,9 @@ public final class CliGameUI implements GameUI, RenkliYazici {
         }
         vurguluYaz(display);
         if (choices != null) {
+            String prefix = com.vatan.ui.UiI18n.t("Cevap ", "Choice ");
             for (int i = 0; i < choices.length; i++) {
-                yesilYaz("Cevap " + (i + 1) + ":   ");
+                yesilYaz(prefix + (i + 1) + ":   ");
                 System.out.println(choices[i]);
             }
         }
@@ -47,6 +48,6 @@ public final class CliGameUI implements GameUI, RenkliYazici {
 
     @Override
     public void showError(String message) {
-        kirmiziYaz((message == null ? "Bilinmeyen hata" : message) + "\n");
+        kirmiziYaz((message == null ? com.vatan.ui.UiI18n.t("Bilinmeyen hata", "Unknown error") : message) + "\n");
     }
 }
