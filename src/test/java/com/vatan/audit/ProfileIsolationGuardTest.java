@@ -40,12 +40,61 @@ class ProfileIsolationGuardTest {
             assertEquals(iso.toAbsolutePath().normalize(), VatanProfileGuard.resolveVatanDir());
             assertTrue(VatanProfileGuard.hasProbeCliArgs(List.of("--screenshot=out.png")));
             assertTrue(VatanProfileGuard.hasProbeCliArgs(List.of("--go-bench=bench.csv")));
+            assertTrue(VatanProfileGuard.hasProbeCliArgs(List.of("--gy-input-probe=in.txt")));
+            assertTrue(VatanProfileGuard.hasProbeCliArgs(List.of("--bench-keep-hud")));
             assertFalse(VatanProfileGuard.hasProbeCliArgs(List.of("--lang=tr", "--gui")));
         } finally {
             if (prevReq == null) System.clearProperty(VatanProfileGuard.REQUIRE_ISOLATED_PROP);
             else System.setProperty(VatanProfileGuard.REQUIRE_ISOLATED_PROP, prevReq);
             if (prevDir == null) System.clearProperty(VatanProfileGuard.PROFILE_DIR_PROP);
             else System.setProperty(VatanProfileGuard.PROFILE_DIR_PROP, prevDir);
+        }
+    }
+
+    @Test
+    void resolvesCanonicalPathAcrossTempJunctionAndVerifiesPomIsolation(@TempDir Path tempDir) throws Exception {
+        Path target = tempDir.resolve("real_target");
+        java.nio.file.Files.createDirectories(target);
+        Path link = tempDir.resolve("junction_link");
+        boolean linked = false;
+        try {
+            Process p = new ProcessBuilder("cmd.exe", "/c", "mklink", "/J", link.toString(), target.toString())
+                    .redirectErrorStream(true).start();
+            linked = p.waitFor() == 0 && java.nio.file.Files.exists(link);
+            if (linked) {
+                assertEquals(
+                        VatanProfileGuard.resolveCanonicalPath(target.resolve("nested_missing")),
+                        VatanProfileGuard.resolveCanonicalPath(link.resolve("nested_missing")),
+                        "Canonical path must collapse NTFS junction before comparing isolated dirs");
+                assertEquals(target.toRealPath().resolve("nested_missing"),
+                        VatanProfileGuard.resolveCanonicalPath(link.resolve("nested_missing")));
+            }
+        } finally {
+            if (linked) {
+                java.nio.file.Files.deleteIfExists(link);
+            }
+        }
+        String pom = java.nio.file.Files.readString(Path.of("pom.xml"), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(pom.contains("<vatan.require.isolated.profile>true</vatan.require.isolated.profile>"),
+                "pom.xml Surefire must propagate vatan.require.isolated.profile=true");
+        assertTrue(pom.contains("<vatan.profile.dir>${project.build.directory}/isolated-test-home/.vatan</vatan.profile.dir>"),
+                "pom.xml Surefire must isolate test profile directory under target/");
+    }
+
+    @Test
+    void rejectsDefaultUserHomeWhenItPointsToRealProfile() {
+        Path real = VatanProfileGuard.realOsVatanDir();
+        if (real == null) return;
+        String prevProp = System.getProperty(VatanProfileGuard.PROFILE_DIR_PROP);
+        try {
+            System.clearProperty(VatanProfileGuard.PROFILE_DIR_PROP);
+            Path defaultHomeVatan = Path.of(System.getProperty("user.home", "."), ".vatan");
+            if (VatanProfileGuard.resolveCanonicalPath(defaultHomeVatan)
+                    .equals(VatanProfileGuard.resolveCanonicalPath(real))) {
+                assertThrows(IllegalStateException.class, () -> VatanProfileGuard.assertIsolated(defaultHomeVatan));
+            }
+        } finally {
+            if (prevProp != null) System.setProperty(VatanProfileGuard.PROFILE_DIR_PROP, prevProp);
         }
     }
 

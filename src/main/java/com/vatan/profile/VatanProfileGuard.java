@@ -15,11 +15,13 @@ public final class VatanProfileGuard {
     public static final String PROFILE_DIR_PROP = "vatan.profile.dir";
     public static final String PROFILE_DIR_ENV = "VATAN_PROFILE_DIR";
     public static final String REQUIRE_ISOLATED_PROP = "vatan.require.isolated.profile";
+    public static final String REQUIRE_ISOLATED_ENV = "VATAN_REQUIRE_ISOLATED_PROFILE";
 
     private static final List<String> PROBE_ARGS = List.of(
             "--screenshot", "--screen-probe", "--perf-probe", "--perf-probe-v6",
             "--go-bench", "--soak-minutes", "--capture-meta", "--gpu-probe-out",
-            "--post-screenshot", "--next-screenshot", "--auto-choice", "--gx-fx-mask"
+            "--post-screenshot", "--next-screenshot", "--auto-choice", "--gx-fx-mask",
+            "--gy-input-probe", "--bench-keep-hud"
     );
 
     private VatanProfileGuard() {
@@ -58,7 +60,40 @@ public final class VatanProfileGuard {
     }
 
     public static boolean isIsolationRequired() {
-        return Boolean.parseBoolean(System.getProperty(REQUIRE_ISOLATED_PROP, "false"));
+        if (Boolean.parseBoolean(System.getProperty(REQUIRE_ISOLATED_PROP, "false"))) {
+            return true;
+        }
+        return Boolean.parseBoolean(System.getenv(REQUIRE_ISOLATED_ENV));
+    }
+
+    /**
+     * Resolves symlinks and Windows NTFS junctions by walking up to the longest existing
+     * ancestor, calling {@code toRealPath()}, and re-appending non-existent trailing segments.
+     */
+    public static Path resolveCanonicalPath(Path raw) {
+        Path norm = raw.toAbsolutePath().normalize();
+        Path cur = norm;
+        java.util.Deque<Path> suffix = new java.util.ArrayDeque<>();
+        while (cur != null && !java.nio.file.Files.exists(cur, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            Path fileName = cur.getFileName();
+            if (fileName != null) {
+                suffix.push(fileName);
+            }
+            cur = cur.getParent();
+        }
+        if (cur == null) {
+            return norm;
+        }
+        Path resolved;
+        try {
+            resolved = cur.toRealPath();
+        } catch (java.io.IOException e) {
+            resolved = cur.toAbsolutePath().normalize();
+        }
+        while (!suffix.isEmpty()) {
+            resolved = resolved.resolve(suffix.pop());
+        }
+        return resolved.toAbsolutePath().normalize();
     }
 
     public static boolean hasProbeCliArgs(List<String> rawArgs) {
@@ -78,11 +113,26 @@ public final class VatanProfileGuard {
     }
 
     public static void assertIsolated(Path targetDir) {
-        Path norm = targetDir == null ? rawTargetVatanDir() : targetDir.toAbsolutePath().normalize();
+        Path rawTarget = targetDir == null ? rawTargetVatanDir() : targetDir.toAbsolutePath().normalize();
+        Path canonTarget = resolveCanonicalPath(rawTarget);
         Path realVatan = realOsVatanDir();
-        if (realVatan != null && (norm.equals(realVatan) || norm.startsWith(realVatan))) {
-            throw new IllegalStateException(
-                    "Isolated profile required; refusing to access real user .vatan directory: " + norm);
+        if (realVatan != null) {
+            Path canonReal = resolveCanonicalPath(realVatan);
+            if (canonTarget.equals(canonReal) || canonTarget.startsWith(canonReal)
+                    || rawTarget.equals(realVatan) || rawTarget.startsWith(realVatan)) {
+                throw new IllegalStateException(
+                        "Isolated profile required; refusing to access real user .vatan directory (canonical): " + canonTarget);
+            }
+        }
+        // Also block default user.home/.vatan when OS home matches or no explicit override was set
+        String explicitProp = System.getProperty(PROFILE_DIR_PROP);
+        String explicitEnv = System.getenv(PROFILE_DIR_ENV);
+        if ((explicitProp == null || explicitProp.isBlank()) && (explicitEnv == null || explicitEnv.isBlank())) {
+            Path defaultHomeVatan = resolveCanonicalPath(Paths.get(System.getProperty("user.home", "."), ".vatan"));
+            if (realVatan != null && defaultHomeVatan.equals(resolveCanonicalPath(realVatan))) {
+                throw new IllegalStateException(
+                        "Isolated profile required; default user.home/.vatan points to real OS profile: " + defaultHomeVatan);
+            }
         }
     }
 
