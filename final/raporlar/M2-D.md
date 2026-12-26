@@ -12,7 +12,7 @@
 | [Vatan.java](../../src/main/java/com/vatan/main/Vatan.java) | `+3 / -2` | `main(args)` içinde `DevAccessPolicy.registerCliArgs(args)` çağrısı; Ch3 (`L338`) ve Ch5 (`L467`) `"Osman"` girişleri `isCliCheatAllowed()` ile kilitlendi. |
 | [ScenarioEngine.java](../../src/main/java/com/vatan/engine/ScenarioEngine.java) | `+1 / -1` | Ch1/Ch2/Ch4 CLI `"Osman"` girişi `isCliCheatAllowed()` ile kilitlendi (`L75`). |
 | [VatanFxApplication.java](../../src/main/java/com/vatan/ui/fx/VatanFxApplication.java) | `+25 / -16` | `rawArgs` kaydı; `devMode` ve `--auto-mode`/`--auto-start`/`--perf-probe*`/`--soak*`/`--gpu-probe-out`/`--screenshot`/`--screen-probe`/`--auto-close-ms` kapılandı; `activeCheatAction` ve 3 `show*CheatModal` girişine savunma amaçlı `if (!devMode \|\| isReleaseProfile()) return;` eklendi. |
-| [M2DReleaseAccessGuardTest.java](../../src/test/java/com/vatan/audit/M2DReleaseAccessGuardTest.java) | Yeni (`139` satır) | 16 durumlu politika matrisi, `--release`/`-Dvatan.release=true` override, canlı `ScenarioEngine` `"Osman"` bloklama testi ve korumasız giriş noktası kaynak bekçisi. |
+| [M2DReleaseAccessGuardTest.java](../../src/test/java/com/vatan/audit/M2DReleaseAccessGuardTest.java) | Yeni (`147` satır) | 16 durumlu politika matrisi, `--release`/`-Dvatan.release=true` override, canlı `ScenarioEngine` `"Osman"` bloklama testi ve korumasız giriş noktası kaynak bekçisi. |
 
 ## Doğrulama Sonuçları (JDK 21, yalıtılmış `-Duser.home=$env:TEMP\m2d_mvn_home`)
 
@@ -25,5 +25,5 @@
 
 ## Açık Kalanlar
 
-- **Bağımsız doğrulama (`BEKLENİYOR`):** 2. hesap / Codex dönüşünde taze bir doğrulayıcı `DevAccessPolicy`, canlı `--release --dev` GUI/CLI denemesi ve tam `.\mvnw.cmd -B test` koşusunu bağımsız teyit etmeli.
+- **Bağımsız doğrulama (`@m2-final-verifier`):** **`PASS`** — [verifier_m2_def.md](../kanit/M2/F/verifier_m2_def.md), [isolation_check_m2f.json](../kanit/M2/F/isolation_check_m2f.json) (`0` korumasız giriş; canlı CLI/GUI `--release --dev` negatif kontrolü `PASS`, `%USERPROFILE%\.vatan` `126/126` `0` fark).
 - **Not:** `F3` canlı telemetri göstergesi (oyuncu ayarları/GPU doğrulaması) bilinçli olarak geliştirici hile kapısı kapsamı dışındadır; gerekirse M8 mağaza paketinde ayrıca karara bağlanır.

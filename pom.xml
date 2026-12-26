@@ -27,6 +27,7 @@
         <vatan.commercial.clean>false</vatan.commercial.clean>
         <vatan.audio.exclude.root>__none__</vatan.audio.exclude.root>
         <vatan.audio.exclude.nested>__none__</vatan.audio.exclude.nested>
+        <argLine></argLine>
     </properties>
 
     <dependencies>
@@ -248,7 +249,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
                 <configuration>
-                    <argLine>-Dfile.encoding=UTF-8</argLine>
+                    <argLine>${argLine} -Dfile.encoding=UTF-8</argLine>
                 </configuration>
             </plugin>
 

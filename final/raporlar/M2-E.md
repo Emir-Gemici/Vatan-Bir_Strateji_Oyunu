@@ -24,4 +24,4 @@
 - **Koşu kanıtları (JDK 21, yalıtılmış `-Duser.home=$env:TEMP\m2ef_home`):** TR hedefli **`34/34 PASS`** ([mvn_tr_targeted.txt](../kanit/M2/E/mvn_tr_targeted.txt)) · EN hedefli **`34/34 PASS`** ([mvn_en_targeted.txt](../kanit/M2/E/mvn_en_targeted.txt)).
 
 ## Bağımsız Doğrulayıcı
-- **Durum:** `BEKLENİYOR` — M2-D + M2-E + M2-F sonunda tek birleşik `@m2-final-verifier` tarafından denetlenecek.
+- **`@m2-final-verifier`:** **`PASS`** — [verifier_m2_def.md](../kanit/M2/F/verifier_m2_def.md), [isolation_check_m2f.json](../kanit/M2/F/isolation_check_m2f.json) (`ModalOverlayController` odak/kapanış/callback, `shutdownAllResources()`, `activeChoiceFuture` iptali, `54/54` sessiz `catch` eşleşmesi, `userAffectingRemaining=0`).
