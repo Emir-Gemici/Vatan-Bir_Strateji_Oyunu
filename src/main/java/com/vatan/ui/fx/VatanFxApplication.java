@@ -153,6 +153,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private Label eventTitleLabel;
     private Label eventSpeakerLabel;
     private ReadingPane eventTextLabel;
+    private Ch1ReliefDecisionPanel reliefPanel;
+    private Pane reliefTableFrame;
+    private VBox classicBriefingPanel;
+    private final javafx.beans.property.BooleanProperty reliefModeActiveProp = new javafx.beans.property.SimpleBooleanProperty(false);
+    private com.vatan.ui.model.VisualPresentationMode presentationMode = com.vatan.ui.model.VisualPresentationMode.RELIEF_TABLE_B;
     private Button replayVoiceBtn;
     private VBox regionIntelCard;
     private Label regionIntelTitle;
@@ -438,7 +443,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         overlayPulseNode.setLayoutX(0);
         overlayPulseNode.setLayoutY(0);
 
-        rootStack = new StackPane(mapView, hudPane, atlasPane, flowchartPane, menuOverlay, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel, overlayPulseNode);
+        reliefTableFrame = Ch1ReliefDecisionPanel.createReliefTableFrame();
+        reliefTableFrame.visibleProperty().bind(hudPane.visibleProperty().and(reliefModeActiveProp));
+        rootStack = new StackPane(mapView, reliefTableFrame, hudPane, atlasPane, flowchartPane, menuOverlay, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel, overlayPulseNode);
         if (overlayKeepAliveEnabled) {
             overlayPresentTimer = new javafx.animation.AnimationTimer() {
                 private boolean flip;
@@ -658,6 +665,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String fpsLimitParam = probeAllowed ? getParameters().getNamed().get("fps-limit") : null;
         String gpuProbeOut = probeAllowed ? getParameters().getNamed().get("gpu-probe-out") : null;
         String loadSavePath = probeAllowed ? getParameters().getNamed().get("load-save") : null;
+        String presModeParam = probeAllowed ? getParameters().getNamed().get("presentation-mode") : null;
+        if (presModeParam != null && !presModeParam.isBlank()) {
+            presentationMode = com.vatan.ui.model.VisualPresentationMode.fromString(presModeParam);
+        }
         boolean hideHudFlag = probeAllowed && (rawArgs.contains("--hide-hud") || "true".equalsIgnoreCase(getParameters().getNamed().get("hide-hud")));
         boolean neutralClayFlag = probeAllowed && (rawArgs.contains("--neutral-clay") || "true".equalsIgnoreCase(getParameters().getNamed().get("neutral-clay")));
         String camDistMultParam = probeAllowed ? getParameters().getNamed().get("camera-distance-mult") : null;
@@ -2064,6 +2075,20 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         HBox.setHgrow(choicesScroll, Priority.ALWAYS);
         HBox decision = new HBox(20, eventTextLabel, choicesScroll);
         briefing.getChildren().addAll(headerRow, tensionTimerBar, decision);
+        classicBriefingPanel = briefing;
+        reliefPanel = new Ch1ReliefDecisionPanel(this::showHistoryModal, () -> {
+            String path = activeVoiceAudio;
+            MuzikKutusu vp = activeVoicePlayer;
+            if (vp != null && path != null && !path.isBlank()) {
+                vp.oynatTekSeferAsync(path, 0.0f);
+            }
+        });
+        reliefPanel.bindResponsiveDimensions(hud);
+        reliefPanel.heightProperty().addListener((obs, oldH, newH) -> {
+            if (reliefModeActiveProp.get()) {
+                mapView.setBottomOverlayInset(newH.doubleValue());
+            }
+        });
         hud.setBottom(briefing);
 
         return hud;
@@ -2081,6 +2106,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             eventTextLabel.setFontSizePx(15.0 + off);
             eventTextLabel.setTextSpeed(profileManager.getTextSpeed());
             eventTextLabel.setReducedMotion(profileManager.isReducedMotion());
+        }
+        if (reliefPanel != null) {
+            reliefPanel.bodyPane().setFontSizePx(14.5 + off * 0.7);
+            reliefPanel.bodyPane().setTextSpeed(profileManager.getTextSpeed());
+            reliefPanel.bodyPane().setReducedMotion(profileManager.isReducedMotion());
         }
         if (onboardingHintLabel != null) {
             onboardingHintLabel.setStyle("-fx-text-fill: #f6dc93; -fx-font-size: "
@@ -2370,6 +2400,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         menuOverlay.setVisible(false);
         atlasPane.setVisible(false);
         hudPane.setVisible(true);
+        applyPresentationModeForChapter(chapterId);
         mapView.setRightOverlayInset(234.0, 410.0);
         mapView.setRenderingPaused(false);
         mapView.setIdleOrbit(false);
@@ -3421,9 +3452,20 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             CharacterPortraitCanvas.Mood mood = CharacterPortraitCanvas.Mood.fromContext(lastSnapshot.crisisLevel(), lastMatchedTrust);
             lastPortraitMood = mood;
             portraitCanvas.draw(resolvedSpeaker, lastSnapshot.chapterId(), lastSnapshot.theme(), lastSnapshot.crisisLevel(), mood, prog);
+            if (isReliefActive()) {
+                String locHint = lastSnapshot.focusRegion() == null ? "" : lastSnapshot.focusRegion();
+                String metaLine = (activeHistoricalDate.isBlank() ? "" : activeHistoricalDate + " • ")
+                        + (resolvedSpeaker.isBlank() ? "" : resolvedSpeaker)
+                        + (locHint.isBlank() ? "" : " • " + locHint);
+                reliefPanel.setSealStamped(false);
+                reliefPanel.updateDispatch(resolvedTitle, resolvedSpeaker, metaLine, resolvedText,
+                        lastMatchedTrust, lastSnapshot.turn(), activeEventId, locHint,
+                        lastSnapshot.theme(), lastSnapshot.crisisLevel(), mood, prog);
+            }
         }
 
-        choicesBox.getChildren().clear();
+        VBox targetChoices = activeChoicesBox();
+        targetChoices.getChildren().clear();
         String choiceFontCss = "-fx-text-fill: #f5ebd7; -fx-font-size: "
                 + String.format(Locale.US, "%.1fpx", Math.max(12.0, 13.5 + profileManager.getFontSizeOffset())) + ";";
         List<ChoiceSlot> slotsSnapshot = activeChoiceSlots;
@@ -3442,7 +3484,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     lt.setWrapText(true);
                     HBox.setHgrow(lt, Priority.ALWAYS);
                     lockedRow.getChildren().addAll(lockBadge, lt);
-                    choicesBox.getChildren().add(lockedRow);
+                    targetChoices.getChildren().add(lockedRow);
                 } else {
                     availNum++;
                     final int choiceNum = availNum;
@@ -3505,7 +3547,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     row.setOnKeyPressed(e -> {
                         if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) submitChoice(choiceNum);
                     });
-                    choicesBox.getChildren().add(row);
+                    targetChoices.getChildren().add(row);
                 }
             }
         } else {
@@ -3542,7 +3584,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 row.setOnKeyPressed(e -> {
                     if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) submitChoice(choiceNum);
                 });
-                choicesBox.getChildren().add(row);
+                targetChoices.getChildren().add(row);
             }
         }
     }
@@ -3558,7 +3600,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     @Override
     public void onContinueRequested(String prompt, CompletableFuture<Void> future) {
         activeContinueFuture = future;
-        choicesBox.getChildren().clear();
+        VBox targetChoices = activeChoicesBox();
+        targetChoices.getChildren().clear();
         ByteArrayOutputStream cap = activeConsoleCapture;
         String capturedClean = cap == null ? ""
                 : ClassicRandomEventFormatter.cleanDispatchOutput(cap.toString(StandardCharsets.UTF_8));
@@ -3577,7 +3620,31 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             activeContinueFuture = null;
             if (f != null) f.complete(null);
         });
-        choicesBox.getChildren().add(contBtn);
+        targetChoices.getChildren().add(contBtn);
+    }
+
+    private boolean isReliefActive() {
+        return reliefPanel != null && reliefModeActiveProp.get();
+    }
+
+    private VBox activeChoicesBox() {
+        return isReliefActive() ? reliefPanel.choicesContainer() : choicesBox;
+    }
+
+    private void applyPresentationModeForChapter(String chapterId) {
+        if (hudPane == null || classicBriefingPanel == null || reliefPanel == null) {
+            return;
+        }
+        boolean useB = com.vatan.ui.model.VisualPresentationMode.effectiveForChapter(chapterId, presentationMode)
+                == com.vatan.ui.model.VisualPresentationMode.RELIEF_TABLE_B;
+        reliefModeActiveProp.set(useB);
+        hudPane.setBottom(useB ? reliefPanel : classicBriefingPanel);
+        if (useB) {
+            reliefPanel.layout();
+            Platform.runLater(() -> mapView.setBottomOverlayInset(reliefPanel.getHeight()));
+        } else {
+            Platform.runLater(() -> mapView.setBottomOverlayInset(classicBriefingPanel.getHeight()));
+        }
     }
 
     private void runClassicRandomEventFx(FxGameUI fxUI,
@@ -3766,6 +3833,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
     private void submitChoice(int num) {
         stopTensionTimer();
+        if (isReliefActive()) {
+            reliefPanel.setSealStamped(true);
+        }
         CompletableFuture<Integer> f = activeChoiceFuture;
         if (f != null && !f.isDone()) {
             UiSoundEffects.playDecisionConfirm();

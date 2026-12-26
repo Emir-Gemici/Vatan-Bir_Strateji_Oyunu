@@ -54,3 +54,20 @@ Third-Party Software, Data, and Asset Notices
    - Zero MP3 & zero LGPL entries alone do NOT replace full legal review of
      bundled fonts, AI-disclosure compliance, EV/OV code signing, full license
      text appendices, or trademark checks.
+
+9. Chapter 1 Relief-Table Illustrations (CC BY 4.0) — Derivative Assets
+   - "Lala Cafer Paşa" and "Amasya Vadisi" — VATAN project, 2026.
+   - Pre-generated representative illustrations created with OpenAI image_gen;
+     not regenerated at runtime and not presented as verified likenesses or
+     cartographic measurements.
+   - Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
+     to the extent permitted by the rights holder:
+     https://creativecommons.org/licenses/by/4.0/deed.tr
+     https://creativecommons.org/licenses/by/4.0/legalcode.en
+   - Packaged Lanczos PNG derivatives (sources untouched in project archive):
+     * art/ch1_b/lala_cafer_portrait.png (512x768)
+       SHA-256: 1381AF661C3108F005577DFA8BF439A6BDDFFC5BF534ECB5DAD1DA2EDCDDCDA6
+       Source SHA-256: 4B78BEDBBEABB560F505368A5DF04D5975D78907AE5B48F2226CC11E22704060
+     * art/ch1_b/amasya_valley_vignette.png (960x540)
+       SHA-256: 1321EC1081F9037EDF391B8342AA57B57225309C232E8297D0DDDC56525301A1
+       Source SHA-256: 9137BCD1E3124E7E4ED6EFAAF2D281C23A111A5C5FA0514DB16156A1E9018119

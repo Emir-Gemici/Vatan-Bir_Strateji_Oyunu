@@ -66,6 +66,7 @@ final class ReadingPane extends VBox {
     private boolean reducedMotion = false;
     private Timeline typeTimer;
     private int revealIndex = 0;
+    private String textColorOverride = null;
 
     ReadingPane() {
         body.getStyleClass().add("event-text");
@@ -88,12 +89,30 @@ final class ReadingPane extends VBox {
         body.fontProperty().addListener(o -> paginate());
     }
 
+    private double lastFontPx = 15.0;
+
     void setFontSizePx(double px) {
         double clamped = Math.max(12.0, Math.min(22.0, px));
-        body.setStyle("-fx-font-size: " + String.format(java.util.Locale.US, "%.1fpx", clamped) + ";");
+        this.lastFontPx = clamped;
+        applyBodyStyle();
         lastW = -1;
         lastH = -1;
         paginate();
+    }
+
+    void setTextColorOverride(String cssHex) {
+        this.textColorOverride = cssHex;
+        applyBodyStyle();
+    }
+
+    private void applyBodyStyle() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("-fx-font-size: ").append(String.format(java.util.Locale.US, "%.1fpx", lastFontPx)).append(";");
+        if (textColorOverride != null && !textColorOverride.isBlank()) {
+            sb.append(" -fx-text-fill: ").append(textColorOverride).append("; -fx-effect: none;");
+            count.setStyle("-fx-text-fill: #4f3518; -fx-font-weight: bold;");
+        }
+        body.setStyle(sb.toString());
     }
 
     void setTextSpeed(String speedName) {

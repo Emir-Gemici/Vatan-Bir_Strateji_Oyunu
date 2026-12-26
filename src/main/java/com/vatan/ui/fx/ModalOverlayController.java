@@ -110,6 +110,7 @@ public final class ModalOverlayController {
                         "Yunus Emre Mergen  •  Barış Eroğlu  •  Eren Dede  •  Kaan Öztürk\n\n" +
                         "Özel Teşekkürler\nEfsane Komutan Osman Pamukoğlu  •  Şanlı Türk Silahlı Kuvvetleri\n\n" +
                         "Coğrafi Veri Kaynakları: NASA SRTM / GEBCO (Mapzen Terrarium) & Natural Earth (1:50m / 1:10m)\n" +
+                        "Ch1 Temsili Görselleri (Lala Cafer Paşa, Amasya Vadisi): CC BY 4.0 • AI destekli ön üretim (OpenAI image_gen)\n" +
                         "Orijinal AI öncesi sürüm 'orijinal-v3' dalında ve 'v3.0-orijinal' etiketinde korunmaktadır.";
         return new CreditsContent(title, body, english ? "Close" : "Kapat", 600, 520);
     }
