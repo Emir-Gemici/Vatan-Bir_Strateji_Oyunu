@@ -206,11 +206,14 @@ public final class SettlementLayerBuilder {
             arch.box(depotX + bpx * 0.78f, riverY + 0.12f, depotZ + bpz * 0.78f, 0.85f, 0.14f, 0.62f, 0.42f, 0.29f, 0.18f);
         }
 
-        // ── Layer 7: Sancak / Harşena rock landmark citadel + waving banner ──
+        // ── Layer 7: Sancak / Harşena rock landmark citadel + stepped walls & watchtowers ──
         if (maxStage >= 7) {
             float cy = sampleY(grid, profile, ax, az - 1.35f, baseY + 0.9f);
-            // Tall dramatic limestone cliff plinth echoing Harşena rock behind Yalıboyu
-            arch.box(ax - 0.2f, cy - 0.6f, az - 1.85f, 3.6f, 2.2f, 1.8f, 0.56f, 0.49f, 0.38f);
+            // Sculpted terraced Harşena limestone outcrop & citadel turrets behind Yalıboyu
+            arch.box(ax - 0.25f, cy - 0.65f, az - 1.95f, 3.8f, 1.55f, 1.95f, 0.49f, 0.44f, 0.36f);
+            arch.box(ax - 0.15f, cy + 0.25f, az - 2.15f, 2.75f, 1.05f, 1.25f, 0.55f, 0.49f, 0.40f);
+            Historical3DAssetBuilder.addRoundTower(arch, ax - 1.45f, cy + 0.15f, az - 1.70f, 0.32f, 1.15f, 0.58f, 0.52f, 0.42f, 0.42f, 0.28f, 0.22f, false);
+            Historical3DAssetBuilder.addRoundTower(arch, ax + 1.15f, cy + 0.15f, az - 1.70f, 0.30f, 1.05f, 0.58f, 0.52f, 0.42f, 0.42f, 0.28f, 0.22f, false);
             float poleX = depotX + 0.95f, poleZ = depotZ - 0.52f;
             arch.cylinder(poleX, depotY, poleZ, 0.045f, 0.032f, 2.15f, 6, 0.85f, 0.70f, 0.30f, true);
             banners.add(new LivingWorldSceneBuilder.BannerActor(poleX, depotY + 1.55f, poleZ, 0.82f, 0.9f, 0.82f, 0.16f, 0.14f));
@@ -246,14 +249,15 @@ public final class SettlementLayerBuilder {
                                                int maxStage, Random rnd) {
         // Layer 2: massing & deeply sunk stone basement plinth (ZERO floating!)
         mb.rotBox(x, y - 0.65f, z, w * 1.08f, 1.65f, d * 1.08f, yawRad, 0.44f, 0.39f, 0.32f);
-        // Layer 3: distinct warm plaster & timber palette per deterministic seed
+        // Layer 3: distinct desaturated clay/ochre/sienna/timber palette per deterministic seed
         float tone = rnd.nextFloat();
-        float wr = maxStage >= 3 ? (0.76f + tone * 0.14f) : 0.72f;
-        float wg = maxStage >= 3 ? (0.69f + tone * 0.12f) : 0.70f;
-        float wb = maxStage >= 3 ? (0.56f + tone * 0.10f) : 0.66f;
-        float rr = maxStage >= 3 ? (0.48f + rnd.nextFloat() * 0.12f) : 0.52f;
-        float rg = maxStage >= 3 ? (0.20f + rnd.nextFloat() * 0.08f) : 0.24f;
-        float rb = maxStage >= 3 ? (0.14f + rnd.nextFloat() * 0.05f) : 0.18f;
+        float wr = maxStage >= 3 ? (0.70f + tone * 0.12f) : 0.68f;
+        float wg = maxStage >= 3 ? (0.64f + tone * 0.10f) : 0.64f;
+        float wb = maxStage >= 3 ? (0.54f + tone * 0.08f) : 0.58f;
+        float roofChoice = rnd.nextFloat();
+        float rr = maxStage >= 3 ? (roofChoice < 0.35f ? 0.44f : (roofChoice < 0.72f ? 0.48f : 0.39f)) : 0.46f;
+        float rg = maxStage >= 3 ? (roofChoice < 0.35f ? 0.25f : (roofChoice < 0.72f ? 0.31f : 0.30f)) : 0.27f;
+        float rb = maxStage >= 3 ? (roofChoice < 0.35f ? 0.19f : (roofChoice < 0.72f ? 0.23f : 0.26f)) : 0.21f;
 
         mb.rotBox(x, y + h * 0.24f, z, w, h * 0.48f, d, yawRad, wr * 0.78f, wg * 0.75f, wb * 0.70f);
         mb.rotBox(x, y + h * 0.70f, z, w * 1.12f, h * 0.50f, d * 1.12f, yawRad, wr, wg, wb);

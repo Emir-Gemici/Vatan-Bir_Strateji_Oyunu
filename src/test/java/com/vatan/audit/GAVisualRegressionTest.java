@@ -26,7 +26,11 @@ class GAVisualRegressionTest {
         assertTrue(LivingWorldShaders.PBR_FS.contains("uNeutralClay == 1"));
         assertTrue(LivingWorldShaders.PBR_FS.contains("uRenderMode == 1"));
         assertTrue(LivingWorldShaders.WATER_FS.contains("uRenderMode == 1"));
-        assertFalse(LivingWorldShaders.WATER_FS.contains("uNeutralClay"));
+        assertTrue(LivingWorldShaders.WATER_FS.contains("uNeutralClay"));
+        assertTrue(LivingWorldShaders.PBR_FS.contains("uGxFeatureMask"));
+        assertTrue(LivingWorldShaders.WATER_FS.contains("uGxFeatureMask"));
+        assertFalse(LivingWorldShaders.PBR_FS.contains("sin(wp.y * 5.2"),
+                "Height-sinus zebra banding must be removed from PBR_FS");
         assertEquals(RenderDebugMode.CLAY, RenderDebugMode.fromString("clay"));
         assertEquals(RenderDebugMode.FINAL, RenderDebugMode.fromString("unknown"));
     }

@@ -123,6 +123,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private volatile String lastReactiveKey = "";
     private volatile RenderDebugMode debugRenderMode = RenderDebugMode.FINAL;
     private volatile boolean neutralClayMode = false;
+    private volatile int gxFeatureMask = 15; // bit0=terrain micro, bit1=shadows, bit2=water refl/caustics, bit3=HDR bloom/vol
+
+    public void setGxFeatureMask(int mask) {
+        this.gxFeatureMask = mask & 15;
+        wakeGl();
+    }
 
     public record CameraPoseSnapshot(
             float pivotX, float pivotY, float pivotZ,
@@ -222,13 +228,14 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                            int time, int materialMode, int eraId,
                            int hdrPipeline, int renderMode, int splitRatio, int viewportW, int effectStage,
                            int cloudCov, int windDir, int windSpeed, int wetness, int rainInt, int snowInt,
-                           int thinTrans, int clipEnabled, int clipPlane, int neutralClay) {}
+                           int thinTrans, int clipEnabled, int clipPlane, int neutralClay, int gxFeatureMask) {}
     private record WaterLocs(int vp, int camPos, int sunDir, int sunColor, int deep, int shallow,
                              int fogColor, int skyHor, int fogDensity, int time, int exposure,
                              int heightMap, int planarReflTex, int hasPlanarRefl,
                              int viewportW, int viewportH, int splitRatio, int effectStage,
                              int cloudCov, int windDir, int windSpeed, int rainInt,
                              int hdrPipeline, int renderMode, int waterMode,
+                             int neutralClay, int gxFeatureMask,
                              int shipCount, int shipPos) {}
     private record ParticleLocs(int vp, int camRight, int camUp, int time, int windDir, int windSpeed, int kind) {}
     private record SmokeLocs(int vp, int camRight, int camUp, int origin, int time, int windDir, int windSpeed, int scale, int speed, int darkness) {}
@@ -662,6 +669,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glGetUniformLocation(waterProg, "uHdrPipeline"),
                     glGetUniformLocation(waterProg, "uRenderMode"),
                     glGetUniformLocation(waterProg, "uWaterMode"),
+                    glGetUniformLocation(waterProg, "uNeutralClay"),
+                    glGetUniformLocation(waterProg, "uGxFeatureMask"),
                     glGetUniformLocation(waterProg, "uShipCount"),
                     glGetUniformLocation(waterProg, "uShipPos"));
             particleLocs = new ParticleLocs(
@@ -769,10 +778,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 String wantedArcKey = activeChapterId + ":" + (focusRegion == null ? "" : focusRegion);
                 if (!atlasMode && !wantedArcKey.equals(lastBuiltArcKey) && activeGrid != null) {
                     lastBuiltArcKey = wantedArcKey;
-                    disposeRegistry(reactiveRegistry);
-                planarReflection.dispose();
-                hdrPass.dispose();
-                disposeRegistry(arcRegistry);
+                    disposeRegistry(arcRegistry);
                     campaignArcMesh = null;
                     String hq = WarMapLayout.primaryHqFor(activeChapterId);
                     EraWorldBuilder.MeshCpuData arcData = LivingWorldSceneBuilder.buildCampaignArcMesh(hq, focusRegion, activeProfile, activeGrid);
@@ -915,8 +921,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     shipPosUniform[i * 3 + 2] = sz;
                 }
 
-                // PASS 1: Shadow Map
-                if (activeShadowSize > 0 && !terrainChunks.isEmpty()) {
+                // PASS 1: Shadow Map (gated on gxFeatureMask bit 1; LOD2 terrain cuts shadow tris 4x!)
+                if (activeShadowSize > 0 && (gxFeatureMask & 2) != 0 && !terrainChunks.isEmpty()) {
                     glViewport(0, 0, activeShadowSize, activeShadowSize);
                     glBindFramebuffer(GL_FRAMEBUFFER, shadowFbo);
                     glClear(GL_DEPTH_BUFFER_BIT);
@@ -927,7 +933,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniformMatrix4fv(uShadowModel, false, idBuf);
                     for (TerrainChunkGpu ch : terrainChunks) {
                         glBindVertexArray(ch.vao);
-                        glDrawElements(GL_TRIANGLES, ch.lodCounts[1], GL_UNSIGNED_INT, ch.lodOffsets[1] * 4L);
+                        glDrawElements(GL_TRIANGLES, ch.lodCounts[2], GL_UNSIGNED_INT, ch.lodOffsets[2] * 4L);
                         drawCalls++;
                     }
                     if (archMesh != null) {
@@ -962,7 +968,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 planarReflection.markInvalid();
                 boolean wantPlanar = eraId != 5
                         && env.effectEnabled(5)
+                        && (gxFeatureMask & 4) != 0
                         && !env.renderMode().isClayCompare()
+                        && !neutralClayMode
                         && gs.quality().ordinal() >= GraphicsQuality.MEDIUM.ordinal()
                         && !"OFF".equals(gs.reflectionQuality())
                         && !"LOW".equals(gs.reflectionQuality())
@@ -1021,6 +1029,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniform1i(pbrLocs.materialMode, 1);
                     glUniform1i(pbrLocs.useTex, terrainTex > 0 ? 1 : 0);
                     glUniform1i(pbrLocs.useNormalMap, 0);
+                    glUniform1i(pbrLocs.shadowEnabled, 0);
                     for (TerrainChunkGpu ch : terrainChunks) {
                         glBindVertexArray(ch.vao);
                         glDrawElements(GL_TRIANGLES, ch.lodCounts[2], GL_UNSIGNED_INT, ch.lodOffsets[2] * 4L);
@@ -1280,6 +1289,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniform1f(waterLocs.rainInt, env.rainIntensity());
                     glUniform1i(waterLocs.hdrPipeline, hdrFlag);
                     glUniform1i(waterLocs.renderMode, env.renderMode().shaderId());
+                    glUniform1i(waterLocs.neutralClay, neutralClayMode ? 1 : 0);
+                    glUniform1i(waterLocs.gxFeatureMask, gxFeatureMask);
                     glUniform1i(waterLocs.shipCount, activeShipCount);
                     if (activeShipCount > 0) glUniform3fv(waterLocs.shipPos, shipPosUniform);
                     glActiveTexture(GL_TEXTURE4); glBindTexture(GL_TEXTURE_2D, terrainHeightTex);
@@ -1296,8 +1307,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     }
                     if (amasyaRiverMesh != null && eraId == 1) {
                         glUniform1i(waterLocs.waterMode, 1);
-                        glUniform3f(waterLocs.deep, 0.04f, 0.23f, 0.27f);
-                        glUniform3f(waterLocs.shallow, 0.14f, 0.46f, 0.48f);
+                        glUniform3f(waterLocs.deep, 0.05f, 0.19f, 0.21f);
+                        glUniform3f(waterLocs.shallow, 0.12f, 0.30f, 0.31f);
                         glBindVertexArray(amasyaRiverMesh.vao);
                         glDrawElements(GL_TRIANGLES, amasyaRiverMesh.indexCount, GL_UNSIGNED_INT, 0);
                         tris += amasyaRiverMesh.indexCount / 3;
@@ -1408,13 +1419,17 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     float sunU = sunScr == null ? 0.5f : (float) Math.max(0.0, Math.min(1.0, sunScr[0]));
                     float sunV = sunScr == null ? 0.72f : (float) Math.max(0.0, Math.min(1.0, 1.0 - sunScr[1]));
                     boolean allowVol = env.effectEnabled(7)
+                            && (gxFeatureMask & 8) != 0
                             && !env.renderMode().isClayCompare()
+                            && !neutralClayMode
                             && gs.quality().ordinal() >= GraphicsQuality.HIGH.ordinal()
                             && eraId != 5
                             && lit.sunDir()[1] > 0.08f;
                     float sunVis = (allowVol && sunScr != null) ? 0.72f : (allowVol ? 0.25f : 0.0f);
                     boolean allowBloom = env.effectEnabled(8)
+                            && (gxFeatureMask & 8) != 0
                             && !env.renderMode().isClayCompare()
+                            && !neutralClayMode
                             && (gs.quality().isBloomEnabled() || gs.quality() == GraphicsQuality.ULTRA || gs.quality() == GraphicsQuality.HIGH);
                     float bloomStr = gs.quality().isBloomEnabled() ? 0.28f : 0.18f;
 
@@ -1584,7 +1599,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 glGetUniformLocation(prog, "uThinTranslucency"),
                 glGetUniformLocation(prog, "uClipEnabled"),
                 glGetUniformLocation(prog, "uClipPlane"),
-                glGetUniformLocation(prog, "uNeutralClay"));
+                glGetUniformLocation(prog, "uNeutralClay"),
+                glGetUniformLocation(prog, "uGxFeatureMask"));
     }
 
     private void uploadCommonPbrUniforms(PbrLocs loc, FloatBuffer vpBuf, FloatBuffer modelBuf, FloatBuffer lsBuf,
@@ -1624,6 +1640,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glUniform1i(loc.clipEnabled, clipEnabled);
         glUniform4f(loc.clipPlane, clipNx, clipNy, clipNz, clipD);
         glUniform1i(loc.neutralClay, neutralClayMode ? 1 : 0);
+        glUniform1i(loc.gxFeatureMask, gxFeatureMask);
         glUniform1i(loc.pointLightCount, activePointLightCount);
         if (activePointLightCount > 0) {
             glUniform3fv(loc.pointLightPos, pointLightsPos);

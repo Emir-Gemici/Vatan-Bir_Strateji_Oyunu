@@ -333,7 +333,7 @@ public final class LivingWorldSceneBuilder {
             }
         }
 
-        // Add iconic inland stone river bridges right beside key river cities (Yeşilırmak / Zap Suyu)
+        // Add iconic inland stone river bridges right beside key river cities (skip legacy Ch1 Amasya bridge since SettlementLayerBuilder builds the Yeşilırmak valley bridge!)
         if ("ch5".equals(ch)) {
             WarMapLayout.RegionCoord hk = WarMapLayout.coordFor(profile, "Hakkari");
             if (hk != null) {
@@ -343,7 +343,7 @@ public final class LivingWorldSceneBuilder {
                 Historical3DAssetBuilder.addArchedBridge(arch, hx - 2.2f, hy, hz - 0.6f, hx + 2.2f, hy, hz + 0.6f,
                         0.85f, 0.56f, 0.58f, 0.56f);
             }
-        } else {
+        } else if (!"ch1".equals(ch)) {
             WarMapLayout.RegionCoord am = WarMapLayout.coordFor(profile, "Amasya");
             if (am != null) {
                 float ax = EraWorldBuilder.worldXFromNx(am.nx()) - 4.4f;
@@ -474,7 +474,7 @@ public final class LivingWorldSceneBuilder {
             }
             if (tooClose) continue;
             // Enforce full 8-direction open-water hull clearance ring before placing ship!
-            if (grid != null && !isOpenWaterRing(grid, wx, wz, 2.2f)) {
+            if (grid != null && !isOpenWaterRing(grid, wx, wz, 2.8f)) {
                 continue;
             }
             float rx = isOpenWaterRing(grid, wx, wz, 4.2f) ? 1.8f : 0.85f;

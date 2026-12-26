@@ -154,6 +154,7 @@ public final class LivingWorldShaders {
             uniform int uUseTex, uUseNormalMap, uShadowEnabled, uBloom, uPointLightCount, uEraId;
             uniform int uHdrPipeline, uRenderMode, uEffectStage, uClipEnabled;
             uniform int uNeutralClay;
+            uniform int uGxFeatureMask;
             uniform float uSplitRatio, uViewportW, uThinTranslucency;
             uniform float uRoughness, uMetallic, uFogDensity, uFogHeightFalloff, uExposure, uTime;
             uniform float uCloudCov, uWindSpeed, uWetness, uRainIntensity, uSnowIntensity;
@@ -185,15 +186,19 @@ public final class LivingWorldShaders {
                 }
                 return s;
             }
-            // World-space-locked tri-planar procedural noise (zero cliff UV stretching or pan swimming!)
+            // World-space-locked tri-planar procedural noise with early branch skip (zero stretch, fast on iGPU!)
             float triFbm(vec3 wp, vec3 N, float scale) {
                 vec3 w = pow(abs(N), vec3(4.0));
                 w /= max(w.x + w.y + w.z, 0.0001);
-                return fbm(wp.yz * scale) * w.x + fbm(wp.xz * scale) * w.y + fbm(wp.xy * scale) * w.z;
+                float acc = 0.0;
+                if (w.x > 0.03) acc += fbm(wp.yz * scale) * w.x;
+                if (w.y > 0.03) acc += fbm(wp.xz * scale) * w.y;
+                if (w.z > 0.03) acc += fbm(wp.xy * scale) * w.z;
+                return acc;
             }
             // Drifting cloud shadow projection gliding seamlessly across terrain -> roofs -> river!
             float cloudShadow(vec3 wp, vec3 L) {
-                if (uEffectStage < 2 || uCloudCov < 0.05 || L.y < 0.06) return 1.0;
+                if (uEffectStage < 2 || (uGxFeatureMask & 2) == 0 || uCloudCov < 0.05 || L.y < 0.06) return 1.0;
                 float projDist = 28.0 / max(L.y, 0.14);
                 vec2 cPos = wp.xz + L.xz * projDist;
                 vec2 drift = uWindDir * (uTime * (0.48 + uWindSpeed * 0.35));
@@ -202,7 +207,7 @@ public final class LivingWorldShaders {
                 return mix(1.0, 0.48, mask * clamp(uCloudCov * 1.1, 0.0, 1.0));
             }
             float computeShadow(vec4 lp, vec3 N, vec3 L) {
-                if (uShadowEnabled == 0 || uMaterialMode == 2 || uEffectStage < 2) return 1.0;
+                if (uShadowEnabled == 0 || (uGxFeatureMask & 2) == 0 || uMaterialMode == 2 || uEffectStage < 2) return 1.0;
                 vec3 proj = lp.xyz / lp.w * 0.5 + 0.5;
                 if (proj.z > 1.0 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 1.0;
                 vec2 texel = 1.0 / vec2(textureSize(uShadowMap, 0));
@@ -239,52 +244,57 @@ public final class LivingWorldShaders {
 
             vec3 computeProceduralBiome(vec3 wp, vec3 N, float hNorm, float landMask, out float outRough) {
                 float slope = 1.0 - max(0.0, N.y);
-                float nCoarse = uEffectStage >= 1 ? triFbm(wp, N, 0.16) : 0.5;
-                float nFine = uEffectStage >= 1 ? triFbm(wp, N, 0.92) : 0.5;
-                float nStrata = sin(wp.y * 5.2 + nCoarse * 3.8) * 0.5 + 0.5;
+                bool useMicro = uEffectStage >= 1 && (uGxFeatureMask & 1) != 0;
+                float nCoarse = useMicro ? triFbm(wp, N, 0.12) : 0.5;
+                float nFine = useMicro ? triFbm(wp, N, 0.58) : 0.5;
+                // Organic multi-scale crag variation (ZERO height-sinus zebra banding!)
+                float nRock = useMicro ? fbm(wp.xz * 0.24 + vec2(nCoarse * 1.6, -nCoarse * 1.3)) : 0.5;
                 float eastMask = smoothstep(-2.0, 26.0, wp.x);
                 // Wind-exposed slope vs sheltered drift pocket (FAZ 2 Erzurum snow realism!)
                 float windExposure = clamp(dot(normalize(vec2(N.x, N.z) + vec2(0.0001)), -uWindDir), -1.0, 1.0);
 
-                vec3 sand = vec3(0.63, 0.53, 0.36);
-                vec3 lowland = (uEraId == 5) ? vec3(0.16, 0.22, 0.18)
-                             : (uEraId == 4 ? vec3(0.18, 0.28, 0.18) : vec3(0.20, 0.34, 0.14));
-                vec3 steppe = (uEraId == 5) ? vec3(0.23, 0.27, 0.27)
-                            : (uEraId == 4 ? vec3(0.32, 0.31, 0.27) : vec3(0.49, 0.40, 0.24));
-                vec3 rockCol = (uEraId == 4) ? mix(vec3(0.11, 0.13, 0.17), vec3(0.24, 0.27, 0.33), nStrata)
-                             : (uEraId == 5 ? mix(vec3(0.18, 0.22, 0.28), vec3(0.33, 0.38, 0.45), nStrata)
-                                            : mix(vec3(0.30, 0.26, 0.20), vec3(0.49, 0.42, 0.33), nStrata));
-                vec3 snowCol = (uEraId == 5) ? vec3(0.58, 0.68, 0.82) : vec3(0.87, 0.91, 0.96);
+                // Stylized matte cartographic relief palette (desaturated natural pigments!)
+                vec3 sand = vec3(0.56, 0.49, 0.37);
+                vec3 lowland = (uEraId == 5) ? vec3(0.17, 0.21, 0.19)
+                             : (uEraId == 4 ? vec3(0.24, 0.29, 0.22) : vec3(0.27, 0.35, 0.20));
+                vec3 steppe = (uEraId == 5) ? vec3(0.24, 0.27, 0.28)
+                            : (uEraId == 4 ? vec3(0.34, 0.33, 0.30) : vec3(0.46, 0.40, 0.28));
+                vec3 rockCol = (uEraId == 4) ? mix(vec3(0.15, 0.17, 0.20), vec3(0.26, 0.29, 0.33), nRock)
+                             : (uEraId == 5 ? mix(vec3(0.20, 0.24, 0.29), vec3(0.32, 0.36, 0.42), nRock)
+                                            : mix(vec3(0.33, 0.30, 0.25), vec3(0.45, 0.41, 0.35), nRock));
+                vec3 snowCol = (uEraId == 5) ? vec3(0.60, 0.68, 0.78) : vec3(0.84, 0.88, 0.92);
 
-                vec3 col = mix(sand, lowland, smoothstep(0.03, 0.12, hNorm));
-                float plateauMix = smoothstep(0.18, 0.44, hNorm + (nCoarse - 0.5) * 0.18);
+                vec3 col = mix(sand, lowland, smoothstep(0.025, 0.10, hNorm));
+                float plateauMix = smoothstep(0.16, 0.46, hNorm + (nCoarse - 0.5) * 0.22);
                 float blackSeaWet = (uEraId != 5) ? smoothstep(-6.0, -24.0, wp.z) * (1.0 - smoothstep(0.12, 0.28, hNorm)) : 0.0;
-                col = mix(col, steppe, plateauMix * (1.0 - blackSeaWet * 0.82));
-                col *= (0.82 + nFine * 0.34);
-                outRough = mix(0.92, 0.84, nFine); // Dry soil & grass stay authentically matte!
+                col = mix(col, steppe, plateauMix * (1.0 - blackSeaWet * 0.78));
+                // Valley/foothill ambient occlusion darkening + subtle macro grain
+                float valleyAo = mix(0.88, 1.0, smoothstep(0.02, 0.22, hNorm));
+                col *= valleyAo * (0.88 + nFine * 0.24);
+                outRough = mix(0.94, 0.88, nFine); // Stylized matte carved-relief finish
 
-                float rockMask = smoothstep(0.15, 0.34, slope + (nFine - 0.5) * 0.10 + (uEraId == 4 ? windExposure * 0.08 : 0.0));
-                col = mix(col, rockCol, rockMask * 0.94);
-                outRough = mix(outRough, 0.78, rockMask);
+                float rockMask = smoothstep(0.20, 0.46, slope + (nRock - 0.5) * 0.16 + (uEraId == 4 ? windExposure * 0.06 : 0.0));
+                col = mix(col, rockCol, rockMask * 0.86);
+                outRough = mix(outRough, 0.86, rockMask);
 
                 float snowGate = 0.0;
                 if (uEraId == 4) {
                     // Erzurum: wind-exposed steep ridges stay dark basalt rock, sheltered pockets collect deep snow drifts!
                     float driftPocket = (0.5 - windExposure * 0.22) * (1.0 - smoothstep(0.24, 0.52, slope));
-                    snowGate = smoothstep(0.24, 0.42, hNorm + eastMask * 0.15 + driftPocket * 0.16 - slope * 0.30 + (nCoarse - 0.5) * 0.12);
+                    snowGate = smoothstep(0.26, 0.44, hNorm + eastMask * 0.15 + driftPocket * 0.15 - slope * 0.28 + (nCoarse - 0.5) * 0.14);
                 } else if (uEraId == 5) {
-                    snowGate = smoothstep(0.42, 0.68, hNorm - slope * 0.24 + (nCoarse - 0.5) * 0.12);
+                    snowGate = smoothstep(0.44, 0.70, hNorm - slope * 0.22 + (nCoarse - 0.5) * 0.14);
                 } else {
-                    snowGate = smoothstep(0.68, 0.86, hNorm - slope * 0.22 + (nCoarse - 0.5) * 0.08);
+                    snowGate = smoothstep(0.70, 0.88, hNorm - slope * 0.22 + (nCoarse - 0.5) * 0.10);
                 }
                 if (uSnowIntensity > 0.35 && uEraId != 4 && uEraId != 5) {
-                    snowGate = max(snowGate, smoothstep(0.22, 0.52, hNorm - slope * 0.20 + (nCoarse - 0.5) * 0.10) * uSnowIntensity * 0.8);
+                    snowGate = max(snowGate, smoothstep(0.24, 0.52, hNorm - slope * 0.20 + (nCoarse - 0.5) * 0.10) * uSnowIntensity * 0.78);
                 }
-                col = mix(col, snowCol * (0.91 + nFine * 0.14), snowGate * (1.0 - smoothstep(0.44, 0.64, slope)));
-                outRough = mix(outRough, 0.90, snowGate); // Fresh powder snow is NEVER glossy plastic!
+                col = mix(col, snowCol * (0.93 + nFine * 0.10), snowGate * (1.0 - smoothstep(0.44, 0.64, slope)));
+                outRough = mix(outRough, 0.92, snowGate);
 
                 if (landMask < 0.5 && uEraId != 5) {
-                    col = mix(vec3(0.08, 0.15, 0.19), sand * 0.68, smoothstep(0.0, 0.05, hNorm));
+                    col = mix(vec3(0.11, 0.17, 0.21), sand * 0.76, smoothstep(0.0, 0.04, hNorm));
                 }
                 return col;
             }
@@ -355,15 +365,20 @@ public final class LivingWorldShaders {
                     metallic = 0.0;
                 } else {
                     // Modular architecture, roofs, stone plinths, timber, metal & ships
-                    float grain = uEffectStage >= 1 ? (triFbm(vWorldPos, N, 3.6) - 0.5) : 0.0;
-                    base = clamp(vCol * (1.0 + grain * 0.14), 0.0, 1.0);
-                    // Derive physically grounded roughness from surface color/material cues
+                    bool useMicro = uEffectStage >= 1 && (uGxFeatureMask & 1) != 0;
+                    float grain = useMicro ? (triFbm(vWorldPos, N, 3.2) - 0.5) : 0.0;
+                    base = clamp(vCol * (1.0 + grain * 0.12), 0.0, 1.0);
+                    // Derive physically grounded matte roughness from surface color/material cues
                     if (uEffectStage >= 3 && uThinTranslucency < 0.01) {
                         float rDom = base.r - max(base.g, base.b);
-                        if (rDom > 0.18) { rough = 0.78; metallic = 0.0; }       // Terracotta tile
-                        else if (base.b > base.r + 0.05 && base.r < 0.5) { rough = 0.36; metallic = 0.55; } // Lead dome/metal
-                        else if (max(base.r, max(base.g, base.b)) < 0.36) { rough = 0.82; metallic = 0.0; } // Timber/basalt
-                        else { rough = 0.74; metallic = 0.0; }                   // Carved stone/plaster
+                        if (rDom > 0.14) {
+                            // Calm saturated terracotta plastic roofs into warm aged clay tile
+                            float lum = dot(base, vec3(0.299, 0.587, 0.114));
+                            base = mix(vec3(lum), base, 0.72) * 0.90;
+                            rough = 0.88; metallic = 0.0;
+                        } else if (base.b > base.r + 0.05 && base.r < 0.5) { rough = 0.44; metallic = 0.45; } // Lead dome/metal
+                        else if (max(base.r, max(base.g, base.b)) < 0.36) { rough = 0.86; metallic = 0.0; } // Timber/basalt
+                        else { rough = 0.82; metallic = 0.0; }                   // Carved stone/plaster
                     }
                 }
 
@@ -532,6 +547,7 @@ public final class LivingWorldShaders {
             uniform float uViewportW, uViewportH, uSplitRatio;
             uniform vec2 uWindDir;
             uniform int uShipCount, uHasPlanarRefl, uEffectStage, uHdrPipeline, uRenderMode, uWaterMode;
+            uniform int uNeutralClay, uGxFeatureMask;
             uniform vec3 uShipPos[8]; // xz = world pos, y = heading radians
 
             float hash21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
@@ -546,7 +562,7 @@ public final class LivingWorldShaders {
                 return s;
             }
             float cloudShadow(vec3 wp, vec3 L) {
-                if (uEffectStage < 2 || uCloudCov < 0.05 || L.y < 0.06) return 1.0;
+                if (uEffectStage < 2 || (uGxFeatureMask & 2) == 0 || uCloudCov < 0.05 || L.y < 0.06) return 1.0;
                 vec2 cPos = wp.xz + L.xz * (28.0 / max(L.y, 0.14));
                 vec2 drift = uWindDir * (uTime * (0.48 + uWindSpeed * 0.35));
                 float n = fbm((cPos - drift) * 0.042);
@@ -562,9 +578,10 @@ public final class LivingWorldShaders {
             }
 
             void main() {
-                bool isClay = (uRenderMode == 1) || (uRenderMode == 4 && (gl_FragCoord.x / max(1.0, uViewportW)) < uSplitRatio);
+                bool isClay = (uRenderMode == 1) || (uNeutralClay == 1)
+                        || (uRenderMode == 4 && (gl_FragCoord.x / max(1.0, uViewportW)) < uSplitRatio);
                 if (isClay) {
-                    vec3 clay = vec3(0.46, 0.47, 0.49);
+                    vec3 clay = vec3(0.42, 0.44, 0.46);
                     FragColor = vec4(finalizeColor(pow(clay, vec3(2.2))), 0.96);
                     return;
                 }
@@ -573,26 +590,29 @@ public final class LivingWorldShaders {
                 vec2 demUv = vec2(vWorldPos.x / 140.0 + 0.5, vWorldPos.z / 88.0 + 0.5);
                 bool insideDem = demUv.x >= 0.0 && demUv.x <= 1.0 && demUv.y >= 0.0 && demUv.y <= 1.0;
 
-                float coastal = isRiver ? 0.85 : 0.0;
+                float coastal = isRiver ? 0.72 : 0.0;
                 float foam = 0.0;
                 if (!isRiver && insideDem) {
                     vec2 hm = texture(uHeightMap, demUv).rg;
                     vec2 tx = vec2(1.0 / 260.0, 1.0 / 190.0);
-                    float nb = max(max(texture(uHeightMap, demUv + vec2(tx.x, 0.0)).g,
-                                       texture(uHeightMap, demUv - vec2(tx.x, 0.0)).g),
-                                   max(texture(uHeightMap, demUv + vec2(0.0, tx.y)).g,
-                                       texture(uHeightMap, demUv - vec2(0.0, tx.y)).g));
-                    float nb2 = max(max(texture(uHeightMap, demUv + vec2(tx.x * 2.6, 0.0)).g,
-                                        texture(uHeightMap, demUv - vec2(tx.x * 2.6, 0.0)).g),
-                                    max(texture(uHeightMap, demUv + vec2(0.0, tx.y * 2.6)).g,
-                                        texture(uHeightMap, demUv - vec2(0.0, tx.y * 2.6)).g));
-                    coastal = clamp(nb * 0.65 + nb2 * 0.40, 0.0, 1.0);
-                    float waveBeat = 0.5 + 0.5 * sin(uTime * 2.4 + vWorldPos.x * 1.9 + vWorldPos.z * 1.5);
-                    foam = smoothstep(0.35, 0.90, nb) * (1.0 - hm.g * 0.25) * (0.42 + 0.52 * waveBeat);
+                    float nb = (texture(uHeightMap, demUv + vec2(tx.x, 0.0)).g
+                              + texture(uHeightMap, demUv - vec2(tx.x, 0.0)).g
+                              + texture(uHeightMap, demUv + vec2(0.0, tx.y)).g
+                              + texture(uHeightMap, demUv - vec2(0.0, tx.y)).g) * 0.25;
+                    float nbFar = (texture(uHeightMap, demUv + vec2(tx.x * 2.2, 0.0)).g
+                                 + texture(uHeightMap, demUv - vec2(tx.x * 2.2, 0.0)).g
+                                 + texture(uHeightMap, demUv + vec2(0.0, tx.y * 2.2)).g
+                                 + texture(uHeightMap, demUv - vec2(0.0, tx.y * 2.2)).g) * 0.25;
+                    float depthHint = clamp(hm.r * 5.2, 0.0, 1.0);
+                    coastal = clamp(nb * 0.58 + nbFar * 0.34 + depthHint * 0.14, 0.0, 1.0);
+                    float breakNoise = fbm(vWorldPos.xz * 1.15 + vec2(uTime * 0.12, -uTime * 0.08));
+                    float waveBeat = 0.55 + 0.45 * sin(uTime * 1.8 + vWorldPos.x * 1.4 + vWorldPos.z * 1.1);
+                    // Thin organic shoreline surf only (zero thick glowing white halo!)
+                    foam = smoothstep(0.18, 0.62, nb) * (1.0 - hm.g * 0.45) * smoothstep(0.32, 0.78, breakNoise) * waveBeat;
                 } else if (isRiver) {
                     float edge = abs(vUv.x - 0.5) * 2.0;
-                    foam = smoothstep(0.76, 0.98, edge) * (0.35 + 0.35 * sin(uTime * 2.6 + vWorldPos.x * 4.5));
-                    coastal = mix(0.62, 1.0, edge);
+                    foam = smoothstep(0.84, 0.99, edge) * (0.22 + 0.22 * sin(uTime * 2.1 + vWorldPos.x * 3.8));
+                    coastal = mix(0.45, 0.85, edge);
                 }
 
                 float waveScale = isRiver ? 1.85 : 0.36;
@@ -632,39 +652,39 @@ public final class LivingWorldShaders {
                     }
                 }
 
-                vec3 deepLin = pow(max(uDeep, 0.0001), vec3(2.2)) * 2.1;
-                vec3 shLin = pow(max(uShallow, 0.0001), vec3(2.2)) * 1.9;
-                vec3 skyRefLin = mix(vec3(0.03, 0.13, 0.28), pow(max(uSkyHor, 0.0001), vec3(2.2)), 0.22);
+                vec3 deepLin = pow(max(uDeep, 0.0001), vec3(2.2)) * 1.28;
+                vec3 shLin = pow(max(uShallow, 0.0001), vec3(2.2)) * 1.18;
+                vec3 skyRefLin = mix(vec3(0.03, 0.11, 0.22), pow(max(uSkyHor, 0.0001), vec3(2.2)), 0.20);
                 vec3 fogLin = pow(max(uFogColor, 0.0001), vec3(2.2));
 
-                vec3 col = mix(deepLin, shLin, coastal * (isRiver ? 0.85 : 0.72));
+                vec3 col = mix(deepLin, shLin, coastal * (isRiver ? 0.68 : 0.62));
 
-                // Effect 6: Shallow sunlit river/coastal caustics (strictly depth-, clarity-, and sun-gated!)
-                if (uEffectStage >= 6 && L.y > 0.08 && coastal > 0.30) {
+                // Effect 6: Shallow sunlit river/coastal caustics (gated on uGxFeatureMask bit 2!)
+                if (uEffectStage >= 6 && (uGxFeatureMask & 4) != 0 && L.y > 0.08 && coastal > 0.32) {
                     float sunGate = smoothstep(0.08, 0.35, L.y);
                     float clarity = 1.0 - clamp(uRainIntensity * 0.65, 0.0, 0.75);
-                    vec2 cp = vWorldPos.xz * (isRiver ? 3.8 : 1.5);
+                    vec2 cp = vWorldPos.xz * (isRiver ? 3.4 : 1.5);
                     float ca1 = sin(cp.x + sin(cp.y * 1.4 + uTime * 1.9)) * cos(cp.y - cos(cp.x * 1.3 - uTime * 1.6));
                     float ca2 = sin(cp.x * 1.7 - cp.y * 1.2 + uTime * 2.2) * cos(cp.y * 1.6 + cp.x * 0.8 - uTime * 1.4);
                     float caustic = pow(max(0.0, (ca1 + ca2) * 0.5 + 0.40), 3.0);
-                    float depthGate = isRiver ? 1.0 : smoothstep(0.32, 0.88, coastal);
-                    col += vec3(0.34, 0.66, 0.68) * caustic * depthGate * sunGate * clarity * cShadow * (isRiver ? 1.15 : 0.75);
+                    float depthGate = isRiver ? 0.75 : smoothstep(0.35, 0.88, coastal);
+                    col += vec3(0.24, 0.48, 0.50) * caustic * depthGate * sunGate * clarity * cShadow * (isRiver ? 0.65 : 0.45);
                 }
 
-                // Effect 5: Planar reflection FBO (single reflection blend — ZERO double counting!)
+                // Effect 5: Planar reflection FBO (gated on uGxFeatureMask bit 2!)
                 vec3 envRefl = skyRefLin;
-                if (uEffectStage >= 5 && uHasPlanarRefl == 1) {
+                if (uEffectStage >= 5 && (uGxFeatureMask & 4) != 0 && uHasPlanarRefl == 1) {
                     vec2 screenUv = gl_FragCoord.xy / vec2(max(1.0, uViewportW), max(1.0, uViewportH));
-                    vec2 reflUv = vec2(screenUv.x, 1.0 - screenUv.y) + N.xz * (isRiver ? 0.05 : 0.025);
+                    vec2 reflUv = vec2(screenUv.x, 1.0 - screenUv.y) + N.xz * (isRiver ? 0.04 : 0.02);
                     reflUv = clamp(reflUv, 0.004, 0.996);
                     vec3 planarCol = texture(uPlanarReflTex, reflUv).rgb;
-                    envRefl = mix(skyRefLin, planarCol, isRiver ? 0.68 : 0.42);
+                    envRefl = mix(skyRefLin, planarCol, isRiver ? 0.58 : 0.36);
                 }
-                col = mix(col, envRefl, clamp(fresnel * 1.05 + 0.10, 0.0, 0.68));
-                col *= (0.62 + 0.38 * cShadow);
+                col = mix(col, envRefl, clamp(fresnel * 0.95 + 0.08, 0.0, 0.60));
+                col *= (0.68 + 0.32 * cShadow);
 
-                col = mix(col, vec3(0.84, 0.90, 0.93), clamp(foam * 0.36 + wake * 0.55, 0.0, 0.76));
-                col += pow(max(uSunColor, 0.0001), vec3(2.2)) * spec * cShadow * 1.10;
+                col = mix(col, vec3(0.76, 0.82, 0.85), clamp(foam * 0.24 + wake * 0.38, 0.0, 0.48));
+                col += pow(max(uSunColor, 0.0001), vec3(2.2)) * spec * cShadow * 0.72;
 
                 float dist = length(uCamPos - vWorldPos);
                 float midFog = (1.0 - exp(-dist * uFogDensity * 0.42)) * smoothstep(55.0, 145.0, dist);

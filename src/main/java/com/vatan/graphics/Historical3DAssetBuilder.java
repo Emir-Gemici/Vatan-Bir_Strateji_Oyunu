@@ -370,9 +370,9 @@ public final class Historical3DAssetBuilder {
      */
     public static void buildImperialCapital(MeshBuilder mb, float x, float y, float z, String ch,
                                             TerrainGrid grid, WarMapLayout.MapProfile profile) {
-        float stoneR = 0.76f, stoneG = 0.69f, stoneB = 0.56f;
-        float leadR = 0.31f, leadG = 0.38f, leadB = 0.46f;
-        float terraR = 0.52f, terraG = 0.22f, terraB = 0.15f;
+        float stoneR = 0.72f, stoneG = 0.66f, stoneB = 0.55f;
+        float leadR = 0.32f, leadG = 0.38f, leadB = 0.44f;
+        float terraR = 0.45f, terraG = 0.27f, terraB = 0.20f;
 
         // Wide stepped marble-stone acropolis plinth buried deeply into hillside
         mb.box(x, y - 0.75f, z, 6.4f, 2.0f, 5.8f, 0.42f, 0.37f, 0.30f);
@@ -823,22 +823,19 @@ public final class Historical3DAssetBuilder {
                 mb.ellipsoid(-0.26f, 0.92f, -0.18f, 0.36f, 0.30f, 0.36f, 7, 4, baseCol[0], baseCol[1], baseCol[2] * 0.86f);
             }
             case PINE -> {
-                mb.cylinder(0f, -0.18f, 0f, 0.10f, 0.06f, 0.65f, 6, 0.29f, 0.19f, 0.11f, false);
-                mb.cone(0f, 0.34f, 0f, 0.58f, 0.70f, 7, baseCol[0], baseCol[1], baseCol[2]);
-                mb.cone(0.03f, 0.72f, -0.02f, 0.46f, 0.62f, 7,
-                        baseCol[0] * 0.6f + tipCol[0] * 0.4f,
-                        baseCol[1] * 0.6f + tipCol[1] * 0.4f,
-                        baseCol[2] * 0.6f + tipCol[2] * 0.4f);
-                mb.cone(-0.02f, 1.08f, 0.03f, 0.34f, 0.58f, 7, tipCol[0], tipCol[1], tipCol[2]);
-                mb.cone(0f, 1.42f, 0f, 0.19f, 0.44f, 6, tipCol[0] * 1.06f, tipCol[1] * 1.06f, tipCol[2] * 1.04f);
+                mb.cylinder(0f, -0.30f, 0f, 0.10f, 0.06f, 0.80f, 6, 0.27f, 0.20f, 0.13f, false);
+                mb.ellipsoid(0f, 0.66f, 0f, 0.52f, 0.34f, 0.48f, 7, 4, baseCol[0] * 0.90f, baseCol[1] * 0.95f, baseCol[2] * 0.88f);
+                mb.ellipsoid(0.16f, 0.92f, -0.10f, 0.40f, 0.28f, 0.38f, 7, 4,
+                        baseCol[0] * 0.55f + tipCol[0] * 0.45f, baseCol[1] * 0.55f + tipCol[1] * 0.45f, baseCol[2] * 0.55f + tipCol[2] * 0.45f);
+                mb.ellipsoid(-0.14f, 1.18f, 0.10f, 0.30f, 0.24f, 0.28f, 6, 4, tipCol[0] * 0.95f, tipCol[1] * 0.98f, tipCol[2] * 0.92f);
+                mb.cone(0f, 1.30f, 0f, 0.22f, 0.42f, 6, tipCol[0] * 0.98f, tipCol[1] * 1.00f, tipCol[2] * 0.94f);
             }
             case SNOW_SPRUCE -> {
-                mb.cylinder(0f, -0.30f, 0f, 0.10f, 0.06f, 0.75f, 6, 0.22f, 0.17f, 0.13f, false);
-                mb.cone(0f, 0.30f, 0f, 0.56f, 0.72f, 8, 0.09f, 0.17f, 0.15f);
-                mb.cone(0.02f, 0.62f, -0.02f, 0.45f, 0.62f, 8, 0.12f, 0.21f, 0.19f);
-                mb.cone(0f, 0.92f, 0f, 0.35f, 0.46f, 8, 0.72f, 0.78f, 0.86f);
-                mb.cone(-0.02f, 1.08f, 0.02f, 0.30f, 0.56f, 8, 0.14f, 0.24f, 0.22f);
-                mb.cone(0f, 1.38f, 0f, 0.20f, 0.38f, 7, 0.78f, 0.84f, 0.90f);
+                mb.cylinder(0f, -0.38f, 0f, 0.10f, 0.06f, 0.86f, 6, 0.22f, 0.18f, 0.14f, false);
+                mb.ellipsoid(0f, 0.62f, 0f, 0.52f, 0.32f, 0.48f, 7, 4, 0.13f, 0.20f, 0.18f);
+                mb.ellipsoid(0.10f, 0.90f, -0.06f, 0.40f, 0.26f, 0.38f, 7, 4, 0.16f, 0.23f, 0.21f);
+                mb.ellipsoid(-0.08f, 1.18f, 0.06f, 0.29f, 0.22f, 0.28f, 6, 4, 0.42f, 0.49f, 0.54f);
+                mb.cone(0f, 1.28f, 0f, 0.20f, 0.38f, 6, 0.62f, 0.68f, 0.74f);
             }
         }
         return mb.build();
