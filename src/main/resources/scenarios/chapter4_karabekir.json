@@ -2799,12 +2799,13 @@
         {
           "text": "Ardahan, Artvin ve Batum hattında sıkı askerî baskı tut; Kafkasya pazarlığında elini sert tut.",
           "resultTitle": "KAFKAS DENGE HATTI",
-          "resultText": "Batum ve Kafkas geçitlerinde kararlı bir duruş sergilendi; ancak Moskova ile gerilim arttı.",
+          "resultText": "Batum ve Kafkas geçitlerinde sert bir askerî duruş sergilendi; ancak Moskova ile gerilim sürerken ağır kışta yüksek geçitlerdeki birlikleri beslemek cephe ikmal depolarını hızla tüketti.",
           "posture": "ASKERI",
           "criticalDecision": true,
           "statChanges": {
             "kolorduGucu": 1,
-            "isgalTehdidi": 3,
+            "cepheIkmal": -3,
+            "isgalTehdidi": 2,
             "ankaraBirligi": -2
           },
           "regionChanges": {
@@ -2816,20 +2817,20 @@
             "Deli Halit Bey": 12
           },
           "primaryBenefitStat": "kolorduGucu",
-          "primaryRiskStat": "isgalTehdidi"
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Gümrü barışını pekiştir; Kars–Erzurum hattında düzenli ve caydırıcı bir Doğu ordusu koru.",
           "resultTitle": "ŞARK FATİHİ ROTASI",
-          "resultText": "Doğu hududu sarsılmaz bir kalkan kazandı; bölge halkı yıllar sonra ilk kez huzurlu bir kışa girdi.",
+          "resultText": "Gümrü barışını pekiştirip Kars–Erzurum hattında tam mevcutlu düzenli bir Doğu ordusu tutmak sınırı güvenceye aldı; ancak ağır kış şartlarında bu kuvveti beslemek cephe ikmal depolarını ciddi biçimde tüketti.",
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "criticalDecision": true,
           "statChanges": {
             "kolorduGucu": 3,
-            "cepheIkmal": 2,
+            "cepheIkmal": -3,
             "ankaraBirligi": 1,
-            "isgalTehdidi": 2
+            "isgalTehdidi": -2
           },
           "regionChanges": {
             "Kars": 3,
@@ -2840,19 +2841,19 @@
             "Albay Rüştü Bey": 12
           },
           "primaryBenefitStat": "kolorduGucu",
-          "primaryRiskStat": "isgalTehdidi"
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Tümenleri ve Kars cephaneliğini en kısa sürede Batı Cephesi'ne, Sakarya ve İnönü'ye sevk et!",
           "resultTitle": "BATI'YA ZAFER KÖPRÜSÜ",
-          "resultText": "Trenler ve kağnılar Batı için hazırlandı. Doğu'nun fedakârlığı Ankara'nın omuzunu doğrulttu!",
+          "resultText": "Tümenler ve Kars cephaneliği Batı'ya sevk edilerek Ankara'nın omuzunu doğrulttu; ancak Doğu hattının incelmesi ve yerel stokların azalması Kafkas sınırında geçici bir güvenlik açığı doğurdu.",
           "posture": "ASKERI",
           "criticalDecision": true,
           "statChanges": {
             "ankaraBirligi": 4,
-            "cepheIkmal": 1,
+            "cepheIkmal": -1,
             "kolorduGucu": -2,
-            "isgalTehdidi": -1
+            "isgalTehdidi": 2
           },
           "regionChanges": {
             "Ankara": 4,
@@ -2863,7 +2864,7 @@
             "Müdafaa-i Hukuk Heyeti": 10
           },
           "primaryBenefitStat": "ankaraBirligi",
-          "primaryRiskStat": "kolorduGucu"
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Bütçe ve emeğin ağırlığını yetimhanelere, Sanayi Mektebine, demiryolu ve Doğu'nun imarına ver.",
@@ -3628,7 +3629,7 @@
         "route": "SARK_FATIHI",
         "minStats": {
           "kolorduGucu": 12,
-          "cepheIkmal": 9
+          "cepheIkmal": 4
         },
         "maxStats": {
           "isgalTehdidi": 9

@@ -679,6 +679,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String captureMetaPath = probeAllowed ? getParameters().getNamed().get("capture-meta") : null;
         String captureIdParam = probeAllowed ? getParameters().getNamed().get("capture-id") : null;
         String autoChoiceParam = probeAllowed ? getParameters().getNamed().get("auto-choice") : null;
+        boolean openOutcomeModalFlag = probeAllowed && (rawArgs.contains("--open-outcome-modal") || "true".equalsIgnoreCase(getParameters().getNamed().get("open-outcome-modal")));
         String postShotPath = probeAllowed ? getParameters().getNamed().get("post-screenshot") : null;
         String nextShotPath = probeAllowed ? getParameters().getNamed().get("next-screenshot") : null;
         String goBenchPath = probeAllowed ? getParameters().getNamed().get("go-bench") : null;
@@ -1043,11 +1044,22 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 final String capId = captureIdParam == null ? "" : captureIdParam;
                 final boolean clayArg = neutralClayFlag;
                 final double distArg = camDistMult;
+                final boolean openOutcomeArg = openOutcomeModalFlag;
                 Thread choiceThread = new Thread(() -> {
                     try {
                         Thread.sleep(2400);
                         Platform.runLater(() -> submitChoice(chNum));
-                        Thread.sleep(1100);
+                        Thread.sleep(700);
+                        if (openOutcomeArg) {
+                            Platform.runLater(() -> {
+                                if (outcomeBanner != null && outcomeBanner.isVisible()) {
+                                    outcomeBanner.fire();
+                                }
+                            });
+                            Thread.sleep(450);
+                        } else {
+                            Thread.sleep(400);
+                        }
                         if (pShot != null && !pShot.isBlank()) {
                             Platform.runLater(() -> {
                                 saveSnapshot(scene, pShot);
@@ -1957,6 +1969,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         outcomeBanner.setVisible(false);
         outcomeBanner.setManaged(false);
+        if (reliefPanel != null) reliefPanel.clearOutcomeBadge();
         outcomeTitle = new Label();
         outcomeTitle.getStyleClass().add("outcome-title");
         outcomeText = new Label();
@@ -2082,6 +2095,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (vp != null && path != null && !path.isBlank()) {
                 vp.oynatTekSeferAsync(path, 0.0f);
             }
+        }, () -> {
+            if (outcomeBanner != null) outcomeBanner.fire();
         });
         reliefPanel.bindResponsiveDimensions(hud);
         reliefPanel.heightProperty().addListener((obs, oldH, newH) -> {
@@ -2393,6 +2408,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         lastOutcomeTitle = "";
         outcomeBanner.setVisible(false);
         outcomeBanner.setManaged(false);
+        if (reliefPanel != null) reliefPanel.clearOutcomeBadge();
         regionIntelCard.setVisible(false);
         regionIntelCard.setManaged(false);
         syncCommandButton();
@@ -3817,6 +3833,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         outcomeBanner.setText(outcomeTitle.getText() + " ›");
         outcomeBanner.setVisible(true);
         outcomeBanner.setManaged(true);
+        if (reliefPanel != null) reliefPanel.setOutcomeBadge(outcomeTitle.getText() + " ›", true);
         if (lastSnapshot != null) {
             tickerLabel.setText(HistoricalTicker.buildLine(lastSnapshot, lastOutcomeTitle));
         }

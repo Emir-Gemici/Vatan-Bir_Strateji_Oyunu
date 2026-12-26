@@ -52,6 +52,7 @@ public final class Ch1ReliefDecisionPanel extends HBox {
     private final Label metaLabel;
     private final Label trustPill;
     private final Button archiveBtn;
+    private final Button outcomeBtn;
     private final Button replayBtn;
     private final ImageView amasyaVignetteView;
     private final VBox amasyaVignetteCard;
@@ -62,6 +63,10 @@ public final class Ch1ReliefDecisionPanel extends HBox {
     private boolean sealStamped = false;
 
     public Ch1ReliefDecisionPanel(Runnable onOpenArchive, Runnable onReplayVoice) {
+        this(onOpenArchive, onReplayVoice, null);
+    }
+
+    public Ch1ReliefDecisionPanel(Runnable onOpenArchive, Runnable onReplayVoice, Runnable onOpenOutcome) {
         super(14);
         setAlignment(Pos.BOTTOM_LEFT);
         setPadding(new Insets(10, 16, 10, 14));
@@ -130,6 +135,13 @@ public final class Ch1ReliefDecisionPanel extends HBox {
         archiveBtn.setManaged(false);
         archiveBtn.setOnAction(e -> { if (onOpenArchive != null) onOpenArchive.run(); });
 
+        outcomeBtn = new Button(UiI18n.t("Son raporu oku", "Read last report"));
+        outcomeBtn.getStyleClass().add("toolbar-btn");
+        outcomeBtn.setStyle("-fx-font-size: 10.5px; -fx-padding: 3 9 3 9;");
+        outcomeBtn.setVisible(false);
+        outcomeBtn.setManaged(false);
+        outcomeBtn.setOnAction(e -> { if (onOpenOutcome != null) onOpenOutcome.run(); });
+
         replayBtn = new Button(UiI18n.t("Tekrar Dinle", "Replay Voice"));
         replayBtn.getStyleClass().add("toolbar-btn");
         replayBtn.setStyle("-fx-font-size: 10.5px; -fx-padding: 3 9 3 9;");
@@ -148,7 +160,7 @@ public final class Ch1ReliefDecisionPanel extends HBox {
         amasyaVignetteCard.setVisible(false);
         amasyaVignetteCard.setManaged(false);
 
-        HBox headerRow = new HBox(10, waxSealCanvas, headerText, archiveBtn, replayBtn, amasyaVignetteCard);
+        HBox headerRow = new HBox(10, waxSealCanvas, headerText, outcomeBtn, archiveBtn, replayBtn, amasyaVignetteCard);
         headerRow.setAlignment(Pos.CENTER_LEFT);
 
         // Two-column body: warm archival parchment reading column + action/cost cards
@@ -219,6 +231,18 @@ public final class Ch1ReliefDecisionPanel extends HBox {
     }
 
     public boolean isSealStamped() { return sealStamped; }
+
+    public void setOutcomeBadge(String text, boolean visible) {
+        outcomeBtn.setText(text == null ? "" : text);
+        outcomeBtn.setVisible(visible);
+        outcomeBtn.setManaged(visible);
+    }
+
+    public void clearOutcomeBadge() {
+        outcomeBtn.setText("");
+        outcomeBtn.setVisible(false);
+        outcomeBtn.setManaged(false);
+    }
 
     public void updateDispatch(String title, String speaker, String metaLine, String bodyText,
                                Integer trustValue, int turn, String eventId, String locationHint,
