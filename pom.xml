@@ -253,7 +253,11 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
                 <configuration>
-                    <argLine>${argLine} -Dfile.encoding=UTF-8 -Dvatan.require.isolated.profile=true -Dvatan.profile.dir="${project.build.directory}/isolated-test-home/.vatan"</argLine>
+                    <argLine>${argLine} -Dfile.encoding=UTF-8</argLine>
+                    <systemPropertyVariables>
+                        <vatan.require.isolated.profile>true</vatan.require.isolated.profile>
+                        <vatan.profile.dir>${project.build.directory}/isolated-test-home/.vatan</vatan.profile.dir>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
 
