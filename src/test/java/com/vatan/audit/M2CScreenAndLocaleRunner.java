@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vatan.ui.fx.ScreenSurfaceProbe;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -294,29 +293,29 @@ public final class M2CScreenAndLocaleRunner {
     }
 
     private static List<Map<String, Object>> auditUnreachable17() throws Exception {
-        JsonNode root = MAPPER.readTree(new File("final/kanit/M0/screen_inventory.json"));
+        String resourcePath = "/fixtures/screens/v3_screen_inventory.json";
+        JsonNode root;
+        try (java.io.InputStream is = M2CScreenAndLocaleRunner.class.getResourceAsStream(resourcePath)) {
+            if (is == null) {
+                throw new IllegalStateException("Missing classpath screen inventory resource: " + resourcePath);
+            }
+            root = MAPPER.readTree(is);
+        }
         String fxSrc = Files.readString(Path.of("src/main/java/com/vatan/ui/fx/VatanFxApplication.java"), StandardCharsets.UTF_8);
         List<Map<String, Object>> out = new ArrayList<>();
         for (JsonNode n : root.path("unreachableWithoutGuiInput")) {
             String id = n.path("id").asText();
-            String loc = n.path("location").asText();
+            String kind = n.path("kind").asText();
+            String expectedSymbol = n.path("expectedSymbol").asText("");
             String reason = n.path("reason").asText();
-            boolean presentInSource = !loc.startsWith("Host Display") && switch (id) {
-                case "settings-tab-2-graphics" -> fxSrc.contains("Grafik");
-                case "settings-tab-3-audio" -> fxSrc.contains("showSettingsModal");
-                case "settings-tab-4-accessibility" -> fxSrc.contains("Erişilebilirlik");
-                case "settings-tab-5-gameplay" -> fxSrc.contains("Oynanış");
-                case "show-intro-splash" -> fxSrc.contains("showChapterIntroOverlay");
-                case "tutorial-steps-1-plus" -> fxSrc.contains("showTutorialStep");
-                case "showRegionIntel-non-default" -> fxSrc.contains("showRegionIntel") || fxSrc.contains("showAtlasIntel");
-                case "natural-post-choice-gui-outcomes-endings" -> fxSrc.contains("showEndingModal");
-                default -> fxSrc.contains(id);
-            };
+            boolean isHostEnv = "host_env".equals(kind);
+            boolean presentInSource = !isHostEnv && !expectedSymbol.isBlank() && fxSrc.contains(expectedSymbol);
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", id);
             row.put("status", "DOĞRULANMADI");
-            row.put("location", loc);
-            row.put("confirmedInSource", loc.startsWith("Host Display") ? "host_env" : String.valueOf(presentInSource));
+            row.put("kind", kind);
+            row.put("expectedSymbol", expectedSymbol);
+            row.put("confirmedInSource", isHostEnv ? "host_env" : String.valueOf(presentInSource));
             row.put("reason", reason);
             out.add(row);
         }
@@ -372,7 +371,9 @@ public final class M2CScreenAndLocaleRunner {
         }
         sb.append("\n## V3 Unreachable Surfaces (17 — DOĞRULANMADI)\n\n");
         for (Map<String, Object> r : unreachable17) {
-            sb.append("- `").append(r.get("id")).append("` (`").append(r.get("location"))
+            String sym = String.valueOf(r.getOrDefault("expectedSymbol", ""));
+            String locLabel = sym.isBlank() ? String.valueOf(r.get("kind")) : (r.get("kind") + ":" + sym);
+            sb.append("- `").append(r.get("id")).append("` (`").append(locLabel)
                     .append("`, confirmed=").append(r.get("confirmedInSource")).append("): ")
                     .append(r.get("reason")).append("\n");
         }

@@ -19,9 +19,12 @@ import com.vatan.ui.model.HudSnapshot;
 import com.vatan.ui.model.WarMapLayout;
 import org.junit.jupiter.api.Test;
 
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -36,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class M2CScreenAndLocaleSafetyNetTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    static final String SCREEN_INVENTORY_RESOURCE = "/fixtures/screens/v3_screen_inventory.json";
 
     @Test
     void osLocaleCrossMatrixPureLogicParity() throws Exception {
@@ -169,28 +173,91 @@ class M2CScreenAndLocaleSafetyNetTest {
         assertTrue(hits.isEmpty(), "Bare .toLowerCase()/.toUpperCase() regression found: " + hits);
     }
 
+    static JsonNode loadScreenInventory(String resourcePath) throws Exception {
+        try (InputStream is = M2CScreenAndLocaleSafetyNetTest.class.getResourceAsStream(resourcePath)) {
+            assertNotNull(is, "Missing classpath screen inventory resource: " + resourcePath);
+            return MAPPER.readTree(is);
+        }
+    }
+
+    static void verifyUnreachable17Inventory(JsonNode root, String fxSrc) {
+        assertNotNull(root, "Screen inventory JSON must not be null");
+        assertEquals(28, root.path("reachableSurfaceCount").asInt(-1), "Expected reachableSurfaceCount == 28");
+        JsonNode reachArr = root.path("automatedReachable");
+        assertTrue(reachArr.isArray(), "automatedReachable must be an array");
+        assertEquals(28, reachArr.size(), "Expected 28 automatedReachable entries");
+        Set<String> seenReach = new HashSet<>();
+        for (JsonNode r : reachArr) {
+            String id = r.path("id").asText("").trim();
+            assertFalse(id.isBlank(), "Blank reachable surface id");
+            assertTrue(seenReach.add(id), "Duplicate reachable surface id: " + id);
+        }
+
+        JsonNode arr = root.path("unreachableWithoutGuiInput");
+        assertTrue(arr.isArray(), "unreachableWithoutGuiInput must be an array");
+        assertEquals(17, arr.size(), "Fixture must contain exactly 17 CLI-unreachable surfaces");
+
+        Set<String> seenUnreach = new HashSet<>();
+        int confirmedCode = 0;
+        int hostEnv = 0;
+        for (JsonNode n : arr) {
+            String id = n.path("id").asText("").trim();
+            String kind = n.path("kind").asText("").trim();
+            String sym = n.path("expectedSymbol").asText("");
+            String status = n.path("status").asText("");
+
+            assertFalse(id.isBlank(), "Blank unreachable surface id");
+            assertTrue(seenUnreach.add(id), "Duplicate unreachable surface id: " + id);
+            assertEquals("DOĞRULANMADI", status, "Unverified surface must remain DOĞRULANMADI: " + id);
+
+            switch (kind) {
+                case "host_env" -> {
+                    assertTrue(sym.isBlank(), "host_env entry must not carry a code symbol: " + id);
+                    hostEnv++;
+                }
+                case "method", "source_anchor" -> {
+                    assertFalse(sym.isBlank(), "Missing expectedSymbol for " + id);
+                    assertTrue(fxSrc.contains(sym),
+                            "Unreachable surface symbol missing from VatanFxApplication.java: " + id + " -> " + sym);
+                    confirmedCode++;
+                }
+                default -> fail("Unknown inventory entry kind '" + kind + "' for " + id);
+            }
+        }
+        assertEquals(16, confirmedCode, "Expected 16 code surfaces in unreachableWithoutGuiInput");
+        assertEquals(1, hostEnv, "Expected 1 host_env entry in unreachableWithoutGuiInput");
+    }
+
     @Test
     void v3SeventeenUnreachableSurfacesMappedHonestyCheck() throws Exception {
-        JsonNode root = MAPPER.readTree(Path.of("final/kanit/M0/screen_inventory.json").toFile());
-        JsonNode arr = root.path("unreachableWithoutGuiInput");
-        assertEquals(17, arr.size(), "M0 inventory must contain exactly 17 CLI-unreachable surfaces");
-        String fxSrc = Files.readString(Path.of("src/main/java/com/vatan/ui/fx/VatanFxApplication.java"));
-        int confirmedCode = 0;
-        for (JsonNode n : arr) {
-            assertEquals("DOĞRULANMADI", n.path("status").asText());
-            String id = n.path("id").asText();
-            String loc = n.path("location").asText();
-            if (loc.startsWith("Host Display")) continue;
-            if (id.startsWith("settings-tab-") || id.equals("show-intro-splash")
-                    || id.equals("tutorial-steps-1-plus") || id.equals("showRegionIntel-non-default")
-                    || id.equals("natural-post-choice-gui-outcomes-endings")) {
-                confirmedCode++;
-                continue;
-            }
-            assertTrue(fxSrc.contains(id), "Unreachable surface missing from VatanFxApplication.java: " + id);
-            confirmedCode++;
-        }
-        assertEquals(16, confirmedCode, "16 code surfaces + 1 host display entry = 17");
+        JsonNode root = loadScreenInventory(SCREEN_INVENTORY_RESOURCE);
+        String fxSrc = Files.readString(Path.of("src/main/java/com/vatan/ui/fx/VatanFxApplication.java"), StandardCharsets.UTF_8);
+        verifyUnreachable17Inventory(root, fxSrc);
+    }
+
+    @Test
+    void v3InventoryRejectsMissingTamperedOrUnknownEntries() throws Exception {
+        assertThrows(AssertionError.class, () -> loadScreenInventory("/fixtures/screens/does_not_exist.json"));
+
+        JsonNode base = loadScreenInventory(SCREEN_INVENTORY_RESOURCE);
+        String fxSrc = Files.readString(Path.of("src/main/java/com/vatan/ui/fx/VatanFxApplication.java"), StandardCharsets.UTF_8);
+
+        // 1) Missing 1 entry (16 != 17)
+        com.fasterxml.jackson.databind.node.ObjectNode missingOne = base.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ArrayNode) missingOne.path("unreachableWithoutGuiInput")).remove(0);
+        assertThrows(AssertionError.class, () -> verifyUnreachable17Inventory(missingOne, fxSrc));
+
+        // 2) Tampered status ("PASS" instead of "DOĞRULANMADI")
+        com.fasterxml.jackson.databind.node.ObjectNode badStatus = base.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ObjectNode) badStatus.path("unreachableWithoutGuiInput").get(0))
+                .put("status", "PASS");
+        assertThrows(AssertionError.class, () -> verifyUnreachable17Inventory(badStatus, fxSrc));
+
+        // 3) Unknown / nonexistent code symbol
+        com.fasterxml.jackson.databind.node.ObjectNode badSymbol = base.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ObjectNode) badSymbol.path("unreachableWithoutGuiInput").get(0))
+                .put("expectedSymbol", "nonExistentGhostModal_M2CD1");
+        assertThrows(AssertionError.class, () -> verifyUnreachable17Inventory(badSymbol, fxSrc));
     }
 
     @Test
