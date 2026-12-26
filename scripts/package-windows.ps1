@@ -79,6 +79,7 @@ $jpArgs = @(
     "--main-class", "com.vatan.main.Vatan",
     "--runtime-image", $runtime,
     "--java-options", "-Dfile.encoding=UTF-8",
+    "--java-options", "-Dprism.dirtyopts=false",
     "--java-options", "--enable-native-access=ALL-UNNAMED",
     "--app-version", $pom.project.version
 )

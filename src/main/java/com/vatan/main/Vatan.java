@@ -113,6 +113,14 @@ public class Vatan {
         return chapter5;
     }
 
+    public static void configureOverlayCompatibilityProperties() {
+        // Force full-frame D3D9Ex Present(NULL, NULL) instead of dirty-rect partial presents,
+        // allowing MSI Afterburner / RivaTuner Statistics Server (RTSS) OSD to hook reliably.
+        if (System.getProperty("prism.dirtyopts") == null) {
+            System.setProperty("prism.dirtyopts", "false");
+        }
+    }
+
     public static void main(String[] args) {
         DevAccessPolicy.registerCliArgs(args);
         boolean forceCli = false;
@@ -126,6 +134,7 @@ public class Vatan {
         }
         if (!forceCli && !java.awt.GraphicsEnvironment.isHeadless()) {
             try {
+                configureOverlayCompatibilityProperties();
                 com.vatan.ui.fx.VatanFxApplication.launchApp(args);
                 return;
             } catch (Throwable t) {

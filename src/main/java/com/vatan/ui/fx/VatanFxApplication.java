@@ -209,6 +209,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private volatile ByteArrayOutputStream activeConsoleCapture;
     private ModalOverlayController modalController;
     private final java.util.concurrent.atomic.AtomicBoolean resourcesShutDown = new java.util.concurrent.atomic.AtomicBoolean(false);
+    private javafx.scene.shape.Rectangle overlayPulseNode;
+    private javafx.animation.AnimationTimer overlayPresentTimer;
+    private final boolean overlayKeepAliveEnabled = Boolean.parseBoolean(System.getProperty("vatan.overlay.keepalive", "true"));
     private javafx.stage.StageStyle activeStageStyle = javafx.stage.StageStyle.DECORATED;
     private javafx.geometry.Rectangle2D primaryVisualBounds;
     private Runnable applyMenuScaleCallback;
@@ -428,7 +431,32 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cinematicOverlay.getStyleClass().add("cinematic-overlay");
         cinematicOverlay.setVisible(false);
 
-        rootStack = new StackPane(mapView, hudPane, atlasPane, flowchartPane, menuOverlay, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel);
+        overlayPulseNode = new javafx.scene.shape.Rectangle(1, 1, javafx.scene.paint.Color.rgb(1, 1, 1, 0.004));
+        overlayPulseNode.setManaged(false);
+        overlayPulseNode.setMouseTransparent(true);
+        overlayPulseNode.setPickOnBounds(false);
+        overlayPulseNode.setLayoutX(0);
+        overlayPulseNode.setLayoutY(0);
+
+        rootStack = new StackPane(mapView, hudPane, atlasPane, flowchartPane, menuOverlay, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel, overlayPulseNode);
+        if (overlayKeepAliveEnabled) {
+            overlayPresentTimer = new javafx.animation.AnimationTimer() {
+                private boolean flip;
+                private long lastNs;
+                @Override
+                public void handle(long now) {
+                    if (primaryStage == null || !primaryStage.isShowing() || primaryStage.isIconified()) {
+                        return;
+                    }
+                    if (now - lastNs >= 16_000_000L) {
+                        lastNs = now;
+                        flip = !flip;
+                        overlayPulseNode.setOpacity(flip ? 0.004 : 0.008);
+                    }
+                }
+            };
+            overlayPresentTimer.start();
+        }
         keyBindings.loadFromMap(profileManager.getKeyBindings());
         applyColorblindMode(ColorblindMode.fromString(profileManager.getColorblindMode()));
         gamepadBridge = new GamepadBridge(this::handleGamepadEvent);
@@ -1089,6 +1117,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         stopActiveGame();
         if (telemetryTimeline != null) telemetryTimeline.stop();
+        if (overlayPresentTimer != null) overlayPresentTimer.stop();
         if (tensionTimeline != null) tensionTimeline.stop();
         if (eventTextLabel != null) eventTextLabel.stopAnimations();
         saveExecutor.shutdown();
@@ -1450,6 +1479,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         exitBtn.setOnAction(e -> {
             stopActiveGame();
             if (telemetryTimeline != null) telemetryTimeline.stop();
+            if (overlayPresentTimer != null) overlayPresentTimer.stop();
             MuzikKutusu.herseyiSustur();
             mapView.dispose();
             primaryStage.close();
@@ -3757,11 +3787,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private String discoveryBadgeText(String chapterId) {
-        var g = FlowchartModel.build(chapterId,
-                profileManager.discoveredNodesFor(chapterId),
-                profileManager.discoveredEndingsFor(chapterId),
-                Set.of());
-        return UiI18n.t("Keşif: %", "Discovery: ") + g.completionPercent() + (UiI18n.isEnglish() ? "%" : "");
+        if (demoMode && !"ch1".equalsIgnoreCase(chapterId)) {
+            return UiI18n.t("Tam Sürüm", "Full Game");
+        }
+        try {
+            var g = FlowchartModel.build(chapterId,
+                    profileManager.discoveredNodesFor(chapterId),
+                    profileManager.discoveredEndingsFor(chapterId),
+                    Set.of());
+            return UiI18n.t("Keşif: %", "Discovery: ") + g.completionPercent() + (UiI18n.isEnglish() ? "%" : "");
+        } catch (IllegalArgumentException missingScenario) {
+            return UiI18n.t("Tam Sürüm", "Full Game");
+        }
     }
 
     private void startTensionTimerIfEnabled(int min, int max) {
