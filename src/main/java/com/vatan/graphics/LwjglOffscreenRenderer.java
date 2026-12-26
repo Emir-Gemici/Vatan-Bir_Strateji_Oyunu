@@ -124,6 +124,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private volatile RenderDebugMode debugRenderMode = RenderDebugMode.FINAL;
     private volatile boolean neutralClayMode = false;
     private volatile int gxFeatureMask = 15; // bit0=terrain micro, bit1=shadows, bit2=water refl/caustics, bit3=HDR bloom/vol
+    private long glFrameCounter = 0L;
+    private boolean shadowMapRenderedOnce = false;
 
     public void setGxFeatureMask(int mask) {
         this.gxFeatureMask = mask & 15;
@@ -921,8 +923,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     shipPosUniform[i * 3 + 2] = sz;
                 }
 
-                // PASS 1: Shadow Map (gated on gxFeatureMask bit 1; LOD2 terrain cuts shadow tris 4x!)
-                if (activeShadowSize > 0 && (gxFeatureMask & 2) != 0 && !terrainChunks.isEmpty()) {
+                // PASS 1: Shadow Map (gated on gxFeatureMask bit 1; staggered even frames; LOD2 cuts tris 4x!)
+                glFrameCounter++;
+                if (activeShadowSize > 0 && (gxFeatureMask & 2) != 0 && !terrainChunks.isEmpty()
+                        && (!shadowMapRenderedOnce || (glFrameCounter & 1L) == 0L)) {
+                    shadowMapRenderedOnce = true;
                     glViewport(0, 0, activeShadowSize, activeShadowSize);
                     glBindFramebuffer(GL_FRAMEBUFFER, shadowFbo);
                     glClear(GL_DEPTH_BUFFER_BIT);
@@ -964,8 +969,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glCullFace(GL_BACK);
                 }
 
-                // PASS 1.5: Half-res Planar Reflection FBO (skipped in Ch5, LOW/POTATO, OFF, or Stage < 5!)
-                planarReflection.markInvalid();
+                // PASS 1.5: Half-res Planar Reflection FBO (staggered odd frames; skips terrain micro-detail)
                 boolean wantPlanar = eraId != 5
                         && env.effectEnabled(5)
                         && (gxFeatureMask & 4) != 0
@@ -975,8 +979,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                         && !"OFF".equals(gs.reflectionQuality())
                         && !"LOW".equals(gs.reflectionQuality())
                         && !terrainChunks.isEmpty();
-                if (wantPlanar) {
+                if (!wantPlanar) {
+                    planarReflection.markInvalid();
+                } else {
                     planarReflection.ensureSize(pboWidth, pboHeight);
+                    if (!planarReflection.isValidThisFrame() || (glFrameCounter & 1L) == 1L) {
                     float planeY = (eraId == 1 && amasyaPatch != null && smoothDist < 42f)
                             ? amasyaPatch.riverSurfaceY() : 0.08f;
                     reflEye[0] = curCamEye[0]; reflEye[1] = 2f * planeY - curCamEye[1]; reflEye[2] = curCamEye[2];
@@ -1030,6 +1037,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniform1i(pbrLocs.useTex, terrainTex > 0 ? 1 : 0);
                     glUniform1i(pbrLocs.useNormalMap, 0);
                     glUniform1i(pbrLocs.shadowEnabled, 0);
+                    glUniform1i(pbrLocs.gxFeatureMask, gxFeatureMask & ~1);
                     for (TerrainChunkGpu ch : terrainChunks) {
                         glBindVertexArray(ch.vao);
                         glDrawElements(GL_TRIANGLES, ch.lodCounts[2], GL_UNSIGNED_INT, ch.lodOffsets[2] * 4L);
@@ -1043,6 +1051,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                         drawCalls++;
                     }
                     planarReflection.markValid();
+                    }
                 }
 
                 // PASS 2: Main Offscreen Scene (linear HDR FBO when available, else fallback colorFbo)
@@ -1792,6 +1801,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private void ensureShadowTarget(int size) {
         int resolved = (size <= 0) ? 0 : Math.min(4096, Math.max(512, size));
         if (resolved == activeShadowSize) return;
+        shadowMapRenderedOnce = false;
         disposeRegistry(shadowRegistry);
         shadowFbo = 0; shadowTex = 0;
         activeShadowSize = resolved;
@@ -1883,6 +1893,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     }
 
     private void uploadEraResources(PendingEra era, GraphicsSettings gs) {
+        shadowMapRenderedOnce = false;
+        planarReflection.markInvalid();
         disposeRegistry(arcRegistry);
         disposeRegistry(forestRegistry);
         disposeRegistry(eraRegistry);

@@ -179,15 +179,19 @@ public final class LivingWorldShaders {
             }
             float fbm(vec2 p) {
                 float s = 0.0, a = 0.5;
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < 3; i++) {
                     s += a * vnoise(p);
                     p = p * 2.07 + vec2(3.1, 5.7);
                     a *= 0.5;
                 }
                 return s;
             }
-            // World-space-locked tri-planar procedural noise with early branch skip (zero stretch, fast on iGPU!)
+            float fbm2(vec2 p) {
+                return 0.62 * vnoise(p) + 0.38 * vnoise(p * 2.07 + vec2(3.1, 5.7));
+            }
+            // World-space-locked tri-planar procedural noise with flat-slope fast path & early skip
             float triFbm(vec3 wp, vec3 N, float scale) {
+                if (abs(N.y) > 0.72) return fbm(wp.xz * scale);
                 vec3 w = pow(abs(N), vec3(4.0));
                 w /= max(w.x + w.y + w.z, 0.0001);
                 float acc = 0.0;
@@ -215,18 +219,16 @@ public final class LivingWorldShaders {
                 float angle = ign(gl_FragCoord.xy) * 6.2831853;
                 float ca = cos(angle), sa = sin(angle);
                 mat2 rot = mat2(ca, -sa, sa, ca);
-                const vec2 poisson[12] = vec2[](
-                    vec2(-0.326, -0.406), vec2(-0.840, -0.074), vec2(-0.696,  0.457),
-                    vec2(-0.203,  0.621), vec2( 0.962, -0.195), vec2( 0.473, -0.480),
-                    vec2( 0.519,  0.767), vec2( 0.185, -0.893), vec2( 0.507,  0.064),
-                    vec2( 0.896,  0.412), vec2(-0.322, -0.933), vec2(-0.792, -0.598)
+                const vec2 poisson[4] = vec2[](
+                    vec2(-0.696,  0.457), vec2( 0.519,  0.767),
+                    vec2( 0.473, -0.480), vec2(-0.322, -0.933)
                 );
                 float sum = 0.0;
-                for (int i = 0; i < 12; i++) {
+                for (int i = 0; i < 4; i++) {
                     vec2 ofs = (rot * poisson[i]) * texel * 1.50;
                     sum += texture(uShadowMap, vec3(proj.xy + ofs, proj.z - bias));
                 }
-                return sum / 12.0;
+                return sum / 4.0;
             }
             float ggx(float NdH, float r) {
                 float a = r * r;
@@ -246,9 +248,9 @@ public final class LivingWorldShaders {
                 float slope = 1.0 - max(0.0, N.y);
                 bool useMicro = uEffectStage >= 1 && (uGxFeatureMask & 1) != 0;
                 float nCoarse = useMicro ? triFbm(wp, N, 0.12) : 0.5;
-                float nFine = useMicro ? triFbm(wp, N, 0.58) : 0.5;
+                float nFine = useMicro ? fbm2(wp.xz * 0.58) : 0.5;
                 // Organic multi-scale crag variation (ZERO height-sinus zebra banding!)
-                float nRock = useMicro ? fbm(wp.xz * 0.24 + vec2(nCoarse * 1.6, -nCoarse * 1.3)) : 0.5;
+                float nRock = useMicro ? fbm2(wp.xz * 0.24 + vec2(nCoarse * 1.4, -nCoarse * 1.1)) : 0.5;
                 float eastMask = smoothstep(-2.0, 26.0, wp.x);
                 // Wind-exposed slope vs sheltered drift pocket (FAZ 2 Erzurum snow realism!)
                 float windExposure = clamp(dot(normalize(vec2(N.x, N.z) + vec2(0.0001)), -uWindDir), -1.0, 1.0);
