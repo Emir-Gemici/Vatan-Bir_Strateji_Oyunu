@@ -55,6 +55,10 @@ public final class DevAccessPolicy {
         return !releaseProfile && devArg;
     }
 
+    public static boolean isDevToolsAllowed(boolean releaseProfile, boolean demoMode, boolean devArg) {
+        return !releaseProfile && !demoMode && devArg;
+    }
+
     public static boolean isCliCheatAllowed() {
         return isCliCheatAllowed(isReleaseProfile());
     }
@@ -69,5 +73,9 @@ public final class DevAccessPolicy {
 
     public static boolean isDevProbeCliAllowed(boolean releaseProfile) {
         return !releaseProfile;
+    }
+
+    public static boolean isDevProbeCliAllowed(boolean releaseProfile, boolean demoMode) {
+        return !releaseProfile && !demoMode;
     }
 }

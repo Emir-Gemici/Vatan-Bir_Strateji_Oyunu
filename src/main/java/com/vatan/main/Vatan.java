@@ -141,6 +141,9 @@ public class Vatan {
 
     public static void main(String[] args) {
         DevAccessPolicy.registerCliArgs(args);
+        if (args != null && com.vatan.profile.VatanProfileGuard.hasProbeCliArgs(List.of(args))) {
+            com.vatan.profile.VatanProfileGuard.assertIsolatedNow();
+        }
         boolean forceCli = false;
         boolean rtssCompatArg = false;
         for (String arg : args) {
