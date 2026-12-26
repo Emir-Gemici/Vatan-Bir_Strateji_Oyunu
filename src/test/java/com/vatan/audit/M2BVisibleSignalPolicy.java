@@ -20,11 +20,9 @@ import java.util.Random;
  * {@code historicalChoice}, {@code delayedEffect}, or endings. Only explicit immutable
  * visible records are accepted.</p>
  *
- * <p>Current GUI surface extraction mirrors {@code VatanFxApplication} lines 227, 2332-2352,
- * 2742-2748, and 3257-3267: the HUD renders numeric value/min(0 floor)/max/direction color,
- * while choice cards render {@code displayText}, optional {@code posture} pill, and optional
- * {@code conditionHint}, with NO {@code primaryBenefitStatId} or {@code primaryRiskStatId}
- * on 100% of current choices. CLI {@code ScenarioEngine.durumYazdir} omits explicit min text.</p>
+ * <p>Surface extraction reads ONLY the visible fields rendered by GUI choice cards:
+ * {@code displayText}, optional {@code posture} pill, optional {@code conditionHint},
+ * and explicit {@code primaryBenefitStat} / {@code primaryRiskStat} badge IDs (zero numeric deltas).</p>
  */
 public final class M2BVisibleSignalPolicy {
 
@@ -160,15 +158,16 @@ public final class M2BVisibleSignalPolicy {
                 if (hint == null) {
                     hint = "";
                 }
-                // Current GUI choice cards expose NO primary benefit or risk stat IDs.
+                String benId = normalizeStatId(slot.choice().getPrimaryBenefitStat());
+                String riskId = normalizeStatId(slot.choice().getPrimaryRiskStat());
                 visibleChoices.add(new VisibleChoice(
                         slot.choiceId(),
                         slot.visibleIndex(),
                         slot.displayText(),
                         posture,
                         hint,
-                        null,
-                        null
+                        benId,
+                        riskId
                 ));
             }
         }
@@ -264,6 +263,7 @@ public final class M2BVisibleSignalPolicy {
             }
         }
 
+        tiedCandidates.sort(java.util.Comparator.comparing(ChoiceScore::choiceId));
         Random tieRng = new Random(splitMix64(tieBreakSeed));
         ChoiceScore picked = tiedCandidates.size() == 1
                 ? tiedCandidates.get(0)
@@ -319,15 +319,22 @@ public final class M2BVisibleSignalPolicy {
                     if (hint != null && !hint.isBlank()) {
                         withHint++;
                     }
-                    // Current GUI choice card record carries no primaryBenefitStatId / primaryRiskStatId.
+                    String benId = normalizeStatId(slot.choice().getPrimaryBenefitStat());
+                    String riskId = normalizeStatId(slot.choice().getPrimaryRiskStat());
+                    if (benId != null) {
+                        withPrimaryBenefit++;
+                    }
+                    if (riskId != null) {
+                        withPrimaryRisk++;
+                    }
                     VisibleChoice vc = new VisibleChoice(
                             slot.choiceId(),
                             slot.visibleIndex(),
                             slot.displayText(),
                             posture == null ? "" : posture,
                             hint == null ? "" : hint,
-                            null,
-                            null
+                            benId,
+                            riskId
                     );
                     VisibleDecisionSurface oneSurface = new VisibleDecisionSurface(
                             chapterId,
@@ -346,10 +353,10 @@ public final class M2BVisibleSignalPolicy {
         double missingRatePct = choicesCount == 0 ? 100.0 : (100.0 * missingSignal / choicesCount);
         boolean guiRangeDirVisible = def.getStats() != null && !def.getStats().isEmpty()
                 && def.getStats().stream().allMatch(s -> s.getMax() > s.getMin());
-        String status = (missingSignal > 0) ? "DOĞRULANMADI" : "OK";
-        String note = "VatanFxApplication:227,2332-2352,2742-2748,3257-3267 exposes stat value/min(0 floor)/max/inverted color direction on HUD "
-                + "and displayText/posture/conditionHint on choice cards, with zero primaryBenefitStatId/primaryRiskStatId; "
-                + "CLI ScenarioEngine.durumYazdir prints val/max without explicit min text.";
+        String status = (missingRatePct >= 5.0) ? "DOĞRULANMADI" : "OK";
+        String note = "VatanFxApplication renders stat value/min/max/direction color on HUD and displayText/posture/conditionHint "
+                + "plus explicit non-numeric primaryBenefitStat/primaryRiskStat badges via ChoiceSignalFormatter; "
+                + "CLI ScenarioEngine appends ChoiceSignalFormatter.formatCliSuffix.";
 
         return new ScreenSignalAudit(
                 chapterId,
@@ -366,5 +373,12 @@ public final class M2BVisibleSignalPolicy {
                 note,
                 status
         );
+    }
+
+    private static String normalizeStatId(String statId) {
+        if (statId == null || statId.isBlank()) {
+            return null;
+        }
+        return statId.trim();
     }
 }

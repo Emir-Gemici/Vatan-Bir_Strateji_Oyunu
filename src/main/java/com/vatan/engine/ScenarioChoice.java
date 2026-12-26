@@ -17,6 +17,8 @@ public class ScenarioChoice {
     private List<String> clearFlags = new ArrayList<>();
     private String setRoute;
     private String posture;
+    private String primaryBenefitStat;
+    private String primaryRiskStat;
     private String memoryNote;
     private DelayedConsequence delayedEffect;
     private boolean criticalDecision;
@@ -49,6 +51,10 @@ public class ScenarioChoice {
     public void setSetRoute(String setRoute) { this.setRoute = setRoute; }
     public String getPosture() { return posture; }
     public void setPosture(String posture) { this.posture = posture; }
+    public String getPrimaryBenefitStat() { return primaryBenefitStat; }
+    public void setPrimaryBenefitStat(String primaryBenefitStat) { this.primaryBenefitStat = primaryBenefitStat; }
+    public String getPrimaryRiskStat() { return primaryRiskStat; }
+    public void setPrimaryRiskStat(String primaryRiskStat) { this.primaryRiskStat = primaryRiskStat; }
     public String getMemoryNote() { return memoryNote; }
     public void setMemoryNote(String memoryNote) { this.memoryNote = memoryNote; }
     public DelayedConsequence getDelayedEffect() { return delayedEffect; }

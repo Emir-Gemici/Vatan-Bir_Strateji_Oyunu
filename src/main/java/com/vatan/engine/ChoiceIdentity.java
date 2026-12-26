@@ -62,7 +62,8 @@ public final class ChoiceIdentity {
         for (int i = 0; i < rawChoices.size(); i++) {
             rawIndices.add(i);
         }
-        List<Integer> orderedRawIndices = ChoiceOrderer.orderDeterministically(chapterId, ev.getId(), rawIndices);
+        long runSeed = state == null ? 0L : state.getRunSeed();
+        List<Integer> orderedRawIndices = ChoiceOrderer.orderDeterministically(chapterId, ev.getId(), runSeed, rawIndices);
         List<PresentationSlot> slots = new ArrayList<>(orderedRawIndices.size());
         int nextVisible = 1;
         for (int rawIdx : orderedRawIndices) {
@@ -110,6 +111,39 @@ public final class ChoiceIdentity {
         for (int rawIdx = 0; rawIdx < rawChoices.size(); rawIdx++) {
             ScenarioChoice choice = rawChoices.get(rawIdx);
             boolean unlocked = state == null || choice.getCondition() == null || choice.getCondition().matches(state);
+            if (!unlocked) {
+                continue;
+            }
+            String cid = (ev.getId() == null || ev.getId().isBlank()) ? "" : canonicalId(ev.getId(), rawIdx);
+            String display = choice.getText() == null ? "" : choice.getText();
+            available.add(new PresentationSlot(nextVisible++, rawIdx, cid, display, false, choice));
+        }
+        return available;
+    }
+
+    /**
+     * Resolves unlocked CLI slots using the same full-list permutation as GUI when
+     * {@code state.getRunSeed() != 0L}. For legacy {@code runSeed == 0L}, delegates
+     * to raw order for backward compatibility.
+     */
+    public static List<PresentationSlot> resolveCliAvailable(String chapterId, ScenarioEvent ev, ScenarioState state) {
+        if (ev == null || ev.getChoices() == null || ev.getChoices().isEmpty()) {
+            return List.of();
+        }
+        if (state == null || state.getRunSeed() == 0L) {
+            return resolveCliAvailable(ev, state);
+        }
+        List<ScenarioChoice> rawChoices = ev.getChoices();
+        List<Integer> rawIndices = new ArrayList<>(rawChoices.size());
+        for (int i = 0; i < rawChoices.size(); i++) {
+            rawIndices.add(i);
+        }
+        List<Integer> orderedRawIndices = ChoiceOrderer.orderDeterministically(chapterId, ev.getId(), state.getRunSeed(), rawIndices);
+        List<PresentationSlot> available = new ArrayList<>(orderedRawIndices.size());
+        int nextVisible = 1;
+        for (int rawIdx : orderedRawIndices) {
+            ScenarioChoice choice = rawChoices.get(rawIdx);
+            boolean unlocked = choice.getCondition() == null || choice.getCondition().matches(state);
             if (!unlocked) {
                 continue;
             }

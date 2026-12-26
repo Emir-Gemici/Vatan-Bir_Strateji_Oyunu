@@ -114,7 +114,8 @@ public final class M2BCh2RecallAudit {
         ProbeResult right = probeTurn(def, engine, Map.of(4, 1, 8, 2), 18, "guclu_meclis", "ch2_02f_meclis_tatili#2", snippet, "RIGHT_RECALL");
         ProbeResult clean = probeTurn(def, engine, Map.of(4, 2, 8, 2), 18, "guclu_meclis", "ch2_02f_meclis_tatili#2", snippet, "CLEAN_CONTROL");
         ProbeResult wrong = probeTurn(def, engine, Map.of(4, 2, 8, 1), 18, "guclu_meclis", "ch2_02f_meclis_tatili#2", snippet, "WRONG_RECALL");
-        boolean defect = wrong.flagPresent() || wrong.dialogueSnippetMatched() || wrong.targetChoiceUnlocked();
+        boolean defect = wrong.flagPresent() || wrong.dialogueSnippetMatched() || wrong.targetChoiceUnlocked()
+                || !right.flagPresent() || !right.dialogueSnippetMatched() || !right.targetChoiceUnlocked();
         return new PairAudit(
                 "pair1_t4_t8_to_t18",
                 "guclu_meclis",
@@ -131,13 +132,13 @@ public final class M2BCh2RecallAudit {
 
     private static PairAudit auditPair2BerlinDengesi(ScenarioDefinition def, ScenarioEngine engine) {
         String snippet = "1878'de Kıbrıs'la kurduğunuz Akdeniz dengesi";
-        ProbeResult right = probeTurn(def, engine, Map.of(21, 2, 22, 2), 43, "berlin_dengesi", "", snippet, "RIGHT_RECALL");
-        ProbeResult clean = probeTurn(def, engine, Map.of(21, 1, 22, 2), 43, "berlin_dengesi", "", snippet, "CLEAN_CONTROL");
-        ProbeResult wrong = probeTurn(def, engine, Map.of(21, 1, 22, 1), 43, "berlin_dengesi", "", snippet, "WRONG_RECALL");
-        boolean defect = wrong.flagPresent() || wrong.dialogueSnippetMatched();
+        ProbeResult right = probeTurn(def, engine, Map.of(21, 2, 22, 2), 43, "kibris_sozlesmesi", "", snippet, "RIGHT_RECALL");
+        ProbeResult clean = probeTurn(def, engine, Map.of(21, 1, 22, 2), 43, "kibris_sozlesmesi", "", snippet, "CLEAN_CONTROL");
+        ProbeResult wrong = probeTurn(def, engine, Map.of(21, 1, 22, 1), 43, "kibris_sozlesmesi", "", snippet, "WRONG_RECALL");
+        boolean defect = wrong.flagPresent() || wrong.dialogueSnippetMatched() || !right.flagPresent() || !right.dialogueSnippetMatched();
         return new PairAudit(
                 "pair2_t21_t22_to_t43",
-                "berlin_dengesi",
+                "berlin_dengesi/kibris_sozlesmesi",
                 "T21/T22",
                 "T43",
                 "FLAG_CONFLATION",
@@ -151,13 +152,15 @@ public final class M2BCh2RecallAudit {
 
     private static PairAudit auditPair3RumeliGerilimi(ScenarioDefinition def, ScenarioEngine engine) {
         String snippet = "İlinden ve Mürzsteg sonrası yaşanan yabancı denetimi";
-        ProbeResult right = probeTurn(def, engine, Map.of(50, 1, 51, 1), 57, "rumeli_gerilimi", "ch2_06n_selanik_ittihat#1", snippet, "RIGHT_RECALL");
-        ProbeResult wrong1 = probeTurn(def, engine, Map.of(50, 1, 51, 2), 57, "rumeli_gerilimi", "ch2_06n_selanik_ittihat#1", snippet, "WRONG_RECALL");
-        ProbeResult wrong2 = probeTurn(def, engine, Map.of(50, 2, 51, 2), 57, "rumeli_gerilimi", "ch2_06n_selanik_ittihat#1", snippet, "EXTRA_T50_2_T51_2");
-        boolean defect = wrong1.flagPresent() || wrong1.dialogueSnippetMatched() || wrong1.targetChoiceUnlocked();
+        ProbeResult right = probeTurn(def, engine, Map.of(50, 1, 51, 1), 57, "murzsteg_kabul", "ch2_06n_selanik_ittihat#1", snippet, "RIGHT_RECALL");
+        ProbeResult wrong1 = probeTurn(def, engine, Map.of(50, 1, 51, 2), 57, "murzsteg_kabul", "ch2_06n_selanik_ittihat#1", snippet, "WRONG_RECALL");
+        ProbeResult wrong2 = probeTurn(def, engine, Map.of(50, 2, 51, 2), 57, "murzsteg_kabul", "ch2_06n_selanik_ittihat#1", snippet, "EXTRA_T50_2_T51_2");
+        boolean defect = wrong1.flagPresent() || wrong1.dialogueSnippetMatched() || wrong1.targetChoiceUnlocked()
+                || wrong2.flagPresent() || wrong2.dialogueSnippetMatched() || wrong2.targetChoiceUnlocked()
+                || !right.flagPresent() || !right.dialogueSnippetMatched() || !right.targetChoiceUnlocked();
         return new PairAudit(
                 "pair3_t50_t51_to_t57",
-                "rumeli_gerilimi",
+                "rumeli_gerilimi/murzsteg_kabul",
                 "T50/T51",
                 "T57",
                 "UNCONDITIONAL_FLAG_CONFLATION",
@@ -181,7 +184,11 @@ public final class M2BCh2RecallAudit {
         boolean defect = wrong.flagPresent()
                 || wrong.dialogueSnippetMatched()
                 || wrong.targetChoiceUnlocked()
-                || extraT62Wrong.dialogueSnippetMatched();
+                || extraT62Wrong.dialogueSnippetMatched()
+                || !right.flagPresent()
+                || !right.dialogueSnippetMatched()
+                || !right.targetChoiceUnlocked()
+                || !extraT62Right.dialogueSnippetMatched();
         return new PairAudit(
                 "pair4_t53_t54_to_t60_t62",
                 "suikast_sertlik",

@@ -224,7 +224,17 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private final Map<String, Label> chapterDiscoveryLabels = new HashMap<>();
     private final Map<String, Integer> previousStats = new HashMap<>();
 
-    private record ChoiceSlot(String text, String posture, boolean locked, boolean unlockedSpecial, boolean critical, String hint) {}
+    private record ChoiceSlot(
+            String text,
+            String posture,
+            boolean locked,
+            boolean unlockedSpecial,
+            boolean critical,
+            String hint,
+            String benefitBadge,
+            String riskBadge,
+            String signalTooltip
+    ) {}
 
     public static void launchApp(String[] args) {
         Application.launch(VatanFxApplication.class, args);
@@ -2195,7 +2205,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         ScenarioDefinition def = ScenarioRegistry.load(chapterId);
         ScenarioState state = (save != null && save.getScenarioState() != null)
                 ? save.getScenarioState().copy()
-                : ScenarioState.baslat(def);
+                : ScenarioState.baslat(def, ScenarioState.generateRunSeed());
         activeScenarioStateRef.set(state);
         activeScenarioDefRef.set(def);
         int startIndex = save != null ? Math.max(0, Math.min(save.getCurrentQuestionIndex(), def.getEvents().size() - 1)) : 0;
@@ -2365,8 +2375,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     boolean ok = !ps.locked();
                     if (ok) orderedAvailable.add(ps);
                     String postLabel = curDiff.isShowPostureHints() ? (c.getPosture() == null ? "" : c.getPosture()) : "";
+                    boolean showHints = curDiff.isShowPostureHints();
+                    String benBadge = showHints ? ChoiceSignalFormatter.formatBenefitBadge(def, c, UiI18n.isEnglish()) : "";
+                    String riskBadge = showHints ? ChoiceSignalFormatter.formatRiskBadge(def, c, UiI18n.isEnglish()) : "";
+                    String sigTip = showHints ? ChoiceSignalFormatter.formatTooltip(def, c, UiI18n.isEnglish()) : "";
                     slots.add(new ChoiceSlot(ps.displayText(), postLabel, ps.locked(), ok && !hint.isBlank(),
-                            curDiff.isShowPostureHints() && c.isCriticalDecision(), hint));
+                            showHints && c.isCriticalDecision(), hint, benBadge, riskBadge, sigTip));
                 }
                 activeChoiceSlots = slots;
                 String[] choiceTexts = new String[orderedAvailable.size()];
@@ -3254,6 +3268,22 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         pill.setTooltip(new Tooltip(localizePostureLabel(slot.posture())));
                         pill.setMinWidth(Region.USE_PREF_SIZE);
                         row.getChildren().add(pill);
+                    }
+                    if (!"OFF".equals(strategyHintMode)) {
+                        if (slot.benefitBadge() != null && !slot.benefitBadge().isBlank()) {
+                            Label ben = new Label(slot.benefitBadge());
+                            ben.setStyle("-fx-background-color: rgba(16,185,129,0.18); -fx-border-color: rgba(110,231,183,0.65); -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #a7f3d0; -fx-font-size: 9.2px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
+                            ben.setTooltip(new Tooltip(slot.signalTooltip()));
+                            ben.setMinWidth(Region.USE_PREF_SIZE);
+                            row.getChildren().add(ben);
+                        }
+                        if (slot.riskBadge() != null && !slot.riskBadge().isBlank()) {
+                            Label rsk = new Label(slot.riskBadge());
+                            rsk.setStyle("-fx-background-color: rgba(239,68,68,0.18); -fx-border-color: rgba(252,165,165,0.65); -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #fecaca; -fx-font-size: 9.2px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
+                            rsk.setTooltip(new Tooltip(slot.signalTooltip()));
+                            rsk.setMinWidth(Region.USE_PREF_SIZE);
+                            row.getChildren().add(rsk);
+                        }
                     }
                     Label txt = new Label(slot.text());
                     txt.setStyle(choiceFontCss);

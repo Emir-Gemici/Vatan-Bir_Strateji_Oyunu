@@ -294,11 +294,17 @@ public final class M2BJsonChapterSampler {
         long totalTurns = 0;
 
         Map<String, Integer> pathCounts = new HashMap<>();
-        boolean deterministicSinglePath = !"random".equals(policy) && !"balanced_visible".equals(policy);
+        boolean deterministicSinglePath = "always_first_raw".equals(policy)
+                || "always_last_raw".equals(policy)
+                || "historical_only".equals(policy);
 
         for (int r = 0; r < runs; r++) {
             Random gameRng = new Random(seed + r);
-            ScenarioState state = ScenarioState.baslat(def);
+            long runSeed = splitMix64(seed + r * 31L + 1L);
+            if (runSeed == 0L) {
+                runSeed = 1L;
+            }
+            ScenarioState state = ScenarioState.baslat(def, runSeed);
             StringBuilder path = new StringBuilder(1024);
             List<ScenarioEvent> events = def.getEvents();
             int turns = 0;
@@ -421,9 +427,15 @@ public final class M2BJsonChapterSampler {
 
         String status;
         if ("balanced_visible".equals(policy)) {
-            status = (missingSignalDecisions > 0 || effectivePaths < 100.0) ? "DOĞRULANMADI" : "OK";
+            status = (pct(good, runs) >= 70.0 && effectivePaths >= 100.0 && missingRatePct < 5.0
+                    && invalidActions == 0 && undefinedEndings == 0 && softlocks == 0)
+                    ? "VERIFIED" : "DOĞRULANMADI";
         } else if ("random".equals(policy)) {
-            status = "MEASURED";
+            WilsonInterval gci = wilson95(good, runs);
+            WilsonInterval bci = wilson95(bad, runs);
+            status = (gci.highPct() <= 35.0 && bci.lowPct() >= 15.0
+                    && invalidActions == 0 && undefinedEndings == 0 && softlocks == 0)
+                    ? "VERIFIED" : "FAIL_OR_UNCERTAIN";
         } else {
             status = "COMPARISON";
         }
@@ -476,8 +488,12 @@ public final class M2BJsonChapterSampler {
         for (int r = 0; r < runs; r++) {
             Random rngTr = new Random(seedBase + r);
             Random rngEn = new Random(seedBase + r);
-            ScenarioState stTr = ScenarioState.baslat(def);
-            ScenarioState stEn = ScenarioState.baslat(def);
+            long runSeed = splitMix64(seedBase + r * 17L + 1L);
+            if (runSeed == 0L) {
+                runSeed = 1L;
+            }
+            ScenarioState stTr = ScenarioState.baslat(def, runSeed);
+            ScenarioState stEn = ScenarioState.baslat(def, runSeed);
             StringBuilder pathTr = new StringBuilder();
             StringBuilder pathEn = new StringBuilder();
 
@@ -562,5 +578,12 @@ public final class M2BJsonChapterSampler {
 
     private static double pct(long part, long total) {
         return total == 0 ? 0.0 : (100.0 * part / total);
+    }
+
+    private static long splitMix64(long z) {
+        z += 0x9e3779b97f4a7c15L;
+        z = (z ^ (z >>> 30)) * 0xbf58476d1ce4e5b9L;
+        z = (z ^ (z >>> 27)) * 0x94d049bb133111ebL;
+        return z ^ (z >>> 31);
     }
 }

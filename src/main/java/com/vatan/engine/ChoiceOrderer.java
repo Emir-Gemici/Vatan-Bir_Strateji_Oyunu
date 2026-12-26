@@ -16,6 +16,15 @@ public final class ChoiceOrderer {
     }
 
     public static <T> List<T> orderDeterministically(String chapterId, String eventId, List<T> choices) {
+        return orderDeterministically(chapterId, eventId, 0L, choices);
+    }
+
+    /**
+     * Orders choices deterministically per (chapterId, eventId, runSeed).
+     * {@code runSeed == 0L} preserves exact legacy hash ordering for old saves and tests;
+     * non-zero per-save seeds permute the full choice list independently per save run.
+     */
+    public static <T> List<T> orderDeterministically(String chapterId, String eventId, long runSeed, List<T> choices) {
         if (choices == null || choices.isEmpty()) {
             return List.of();
         }
@@ -23,7 +32,11 @@ public final class ChoiceOrderer {
         if (copy.size() <= 1) {
             return copy;
         }
-        long seed = fnv1a64((chapterId == null ? "" : chapterId) + "|" + (eventId == null ? "" : eventId));
+        String key = (chapterId == null ? "" : chapterId) + "|" + (eventId == null ? "" : eventId);
+        if (runSeed != 0L) {
+            key = key + "|" + Long.toUnsignedString(runSeed);
+        }
+        long seed = fnv1a64(key);
         Collections.shuffle(copy, new Random(seed));
         return copy;
     }

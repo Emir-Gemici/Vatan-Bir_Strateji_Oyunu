@@ -97,7 +97,7 @@ class StoryIntegrityTest {
                         }
                     }
                 }
-                Set<ScenarioState> unique = Collections.newSetFromMap(new IdentityHashMap<>());
+                Set<ScenarioState> unique = new LinkedHashSet<>();
                 for (Map<String, ScenarioState> grp : buckets.values()) {
                     unique.addAll(grp.values());
                 }

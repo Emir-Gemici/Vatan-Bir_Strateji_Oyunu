@@ -2,6 +2,7 @@ package com.vatan.engine;
 
 import com.vatan.core.RenkliYazici;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -26,12 +27,25 @@ public class ScenarioState implements RenkliYazici {
     private String forcedEndingId;
     private int divergenceTurn;
     private String divergenceNote;
+    private long runSeed;
+
+    private static final SecureRandom SEED_RNG = new SecureRandom();
 
     public ScenarioState() {
     }
 
+    public static long generateRunSeed() {
+        long s = SEED_RNG.nextLong();
+        return s == 0L ? 1L : s;
+    }
+
     public static ScenarioState baslat(ScenarioDefinition def) {
+        return baslat(def, 0L);
+    }
+
+    public static ScenarioState baslat(ScenarioDefinition def, long runSeed) {
         ScenarioState state = new ScenarioState();
+        state.runSeed = runSeed;
         if (def.getStats() != null) {
             for (StatDefinition s : def.getStats()) {
                 state.stats.put(s.getId(), clamp(s.getInitial(), s.getMin(), s.getMax()));
@@ -172,6 +186,7 @@ public class ScenarioState implements RenkliYazici {
         copy.forcedEndingId = this.forcedEndingId;
         copy.divergenceTurn = this.divergenceTurn;
         copy.divergenceNote = this.divergenceNote;
+        copy.runSeed = this.runSeed;
         return copy;
     }
 
@@ -222,4 +237,6 @@ public class ScenarioState implements RenkliYazici {
     public void setEnded(boolean ended) { this.ended = ended; }
     public String getForcedEndingId() { return forcedEndingId; }
     public void setForcedEndingId(String forcedEndingId) { this.forcedEndingId = forcedEndingId; }
+    public long getRunSeed() { return runSeed; }
+    public void setRunSeed(long runSeed) { this.runSeed = runSeed; }
 }

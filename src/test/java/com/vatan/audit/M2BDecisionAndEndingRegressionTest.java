@@ -162,18 +162,16 @@ class M2BDecisionAndEndingRegressionTest {
         var traceA = M2BVisibleSignalPolicy.evaluate(surfA, 123456L);
         var traceB = M2BVisibleSignalPolicy.evaluate(surfB, 123456L);
         assertEquals(traceA.selectedChoiceId(), traceB.selectedChoiceId());
-        assertTrue(traceA.missingSignal());
+        assertFalse(traceA.missingSignal(), "M3 first event choices should carry visible signals");
 
-        // 3. Honest 100% missing-signal audit on current GUI across all 3 JSON chapters
+        // 3. Post-M3 screen signal coverage across all 3 JSON chapters (< 5% missing, only pure epilogues empty)
         for (String chId : M2BJsonChapterSampler.JSON_CHAPTERS) {
             ScenarioDefinition def = ScenarioRegistry.load(chId);
             var audit = M2BVisibleSignalPolicy.auditCurrentScreenSignals(chId, def);
-            assertEquals(0, audit.choicesWithPrimaryBenefit());
-            assertEquals(0, audit.choicesWithPrimaryRisk());
-            assertEquals(audit.choicesCount(), audit.missingSignalChoices());
-            assertEquals(100.0, audit.missingSignalRatePct(), 1e-9);
-            assertFalse(audit.cliExplicitMinVisible());
-            assertEquals("DOĞRULANMADI", audit.status());
+            assertTrue(audit.choicesWithPrimaryBenefit() > 0, chId + " should expose primaryBenefitStat");
+            assertTrue(audit.choicesWithPrimaryRisk() > 0, chId + " should expose primaryRiskStat");
+            assertTrue(audit.missingSignalRatePct() < 5.0, chId + " missingSignalRatePct >= 5%: " + audit.missingSignalRatePct());
+            assertEquals("OK", audit.status(), chId + " signal audit status");
         }
     }
 

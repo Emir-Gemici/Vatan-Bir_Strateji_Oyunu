@@ -62,7 +62,7 @@ public class ScenarioEngine implements RenkliYazici {
                     System.out.println("  " + echo.getText() + "\n");
                 }
 
-                List<ChoiceIdentity.PresentationSlot> cliSlots = ChoiceIdentity.resolveCliAvailable(ev, state);
+                List<ChoiceIdentity.PresentationSlot> cliSlots = ChoiceIdentity.resolveCliAvailable(def.getId(), ev, state);
                 if (cliSlots.isEmpty()) {
                     continue;
                 }
@@ -111,7 +111,8 @@ public class ScenarioEngine implements RenkliYazici {
 
                 String[] choiceTexts = new String[cliSlots.size()];
                 for (int c = 0; c < cliSlots.size(); c++) {
-                    choiceTexts[c] = cliSlots.get(c).displayText();
+                    ChoiceIdentity.PresentationSlot slot = cliSlots.get(c);
+                    choiceTexts[c] = slot.displayText() + ChoiceSignalFormatter.formatCliSuffix(def, slot.choice());
                 }
 
                 GameUI.getActive().showEvent(ev.getTitle(), ev.getSpeaker(), resolveEventText(ev, state), choiceTexts);

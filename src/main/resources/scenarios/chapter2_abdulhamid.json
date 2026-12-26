@@ -94,7 +94,7 @@
           "resultText": "Kışla avlularında 'Padişahım çok yaşa' sesleri yükseldi. Hazine bir kez daha sarsıldı ama payitahtın güvenliği şimdilik sağlandı.",
           "posture": "ASKERI",
           "statChanges": {
-            "orduVeDonanma": 2,
+            "orduVeDonanma": 1,
             "hazineDurumu": -2,
             "icHuzursuzluk": -1
           },
@@ -105,7 +105,9 @@
             "Gazi Osman Paşa / Ordu": 8,
             "Mâbeyn Kitâbeti": -3
           },
-          "memoryNote": "Cülus günü kışlalara ödenen maaşlar ordu saflarında güven yarattı."
+          "memoryNote": "Cülus günü kışlalara ödenen maaşlar ordu saflarında güven yarattı.",
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Saray mutfağından ve şahsi tahsisattan tasarruf ilan et; itidal ve sükûnet göster.",
@@ -125,7 +127,9 @@
             "Mâbeyn Kitâbeti": 6,
             "Mehmed Said Paşa": 6
           },
-          "memoryNote": "Abdülhamid saltanatının ilk haftasında şahsi saray masraflarını kıstı."
+          "memoryNote": "Abdülhamid saltanatının ilk haftasında şahsi saray masraflarını kıstı.",
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Gece devriyelerini ve saray hafiyelerini artır; şüpheli kulüpleri hemen izlet.",
@@ -140,7 +144,9 @@
           "regionChanges": {
             "Istanbul": 1,
             "Selanik": -1
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true
@@ -171,7 +177,9 @@
           },
           "relationshipChanges": {
             "Avrupa Elçilikleri": 8
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Tuna ve Şumnu garnizonlarını takviye edip baskıya boyun eğmeyeceğimizi göster.",
@@ -185,7 +193,9 @@
           },
           "regionChanges": {
             "Balkanlar": 1
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ]
     },
@@ -210,7 +220,9 @@
           },
           "regionChanges": {
             "Istanbul": 1
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Çırağan'ı hekimlere açık tutup gözetimi yumuşak tut; asıl ilgiyi rediflerin iznine ve erzakına ver.",
@@ -226,7 +238,9 @@
           "regionChanges": {
             "Istanbul": 1,
             "Balkanlar": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         }
       ]
     },
@@ -247,7 +261,7 @@
           "posture": "ADALET",
           "criticalDecision": true,
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": -2,
             "istihbaratGucu": -1
           },
@@ -258,7 +272,9 @@
           "setFlags": [
             "guclu_meclis"
           ],
-          "memoryNote": "Geniş yetkili Meclis-i Mebusan vaadi aydınları ve genç subayları ümitlendirdi."
+          "memoryNote": "Geniş yetkili Meclis-i Mebusan vaadi aydınları ve genç subayları ümitlendirdi.",
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         },
         {
           "text": "Kanun-ı Esasi'yi ilan et ama meclisi tatil ve sürgün yetkisini saklı tut.",
@@ -267,7 +283,7 @@
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 3,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": -1,
             "istihbaratGucu": 1
           },
@@ -293,7 +309,8 @@
             "relationshipChanges": {
               "Avrupa Elçilikleri": 5
             }
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Anayasayı ertele; önce devletin bekasını tek merkezden tahkim et.",
@@ -301,7 +318,7 @@
           "resultText": "Midhat Paşa köşesine çekildi. Avrupa elçileri notalarını sertleştirirken payitahtta homurtu büyüdü.",
           "posture": "ISTIHBARAT",
           "statChanges": {
-            "istihbaratGucu": 3,
+            "istihbaratGucu": 1,
             "diplomasiDengesi": -3,
             "icHuzursuzluk": 3
           },
@@ -311,7 +328,9 @@
           },
           "setFlags": [
             "merkezi_irade"
-          ]
+          ],
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true
@@ -333,14 +352,16 @@
           "posture": "ASKERI",
           "historicalChoice": true,
           "statChanges": {
-            "orduVeDonanma": 2,
+            "orduVeDonanma": 1,
             "diplomasiDengesi": -2,
             "hazineDurumu": -1
           },
           "regionChanges": {
             "Balkanlar": 1,
             "Edirne": 1
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "diplomasiDengesi"
         },
         {
           "text": "Yabancı jandarmayı reddet ama reform sözünü elçiliklere yazılı olarak yinele.",
@@ -353,7 +374,9 @@
           },
           "regionChanges": {
             "Balkanlar": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -380,7 +403,9 @@
           "regionChanges": {
             "Istanbul": -1,
             "Selanik": 1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "istihbaratGucu"
         },
         {
           "text": "113. maddeyi uygula; Midhat Paşa'yı Brindisi'ye yolla ve İbrahim Edhem Paşa'yı sadrazam yap.",
@@ -389,7 +414,7 @@
           "posture": "ISTIHBARAT",
           "historicalChoice": true,
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "diplomasiDengesi": -2,
             "icHuzursuzluk": 2
           },
@@ -403,7 +428,9 @@
           },
           "setFlags": [
             "merkezi_irade"
-          ]
+          ],
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true
@@ -424,13 +451,15 @@
           "resultText": "Batı dağlarındaki kanayan yara kapandı ama ordu içinde 'toprak verildi' homurtusu doğdu.",
           "posture": "DIPLOMASI",
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "orduVeDonanma": -1,
             "icHuzursuzluk": 1
           },
           "regionChanges": {
             "Balkanlar": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Toprak talebini reddet; Karadağ sınırını tutup Rumeli halkına güven ver.",
@@ -445,7 +474,9 @@
           },
           "regionChanges": {
             "Balkanlar": 2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         }
       ]
     },
@@ -476,8 +507,10 @@
             "Bagdat": 1
           },
           "setFlags": [
-            "guclu_meclis"
-          ]
+            "acik_kursu_1877"
+          ],
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         },
         {
           "text": "Bütçe ve savaş konularını gizli oturumlarla sınırla; dizgini gevşetme.",
@@ -485,12 +518,14 @@
           "resultText": "Hükümet açık eleştiriden kurtuldu fakat basın meclisin etkisizleştirildiğini yazdı.",
           "posture": "ISTIHBARAT",
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "icHuzursuzluk": 2
           },
           "regionChanges": {
             "Istanbul": 1
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -510,14 +545,16 @@
           "resultText": "Avrupa kabineleri takdir etti; fakat İstanbul sokaklarında ve mecliste 'boyun eğildi' tepkisi kabardı.",
           "posture": "DIPLOMASI",
           "statChanges": {
-            "diplomasiDengesi": 3,
+            "diplomasiDengesi": 2,
             "orduVeDonanma": -2,
             "icHuzursuzluk": 2
           },
           "regionChanges": {
             "Istanbul": -1,
             "Balkanlar": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "İç işlerimize müdahaleyi reddet; ama meşru savunma hakkımızı tüm başkentlere duyur.",
@@ -533,7 +570,9 @@
           "regionChanges": {
             "Balkanlar": 1,
             "Edirne": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ]
     },
@@ -554,13 +593,15 @@
           "posture": "ISTIHBARAT",
           "historicalChoice": true,
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "hazineDurumu": -1,
             "icHuzursuzluk": 1
           },
           "regionChanges": {
             "Istanbul": 2
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Dolmabahçe'de kal; savaş arifesinde halkın gözünden çekilme.",
@@ -574,7 +615,9 @@
           },
           "regionChanges": {
             "Istanbul": -1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         }
       ]
     },
@@ -595,14 +638,16 @@
           "posture": "ASKERI",
           "historicalChoice": true,
           "statChanges": {
-            "orduVeDonanma": 2,
+            "orduVeDonanma": 1,
             "hazineDurumu": -2,
             "icHuzursuzluk": -1
           },
           "regionChanges": {
             "Balkanlar": 2,
             "Kafkas": -2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Erzurum ve Kars'a takviye kaydır; Doğu'yu düşürürsek Anadolu'nun kalbi açılır.",
@@ -618,7 +663,9 @@
             "Kafkas": 2,
             "Erzurum": 2,
             "Balkanlar": -2
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "İki cephede de zaman kazanacak esnek savunma tut; Avrupa'yı Rusya'nın karşısına dikmeye çalış.",
@@ -633,7 +680,9 @@
           "regionChanges": {
             "Balkanlar": -1,
             "Kafkas": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "hazineDurumu"
         }
       ],
       "criticalEvent": true
@@ -661,7 +710,9 @@
           "regionChanges": {
             "Erzurum": 2,
             "Trabzon": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Açık meydanda yıpranma; Alacadağ ve Zivin sırtlarını tutarak düşmanı oyala.",
@@ -676,7 +727,9 @@
           "regionChanges": {
             "Erzurum": 2,
             "Kafkas": 1
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -697,7 +750,7 @@
           "posture": "ASKERI",
           "historicalChoice": true,
           "statChanges": {
-            "orduVeDonanma": 3,
+            "orduVeDonanma": 1,
             "hazineDurumu": -3,
             "diplomasiDengesi": 1
           },
@@ -712,7 +765,9 @@
           "setFlags": [
             "plevne_ruhu"
           ],
-          "memoryNote": "Gazi Osman Paşa Plevne'deki güveninizi ömrünün sonuna kadar unutmadı."
+          "memoryNote": "Gazi Osman Paşa Plevne'deki güveninizi ömrünün sonuna kadar unutmadı.",
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Orduyu ezdirme; Çatalca ve Edirne savunma hattına çekilip ateşkes ara.",
@@ -720,14 +775,16 @@
           "resultText": "Sermaye ve ihtiyat kuvvetleri korundu; ne var ki Tuna boyundaki direniş erken çöktü.",
           "posture": "DIPLOMASI",
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "orduVeDonanma": -1,
             "hazineDurumu": 1
           },
           "regionChanges": {
             "Istanbul": 2,
             "Balkanlar": -3
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "orduVeDonanma"
         }
       ],
       "criticalEvent": true
@@ -755,7 +812,8 @@
           "regionChanges": {
             "Balkanlar": -1,
             "Edirne": 1
-          }
+          },
+          "primaryRiskStat": "orduVeDonanma"
         },
         {
           "text": "Kör hücumu durdur; topçu mevzilerini koruyup geçidi kuzeyden kilitle.",
@@ -770,7 +828,9 @@
           "regionChanges": {
             "Edirne": 1,
             "Balkanlar": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "hazineDurumu"
         }
       ]
     },
@@ -792,13 +852,15 @@
           "historicalChoice": true,
           "statChanges": {
             "icHuzursuzluk": -2,
-            "orduVeDonanma": 2,
+            "orduVeDonanma": 1,
             "hazineDurumu": -1
           },
           "regionChanges": {
             "Erzurum": 3,
             "Kafkas": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Kuvveti Erzurum içinde topla; dış tabyalardan ikmali içeri çek.",
@@ -812,7 +874,9 @@
           },
           "regionChanges": {
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -834,7 +898,7 @@
           "historicalChoice": true,
           "statChanges": {
             "orduVeDonanma": -2,
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": 2
           },
           "regionChanges": {
@@ -844,7 +908,9 @@
           },
           "setFlags": [
             "plevne_ruhu"
-          ]
+          ],
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Derhal Avrupa devletlerine ateşkes aracılığı için telgraf yağdır.",
@@ -852,13 +918,15 @@
           "resultText": "Londra ve Viyana hareketlendi ama Rus ordusu pazarlık payını artırmak için yürüyüşü hızlandırdı.",
           "posture": "DIPLOMASI",
           "statChanges": {
-            "diplomasiDengesi": 3,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": 3,
             "orduVeDonanma": -1
           },
           "regionChanges": {
             "Balkanlar": -4
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true
@@ -886,7 +954,9 @@
           "regionChanges": {
             "Istanbul": 2,
             "Edirne": -2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Bütün arabaları ve erzakı Çatalca siperlerine bağla; sivil akışı Anadolu yakasına yönelt.",
@@ -901,7 +971,9 @@
           "regionChanges": {
             "Istanbul": 2,
             "Edirne": -1
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -922,7 +994,7 @@
           "posture": "ISTIHBARAT",
           "historicalChoice": true,
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "icHuzursuzluk": 2,
             "diplomasiDengesi": -1
           },
@@ -932,7 +1004,9 @@
           },
           "setFlags": [
             "merkezi_irade"
-          ]
+          ],
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "1876 meclis mirasına dayan; meclisi kapatma, kısa bir savaş arası verip sonra yeniden topla.",
@@ -952,7 +1026,9 @@
           "regionChanges": {
             "Selanik": 2,
             "Istanbul": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         },
         {
           "text": "Meclisi dar bir savaş komisyonuna çevir; hem dışarıya hem içeriye yumuşak görün.",
@@ -966,7 +1042,9 @@
           },
           "regionChanges": {
             "Istanbul": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true,
@@ -974,6 +1052,10 @@
         {
           "requiredFlag": "guclu_meclis",
           "extraText": "Ahmed Vefik Paşa alçak sesle uyarır: \"1876'da açtığınız geniş yetkili meclis hatırası hâlâ canlıdır Hünkarım; sert bir kilit ağır iz bırakabilir.\""
+        },
+        {
+          "requiredFlag": "acik_kursu_1877",
+          "extraText": "Ahmed Vefik Paşa ekler: \"1877'de açık tuttuğunuz kürsüden yükselen taşra şikâyetleri hâlâ zabıtların arasında; mebuslar seslerinin kesilmesini kolay unutmayacaktır.\""
         }
       ]
     },
@@ -994,14 +1076,16 @@
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": 2,
             "hazineDurumu": -2
           },
           "regionChanges": {
             "Balkanlar": -3,
             "Kafkas": -3
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Masadan kalkıp Çatalca ve Boğaz'da son bir direniş gösterisi yap.",
@@ -1015,7 +1099,8 @@
           },
           "regionChanges": {
             "Istanbul": -2
-          }
+          },
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -1036,12 +1121,14 @@
           "posture": "ISTIHBARAT",
           "historicalChoice": true,
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "icHuzursuzluk": 2
           },
           "regionChanges": {
             "Istanbul": 2
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Olayı yalnızca küçük bir provokasyon olarak kapat; muhacirleri toptan suçlama.",
@@ -1055,7 +1142,9 @@
           },
           "regionChanges": {
             "Istanbul": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         }
       ],
       "dialogueVariants": [
@@ -1089,7 +1178,9 @@
             "Kibris": 2,
             "Kafkas": -3,
             "Balkanlar": -2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "diplomasiDengesi"
         },
         {
           "text": "Mülkiyet Osmanlı'da kalmak şartıyla geçici sözleşmeyi imzala ve İngiltere'yi arkamıza al.",
@@ -1098,7 +1189,7 @@
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 3,
+            "diplomasiDengesi": 2,
             "icHuzursuzluk": 2
           },
           "regionChanges": {
@@ -1110,8 +1201,11 @@
             "Avrupa Elçilikleri": 10
           },
           "setFlags": [
-            "berlin_dengesi"
-          ]
+            "berlin_dengesi",
+            "kibris_sozlesmesi"
+          ],
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true
@@ -1133,7 +1227,7 @@
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": 1
           },
           "regionChanges": {
@@ -1143,7 +1237,9 @@
           },
           "setFlags": [
             "berlin_dengesi"
-          ]
+          ],
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Kongreye güvenme; bütün hudutlarda derhal yeni tabya ve kışla inşaatına başla.",
@@ -1158,7 +1254,9 @@
           "regionChanges": {
             "Balkanlar": 1,
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "hazineDurumu"
         }
       ]
     },
@@ -1186,7 +1284,8 @@
             "Trabzon": 2,
             "Erzurum": 1,
             "Suriye": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Nüfusu ağırlıkla hassas Rumeli ve Kafkas sınırlarına yerleştirip güvenlik kuşağı oluştur.",
@@ -1201,7 +1300,9 @@
           "regionChanges": {
             "Balkanlar": 1,
             "Edirne": 2
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -1230,7 +1331,9 @@
           },
           "setFlags": [
             "mali_disiplin"
-          ]
+          ],
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Galata bankerleri ve dış bankalardan yüksek faizli kısa avans al.",
@@ -1244,7 +1347,9 @@
           },
           "regionChanges": {
             "Istanbul": -1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         }
       ]
     },
@@ -1270,7 +1375,9 @@
           },
           "regionChanges": {
             "Kibris": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Zırhlı filoyu Akdeniz'de tatbikata çıkarıp yerel direnişçilere gizlice silah yolla.",
@@ -1284,7 +1391,9 @@
           },
           "regionChanges": {
             "Istanbul": 1
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ],
       "dialogueVariants": [
@@ -1316,7 +1425,8 @@
           },
           "regionChanges": {
             "Istanbul": -2
-          }
+          },
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Kararnameyi onayla; dış borcu düşürüp demir gibi mali disiplin kur.",
@@ -1348,7 +1458,9 @@
             "statChanges": {
               "hazineDurumu": 1
             }
-          }
+          },
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true
@@ -1375,7 +1487,9 @@
           },
           "regionChanges": {
             "Hicaz": 1
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "diplomasiDengesi"
         },
         {
           "text": "Mülkiyet hakkımızı hukuken saklı tut, protesto et ve Almanya ile yeni denge kur.",
@@ -1395,7 +1509,9 @@
           },
           "setFlags": [
             "misir_ekseni"
-          ]
+          ],
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true
@@ -1417,7 +1533,7 @@
           "posture": "ASKERI",
           "historicalChoice": true,
           "statChanges": {
-            "orduVeDonanma": 3,
+            "orduVeDonanma": 2,
             "hazineDurumu": -2,
             "icHuzursuzluk": 1
           },
@@ -1430,7 +1546,9 @@
           },
           "setFlags": [
             "alman_ekol"
-          ]
+          ],
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Yabancı hocaları yalnız teknik derslerle sınırla; siyasi tarih derslerini sıkı denetle.",
@@ -1444,7 +1562,9 @@
           },
           "regionChanges": {
             "Istanbul": 1
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "hazineDurumu"
         }
       ]
     },
@@ -1470,7 +1590,9 @@
           },
           "regionChanges": {
             "Hicaz": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         },
         {
           "text": "Haberi sansürle, cenazeyi sessizce Taif'e defnet ve gazetelerdeki yorumları yasakla.",
@@ -1486,7 +1608,9 @@
           "regionChanges": {
             "Istanbul": -1,
             "Selanik": -1
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -1511,13 +1635,15 @@
             ]
           },
           "statChanges": {
-            "diplomasiDengesi": 3,
+            "diplomasiDengesi": 2,
             "icHuzursuzluk": 1
           },
           "regionChanges": {
             "Balkanlar": -1,
             "Edirne": 2
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Edirne kolordusunu yürüt; Berlin hakkımızı süngüyle geri al.",
@@ -1533,7 +1659,9 @@
           "regionChanges": {
             "Balkanlar": 2,
             "Edirne": 2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "diplomasiDengesi"
         },
         {
           "text": "Savaşa girme; Bulgar Prensi'ni Osmanlı valisi sayan diplomatik formülle egemenlik hukukumuzu koru.",
@@ -1542,7 +1670,7 @@
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 3,
+            "diplomasiDengesi": 2,
             "icHuzursuzluk": 2
           },
           "regionChanges": {
@@ -1552,7 +1680,9 @@
           "relationshipChanges": {
             "Mâbeyn Kitâbeti": 10,
             "Avrupa Elçilikleri": 10
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true,
@@ -1580,7 +1710,7 @@
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": -1
           },
           "regionChanges": {
@@ -1588,7 +1718,8 @@
           },
           "setFlags": [
             "misir_ekseni"
-          ]
+          ],
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "İngiltere'ye vergi ve ticaret tavizi karşılığında borç faizlerinde kolaylık iste.",
@@ -1599,7 +1730,9 @@
             "hazineDurumu": 2,
             "diplomasiDengesi": -1,
             "icHuzursuzluk": 2
-          }
+          },
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -1624,12 +1757,14 @@
             ]
           },
           "statChanges": {
-            "istihbaratGucu": 3,
+            "istihbaratGucu": 1,
             "icHuzursuzluk": 1
           },
           "regionChanges": {
             "Istanbul": 2
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Asılsız jurnalleri cezalandır; bütçenin ağırlığını belgeleme ve teftiş fotoğrafçılığına kaydır.",
@@ -1644,7 +1779,9 @@
           "regionChanges": {
             "Istanbul": 2,
             "Selanik": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         },
         {
           "text": "Ağı daraltma; her kaynağı başka bir kaynaktan çapraz doğrulayarak geniş hafiye düzenini koru.",
@@ -1653,7 +1790,7 @@
           "posture": "ISTIHBARAT",
           "historicalChoice": true,
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "icHuzursuzluk": 2
           },
           "regionChanges": {
@@ -1662,7 +1799,9 @@
           },
           "relationshipChanges": {
             "Mâbeyn Kitâbeti": 8
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "dialogueVariants": [
@@ -1688,13 +1827,15 @@
           "resultText": "Hudut birlikleri yeni Alman tüfekleriyle donandı; ancak sivil mektep ve telgraf hamlesi gecikti.",
           "posture": "ASKERI",
           "statChanges": {
-            "orduVeDonanma": 3,
+            "orduVeDonanma": 1,
             "hazineDurumu": -2,
             "icHuzursuzluk": 1
           },
           "regionChanges": {
             "Balkanlar": 2
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Eğitim, sağlık ve telgraf hatlarına tam destek ver!",
@@ -1732,7 +1873,8 @@
             "relationshipChanges": {
               "Mâbeyn Kitâbeti": 6
             }
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true,
@@ -1764,7 +1906,7 @@
           "posture": "ADALET",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": -2,
             "hazineDurumu": -1
           },
@@ -1773,7 +1915,9 @@
           },
           "setFlags": [
             "vefa_devleti"
-          ]
+          ],
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Tüm kaynağı tersanede yeni zırhlı onarımına ayır; hayır projelerini ertele.",
@@ -1784,7 +1928,9 @@
             "orduVeDonanma": 2,
             "hazineDurumu": -2,
             "icHuzursuzluk": 1
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "hazineDurumu"
         }
       ]
     },
@@ -1810,7 +1956,9 @@
           },
           "regionChanges": {
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Sıkı kurmay denetimi ve teftiş kaydıyla Hamidiye Alayları'nı kur.",
@@ -1819,7 +1967,7 @@
           "posture": "ASKERI",
           "historicalChoice": true,
           "statChanges": {
-            "orduVeDonanma": 2,
+            "orduVeDonanma": 1,
             "istihbaratGucu": 1,
             "icHuzursuzluk": 2
           },
@@ -1829,7 +1977,9 @@
           },
           "setFlags": [
             "dogu_kalkani"
-          ]
+          ],
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -1855,7 +2005,8 @@
           "regionChanges": {
             "Selanik": 2,
             "Manastır": 1
-          }
+          },
+          "primaryBenefitStat": "hazineDurumu"
         },
         {
           "text": "İstanbul–Selanik askerî iltisak ve telgraf hattını birleştir; 3. Ordu'yu payitahta bağla.",
@@ -1875,7 +2026,9 @@
           },
           "setFlags": [
             "modern_telgraf"
-          ]
+          ],
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "hazineDurumu"
         }
       ]
     },
@@ -1904,7 +2057,8 @@
           },
           "relationshipChanges": {
             "Mâbeyn Kitâbeti": 10
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu"
         },
         {
           "text": "Saray kaleminin yetkilerini Babıâli'yle paylaş; kabineye daha fazla nefes alanı aç.",
@@ -1915,7 +2069,9 @@
             "diplomasiDengesi": 1,
             "hazineDurumu": 1,
             "istihbaratGucu": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "istihbaratGucu"
         }
       ]
     },
@@ -1941,7 +2097,9 @@
           },
           "regionChanges": {
             "Erzurum": -2
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "diplomasiDengesi"
         },
         {
           "text": "Tarafsız müfettişler gönderip tüm tebaanın güvenliğini teminat altına alan ıslahat fermanı yayınla.",
@@ -1963,7 +2121,9 @@
           },
           "setFlags": [
             "dogu_kalkani"
-          ]
+          ],
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "hazineDurumu"
         }
       ],
       "criticalEvent": true
@@ -1993,7 +2153,9 @@
           },
           "setFlags": [
             "vefa_devleti"
-          ]
+          ],
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Tıbbiye elebaşlarını uzak vilayetlere ve Trablusgarp'a sürerek cemiyeti dağıt.",
@@ -2008,7 +2170,9 @@
           "regionChanges": {
             "Istanbul": 1,
             "Selanik": -1
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -2029,13 +2193,15 @@
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": 1,
             "hazineDurumu": -1
           },
           "regionChanges": {
             "Istanbul": 1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Yabancı arabuluculuğu reddet; bankaya doğrudan baskın düzenle.",
@@ -2049,7 +2215,9 @@
           },
           "regionChanges": {
             "Istanbul": -2
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "dialogueVariants": [
@@ -2076,14 +2244,16 @@
           "posture": "ASKERI",
           "historicalChoice": true,
           "statChanges": {
-            "orduVeDonanma": 2,
+            "orduVeDonanma": 1,
             "hazineDurumu": -2,
             "icHuzursuzluk": -1
           },
           "regionChanges": {
             "Balkanlar": 2,
             "Selanik": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Girit'te özerklik önerisini masaya sür; Avrupa ablukasını bekleyip savaşı ertele.",
@@ -2096,7 +2266,9 @@
           },
           "regionChanges": {
             "Kibris": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ]
     },
@@ -2121,14 +2293,15 @@
             ]
           },
           "statChanges": {
-            "orduVeDonanma": 3,
+            "orduVeDonanma": 2,
             "hazineDurumu": 1,
             "diplomasiDengesi": 1,
             "icHuzursuzluk": -2
           },
           "regionChanges": {
             "Balkanlar": 4
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Notaları dinleme; Atina üzerine yürüyüp büyük devletlere meydan oku.",
@@ -2143,7 +2316,9 @@
           "regionChanges": {
             "Balkanlar": 3,
             "Kibris": -2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "diplomasiDengesi"
         },
         {
           "text": "Yıldız telgraf ağıyla kuşatmayı anlık yönetip ateşkes şartlarımızı sertleştir.",
@@ -2157,14 +2332,15 @@
           },
           "statChanges": {
             "orduVeDonanma": 2,
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "diplomasiDengesi": 2,
             "icHuzursuzluk": -2
           },
           "regionChanges": {
             "Balkanlar": 4,
             "Selanik": 2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Zaferi diplomatik kazanca çevir; savaş tazminatı ve güvenli sınırla barışı kabul et.",
@@ -2185,7 +2361,8 @@
           "relationshipChanges": {
             "Gazi Osman Paşa / Ordu": 12,
             "Avrupa Elçilikleri": 8
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true,
@@ -2224,7 +2401,9 @@
           "regionChanges": {
             "Kibris": -1,
             "Balkanlar": 1
-          }
+          },
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Girit'te tek bir taviz verme; yabancı donanmalara nota yolla.",
@@ -2235,12 +2414,14 @@
             "orduVeDonanma": 1,
             "diplomasiDengesi": -2,
             "icHuzursuzluk": -1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ],
       "dialogueVariants": [
         {
-          "requiredFlag": "berlin_dengesi",
+          "requiredFlag": "kibris_sozlesmesi",
           "extraText": "Tevfik Paşa alçak sesle anımsatır: \"1878'de Kıbrıs'la kurduğunuz Akdeniz dengesi artık İngiliz filosunu Girit'te de bizim karşımıza çıkarıyor.\""
         }
       ]
@@ -2275,7 +2456,8 @@
           },
           "setFlags": [
             "alman_yakinlasma"
-          ]
+          ],
+          "primaryBenefitStat": "hazineDurumu"
         },
         {
           "text": "İhaleyi paylaştırarak hem Almanya'yı hem Fransa ve İngiltere'yi masada tut.",
@@ -2283,12 +2465,13 @@
           "resultText": "Hiçbir büyük güç tamamen küstürülmedi; hat yavaşladı ama diplomasi sükûnetini korudu.",
           "posture": "DIPLOMASI",
           "statChanges": {
-            "diplomasiDengesi": 3,
+            "diplomasiDengesi": 2,
             "hazineDurumu": 1
           },
           "regionChanges": {
             "Bagdat": 2
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi"
         },
         {
           "text": "Ön imtiyazı Almanlara ver; Anadolu'dan Bağdat'a demir omurga kur.",
@@ -2323,7 +2506,9 @@
             "statChanges": {
               "hazineDurumu": 1
             }
-          }
+          },
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ],
       "criticalEvent": true,
@@ -2365,7 +2550,9 @@
           },
           "relationshipChanges": {
             "Gazi Osman Paşa / Ordu": 12
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Teşekkür et ama subay cemiyetlerini izlemeye ara verme.",
@@ -2375,7 +2562,9 @@
           "statChanges": {
             "istihbaratGucu": 2,
             "icHuzursuzluk": 2
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "dialogueVariants": [
@@ -2408,7 +2597,9 @@
           },
           "regionChanges": {
             "Istanbul": 2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Kalabalık törenlerin taşkınlık riskini öne sür; töreni sınırlı tutup saray güvenliğini pekiştir.",
@@ -2416,9 +2607,11 @@
           "resultText": "Güvenlik korundu ama Gazi'nin anısına gösterilen çekingenlik subaylar arasında burukluk yarattı.",
           "posture": "ISTIHBARAT",
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "icHuzursuzluk": 2
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "dialogueVariants": [
@@ -2459,7 +2652,8 @@
           },
           "setFlags": [
             "hicaz_tamam"
-          ]
+          ],
+          "primaryBenefitStat": "hazineDurumu"
         },
         {
           "text": "İnşaatı hızlandırmak için sınırlı dış kredi kullan.",
@@ -2467,12 +2661,14 @@
           "resultText": "Sevkiyat kabiliyeti erken arttı; lakin dış borç defterine yeni bir kalem daha eklendi.",
           "posture": "EKONOMI",
           "statChanges": {
-            "orduVeDonanma": 2,
+            "orduVeDonanma": 1,
             "hazineDurumu": -2
           },
           "regionChanges": {
             "Hicaz": 3
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Alman teknik tecrübesiyle hızlan ama mülkiyeti tamamen Osmanlı vakfında tut.",
@@ -2485,7 +2681,7 @@
             ]
           },
           "statChanges": {
-            "orduVeDonanma": 3,
+            "orduVeDonanma": 1,
             "hazineDurumu": 2,
             "diplomasiDengesi": 1
           },
@@ -2495,7 +2691,8 @@
           },
           "setFlags": [
             "hicaz_tamam"
-          ]
+          ],
+          "primaryBenefitStat": "hazineDurumu"
         },
         {
           "text": "Hattı tamamen yerli emek ve İslam dünyası bağışlarıyla borçsuz inşa ettir!",
@@ -2505,7 +2702,7 @@
           "historicalChoice": true,
           "statChanges": {
             "hazineDurumu": 2,
-            "orduVeDonanma": 2,
+            "orduVeDonanma": 1,
             "diplomasiDengesi": 1,
             "icHuzursuzluk": -2
           },
@@ -2518,7 +2715,8 @@
           },
           "setFlags": [
             "hicaz_tamam"
-          ]
+          ],
+          "primaryBenefitStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true,
@@ -2548,7 +2746,9 @@
             "diplomasiDengesi": 2,
             "hazineDurumu": 1,
             "icHuzursuzluk": 2
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Kesin olarak reddet: 'Devlet-i Âliye'nin satılık bir karış toprağı yoktur!'",
@@ -2560,7 +2760,7 @@
           "statChanges": {
             "icHuzursuzluk": -3,
             "diplomasiDengesi": -2,
-            "istihbaratGucu": 2
+            "istihbaratGucu": 1
           },
           "regionChanges": {
             "Suriye": 3,
@@ -2573,7 +2773,9 @@
           "setFlags": [
             "filistin_ret"
           ],
-          "memoryNote": "Başkâtip Tahsin Paşa Filistin reddini devlet defterine özenle kaydetti."
+          "memoryNote": "Başkâtip Tahsin Paşa Filistin reddini devlet defterine özenle kaydetti.",
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ],
       "criticalEvent": true,
@@ -2605,7 +2807,7 @@
             ]
           },
           "statChanges": {
-            "orduVeDonanma": 2,
+            "orduVeDonanma": 1,
             "hazineDurumu": 2,
             "diplomasiDengesi": -1
           },
@@ -2614,7 +2816,9 @@
           },
           "setFlags": [
             "alman_yakinlasma"
-          ]
+          ],
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "diplomasiDengesi"
         },
         {
           "text": "Kesin sözleşmeyi imzala; Toros tünelleri ve istasyon denetiminde egemenlik şartını koru.",
@@ -2633,7 +2837,9 @@
           },
           "setFlags": [
             "alman_yakinlasma"
-          ]
+          ],
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "diplomasiDengesi"
         },
         {
           "text": "Basra ayağını dondurup hattı Bağdat'ta durdurarak İngiltere'yi yatıştır.",
@@ -2641,12 +2847,14 @@
           "resultText": "Londra'nın en sert tepkisi yumuşadı ama projenin stratejik ucu kısa kaldı.",
           "posture": "DIPLOMASI",
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "hazineDurumu": -1
           },
           "regionChanges": {
             "Bagdat": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "hazineDurumu"
         }
       ],
       "dialogueVariants": [
@@ -2683,7 +2891,9 @@
           },
           "setFlags": [
             "rumeli_gerilimi"
-          ]
+          ],
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Af ve yerel ıslahat vaadiyle köylüyü komitacılardan ayır; çatışmayı daralt.",
@@ -2700,7 +2910,9 @@
           },
           "setFlags": [
             "rumeli_gerilimi"
-          ]
+          ],
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "orduVeDonanma"
         }
       ]
     },
@@ -2729,8 +2941,11 @@
             "Manastır": -1
           },
           "setFlags": [
-            "rumeli_gerilimi"
-          ]
+            "rumeli_gerilimi",
+            "murzsteg_kabul"
+          ],
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Yabancı jandarmayı reddet; 3. Ordu'ya kendi ıslahat ve disiplin yetkisini ver.",
@@ -2745,7 +2960,9 @@
           "regionChanges": {
             "Selanik": 1,
             "Manastır": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ]
     },
@@ -2773,7 +2990,8 @@
           "regionChanges": {
             "Yemen": 3,
             "Hicaz": 1
-          }
+          },
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "İmam Yahya ile sınırlı özerklik pazarlığı aç; Anadolu'nun evlatlarını gereksiz harpte tüketme.",
@@ -2787,7 +3005,8 @@
           },
           "regionChanges": {
             "Yemen": -2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         }
       ]
     },
@@ -2832,7 +3051,9 @@
               "diplomasiDengesi": -1,
               "icHuzursuzluk": 1
             }
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Hukuki delile dayanmayan tutuklamadan kaçın; metanet ve sükûnet göster.",
@@ -2846,7 +3067,9 @@
           },
           "regionChanges": {
             "Istanbul": 1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "istihbaratGucu"
         }
       ],
       "criticalEvent": true,
@@ -2878,13 +3101,15 @@
           "posture": "ISTIHBARAT",
           "historicalChoice": true,
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "diplomasiDengesi": 1,
             "icHuzursuzluk": 1
           },
           "setFlags": [
-            "suikast_sertlik"
-          ]
+            "jorris_ajan"
+          ],
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Kapitülasyon baskısını reddet; Osmanlı mahkemesi hükmünün sonuna dek arkasında dur.",
@@ -2894,7 +3119,9 @@
           "statChanges": {
             "icHuzursuzluk": -1,
             "diplomasiDengesi": -2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ]
     },
@@ -2915,12 +3142,14 @@
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": 1
           },
           "regionChanges": {
             "Hicaz": -1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Hicaz bağış dalgasının ve İslam dünyasının ağırlığını masaya koyup daha yumuşak şart kopar.",
@@ -2933,12 +3162,13 @@
             ]
           },
           "statChanges": {
-            "diplomasiDengesi": 3,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": -1
           },
           "regionChanges": {
             "Hicaz": 2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Ültimatomu reddet; Taba ve Akabe garnizonlarını teyakkuza geçir.",
@@ -2949,7 +3179,9 @@
             "orduVeDonanma": 1,
             "diplomasiDengesi": -3,
             "hazineDurumu": -1
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ],
       "dialogueVariants": [
@@ -2986,7 +3218,8 @@
           "regionChanges": {
             "Erzurum": 3,
             "Trabzon": 2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Doğu sınır yükünü gözeterek yalnız hudut sancakları için kademeli vergi indirimi yap.",
@@ -3006,7 +3239,9 @@
           "regionChanges": {
             "Erzurum": 2,
             "Kafkas": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Ağır şahsi vergiyi kaldır; halkın şikâyetini doğrudan Yıldız'dan dinle.",
@@ -3021,7 +3256,9 @@
           "regionChanges": {
             "Erzurum": 2,
             "Trabzon": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Vergi tahsilinden geri dönme; yerel eşraftan birkaç kişiyi sorumlu tutup düzeni sağla.",
@@ -3035,7 +3272,9 @@
           "regionChanges": {
             "Erzurum": -2,
             "Trabzon": -2
-          }
+          },
+          "primaryBenefitStat": "hazineDurumu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "dialogueVariants": [
@@ -3066,12 +3305,12 @@
           "posture": "ADALET",
           "condition": {
             "requiredFlags": [
-              "rumeli_gerilimi"
+              "murzsteg_kabul"
             ]
           },
           "statChanges": {
             "icHuzursuzluk": -2,
-            "orduVeDonanma": 2
+            "orduVeDonanma": 1
           },
           "regionChanges": {
             "Selanik": 2,
@@ -3079,7 +3318,8 @@
           },
           "setFlags": [
             "ittihat_temasi"
-          ]
+          ],
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Cemiyet içine kendi adamlarımızı sızdır; subayları tek tek dağıtmaya hazırlan.",
@@ -3096,7 +3336,9 @@
           },
           "setFlags": [
             "ittihat_temasi"
-          ]
+          ],
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Aklıselim sahibi kurmaylarla gizli kanal aç; maaşları düzenli ödeyip kanlı kırılmayı önle.",
@@ -3115,13 +3357,15 @@
           },
           "setFlags": [
             "ittihat_temasi"
-          ]
+          ],
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         }
       ],
       "criticalEvent": true,
       "dialogueVariants": [
         {
-          "requiredFlag": "rumeli_gerilimi",
+          "requiredFlag": "murzsteg_kabul",
           "extraText": "Sadık Bey başını sallar: \"İlinden ve Mürzsteg sonrası yaşanan yabancı denetimi genç subayların sabrını taşırdı Hünkarım.\""
         }
       ]
@@ -3147,12 +3391,13 @@
             ]
           },
           "statChanges": {
-            "diplomasiDengesi": 3,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": -1
           },
           "regionChanges": {
             "Balkanlar": 2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Londra ve Petersburg'a Makedonya ıslahatlarının hızlanacağı garantisi ver; müdahaleyi dışarıda tut.",
@@ -3161,12 +3406,14 @@
           "posture": "DIPLOMASI",
           "historicalChoice": true,
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": 1
           },
           "regionChanges": {
             "Balkanlar": 1
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Filistin reddinden sonra büyüyen dış lobi baskılarını ve Rumeli kuryelerini birlikte takibe al.",
@@ -3179,9 +3426,11 @@
             ]
           },
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "icHuzursuzluk": 2
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true,
@@ -3220,7 +3469,8 @@
           "regionChanges": {
             "Manastır": -2,
             "Selanik": -2
-          }
+          },
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Önce silah çekme; af ve müzakere heyeti gönderip subayların gerçek talebini dinle.",
@@ -3234,7 +3484,9 @@
           },
           "regionChanges": {
             "Manastır": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         }
       ],
       "dialogueVariants": [
@@ -3270,15 +3522,18 @@
           },
           "criticalDecision": true,
           "statChanges": {
-            "istihbaratGucu": 3,
+            "istihbaratGucu": 2,
             "icHuzursuzluk": 2,
-            "diplomasiDengesi": -2
+            "diplomasiDengesi": -4,
+            "hazineDurumu": -4
           },
           "regionChanges": {
             "Istanbul": 2,
             "Manastır": -2
           },
-          "setRoute": "DEMIR_YUMRUK"
+          "setRoute": "DEMIR_YUMRUK",
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "diplomasiDengesi"
         },
         {
           "text": "Geri adım atma! Anadolu'dan sadık birlikler çağırıp Rumeli'ye sert bastırma harekâtı aç (Demir Yumruk).",
@@ -3288,15 +3543,18 @@
           "criticalDecision": true,
           "statChanges": {
             "istihbaratGucu": 2,
-            "icHuzursuzluk": 3,
-            "diplomasiDengesi": -3
+            "icHuzursuzluk": 2,
+            "diplomasiDengesi": -3,
+            "hazineDurumu": -4
           },
           "regionChanges": {
             "Istanbul": 1,
             "Selanik": -4,
             "Manastır": -3
           },
-          "setRoute": "DEMIR_YUMRUK"
+          "setRoute": "DEMIR_YUMRUK",
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Ne kör baskı ne teslimiyet: dış baskıyı ve iç öfkeyi sabırlı Yıldız dengesiyle yönet (Denge Siyaseti).",
@@ -3314,7 +3572,8 @@
             "Istanbul": 1,
             "Selanik": 1
           },
-          "setRoute": "DENGE_SIYASETI"
+          "setRoute": "DENGE_SIYASETI",
+          "primaryBenefitStat": "diplomasiDengesi"
         },
         {
           "text": "Kardeş kanı dökme; Kanun-ı Esasi'yi ve meşrutî reformu kendi iradenle hazırlat (Meşrutiyet Reformu).",
@@ -3334,7 +3593,9 @@
           "setFlags": [
             "mesrutiyet_sozu"
           ],
-          "setRoute": "MESRUTIYET_REFORMU"
+          "setRoute": "MESRUTIYET_REFORMU",
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         },
         {
           "text": "1907'de açtığın gizli kanalı büyüt; İttihat'ın ılımlı liderleriyle saltanat güvenceli mutabakat kur!",
@@ -3359,7 +3620,9 @@
           "setFlags": [
             "mesrutiyet_sozu"
           ],
-          "setRoute": "ITTIHAD_UZLASMASI"
+          "setRoute": "ITTIHAD_UZLASMASI",
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         }
       ],
       "criticalEvent": true,
@@ -3371,6 +3634,10 @@
         {
           "requiredFlag": "ittihat_temasi",
           "extraText": "Yaver alçak sesle anımsatır: \"1907'de Selanik'te bıraktığınız ılımlı kanal hâlâ açık; isterseniz hâlâ bir köprü kurulabilir.\""
+        },
+        {
+          "requiredFlag": "jorris_ajan",
+          "extraText": "Yaver şifreli bir notu uzatır: \"Yıldız'dan gelen Avrupa istihbarat özetinde Jorris kanalı bu suikasta dair hiçbir ön uyarı geçmedi; dış bağlantılar hâlâ karanlıkta.\""
         }
       ]
     },
@@ -3397,7 +3664,8 @@
           "regionChanges": {
             "Selanik": 2,
             "Istanbul": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Emri dinlemeyen subayları divan-ı harbe ver; sadık alaylarla Selanik'e yürümeyi emret.",
@@ -3414,7 +3682,8 @@
           "regionChanges": {
             "Balkanlar": -3,
             "Selanik": -3
-          }
+          },
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Hicaz hattı müjdesiyle halkın gönlünü toplayıp Rumeli krizini zaman kazanarak yumuşat.",
@@ -3427,12 +3696,13 @@
             ]
           },
           "statChanges": {
-            "diplomasiDengesi": 2,
+            "diplomasiDengesi": 1,
             "icHuzursuzluk": -1
           },
           "regionChanges": {
             "Hicaz": 2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         }
       ],
       "dialogueVariants": [
@@ -3469,7 +3739,9 @@
           },
           "setFlags": [
             "mesrutiyet_sozu"
-          ]
+          ],
+          "primaryBenefitStat": "icHuzursuzluk",
+          "primaryRiskStat": "istihbaratGucu"
         },
         {
           "text": "1876 meclis mirasına dayanarak anayasal geçişi şerefli bir uzlaşıyla kendin yönet.",
@@ -3483,7 +3755,7 @@
           },
           "statChanges": {
             "icHuzursuzluk": -4,
-            "diplomasiDengesi": 3
+            "diplomasiDengesi": 2
           },
           "regionChanges": {
             "Istanbul": 3,
@@ -3491,7 +3763,8 @@
           },
           "setFlags": [
             "mesrutiyet_sozu"
-          ]
+          ],
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "İlanı geciktirip yalnızca dar bir ıslahat vaadiyle zaman kazanmaya çalış.",
@@ -3499,14 +3772,16 @@
           "resultText": "Rumeli alayları İstanbul'a yürümek üzere trenlere doluşmaya başladı; gerilim zirveye vurdu.",
           "posture": "ISTIHBARAT",
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "icHuzursuzluk": 3,
             "diplomasiDengesi": -2
           },
           "regionChanges": {
             "Istanbul": -2,
             "Selanik": -2
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "criticalEvent": true,
@@ -3549,7 +3824,8 @@
           "regionChanges": {
             "Balkanlar": -1,
             "Istanbul": 2
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Barışçı boykot ve diplomatik pazarlıkla Bosna için tazminat kopar; savaştan kaçın.",
@@ -3564,7 +3840,9 @@
           },
           "regionChanges": {
             "Balkanlar": -3
-          }
+          },
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "icHuzursuzluk"
         },
         {
           "text": "Edirne ve Bosna hattında seferberlik ilan et; Viyana ve Sofya'ya rest çek.",
@@ -3579,7 +3857,9 @@
           "regionChanges": {
             "Balkanlar": -2,
             "Edirne": -1
-          }
+          },
+          "primaryBenefitStat": "orduVeDonanma",
+          "primaryRiskStat": "diplomasiDengesi"
         }
       ],
       "dialogueVariants": [
@@ -3607,12 +3887,13 @@
           "historicalChoice": true,
           "statChanges": {
             "icHuzursuzluk": -2,
-            "diplomasiDengesi": 2
+            "diplomasiDengesi": 1
           },
           "regionChanges": {
             "Istanbul": 2,
             "Selanik": 1
-          }
+          },
+          "primaryBenefitStat": "icHuzursuzluk"
         },
         {
           "text": "Açılışı vakur ama mesafeli tut; sarayın denetim haklarını dikkatle koru.",
@@ -3620,9 +3901,11 @@
           "resultText": "Devlet ağırlığı korundu ancak mebuslar arasındaki kuşkular daha da arttı.",
           "posture": "ISTIHBARAT",
           "statChanges": {
-            "istihbaratGucu": 2,
+            "istihbaratGucu": 1,
             "icHuzursuzluk": 2
-          }
+          },
+          "primaryBenefitStat": "istihbaratGucu",
+          "primaryRiskStat": "icHuzursuzluk"
         }
       ],
       "dialogueVariants": [
@@ -3681,10 +3964,10 @@
       "condition": {
         "route": "MESRUTIYET_REFORMU",
         "minStats": {
-          "diplomasiDengesi": 18
+          "diplomasiDengesi": 20
         },
         "maxStats": {
-          "icHuzursuzluk": 13
+          "icHuzursuzluk": 11
         }
       }
     },
@@ -3697,10 +3980,10 @@
       "condition": {
         "route": "ITTIHAD_UZLASMASI",
         "minStats": {
-          "orduVeDonanma": 16
+          "orduVeDonanma": 18
         },
         "maxStats": {
-          "icHuzursuzluk": 14
+          "icHuzursuzluk": 12
         }
       }
     },
@@ -3714,10 +3997,10 @@
         "route": "DENGE_SIYASETI",
         "minStats": {
           "diplomasiDengesi": 22,
-          "hazineDurumu": 8
+          "hazineDurumu": 10
         },
         "maxStats": {
-          "icHuzursuzluk": 16
+          "icHuzursuzluk": 13
         }
       }
     },

@@ -92,7 +92,9 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 6
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Kısa bir emniyet kıtası bırakıp ana gövdeyi hemen Tercan yönüne yürüt.",
@@ -110,7 +112,9 @@
           },
           "relationshipChanges": {
             "Albay Rüştü Bey": 8
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -140,7 +144,9 @@
           "relationshipChanges": {
             "Yetimhane Eğitimcileri": 8,
             "Cevat Dursunoğlu": 8
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Erzakı muharip taburlara ayır; şehir düzenini yerel eşrafa devredip hızla Pasinler'e çık.",
@@ -155,7 +161,9 @@
           "regionChanges": {
             "Erzurum": 1,
             "Sarikamis": 1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "halkVeYetimler"
         },
         {
           "text": "Sağlam kalan tabyalara derhal keşif ve tamir ekipleri sok; Kars yolunu tut.",
@@ -172,7 +180,9 @@
           },
           "relationshipChanges": {
             "Albay Rüştü Bey": 6
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -200,7 +210,9 @@
           },
           "relationshipChanges": {
             "Albay Rüştü Bey": 5
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "İstirahati kısa tut; düşman Kars tabyalarını doldurmadan cebrî yürüyüşle bastır.",
@@ -215,7 +227,9 @@
           "regionChanges": {
             "Sarikamis": 2,
             "Kars": 1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -245,7 +259,8 @@
           },
           "relationshipChanges": {
             "Albay Rüştü Bey": 10
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal"
         },
         {
           "text": "Önce silah ve top depolarını tahliye et; fazla yükü hızla batıdaki Erzurum hattına kaydır.",
@@ -260,7 +275,9 @@
           "regionChanges": {
             "Kars": 1,
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -287,7 +304,9 @@
           "regionChanges": {
             "Kars": 1,
             "Kafkas": 1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "ankaraBirligi"
         },
         {
           "text": "Demiryolu boyunca ileri müfrezeler sür; Kafkasya üzerindeki pazarlık gücümüzü artır.",
@@ -302,7 +321,9 @@
           },
           "regionChanges": {
             "Kafkas": 2
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -336,7 +357,9 @@
           "relationshipChanges": {
             "Albay Rüştü Bey": 8,
             "Deli Halit Bey": 6
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Silahları bölgedeki güvenilir köylü heyetlerine dağıtıp yerel direniş tohumu bırak.",
@@ -354,7 +377,9 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 10
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "İstanbul'a uy, bütün depoları eksiksiz devret ve yalnız resmî kadroyla geri dön.",
@@ -369,7 +394,8 @@
           "regionChanges": {
             "Kars": -4,
             "Batum": -3
-          }
+          },
+          "primaryRiskStat": "cepheIkmal"
         }
       ],
       "criticalEvent": true
@@ -397,7 +423,9 @@
           "regionChanges": {
             "Kars": -1,
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "halkVeYetimler"
         },
         {
           "text": "Gizli mühimmat ve birkaç tecrübeli kurmay subay bırakarak yerel teşkilatlanmaya güç ver.",
@@ -415,7 +443,9 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 12
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -445,7 +475,9 @@
           },
           "relationshipChanges": {
             "Albay Rüştü Bey": 6
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Tekirdağ'da kalıp Avrupa cephesinde sessizce bekle; İstanbul'daki nabzı ölç.",
@@ -459,7 +491,8 @@
           },
           "regionChanges": {
             "Erzurum": -1
-          }
+          },
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -484,7 +517,9 @@
           },
           "regionChanges": {
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "ankaraBirligi"
         },
         {
           "text": "İstanbul'da ümit kalmadığını söyle: 'Anadolu'ya gel Paşam, milleti oradan ayağa kaldıralım!'",
@@ -502,7 +537,8 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 8
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi"
         }
       ]
     },
@@ -532,7 +568,8 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 10
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         },
         {
           "text": "Gündüz gözüyle resmî teftiş gibi limanı gez; eşrafın moralini açıkça yükselt.",
@@ -545,7 +582,9 @@
           },
           "regionChanges": {
             "Trabzon": 2
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -572,7 +611,9 @@
           "regionChanges": {
             "Erzurum": 1,
             "Van": 1
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Mazeret bildirerek teslimi oyala; sağlam silahları gece karanlığında tabyalara taşı.",
@@ -611,7 +652,8 @@
             "relationshipChanges": {
               "Albay Rüştü Bey": 6
             }
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal"
         },
         {
           "text": "Tüfeklerin eski kısmını teslim edip zaman kazan; kolordu mevcudunu yarıya indirmeye razı görün.",
@@ -625,7 +667,9 @@
           },
           "regionChanges": {
             "Erzurum": -1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "kolorduGucu"
         }
       ],
       "criticalEvent": true
@@ -656,7 +700,8 @@
           },
           "relationshipChanges": {
             "Cevat Dursunoğlu": 10
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler"
         },
         {
           "text": "Mitingde silahlı intikam yemini ettir ve depoları gündüz gözüyle köy korucularına teslim et.",
@@ -670,7 +715,9 @@
           },
           "regionChanges": {
             "Erzurum": -1
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -695,7 +742,9 @@
           },
           "regionChanges": {
             "Ankara": 1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "ankaraBirligi"
         },
         {
           "text": "Tamimi tereddütsüz onayla ve bütün doğu vilayetlerinin şifrelerini Mustafa Kemal'e bağla.",
@@ -713,7 +762,9 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 8
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -743,7 +794,9 @@
           },
           "relationshipChanges": {
             "Cevat Dursunoğlu": 8
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Az sayıda yaverle şehre sok; güvenliği görünmez biçimde sağla.",
@@ -756,7 +809,9 @@
           },
           "regionChanges": {
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "halkVeYetimler"
         }
       ]
     },
@@ -782,7 +837,9 @@
           },
           "regionChanges": {
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "ankaraBirligi"
         },
         {
           "text": "Omuzlarını dik tut, askerî selam ver: 'Ben ve kolordum emrinizdeyiz Paşam!'",
@@ -807,7 +864,8 @@
             "Müdafaa-i Hukuk Heyeti": 16,
             "Albay Rüştü Bey": 10
           },
-          "memoryNote": "Tarihin belleği: 'Ben ve kolordum emrinizdeyiz Paşam!' sözü Millî Mücadele'nin kaderini değiştirdi."
+          "memoryNote": "Tarihin belleği: 'Ben ve kolordum emrinizdeyiz Paşam!' sözü Millî Mücadele'nin kaderini değiştirdi.",
+          "primaryBenefitStat": "ankaraBirligi"
         },
         {
           "text": "İstanbul'u yatıştırmak için kısa süre mesafeli dur; gece gizlice haber gönder.",
@@ -821,7 +879,8 @@
           },
           "regionChanges": {
             "Ankara": -2
-          }
+          },
+          "primaryRiskStat": "ankaraBirligi"
         }
       ],
       "criticalEvent": true,
@@ -859,7 +918,9 @@
           },
           "relationshipChanges": {
             "Cevat Dursunoğlu": 12
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Kışlanın erzakına dokunma; bütün masrafı yerel eşraf ve cemiyetlerin omzuna bırak.",
@@ -873,7 +934,9 @@
           },
           "regionChanges": {
             "Erzurum": -1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "halkVeYetimler"
         }
       ]
     },
@@ -899,7 +962,9 @@
           },
           "regionChanges": {
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Kolordu nöbetçileriyle binayı çembere al ve kararları bütün vilayetlere telgrafla duyur.",
@@ -919,7 +984,8 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 10
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         }
       ]
     },
@@ -950,7 +1016,9 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 8
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Siyasetçilerin elini tamamen bağlama; yalnız ekonomik kredi ve teknik destek kapısını aralık bırak.",
@@ -964,7 +1032,9 @@
           },
           "regionChanges": {
             "Trabzon": 1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "ankaraBirligi"
         }
       ]
     },
@@ -990,7 +1060,9 @@
           },
           "regionChanges": {
             "Sarikamis": 1
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Düzenli bir bölük ve makineli tüfek mangasını Bardız hattına yerleştir; sivil göçü düzene sok.",
@@ -1009,7 +1081,9 @@
           },
           "relationshipChanges": {
             "Deli Halit Bey": 8
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -1039,7 +1113,9 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 8
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Yerel halkın tepkisine güven; süvarileri Erzurum'da yedekte tut.",
@@ -1053,7 +1129,9 @@
           },
           "regionChanges": {
             "Ankara": -1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "ankaraBirligi"
         }
       ]
     },
@@ -1078,7 +1156,9 @@
           },
           "regionChanges": {
             "Erzurum": -1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "halkVeYetimler"
         },
         {
           "text": "Her yetim bizim öz evladımızdır! Okul, sanayi mektebi ve aşevi açıp bizzat sahip çık.",
@@ -1117,7 +1197,9 @@
             "relationshipChanges": {
               "Yetimhane Eğitimcileri": 8
             }
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         }
       ],
       "criticalEvent": true,
@@ -1149,7 +1231,8 @@
           },
           "regionChanges": {
             "Ankara": 1
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi"
         },
         {
           "text": "Anayasa gereği İstanbul'a gidilsin lakin her mebusun arkasında Anadolu'nun iradesi dursun.",
@@ -1163,7 +1246,9 @@
           },
           "regionChanges": {
             "Trabzon": 1
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -1188,7 +1273,9 @@
           },
           "regionChanges": {
             "Erzurum": -1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "halkVeYetimler"
         },
         {
           "text": "Perdeyi aç! Marşlar ve zanaat dersleri karanlık günlerin en güçlü meşalesidir.",
@@ -1210,7 +1297,9 @@
             "requiredFlags": [
               "gurbuz_cocuklar"
             ]
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -1244,7 +1333,9 @@
           ],
           "relationshipChanges": {
             "Dr. İbrahim Tali Bey": 18
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Yalnız komuta kademesi ve muharip taburlara sabun ayır; hastaları köylere tahliye et.",
@@ -1262,7 +1353,9 @@
           },
           "relationshipChanges": {
             "Dr. İbrahim Tali Bey": -14
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "kolorduGucu"
         }
       ],
       "criticalEvent": true
@@ -1289,7 +1382,9 @@
           },
           "regionChanges": {
             "Erzurum": -2
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "halkVeYetimler"
         },
         {
           "text": "Kışla nöbetlerini kısalt, askerlerin çoğunu kışlık izinle evlerine yolla.",
@@ -1303,7 +1398,9 @@
           },
           "regionChanges": {
             "Sarikamis": -1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Köylüden yalnız senet karşılığı, adil ölçüde borç zahire al; subay tayınını yarıya indir.",
@@ -1321,7 +1418,9 @@
           },
           "relationshipChanges": {
             "Yetimhane Eğitimcileri": 8
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -1347,7 +1446,9 @@
           },
           "regionChanges": {
             "Batum": 1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Boş sandık ve yıpranmış parçalarla heyeti aldat; sağlam silahlar tabyalarda saklı kalsın!",
@@ -1370,7 +1471,8 @@
             "requiredFlags": [
               "silahlar_kurtarildi"
             ]
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal"
         },
         {
           "text": "Diplomasiyle şartları esnet; Trabzon limanından gizli cephane akışını sessizce sürdür.",
@@ -1388,7 +1490,8 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 8
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         }
       ],
       "dialogueVariants": [
@@ -1419,7 +1522,8 @@
           },
           "regionChanges": {
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         },
         {
           "text": "Bütün vilayet ve kazalarda halka açık okut; 'Elviye-i Selâse' davasını diri tut.",
@@ -1435,7 +1539,9 @@
           "regionChanges": {
             "Erzurum": 1,
             "Kars": 1
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -1472,7 +1578,9 @@
             "Albay Rüştü Bey": 10,
             "Deli Halit Bey": 10
           },
-          "memoryNote": "İngiliz heyeti gözetimi: 16 Mart işgaline Doğu'dan verilen en somut karşılık oldu."
+          "memoryNote": "İngiliz heyeti gözetimi: 16 Mart işgaline Doğu'dan verilen en somut karşılık oldu.",
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "İngiliz subaylarını serbestçe Trabzon limanına uğurla; Batı ile gerilimi büyütme.",
@@ -1486,7 +1594,9 @@
           },
           "regionChanges": {
             "Ankara": -2
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "ankaraBirligi"
         }
       ],
       "criticalEvent": true
@@ -1512,7 +1622,9 @@
           },
           "regionChanges": {
             "Sarikamis": 1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "ankaraBirligi"
         },
         {
           "text": "Bütün birliklerin Meclis'e bağlılık yeminini bildir; Erzurum'da şükür duası ve resmi geçit düzenle.",
@@ -1530,7 +1642,8 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 10
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi"
         }
       ]
     },
@@ -1561,7 +1674,8 @@
           },
           "relationshipChanges": {
             "Cevat Dursunoğlu": 8
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler"
         },
         {
           "text": "Elebaşları yakalayıp ibret için sert divan-ı harp cezaları uygula.",
@@ -1575,7 +1689,9 @@
           },
           "regionChanges": {
             "Erzurum": -1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "halkVeYetimler"
         }
       ]
     },
@@ -1601,7 +1717,9 @@
           },
           "regionChanges": {
             "Sarikamis": 1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "ankaraBirligi"
         },
         {
           "text": "Ankara'nın diplomatik takvimini kabul et ama birlikleri her an taarruza hazır hâlde sınırda tut.",
@@ -1616,7 +1734,9 @@
           },
           "regionChanges": {
             "Ankara": 1
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -1641,7 +1761,8 @@
           },
           "regionChanges": {
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal"
         },
         {
           "text": "Temmuz 1919'da verdiğin 'Emrinizdeyiz' ahdiyle Doğu ve Ankara karargâhlarını tek emirde birleştir.",
@@ -1664,7 +1785,8 @@
             "requiredFlags": [
               "emrinizdeyiz"
             ]
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi"
         },
         {
           "text": "Meclis iradesine bağlılık bildir; harekât planını ve hudut tahkimatını hızlandır.",
@@ -1680,7 +1802,8 @@
           "regionChanges": {
             "Ankara": 2,
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi"
         }
       ]
     },
@@ -1706,7 +1829,8 @@
           "regionChanges": {
             "Sarikamis": 1,
             "Kars": 1
-          }
+          },
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Barışçıl katılımı onayla; Oltu'ya düzenli subaylar gönderip yerel milisleri disiplin altına al.",
@@ -1724,7 +1848,9 @@
           },
           "relationshipChanges": {
             "Deli Halit Bey": 8
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -1751,7 +1877,9 @@
           },
           "regionChanges": {
             "Sarikamis": 1
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Topçu bataryasını susturma ateşiyle devreye sok; karşı mevziyi tamamen dağıt.",
@@ -1764,7 +1892,9 @@
           },
           "regionChanges": {
             "Sarikamis": 2
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -1790,7 +1920,9 @@
           },
           "regionChanges": {
             "Kafkas": -1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Toprak bütünlüğümüzden asla taviz vermeyin; ama silah ve altın koridorunu mutlaka açın.",
@@ -1807,7 +1939,8 @@
           },
           "relationshipChanges": {
             "Dr. İbrahim Tali Bey": 8
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi"
         }
       ]
     },
@@ -1841,7 +1974,9 @@
           ],
           "relationshipChanges": {
             "Dr. İbrahim Tali Bey": 10
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Yalnız küçük kurye kollarıyla taşı; esas süvariyi Sarıkamış taarruzu için elde tut.",
@@ -1854,7 +1989,9 @@
           },
           "regionChanges": {
             "Kafkas": -1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -1881,7 +2018,9 @@
           "regionChanges": {
             "Sarikamis": -1,
             "Van": -1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "halkVeYetimler"
         },
         {
           "text": "Ankara onayı gelir gelmez düzenli tümenlerle karşı taarruz düzenine geç!",
@@ -1900,7 +2039,8 @@
           },
           "relationshipChanges": {
             "Deli Halit Bey": 8
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         }
       ]
     },
@@ -1932,7 +2072,9 @@
           "relationshipChanges": {
             "Albay Rüştü Bey": 10,
             "Deli Halit Bey": 6
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Halit Bey'in önerisini seç: topçuyu beklemeden şok baskınla cepheyi yar.",
@@ -1949,7 +2091,9 @@
           "relationshipChanges": {
             "Deli Halit Bey": 12,
             "Albay Rüştü Bey": -6
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -1972,7 +2116,9 @@
             "cepheIkmal": 2,
             "kolorduGucu": -2,
             "halkVeYetimler": -1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Ayakkabı, kaput ve sıhhiye çantalarını tamamla; soğuktan kırılmadan Kars'a ulaşalım.",
@@ -1990,7 +2136,9 @@
           },
           "relationshipChanges": {
             "Dr. İbrahim Tali Bey": 10
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "cepheIkmal"
         }
       ],
       "dialogueVariants": [
@@ -2023,7 +2171,9 @@
           },
           "regionChanges": {
             "Sarikamis": 2
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Askeri sıcak yemekle dinlendirip gün ışığında düzenli topçu hazırlığıyla yürü.",
@@ -2037,7 +2187,9 @@
           },
           "regionChanges": {
             "Sarikamis": 1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "cepheIkmal"
         }
       ],
       "criticalEvent": true
@@ -2063,7 +2215,9 @@
           },
           "regionChanges": {
             "Sarikamis": 1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Zaman kaybetme; öncü alaylarla baskını başlat, geciken taburlar kanatları kapatsın.",
@@ -2080,7 +2234,9 @@
           },
           "relationshipChanges": {
             "Albay Rüştü Bey": 6
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -2107,7 +2263,9 @@
           "regionChanges": {
             "Sarikamis": 3,
             "Kars": 1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Gece kuşatması ve dağ yürüyüşüyle kasabayı geriden çevirip az kayıpla kurtar.",
@@ -2129,7 +2287,8 @@
           "relationshipChanges": {
             "Albay Rüştü Bey": 10,
             "Deli Halit Bey": 10
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal"
         }
       ],
       "criticalEvent": true
@@ -2155,7 +2314,9 @@
           },
           "regionChanges": {
             "Sarikamis": 1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Hafif birliklerle Selim ve Merdenik'e gir; Kars'ın dış çemberini dağılmadan yakala.",
@@ -2171,7 +2332,9 @@
           "regionChanges": {
             "Sarikamis": 2,
             "Kars": 2
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -2198,7 +2361,9 @@
           "regionChanges": {
             "Kars": 2,
             "Van": 1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Bir düzenli piyade alayını Tuzluca'da bırakarak güney kanadı kesin emniyete al.",
@@ -2212,7 +2377,9 @@
           "regionChanges": {
             "Van": 2,
             "Kars": 1
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "kolorduGucu"
         }
       ]
     },
@@ -2238,7 +2405,8 @@
           },
           "regionChanges": {
             "Kars": 1
-          }
+          },
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Baharı beklemek Kars'ı kaptırmaktır; istihkâm kollarıyla yol açıp hemen kuşatmayı sıkılaştır.",
@@ -2253,7 +2421,9 @@
           },
           "regionChanges": {
             "Kars": 3
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -2284,7 +2454,8 @@
           "relationshipChanges": {
             "Yetimhane Eğitimcileri": 10,
             "Müdafaa-i Hukuk Heyeti": 8
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler"
         },
         {
           "text": "Sadece subaylara sözlü uyarı yap; askerî heyecanı kırmamak için yazılı ağır yasak okuma.",
@@ -2298,7 +2469,9 @@
           },
           "regionChanges": {
             "Kars": -1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "halkVeYetimler"
         }
       ]
     },
@@ -2325,7 +2498,9 @@
           "regionChanges": {
             "Kars": 4,
             "Batum": 1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Sivillere tek bir zarar vermeden şehri teslim al ve ganimetleri eksiksiz kayıt altına geçir.",
@@ -2367,7 +2542,8 @@
             "relationshipChanges": {
               "Müdafaa-i Hukuk Heyeti": 8
             }
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         }
       ],
       "criticalEvent": true
@@ -2400,7 +2576,9 @@
             "requiredFlags": [
               "kars_kurtuldu"
             ]
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Önce yorgun Doğu alaylarına cömertçe dağıt; geride kalanı Ankara için yazdır.",
@@ -2414,7 +2592,9 @@
           },
           "regionChanges": {
             "Erzurum": 1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -2440,7 +2620,8 @@
           },
           "regionChanges": {
             "Kafkas": 2
-          }
+          },
+          "primaryRiskStat": "cepheIkmal"
         },
         {
           "text": "Gümrü'de dur, ateşkes masasını aç; sınır ötesi maceraya girip orduyu kırmadan barış kopar.",
@@ -2455,7 +2636,9 @@
           },
           "regionChanges": {
             "Kars": 2
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -2480,7 +2663,9 @@
           },
           "regionChanges": {
             "Kars": 1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "ankaraBirligi"
         },
         {
           "text": "Iğdır'ı kurtar; Nahçıvan ile kardeşlik ve güvenlik koridorunu açık tut.",
@@ -2499,7 +2684,9 @@
           },
           "relationshipChanges": {
             "Dr. İbrahim Tali Bey": 8
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "kolorduGucu"
         }
       ],
       "dialogueVariants": [
@@ -2531,7 +2718,9 @@
           "regionChanges": {
             "Kars": 1,
             "Kafkas": -1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Sevr'in hükümsüz olduğunu kayda geçir; adil sivil dönüşü ve karşılıklı güven maddelerini ekle.",
@@ -2549,7 +2738,8 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 8
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         }
       ]
     },
@@ -2576,7 +2766,8 @@
           "regionChanges": {
             "Ankara": 1,
             "Kars": 1
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi"
         },
         {
           "text": "İmzayı ertele ve doğrudan Sovyet yetkilileriyle yeni baştan pazarlığa otur.",
@@ -2590,7 +2781,8 @@
           },
           "regionChanges": {
             "Kars": -1
-          }
+          },
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -2612,7 +2804,7 @@
           "criticalDecision": true,
           "statChanges": {
             "kolorduGucu": 1,
-            "isgalTehdidi": 2,
+            "isgalTehdidi": 3,
             "ankaraBirligi": -2
           },
           "regionChanges": {
@@ -2622,7 +2814,9 @@
           "setRoute": "KAFKAS_DENGESI",
           "relationshipChanges": {
             "Deli Halit Bey": 12
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Gümrü barışını pekiştir; Kars–Erzurum hattında düzenli ve caydırıcı bir Doğu ordusu koru.",
@@ -2632,7 +2826,7 @@
           "historicalChoice": true,
           "criticalDecision": true,
           "statChanges": {
-            "kolorduGucu": 2,
+            "kolorduGucu": 3,
             "cepheIkmal": 2,
             "ankaraBirligi": 1,
             "isgalTehdidi": -2
@@ -2644,7 +2838,8 @@
           "setRoute": "SARK_FATIHI",
           "relationshipChanges": {
             "Albay Rüştü Bey": 12
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu"
         },
         {
           "text": "Tümenleri ve Kars cephaneliğini en kısa sürede Batı Cephesi'ne, Sakarya ve İnönü'ye sevk et!",
@@ -2665,7 +2860,9 @@
           "setRoute": "BATIYA_DESTEK",
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 10
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Bütçe ve emeğin ağırlığını yetimhanelere, Sanayi Mektebine, demiryolu ve Doğu'nun imarına ver.",
@@ -2690,7 +2887,9 @@
             "requiredFlags": [
               "gurbuz_cocuklar"
             ]
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "kolorduGucu"
         }
       ],
       "criticalEvent": true,
@@ -2725,7 +2924,9 @@
           },
           "regionChanges": {
             "Kars": 1
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "İzinleri yasakla; soğuğa rağmen bütün tümenleri tam kadro mevzide tut.",
@@ -2736,7 +2937,9 @@
             "kolorduGucu": -3,
             "halkVeYetimler": -2,
             "isgalTehdidi": -1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Ağır silahlardan bazılarını kapalı depoya çekip bakım ve tamire al.",
@@ -2746,7 +2949,9 @@
           "statChanges": {
             "cepheIkmal": 1,
             "isgalTehdidi": 2
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -2771,7 +2976,9 @@
           },
           "regionChanges": {
             "Trabzon": 1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "ankaraBirligi"
         },
         {
           "text": "Hafif ve dayanıklı takalarla gece vakti İnebolu'ya açıl; Batı'yı nefessiz bırakma.",
@@ -2786,7 +2993,9 @@
           "regionChanges": {
             "Trabzon": 2,
             "Ankara": 2
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },
@@ -2817,7 +3026,8 @@
           },
           "relationshipChanges": {
             "Albay Rüştü Bey": 8
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi"
         },
         {
           "text": "Batum limanına girip halkın iradesini sahada fiilî gerçek hâline getir!",
@@ -2834,7 +3044,8 @@
           },
           "relationshipChanges": {
             "Deli Halit Bey": 10
-          }
+          },
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -2861,7 +3072,9 @@
           },
           "regionChanges": {
             "Batum": 3
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Kars, Ardahan ve Artvin'i koru; Batı'ya gidecek altın ve silah yardımını güvenceye al.",
@@ -2881,7 +3094,9 @@
           },
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 8
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "halkVeYetimler"
         }
       ],
       "dialogueVariants": [
@@ -2915,7 +3130,8 @@
           "regionChanges": {
             "Kafkas": 2,
             "Kars": 1
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal"
         },
         {
           "text": "Konferans hazırlığını yavaşlat; bütün kamyon ve trenleri doğrudan silah taşımaya ayır.",
@@ -2928,7 +3144,9 @@
           },
           "regionChanges": {
             "Trabzon": 2
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "isgalTehdidi"
         }
       ]
     },
@@ -2956,7 +3174,9 @@
           "regionChanges": {
             "Kars": 2,
             "Batum": 1
-          }
+          },
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "ankaraBirligi"
         },
         {
           "text": "Seçkin 12. Tümen'i ve cephaneliğin yarısını derhal Trabzon'dan İnebolu'ya yolla!",
@@ -2995,7 +3215,9 @@
             "relationshipChanges": {
               "Müdafaa-i Hukuk Heyeti": 10
             }
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Kars Kalesi'nde kayıt altına alınan topları ve tüfekleri düzenli kafilelerle Batı'ya aktar.",
@@ -3018,7 +3240,9 @@
             "requiredFlags": [
               "kars_kurtuldu"
             ]
-          }
+          },
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "kolorduGucu"
         }
       ],
       "criticalEvent": true,
@@ -3053,7 +3277,8 @@
           "regionChanges": {
             "Ankara": 2,
             "Kars": 2
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         },
         {
           "text": "Kutlamayı kısa tut; terhis baskısına rağmen bütün cepheyi teyakkuzda bırak.",
@@ -3066,7 +3291,9 @@
           },
           "regionChanges": {
             "Kars": 1
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "kolorduGucu"
         }
       ],
       "dialogueVariants": [
@@ -3103,7 +3330,9 @@
           },
           "setFlags": [
             "kars_antlasmasi_imza"
-          ]
+          ],
+          "primaryBenefitStat": "ankaraBirligi",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Sınır güvenliğinin yanında ticaret, demiryolu ve sivil geçiş maddelerini güçlü tutarak imzala.",
@@ -3126,7 +3355,8 @@
           ],
           "relationshipChanges": {
             "Müdafaa-i Hukuk Heyeti": 12
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         }
       ],
       "criticalEvent": true
@@ -3153,7 +3383,8 @@
           "regionChanges": {
             "Erzurum": 2,
             "Sarikamis": 2
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal"
         },
         {
           "text": "Okullar, Varlık gazetesi ve Sanayi Mektebine yatırım yap; yarınların ustalarını yetiştir.",
@@ -3171,7 +3402,9 @@
           },
           "relationshipChanges": {
             "Yetimhane Eğitimcileri": 14
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         }
       ],
       "dialogueVariants": [
@@ -3203,7 +3436,9 @@
           },
           "regionChanges": {
             "Kars": 2
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi",
+          "primaryRiskStat": "halkVeYetimler"
         },
         {
           "text": "Şehitler için sade bir anma yap, ardından bütün mekteplerde bayram marşları okut.",
@@ -3219,7 +3454,8 @@
           "regionChanges": {
             "Ankara": 3,
             "Erzurum": 2
-          }
+          },
+          "primaryBenefitStat": "isgalTehdidi"
         }
       ]
     },
@@ -3247,7 +3483,9 @@
           "regionChanges": {
             "Erzurum": 2,
             "Van": 2
-          }
+          },
+          "primaryBenefitStat": "cepheIkmal",
+          "primaryRiskStat": "kolorduGucu"
         },
         {
           "text": "Bütçeyi okullara, öğretmen yetiştirmeye ve çocukların büyük şehirlerdeki tahsiline aktar.",
@@ -3268,7 +3506,9 @@
             "requiredFlags": [
               "gurbuz_cocuklar"
             ]
-          }
+          },
+          "primaryBenefitStat": "halkVeYetimler",
+          "primaryRiskStat": "cepheIkmal"
         }
       ]
     },

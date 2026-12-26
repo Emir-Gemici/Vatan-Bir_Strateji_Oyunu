@@ -261,7 +261,7 @@ public class Vatan {
                 kararGecmisi.addAll(yuklenenKayit.getKararGecmisi());
                 System.out.println(RenkliYazici.YESIL + "\nKayıt yüklendi! " + def.getTitle() + " - Olay " + (startIndex + 1) + " konumundan devam ediliyor...\n" + RenkliYazici.RESET);
             } else {
-                state = ScenarioState.baslat(def);
+                state = ScenarioState.baslat(def, ScenarioState.generateRunSeed());
             }
 
             ScenarioEngine engine = new ScenarioEngine(true);
