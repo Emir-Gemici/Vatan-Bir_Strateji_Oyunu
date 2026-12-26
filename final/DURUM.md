@@ -1,10 +1,15 @@
-# VATAN • M0 kabul edildi • 26 Aralık 2026
-- Beklenen giriş Osman’ın “devam” mesajı. Ardından yeni oturumda yalnız M1 tasarım belgesi ve yol haritası. M2 için açık GDD onayı gerekir.
-- Yerel dal `v7`. Ölçüm sürümü `f9daba35f5a81d082dff3f25540e8d042e2f8f55`. Belgelerin commit’i ölçüm sürümünden ayrı tutulur.
-- [Program](PROGRAM.md) · [Karar günlüğü](KARARLAR.md) · [Osman’ın kararları](SORULAR.md) · [M0 raporu](raporlar/M0.md).
-- Köprü M0 `49d195cb071873cd`, D1 `889819b40fc85e8e`, D2 `1614d2e1025b6a66` yanıtlandı. İki düzeltme tamamlandı.
-- 208/208 TR ve EN. Ticari profilde 203 geçti, 5 atlandı. 183.000 ilk simülasyon koşusu. Ch2 rastgele iyi son %39,51 ve tekrarda %38,84.
-- 28 ekran × 2 dil × 3 çözünürlük = 168/168 kare. 17 ek yüzey veya koşul doğrulanmadı. Görüntülerde EN sızıntısı ve 720p kırpması var.
-- M1 önceliği kararın anlaşılması, bedel ve final ilişkisi, sanat yönü, ölçülebilir hedefler ve satışa engel izinler. AGY taslaklar, Codex son hâli verir.
-- Ch3/5’in geçmişte değişmiş 13 dosyasına dokunma. Referans sürüm ve hak kararları Osman’da. M0 ölçümü yayın uygunluğu anlamına gelmez.
-- `final/kanit/` yalnız yerel. Önceki `denetim/` ve mevcut ekran dosyalarını koru. Ürün kodu, main ve korunan referanslar değişmedi. Push, etiket ve yayın yok.
+# VATAN • M1 teslimi ve v6.0 düzeni • 26 Aralık 2026
+- [GDD](GDD.md) · [Yol haritası](YOL_HARITASI.md) · [Kabul ölçütleri](KABUL.md) · [Sorular](SORULAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md).
+- M0 ve M1’in belge ve ölçüm teslimleri KABUL. **Osman’ın GDD onayı ve M2’ye başlama talimatı bekleniyor.** Onaysız M2 yok. Yeni oturumda ilk bu dosyayı oku.
+- Gerçek depo `O:\Vatan\_diger_kaynaklar\GitHub_Clone`. Yerel dal `v7`. M1 başında `34885cf`. Ölçülen ürün `f9daba3`. Belge commit’i için `git log -1 -- final` kullan.
+- [M1 raporu](raporlar/M1.md) · AGY görevleri `107c18c3c3448afd`, D1 `b963394d4358b1d4`, D2 `3689b4108e0a9f50` tamamlandı. Kesilen `fa6c1f2dfd8bf438` iptal edildi. Tekrarlama.
+- Ürün değişmedi. AGY, JDK 21 ile 208/208 yerel test geçtiğini doğruladı. CI kanıtı yok. T4 doğrulanmadı. 41 bileşik maddede 18 kaldı ve 23 doğrulanmadı. Puan yok.
+- Ch2’de meclis, Kıbrıs, Mürzsteg ve af kararları için dört çelişki kaydedildi. M2’de karşı örnekler, M3’te düzeltmeler. Ch3/5 içerik ve insan sesleri korunur.
+- 42 son türü var. Ch5’te üçü için yol henüz gösterilmedi. AGY’nin kör turu Ch2 CLI 65/65 ve Ch4 ilk beş karar ile sınırlı. Dış oyuncu testi açık.
+- [D2](kanit/M1/d2/idle_d2_comparison.md) iki GPU’da 63’er örnek ve 310’ar sn. T3 için M7’de iki saat, ses açıkken gerçek kaynak sayımı gerekli. T1 Intel FPS, T2 açılış açık.
+- İlk M2 işi onaydan sonra Ch1’in 44. turundaki seçimden 47. turdaki etkiye dek kayıt, dil, sıra ve karar kimliği eşdeğerliğini kanıtlamak. Sonra [yol haritasını](YOL_HARITASI.md) izle.
+- Ek kullanıcı işi [v6 düzeni](raporlar/V6.md) KABUL. AGY `331c4437e4c18b9f` ve `2dbd173db31708a4`. 33/33 dosya korundu. Tek etkin dizin `Releases\v6.0.0-RC2-final`. Eski üç dizin `Releases\Arsiv\6.0.0` altında.
+- Yerel sesli oyun `O:\Vatan\Releases\VATAN - Oyna.lnk`. Hedef Definitive-RC2 A4D6116D… ayrı `v6-visual-rc2` dalındaki `06c29b6` ürünüdür. Kısayol doğrulandı, bu EXE çalıştırılmadı.
+- [Dış kanallar](kanit/V6/dis_kaynaklar.md) değiştirilmedi. GitHub eski RC. Drive’da farklı CommercialClean ve listeyle eşleşmeyen Definitive var. Dış işlem Osman’ın kararı.
+- İnsan testi, editör ve tarihçi, Ch5 gerçek kişi, ses hakları, temiz Windows ve imza [sorumluları](SORULAR.md) ile izlenecek. M2 için yeni izin koşulu ekleme.
+- `final/kanit/` Git dışı. Korunan dosya ve dallara dokunma. Onaysız silme, etiket, push, yayın ve harcama yok. Her taşı ayrı oturumda yürüt.

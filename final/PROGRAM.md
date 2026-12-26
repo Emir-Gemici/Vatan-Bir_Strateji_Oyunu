@@ -1,6 +1,6 @@
 # VATAN • v7 geliştirme ve kabul programı
 
-**26 Aralık 2026 · M0 kabul edildi.** M1, Osman’ın “devam” mesajıyla yeni oturumda başlar. Bu belge oyun tasarım belgesinin (GDD) hazırlanacağı çerçevedir. [Durum](DURUM.md) · [Kararlar](KARARLAR.md) · [Açık sorular](SORULAR.md) · [Ölçüm raporu](raporlar/M0.md)
+**26 Aralık 2026 · M0 kabul edildi. M1 tasarımı Osman’ın onayında.** [Durum](DURUM.md) · [GDD](GDD.md) · [Uygulama sırası](YOL_HARITASI.md) · [Kabul ölçütleri](KABUL.md) · [Kararlar](KARARLAR.md) · [Açık sorular](SORULAR.md) · [M0](raporlar/M0.md) · [M1](raporlar/M1.md)
 
 **Öncelik.** En büyük oyuncu riski, oyuncunun ne seçtiğini ve bunun sonucunu anlayamaması. EN’de Türkçe kalan ilk şıklar, 720p’de kesilen kararlar ve finalin statlarla ilişkisinin zayıf algılanması bu riski öne çıkarıyor. En büyük satış riski ses ve gerçek kişi haklarının belirsizliği. M1’de bu iki konu birlikte ele alınır.
 
@@ -89,6 +89,8 @@ Ticari tam oyun ve demoda dağıtılan arşivler iç içe açılır. MP3 sayıs�
 ### 6. Satışa hazırlık
 
 Java kurulmamış temiz Windows x64 üzerinde hedef paket standart kullanıcıyla çevrimdışı başlar, ilk kararı ve kaydı tamamlar, yeniden açıp yükler. Demo yalnız Ch1 kapsamındadır. Tam sürümden demo geçişinde kayıt kaybı olmaz. Kanıtlar paket SHA-256’sına bağlanır. Tek güncel README, HANDOFF, CHANGELOG, mağaza metni, gerçek oynanış görüntüleri, fragman senaryosu ve bildirimler yayımdan önce gözden geçirilir. GDD, lisans, insan testi, imza, hesap, fiyat, push ve yayın Osman’ın kararlarıdır.
+
+**Sürüm kimliği.** [v6.0 yerel düzeni](raporlar/V6.md) korunur. Derleme çıktıları çalışma alanında kalır. Aynı sürüm için genel görünümde bir etkin dizin ve bir oynama kısayolu tutulur. Dosya adı, Windows sürüm bilgisi, oyun başlığı ve doğrulama listesi sürüm, kanal, profil ve kaynak commit’i ile eşlenir. Aynı kimliğe sahip farklı özetler sessizce birleştirilmez. Yayın ve arşiv için ayrı dosya listeleri doğrulanır. Her iki kanalın listesi kendi dosyalarıyla tutarlı olmalıdır.
 
 ## E5. Sıra ve teslimler
 
