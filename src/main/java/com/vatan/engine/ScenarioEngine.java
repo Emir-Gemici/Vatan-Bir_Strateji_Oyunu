@@ -62,8 +62,8 @@ public class ScenarioEngine implements RenkliYazici {
                     System.out.println("  " + echo.getText() + "\n");
                 }
 
-                List<ScenarioChoice> availableChoices = filterChoices(ev, state);
-                if (availableChoices.isEmpty()) {
+                List<ChoiceIdentity.PresentationSlot> cliSlots = ChoiceIdentity.resolveCliAvailable(ev, state);
+                if (cliSlots.isEmpty()) {
                     continue;
                 }
 
@@ -109,20 +109,21 @@ public class ScenarioEngine implements RenkliYazici {
                     eventMusic.oynatTekSefer(ev.getAudio());
                 }
 
-                String[] choiceTexts = new String[availableChoices.size()];
-                for (int c = 0; c < availableChoices.size(); c++) {
-                    choiceTexts[c] = availableChoices.get(c).getText();
+                String[] choiceTexts = new String[cliSlots.size()];
+                for (int c = 0; c < cliSlots.size(); c++) {
+                    choiceTexts[c] = cliSlots.get(c).displayText();
                 }
 
                 GameUI.getActive().showEvent(ev.getTitle(), ev.getSpeaker(), resolveEventText(ev, state), choiceTexts);
-                int picked = GameUI.getActive().awaitChoice(1, availableChoices.size());
+                int picked = GameUI.getActive().awaitChoice(1, cliSlots.size());
                 eventMusic.durdur();
 
-                ScenarioChoice choice = availableChoices.get(picked - 1);
+                ChoiceIdentity.PresentationSlot pickedSlot = cliSlots.get(picked - 1);
+                ScenarioChoice choice = pickedSlot.choice();
                 applyChoice(def, state, choice, i + 1, false);
 
                 if (kararGecmisi != null) {
-                    kararGecmisi.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute()));
+                    kararGecmisi.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute(), ev.getId(), pickedSlot.choiceId()));
                 }
 
                 activeRouteMusic = updateBackgroundMusic(def, state, bgMusic, activeRouteMusic);

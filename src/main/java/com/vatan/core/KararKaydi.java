@@ -6,16 +6,24 @@ public class KararKaydi {
     private int secilenSik;
     private String secilenCevap;
     private String oyunYolu;
+    private String eventId;
+    private String choiceId;
 
     public KararKaydi() {
     }
 
     public KararKaydi(int tur, String olayOzeti, int secilenSik, String secilenCevap, String oyunYolu) {
+        this(tur, olayOzeti, secilenSik, secilenCevap, oyunYolu, "", "");
+    }
+
+    public KararKaydi(int tur, String olayOzeti, int secilenSik, String secilenCevap, String oyunYolu, String eventId, String choiceId) {
         this.tur = tur;
         this.olayOzeti = olayOzeti == null ? "" : olayOzeti;
         this.secilenSik = secilenSik;
         this.secilenCevap = secilenCevap == null ? "" : secilenCevap;
         this.oyunYolu = oyunYolu == null ? "" : oyunYolu;
+        this.eventId = eventId == null ? "" : eventId;
+        this.choiceId = choiceId == null ? "" : choiceId;
     }
 
     public int getTur() {
@@ -56,6 +64,22 @@ public class KararKaydi {
 
     public void setOyunYolu(String oyunYolu) {
         this.oyunYolu = oyunYolu;
+    }
+
+    public String getEventId() {
+        return eventId;
+    }
+
+    public void setEventId(String eventId) {
+        this.eventId = eventId == null ? "" : eventId;
+    }
+
+    public String getChoiceId() {
+        return choiceId;
+    }
+
+    public void setChoiceId(String choiceId) {
+        this.choiceId = choiceId == null ? "" : choiceId;
     }
 
     public String ozetSatiri() {

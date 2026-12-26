@@ -1,0 +1,67 @@
+{
+  "_fixtureNote": "Anonymous synthetic fixture reconstructed strictly from Git commit 9422b92 (v4.1) SaveData/KararKaydi/Ch3State schema. NOT copied from any real player save.",
+  "version": "4.1.0",
+  "savedAt": "2026-01-01 00:00:00",
+  "chapterId": "ch3",
+  "chapterTitle": "Chapter 3: Enver Paşa",
+  "currentQuestionIndex": 2,
+  "lastRandomEventIndex": 0,
+  "kararGecmisi": [
+    {
+      "tur": 1,
+      "olayOzeti": "Talat Paşa:",
+      "secilenSik": 1,
+      "secilenCevap": "İstanbul'a Dönüş",
+      "oyunYolu": "UNLEYEN"
+    }
+  ],
+  "ch3State": {
+    "bolgeler": {
+      "Balkanlar": 14,
+      "Kafkas": 12,
+      "Mısır": 11,
+      "Irak": 13,
+      "Hicaz": 10
+    },
+    "ilkBolgeler": {
+      "Balkanlar": 14,
+      "Kafkas": 12,
+      "Mısır": 11,
+      "Irak": 13,
+      "Hicaz": 10
+    },
+    "itilafIliskisi": 10,
+    "ittifakIliskisi": 12,
+    "balkanGucu": 15,
+    "ittifakGucu": 16,
+    "itilafGucu": 17,
+    "orduGucu": 15,
+    "ikmalDurumu": 14,
+    "savasTehlikesi": 8,
+    "askerMorali": 16,
+    "padisahDestegi": 15,
+    "halkDestegi": 14,
+    "subayDestegi": 16,
+    "ilkItilafIliskisi": 10,
+    "ilkIttifakIliskisi": 12,
+    "ilkBalkanGucu": 15,
+    "ilkItilafGucu": 17,
+    "ilkIttifakGucu": 16,
+    "ilkOrduGucu": 15,
+    "ilkIkmalDurumu": 14,
+    "ilkSavasTehlikesi": 8,
+    "ilkPadisahDestegi": 15,
+    "ilkHalkDestegi": 14,
+    "ilkSubayDestegi": 16,
+    "ilkAskerMorali": 16,
+    "onBirinciSorudaSecilenSik": 0,
+    "oyunYolu": "UNLEYEN",
+    "eskiOyunYolu": "UNLEYEN",
+    "turan": false,
+    "oyunDevamEdiyor": true,
+    "muhbirBasarisi": false,
+    "atlanacakSoruIndex": -1
+  },
+  "ch5State": null,
+  "scenarioState": null
+}

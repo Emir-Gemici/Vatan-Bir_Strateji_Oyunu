@@ -36,6 +36,7 @@ class LongRunStabilityAndLeakTest {
             d.setChapterTitle("Chapter 1: Şehzade Mustafa");
             d.setCurrentQuestionIndex(i % 15);
             d.setCommandPoints(i % 3);
+            d.setScenarioState(new com.vatan.engine.ScenarioState());
             sm.kaydet("cycle", d);
             SaveData loaded = sm.yukle("cycle").orElseThrow();
             assertEquals("ch1", loaded.getChapterId());

@@ -2207,14 +2207,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 ScenarioEvent past = def.getEvents().get(item.getTur() - 1);
                 runNodes.add(past.getId());
                 restoredBatch.add(past.getId());
-                for (int k = 0; k < past.getChoices().size(); k++) {
-                    if (Objects.equals(past.getChoices().get(k).getText(), item.getSecilenCevap())) {
-                        String cid = past.getId() + "#" + (k + 1);
-                        runNodes.add(cid);
-                        restoredBatch.add(cid);
-                        break;
-                    }
-                }
+                StoryLocalization.EventTranslation pastTr = StoryLocalization.translateEventForced(chapterId, past.getId());
+                ChoiceIdentity.resolveLegacyChoiceId(past, item, pastTr).ifPresent(cid -> {
+                    runNodes.add(cid);
+                    restoredBatch.add(cid);
+                });
             }
             if (!restoredBatch.isEmpty()) {
                 profileManager.recordNodesVisitedBatch(chapterId, restoredBatch);
@@ -2332,43 +2329,36 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 if (!spReport.notes().isEmpty() && i > 0 && i % 4 == 0) {
                     showEchoToast(spReport.notes().get(0));
                 }
-                List<ScenarioChoice> orderedAll = ChoiceOrderer.orderDeterministically(chapterId, ev.getId(), ev.getChoices());
-                List<ScenarioChoice> orderedAvailable = new ArrayList<>();
+                List<ChoiceIdentity.PresentationSlot> presentationSlots = ChoiceIdentity.resolveGuiSlots(chapterId, ev, state, evTr);
+                List<ChoiceIdentity.PresentationSlot> orderedAvailable = new ArrayList<>();
                 List<ChoiceSlot> slots = new ArrayList<>();
-                for (ScenarioChoice c : orderedAll) {
-                    int origPos = ev.getChoices().indexOf(c);
+                for (ChoiceIdentity.PresentationSlot ps : presentationSlots) {
+                    ScenarioChoice c = ps.choice();
                     String hint = curDiff.isShowPostureHints() ? FlowchartModel.conditionHint(c.getCondition()) : "";
-                    boolean ok = (c.getCondition() == null) || c.getCondition().matches(state);
-                    if (ok) orderedAvailable.add(c);
+                    boolean ok = !ps.locked();
+                    if (ok) orderedAvailable.add(ps);
                     String postLabel = curDiff.isShowPostureHints() ? (c.getPosture() == null ? "" : c.getPosture()) : "";
-                    String slotText = (evTr != null && origPos >= 0 && origPos < evTr.choices().length && !evTr.choices()[origPos].isBlank())
-                            ? evTr.choices()[origPos] : c.getText();
-                    slots.add(new ChoiceSlot(slotText, postLabel, !ok, ok && !hint.isBlank(),
+                    slots.add(new ChoiceSlot(ps.displayText(), postLabel, ps.locked(), ok && !hint.isBlank(),
                             curDiff.isShowPostureHints() && c.isCriticalDecision(), hint));
                 }
                 activeChoiceSlots = slots;
                 String[] choiceTexts = new String[orderedAvailable.size()];
                 for (int ci = 0; ci < orderedAvailable.size(); ci++) {
-                    ScenarioChoice sc = orderedAvailable.get(ci);
-                    int origPos = ev.getChoices().indexOf(sc);
-                    if (evTr != null && origPos >= 0 && origPos < evTr.choices().length && !evTr.choices()[origPos].isBlank()) {
-                        choiceTexts[ci] = evTr.choices()[origPos];
-                    } else {
-                        choiceTexts[ci] = sc.getText();
-                    }
+                    choiceTexts[ci] = orderedAvailable.get(ci).displayText();
                 }
                 String displayBody = (evTr != null && !evTr.text().isBlank()) ? evTr.text() : engine.resolveEventText(ev, state);
                 activeChoicePostures = curDiff.isShowPostureHints()
-                        ? orderedAvailable.stream().map(c -> c.getPosture() == null ? "" : c.getPosture()).toList()
+                        ? orderedAvailable.stream().map(ps -> ps.choice().getPosture() == null ? "" : ps.choice().getPosture()).toList()
                         : List.of();
                 fxUI.showEvent(displayTitle, displaySpeaker, displayBody, choiceTexts);
                 int picked = fxUI.awaitChoice(1, orderedAvailable.size());
                 evMusic.durdur();
 
-                ScenarioChoice choice = orderedAvailable.get(picked - 1);
-                int originalIdx = ev.getChoices().indexOf(choice) + 1;
+                ChoiceIdentity.PresentationSlot pickedSlot = orderedAvailable.get(picked - 1);
+                ScenarioChoice choice = pickedSlot.choice();
+                int originalIdx = pickedSlot.rawIndex() + 1;
                 if (originalIdx > 0) {
-                    runNodes.add(ev.getId() + "#" + originalIdx);
+                    runNodes.add(pickedSlot.choiceId());
                     profileManager.recordChoicePicked(chapterId, ev.getId(), originalIdx);
                 }
                 if (available.stream().anyMatch(ScenarioChoice::isHistoricalChoice)) {
@@ -2402,7 +2392,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     }
                 }
                 emitScenarioPulses(def, state, prevVals, prevFlags, prevRoute);
-                activeHistory.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute()));
+                activeHistory.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute(), ev.getId(), pickedSlot.choiceId()));
 
                 String summary = buildChoiceDeltaSummary(def, choice);
                 String outTitle = (evTr != null && originalIdx >= 1 && originalIdx - 1 < evTr.resultTitles().length && !evTr.resultTitles()[originalIdx - 1].isBlank())

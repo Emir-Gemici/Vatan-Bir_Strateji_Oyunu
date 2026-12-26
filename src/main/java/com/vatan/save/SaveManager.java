@@ -79,7 +79,7 @@ public class SaveManager {
         }
         try {
             SaveData veri = mapper.readValue(dosya.toFile(), SaveData.class);
-            if (veri == null || veri.getChapterId() == null || veri.getChapterId().isBlank()) {
+            if (!isValidSaveData(veri)) {
                 return Optional.empty();
             }
             return Optional.of(veri);
@@ -87,6 +87,26 @@ public class SaveManager {
             System.err.println("Kayıt dosyası okunamadı (" + slotAdi + "): " + e.getMessage());
             return Optional.empty();
         }
+    }
+
+    private boolean isValidSaveData(SaveData veri) {
+        if (veri == null || veri.getChapterId() == null || veri.getChapterId().isBlank()) {
+            return false;
+        }
+        if (veri.getCurrentQuestionIndex() < 0) {
+            return false;
+        }
+        String ch = veri.getChapterId().trim().toLowerCase(Locale.ROOT);
+        if ("ch1".equals(ch) || "ch2".equals(ch) || "ch4".equals(ch)) {
+            return veri.getScenarioState() != null;
+        }
+        if ("ch3".equals(ch)) {
+            return veri.getCh3State() != null;
+        }
+        if ("ch5".equals(ch)) {
+            return veri.getCh5State() != null;
+        }
+        return true;
     }
 
     public boolean sil(String slotAdi) {

@@ -1,0 +1,59 @@
+{
+  "_fixtureNote": "Anonymous synthetic fixture reconstructed strictly from Git commit 956f374 (v4.8) SaveData/KararKaydi schema carrying secilenSik only / non-matching text without eventId or choiceId to verify zero slot-index guessing. NOT copied from any real player save.",
+  "version": "4.8.0",
+  "savedAt": "2026-01-01 00:00:00",
+  "chapterId": "ch1",
+  "chapterTitle": "Chapter 1: Şehzade Mustafa",
+  "currentQuestionIndex": 26,
+  "lastRandomEventIndex": -1,
+  "commandPoints": 1,
+  "historicalChoiceCount": 5,
+  "historicalDecisionTotal": 8,
+  "kararGecmisi": [
+    {
+      "tur": 26,
+      "olayOzeti": "İkinci İran Seferi'nde Sivas Karşılaması (1548)",
+      "secilenSik": 2,
+      "secilenCevap": "[eski sürüm kısaltılmış kayıt metni - eşleşmez]",
+      "oyunYolu": "SADAKAT"
+    },
+    {
+      "tur": 44,
+      "olayOzeti": "Sahte Mühür ve Safevî İftirası",
+      "secilenSik": 3,
+      "secilenCevap": "",
+      "oyunYolu": "SADAKAT"
+    }
+  ],
+  "ch3State": null,
+  "ch5State": null,
+  "scenarioState": {
+    "stats": {
+      "yeniceriDestegi": 15,
+      "halkSevgisi": 15,
+      "kanuniGuveni": 15,
+      "sarayNufuzu": 12,
+      "fitneTehlikesi": 7
+    },
+    "regions": {
+      "Manisa": 18,
+      "Amasya": 15,
+      "Konya": 14,
+      "Istanbul": 12,
+      "Anadolu": 16,
+      "Akdeniz": 15,
+      "Balkanlar": 14,
+      "Trabzon": 13,
+      "Erzurum": 12,
+      "Van": 11,
+      "Suriye": 13,
+      "Ankara": 13
+    },
+    "flags": [
+      "ocak_sadakat_emri"
+    ],
+    "route": "SADAKAT",
+    "ended": false,
+    "forcedEndingId": null
+  }
+}

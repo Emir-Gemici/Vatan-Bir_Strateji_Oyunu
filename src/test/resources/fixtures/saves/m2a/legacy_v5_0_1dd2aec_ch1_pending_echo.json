@@ -1,0 +1,91 @@
+{
+  "_fixtureNote": "Anonymous synthetic fixture reconstructed strictly from Git commit 1dd2aec (v5.0) SaveData/KararKaydi/ScenarioState schema carrying pendingConsequences, relationships, and memoryLog without eventId/choiceId. NOT copied from any real player save.",
+  "version": "5.0.0",
+  "savedAt": "2026-01-01 00:00:00",
+  "chapterId": "ch1",
+  "chapterTitle": "Chapter 1: Şehzade Mustafa",
+  "currentQuestionIndex": 44,
+  "lastRandomEventIndex": -1,
+  "commandPoints": 2,
+  "historicalChoiceCount": 10,
+  "historicalDecisionTotal": 14,
+  "kararGecmisi": [
+    {
+      "tur": 15,
+      "olayOzeti": "Yeniçeri Ocağı'ndan Gelen Gizli Mektup",
+      "secilenSik": 2,
+      "secilenCevap": "Nameyi derhal ateşe at; ulağa 'Ocak yalnız Padişah'a sadık kalır' diye tembihle.",
+      "oyunYolu": "SADAKAT"
+    },
+    {
+      "tur": 44,
+      "olayOzeti": "Sahte Mühür ve Safevî İftirası",
+      "secilenSik": 3,
+      "secilenCevap": "Sadık hafiyelerimle tertipçiyi suçüstü bas, sahte mührü ve şahitleri bizzat Babam'a yolla.",
+      "oyunYolu": "SADAKAT"
+    }
+  ],
+  "ch3State": null,
+  "ch5State": null,
+  "scenarioState": {
+    "stats": {
+      "yeniceriDestegi": 16,
+      "halkSevgisi": 17,
+      "kanuniGuveni": 17,
+      "sarayNufuzu": 14,
+      "fitneTehlikesi": 6
+    },
+    "regions": {
+      "Manisa": 18,
+      "Amasya": 16,
+      "Konya": 15,
+      "Istanbul": 12,
+      "Anadolu": 16,
+      "Akdeniz": 15,
+      "Balkanlar": 14,
+      "Trabzon": 13,
+      "Erzurum": 12,
+      "Van": 11,
+      "Suriye": 13,
+      "Ankara": 13
+    },
+    "relationships": {
+      "Lala Cafer Paşa": 46,
+      "Bosnalı Ahmed Paşa": 20,
+      "Yeniçeri Ocağı": 30,
+      "Sultan Süleyman": 36,
+      "Taşlıcalı Yahya Bey": 35,
+      "Şehzade Cihangir": 45
+    },
+    "pendingConsequences": [
+      {
+        "id": "ch1_echo_muhur",
+        "afterTurns": 3,
+        "triggerTurn": 47,
+        "speaker": "Baş Nedim",
+        "title": "Bozulan Mühür Oyunu",
+        "text": "Sahte mektup tertibini ortaya çıkarmanız, Konya'dan Payitaht'a giden haberlerin yeniden tartılmasına yol açtı.",
+        "statChanges": {
+          "kanuniGuveni": 1,
+          "fitneTehlikesi": -1
+        },
+        "regionChanges": {},
+        "relationshipChanges": {
+          "Sultan Süleyman": 6
+        },
+        "setFlags": []
+      }
+    ],
+    "memoryLog": [
+      "Ocağa sadakat dersi verildi."
+    ],
+    "flags": [
+      "ocak_sadakat_emri",
+      "sivas_kucaklasmasi",
+      "sahte_mektup_bozuldu"
+    ],
+    "route": "SADAKAT",
+    "ended": false,
+    "forcedEndingId": null
+  }
+}
