@@ -629,6 +629,23 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String soakOutPath = probeAllowed ? getParameters().getNamed().get("soak-out") : null;
         String fpsLimitParam = probeAllowed ? getParameters().getNamed().get("fps-limit") : null;
         String gpuProbeOut = probeAllowed ? getParameters().getNamed().get("gpu-probe-out") : null;
+        String loadSavePath = probeAllowed ? getParameters().getNamed().get("load-save") : null;
+        boolean hideHudFlag = probeAllowed && (rawArgs.contains("--hide-hud") || "true".equalsIgnoreCase(getParameters().getNamed().get("hide-hud")));
+        boolean neutralClayFlag = probeAllowed && (rawArgs.contains("--neutral-clay") || "true".equalsIgnoreCase(getParameters().getNamed().get("neutral-clay")));
+        String camDistMultParam = probeAllowed ? getParameters().getNamed().get("camera-distance-mult") : null;
+        double camDistMult = 1.0;
+        if (camDistMultParam != null && !camDistMultParam.isBlank()) {
+            try { camDistMult = Double.parseDouble(camDistMultParam.trim()); } catch (NumberFormatException ignored) { }
+        }
+        String captureMetaPath = probeAllowed ? getParameters().getNamed().get("capture-meta") : null;
+        String captureIdParam = probeAllowed ? getParameters().getNamed().get("capture-id") : null;
+        String autoChoiceParam = probeAllowed ? getParameters().getNamed().get("auto-choice") : null;
+        String postShotPath = probeAllowed ? getParameters().getNamed().get("post-screenshot") : null;
+        String nextShotPath = probeAllowed ? getParameters().getNamed().get("next-screenshot") : null;
+        String goBenchPath = probeAllowed ? getParameters().getNamed().get("go-bench") : null;
+        if (neutralClayFlag) {
+            mapView.setNeutralClayMode(true);
+        }
         int fpsLimitOverride = -1;
         if (fpsLimitParam != null && !fpsLimitParam.isBlank()) {
             try { fpsLimitOverride = Integer.parseInt(fpsLimitParam.trim()); } catch (NumberFormatException ignored) { }
@@ -696,6 +713,26 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 Platform.exit();
             }
         };
+        if (goBenchPath != null && !goBenchPath.isBlank()) {
+            String bGpu = getParameters().getNamed().getOrDefault("bench-gpu-mode", "AUTO_DGPU");
+            String bCh = getParameters().getNamed().getOrDefault("bench-chapters", "ch1,ch5");
+            String bRes = getParameters().getNamed().getOrDefault("bench-res", "1920x1080");
+            String bQual = getParameters().getNamed().getOrDefault("bench-quality", "HIGH");
+            String bMotion = getParameters().getNamed().getOrDefault("bench-motion", "static,orbit");
+            int bWarm = parseIntOr(getParameters().getNamed().get("bench-warmup-sec"), 15);
+            int bSec = parseIntOr(getParameters().getNamed().get("bench-sec"), 60);
+            int bTrials = parseIntOr(getParameters().getNamed().get("bench-trials"), 3);
+            int bw = 1920, bh = 1080;
+            if (bRes.toLowerCase(Locale.ROOT).contains("x")) {
+                String[] rp = bRes.toLowerCase(Locale.ROOT).split("x", 2);
+                bw = parseIntOr(rp[0].trim(), 1920);
+                bh = parseIntOr(rp[1].trim(), 1080);
+            }
+            VatanCliProbeRunner.startGoBaselineBench(goBenchPath, primaryStage, probeHost,
+                    GpuPreference.fromString(bGpu), bCh.split(","), bw, bh,
+                    GraphicsQuality.fromString(bQual), bMotion.split(","), bWarm, bSec, bTrials, fpsLimitOverride);
+            return;
+        }
         if (soakMinutesParam != null && !soakMinutesParam.isBlank()) {
             int mins = 30;
             try { mins = Integer.parseInt(soakMinutesParam.trim()); } catch (NumberFormatException ignored) { }
@@ -872,8 +909,55 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     default -> { }
                 }
             });
+        } else if (loadSavePath != null && !loadSavePath.isBlank()) {
+            final double distMultFinal = camDistMult;
+            final boolean hideHudFinal = hideHudFlag;
+            final String saveFileStr = loadSavePath.trim();
+            Platform.runLater(() -> {
+                try {
+                    File sf = new File(saveFileStr);
+                    if (!sf.isFile()) {
+                        throw new IllegalStateException("Save file not found: " + saveFileStr);
+                    }
+                    SaveData loadedSave = new com.fasterxml.jackson.databind.ObjectMapper().readValue(sf, SaveData.class);
+                    if (loadedSave == null || loadedSave.getChapterId() == null || loadedSave.getChapterId().isBlank()) {
+                        throw new IllegalStateException("Invalid SaveData in: " + saveFileStr);
+                    }
+                    startChapter(loadedSave.getChapterId().trim().toLowerCase(Locale.ROOT), loadedSave);
+                    if (Math.abs(distMultFinal - 1.0) >= 0.001) {
+                        PauseTransition dp = new PauseTransition(Duration.millis(1850));
+                        dp.setOnFinished(e2 -> mapView.setCameraDistanceMultiplier(distMultFinal));
+                        dp.play();
+                    }
+                    if (hideHudFinal) {
+                        PauseTransition hp = new PauseTransition(Duration.millis(2100));
+                        hp.setOnFinished(e2 -> hudPane.setVisible(false));
+                        hp.play();
+                    }
+                } catch (Exception ex) {
+                    System.err.println("LOAD_SAVE_FAILED:" + ex.getMessage());
+                    shutdownAllResources();
+                    primaryStage.close();
+                    Platform.exit();
+                    System.exit(2);
+                }
+            });
         } else if (autoStart != null && !autoStart.isBlank()) {
-            Platform.runLater(() -> startChapter(autoStart.trim().toLowerCase(Locale.ROOT), null));
+            final double distMultFinal = camDistMult;
+            final boolean hideHudFinal = hideHudFlag;
+            Platform.runLater(() -> {
+                startChapter(autoStart.trim().toLowerCase(Locale.ROOT), null);
+                if (Math.abs(distMultFinal - 1.0) >= 0.001) {
+                    PauseTransition dp = new PauseTransition(Duration.millis(1850));
+                    dp.setOnFinished(e2 -> mapView.setCameraDistanceMultiplier(distMultFinal));
+                    dp.play();
+                }
+                if (hideHudFinal) {
+                    PauseTransition hp = new PauseTransition(Duration.millis(2100));
+                    hp.setOnFinished(e2 -> hudPane.setVisible(false));
+                    hp.play();
+                }
+            });
         } else {
             // Ana menü opak key art ile kaplıyken ilk GL context raporundan sonra 3D çizimi duraklat
             PauseTransition menuPause = new PauseTransition(Duration.millis(1400));
@@ -893,12 +977,72 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 } catch (NumberFormatException ignored) { }
             }
             final long waitMs = delayMs;
+            final String metaOut = captureMetaPath;
+            final String capId = captureIdParam == null ? "" : captureIdParam;
+            final boolean hudVisArg = !hideHudFlag;
+            final boolean clayArg = neutralClayFlag;
+            final double distArg = camDistMult;
             Thread snapThread = new Thread(() -> {
                 try { Thread.sleep(waitMs); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
-                Platform.runLater(() -> saveSnapshot(scene, screenshotPath));
+                Platform.runLater(() -> {
+                    saveSnapshot(scene, screenshotPath);
+                    if (metaOut != null && !metaOut.isBlank()) {
+                        String actualSize = Math.round(scene.getWidth()) + "x" + Math.round(scene.getHeight());
+                        writeCaptureMetadata(metaOut, capId, actualSize, hudVisArg, clayArg, distArg);
+                    }
+                });
             }, "vatan-screenshot");
             snapThread.setDaemon(true);
             snapThread.start();
+        }
+        if (autoChoiceParam != null && !autoChoiceParam.isBlank()) {
+            final int chNum = parseIntOr(autoChoiceParam.trim(), -1);
+            if (chNum >= 1) {
+                final String pShot = postShotPath;
+                final String nShot = nextShotPath;
+                final String metaOut = captureMetaPath;
+                final String capId = captureIdParam == null ? "" : captureIdParam;
+                final boolean clayArg = neutralClayFlag;
+                final double distArg = camDistMult;
+                Thread choiceThread = new Thread(() -> {
+                    try {
+                        Thread.sleep(2400);
+                        Platform.runLater(() -> submitChoice(chNum));
+                        Thread.sleep(1100);
+                        if (pShot != null && !pShot.isBlank()) {
+                            Platform.runLater(() -> {
+                                saveSnapshot(scene, pShot);
+                                if (metaOut != null && !metaOut.isBlank()) {
+                                    String actualSize = Math.round(scene.getWidth()) + "x" + Math.round(scene.getHeight());
+                                    writeCaptureMetadata(metaOut.replace(".json", "_post.json"), capId + "_post", actualSize, hudPane.isVisible(), clayArg, distArg);
+                                }
+                            });
+                            Thread.sleep(300);
+                        }
+                        Platform.runLater(() -> {
+                            if (activeContinueFuture != null && !activeContinueFuture.isDone()) {
+                                CompletableFuture<Void> f = activeContinueFuture;
+                                activeContinueFuture = null;
+                                f.complete(null);
+                            }
+                        });
+                        Thread.sleep(1800);
+                        if (nShot != null && !nShot.isBlank()) {
+                            Platform.runLater(() -> {
+                                saveSnapshot(scene, nShot);
+                                if (metaOut != null && !metaOut.isBlank()) {
+                                    String actualSize = Math.round(scene.getWidth()) + "x" + Math.round(scene.getHeight());
+                                    writeCaptureMetadata(metaOut.replace(".json", "_next.json"), capId + "_next", actualSize, hudPane.isVisible(), clayArg, distArg);
+                                }
+                            });
+                        }
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }, "vatan-auto-choice");
+                choiceThread.setDaemon(true);
+                choiceThread.start();
+            }
         }
         if (screenProbePath != null && !screenProbePath.isBlank()) {
             long delayMs = 1700;
@@ -973,6 +1117,40 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (nodeId.startsWith("ch5_q3")) return "TURN:3";
         }
         return nodeId;
+    }
+
+    private static int parseIntOr(String raw, int fallback) {
+        if (raw == null || raw.isBlank()) return fallback;
+        try { return Integer.parseInt(raw.trim()); } catch (NumberFormatException ignored) { return fallback; }
+    }
+
+    private void writeCaptureMetadata(String metaPath, String captureId, String windowSize,
+                                      boolean hudVisible, boolean neutralClay, double camDistMult) {
+        try {
+            java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("captureId", captureId);
+            m.put("version", GameVersion.displayTag());
+            m.put("gitSha", System.getProperty("vatan.git.sha", GameVersion.GIT_SHA));
+            m.put("chapterId", activeChapterId == null ? "" : activeChapterId);
+            m.put("turn", lastSnapshot == null ? 0 : lastSnapshot.turn());
+            m.put("eventId", activeEventId == null ? "" : activeEventId);
+            ScenarioState st = activeScenarioStateRef.get();
+            m.put("runSeed", st == null ? 0L : st.getRunSeed());
+            m.put("lang", UiI18n.getLanguage());
+            m.put("osLocale", Locale.getDefault().toLanguageTag());
+            m.put("windowSize", windowSize);
+            m.put("uiScaleMode", profileManager.getUiScaleMode());
+            m.put("hudVisible", hudVisible && hudPane != null && hudPane.isVisible());
+            m.put("neutralClay", neutralClay);
+            m.put("cameraDistanceMult", camDistMult);
+            m.put("telemetry", mapView.getCaptureTelemetrySnapshot());
+            File out = new File(metaPath);
+            if (out.getParentFile() != null) out.getParentFile().mkdirs();
+            new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(out, m);
+            System.err.println("CAPTURE_META_SAVED:" + out.getAbsolutePath());
+        } catch (Exception ex) {
+            System.err.println("CAPTURE_META_FAILED:" + ex.getMessage());
+        }
     }
 
     private void saveSnapshot(Scene scene, String outputPath) {

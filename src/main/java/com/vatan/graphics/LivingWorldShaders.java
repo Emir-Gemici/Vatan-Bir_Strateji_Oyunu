@@ -134,7 +134,7 @@ public final class LivingWorldShaders {
             uniform sampler2D uAlbedoTex, uNormalMap, uRoughMap, uHeightMap;
             uniform sampler2DShadow uShadowMap;
             uniform int uMaterialMode; // 0=architecture/props, 1=DEM terrain, 2=distant skirt, 3=road, 4=emissive glow
-            uniform int uUseTex, uUseNormalMap, uShadowEnabled, uBloom, uPointLightCount, uEraId;
+            uniform int uUseTex, uUseNormalMap, uShadowEnabled, uBloom, uPointLightCount, uEraId, uNeutralClay;
             uniform vec3 uCamPos, uSunDir, uSunColor, uAmbientSky, uAmbientGround, uFogColor;
             uniform float uRoughness, uMetallic, uFogDensity, uFogHeightFalloff, uExposure;
             uniform vec3 uPointLightPos[8];
@@ -299,6 +299,12 @@ public final class LivingWorldShaders {
                     // Multi-part architecture, ships, camps, trees (micro masonry/grain variation)
                     float grain = vnoise(vWorldPos.xz * 3.8 + vWorldPos.y * 2.6) - 0.5;
                     base = clamp(vCol * (1.0 + grain * 0.09), 0.0, 1.0);
+                }
+
+                if (uNeutralClay == 1) {
+                    base = vec3(0.58, 0.56, 0.53);
+                    rough = 0.78;
+                    metallic = 0.0;
                 }
 
                 base = pow(max(base, 0.0001), vec3(2.2)) * vInstAo;

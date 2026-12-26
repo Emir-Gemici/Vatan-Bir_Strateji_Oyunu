@@ -133,6 +133,16 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private volatile float camYawDeg = 0f, camPitchDeg = -35f, camDist = 52f;
     private volatile float[] lastVpMatrix = identity();
     private volatile float[] lastEye = new float[]{0f, 32f, 48f};
+    private volatile boolean neutralClayMode = false;
+
+    public record CameraPoseSnapshot(
+            float pivotX, float pivotY, float pivotZ,
+            float yawDeg, float pitchDeg, float distance,
+            float eyeX, float eyeY, float eyeZ,
+            float[] viewProjection,
+            String seasonOverride, float timeOfDayNormalized, double crisisLevel,
+            boolean neutralClayMode
+    ) {}
 
     // Atmosphere & scenario state
     private volatile double crisisLevel = 0.2;
@@ -164,7 +174,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                            int exposure, int bloom, int shadowEnabled, int pointLightCount, int pointLightPos,
                            int pointLightCol, int useTex, int useNormalMap, int roughness, int metallic,
                            int albedoTex, int shadowMap, int normalMap, int roughMap, int heightMap,
-                           int time, int materialMode, int eraId) {}
+                           int time, int materialMode, int eraId, int neutralClay) {}
     private record WaterLocs(int vp, int camPos, int sunDir, int sunColor, int deep, int shallow,
                              int fogColor, int skyHor, int fogDensity, int time, int exposure,
                              int heightMap, int shipCount, int shipPos) {}
@@ -310,6 +320,21 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         this.regions = regions == null ? Map.of() : new LinkedHashMap<>(regions);
         this.focusRegion = focusRegion == null ? "" : focusRegion;
         this.activeRegionSnapshotKey = "";
+    }
+
+    public void setNeutralClayMode(boolean enabled) {
+        this.neutralClayMode = enabled;
+        wakeGl();
+    }
+
+    public CameraPoseSnapshot getCameraPoseSnapshot() {
+        float[] vp = lastVpMatrix == null ? identity() : lastVpMatrix.clone();
+        float[] eye = lastEye == null ? new float[]{0f, 0f, 0f} : lastEye.clone();
+        return new CameraPoseSnapshot(
+                smoothPivotX, smoothPivotY, smoothPivotZ,
+                smoothYawDeg, smoothPitchDeg, smoothDist,
+                eye[0], eye[1], eye[2], vp,
+                seasonOverride, timeOfDay, crisisLevel, neutralClayMode);
     }
 
     @Override
@@ -1156,7 +1181,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 glGetUniformLocation(prog, "uHeightMap"),
                 glGetUniformLocation(prog, "uTime"),
                 glGetUniformLocation(prog, "uMaterialMode"),
-                glGetUniformLocation(prog, "uEraId"));
+                glGetUniformLocation(prog, "uEraId"),
+                glGetUniformLocation(prog, "uNeutralClay"));
     }
 
     private void uploadCommonPbrUniforms(PbrLocs loc, FloatBuffer vpBuf, FloatBuffer modelBuf, FloatBuffer lsBuf,
@@ -1179,6 +1205,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glUniform1i(loc.shadowEnabled, activeShadowSize > 0 ? 1 : 0);
         glUniform1f(loc.time, timeSec);
         glUniform1i(loc.eraId, eraId);
+        if (loc.neutralClay >= 0) {
+            glUniform1i(loc.neutralClay, neutralClayMode ? 1 : 0);
+        }
         glUniform1i(loc.pointLightCount, activePointLightCount);
         if (activePointLightCount > 0) {
             glUniform3fv(loc.pointLightPos, pointLightsPos);

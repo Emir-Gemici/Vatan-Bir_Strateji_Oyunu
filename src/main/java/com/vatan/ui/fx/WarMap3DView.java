@@ -415,6 +415,90 @@ public class WarMap3DView extends StackPane {
         }
     }
 
+    public void setNeutralClayMode(boolean enabled) {
+        if (glBackend instanceof com.vatan.graphics.LwjglOffscreenRenderer lwjgl) {
+            lwjgl.setNeutralClayMode(enabled);
+        }
+    }
+
+    public void setCameraDistanceMultiplier(double multiplier) {
+        if (Double.isNaN(multiplier) || Double.isInfinite(multiplier) || multiplier <= 0.1 || Math.abs(multiplier - 1.0) < 0.001) {
+            return;
+        }
+        if (cameraFlight != null) {
+            cameraFlight.stop();
+        }
+        double clamped = Math.max(0.25, Math.min(2.6, multiplier));
+        double curZ = camDistance.getZ();
+        camDistance.setZ(Math.max(-2400.0, Math.min(-180.0, curZ * clamped)));
+    }
+
+    public java.util.Map<String, Object> getCaptureTelemetrySnapshot() {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        RenderStats rs = getActiveRenderStats();
+        ActiveGpuContextReport gpu = getActiveGpuContextReport();
+        m.put("backendName", rs.backendName());
+        m.put("quality", quality.name());
+        m.put("renderScale", graphicsSettings.clampedRenderScale());
+        m.put("fpsLimit", graphicsSettings.fpsLimit());
+        m.put("vsync", graphicsSettings.vsync());
+        m.put("actualRenderer", gpu.actualRenderer());
+        m.put("gpuVendor", gpu.actualVendor());
+        m.put("graphicsApi", gpu.graphicsApi());
+        m.put("driverVersion", gpu.driverVersion());
+        m.put("requestedGpu", gpu.requestedAdapterName());
+        m.put("gpuPreference", gpu.requestedPreference());
+        m.put("actualMatchesRequested", gpu.actualMatchesRequested());
+        m.put("fallbackReason", gpu.fallbackReason());
+        m.put("fps", round2(rs.fps()));
+        m.put("low1Fps", round2(rs.onePercentLowFps()));
+        m.put("avgMs", round2(rs.avgFrameMs()));
+        m.put("p95Ms", round2(rs.p95FrameMs()));
+        m.put("p99Ms", round2(rs.p99FrameMs()));
+        m.put("drawCalls", rs.drawCalls());
+        m.put("triangles", rs.triangles());
+        m.put("culledChunks", rs.culledChunks());
+        m.put("activeTrees", rs.activeTrees());
+        m.put("activeParticles", rs.activeParticles());
+        m.put("vramUsedMb", gpu.vramUsedMb());
+        m.put("vramTotalMb", gpu.vramTotalMb());
+        m.put("gpuUtilPct", gpu.gpuUtilPct());
+        m.put("powerWatts", round2(gpu.powerWatts()));
+        m.put("tempCelsius", gpu.tempCelsius());
+        m.put("fxPivotX", round2(camPivot.getX()));
+        m.put("fxPivotY", round2(camPivot.getY()));
+        m.put("fxPivotZ", round2(camPivot.getZ()));
+        m.put("fxYawDeg", round2(camYaw.getAngle()));
+        m.put("fxPitchDeg", round2(camPitch.getAngle()));
+        m.put("fxDistZ", round2(camDistance.getZ()));
+        if (glBackend instanceof com.vatan.graphics.LwjglOffscreenRenderer lwjgl) {
+            com.vatan.graphics.LwjglOffscreenRenderer.CameraPoseSnapshot cp = lwjgl.getCameraPoseSnapshot();
+            java.util.Map<String, Object> glCam = new java.util.LinkedHashMap<>();
+            glCam.put("pivotX", round2(cp.pivotX()));
+            glCam.put("pivotY", round2(cp.pivotY()));
+            glCam.put("pivotZ", round2(cp.pivotZ()));
+            glCam.put("yawDeg", round2(cp.yawDeg()));
+            glCam.put("pitchDeg", round2(cp.pitchDeg()));
+            glCam.put("distance", round2(cp.distance()));
+            glCam.put("eyeX", round2(cp.eyeX()));
+            glCam.put("eyeY", round2(cp.eyeY()));
+            glCam.put("eyeZ", round2(cp.eyeZ()));
+            java.util.List<Double> vpList = new java.util.ArrayList<>(16);
+            for (float v : cp.viewProjection()) vpList.add(Math.round(v * 10000.0) / 10000.0);
+            glCam.put("viewProjection", vpList);
+            glCam.put("seasonOverride", cp.seasonOverride() == null ? "" : cp.seasonOverride());
+            glCam.put("timeOfDayNormalized", round2(cp.timeOfDayNormalized()));
+            glCam.put("crisisLevel", round2(cp.crisisLevel()));
+            glCam.put("neutralClayMode", cp.neutralClayMode());
+            m.put("glCamera", glCam);
+        }
+        return m;
+    }
+
+    private static double round2(double v) {
+        return Math.round(v * 100.0) / 100.0;
+    }
+
     public ActiveGpuContextReport getActiveGpuContextReport() {
         if (glActive && glBackend != null) {
             return glBackend.getGpuContextReport();

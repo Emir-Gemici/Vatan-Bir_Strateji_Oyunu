@@ -220,6 +220,124 @@ public final class VatanCliProbeRunner {
         soak.start();
     }
 
+    /**
+     * GÖREV GO — Sıralı, termal korumalı (88°C), tekrarlanabilir başlangıç (O) performans kıyaslayıcısı.
+     * Dahili LWJGL render döngüsünü ölçer; haricî swap/present süresi (PresentMon) ayrıca DOĞRULANMADI olarak işaretlenir.
+     */
+    public static void startGoBaselineBench(String outputPath, Stage stage, ProbeHost host,
+                                            GpuPreference gpuPref, String[] chapters,
+                                            int width, int height, GraphicsQuality quality,
+                                            String[] motionModes, int warmupSec, int trialSec,
+                                            int trials, int fpsLimitOverride) {
+        final int safeWarmup = Math.max(2, Math.min(60, warmupSec));
+        final int safeTrialSec = Math.max(5, Math.min(120, trialSec));
+        final int safeTrials = Math.max(1, Math.min(5, trials));
+        Thread bench = new Thread(() -> {
+            List<String> runs = new ArrayList<>();
+            boolean thermalAborted = false;
+            String abortReason = "";
+            try {
+                Thread.sleep(1500);
+                for (String rawCh : chapters) {
+                    String ch = rawCh == null ? "ch1" : rawCh.trim().toLowerCase(Locale.ROOT);
+                    if (ch.isEmpty()) continue;
+                    for (String rawMotion : motionModes) {
+                        String motion = rawMotion == null ? "static" : rawMotion.trim().toLowerCase(Locale.ROOT);
+                        boolean orbit = "orbit".equals(motion);
+                        GraphicsSettings base = GraphicsSettings.fromProfile(quality, RendererBackendType.LWJGL_OPENGL, gpuPref, "");
+                        GraphicsSettings gs = (fpsLimitOverride >= 0) ? withFpsLimit(base, fpsLimitOverride, false) : base;
+
+                        CompletableFuture<Void> prep = new CompletableFuture<>();
+                        Platform.runLater(() -> {
+                            host.prepareProbeViewport(width, height, gs, ch);
+                            host.mapView().setIdleOrbit(orbit);
+                            prep.complete(null);
+                        });
+                        prep.get();
+                        // Warmup
+                        for (int w = 0; w < safeWarmup; w++) {
+                            Thread.sleep(1000L);
+                            ActiveGpuContextReport tc = host.mapView().getActiveGpuContextReport();
+                            if (tc.tempCelsius() >= THERMAL_CUTOFF_CELSIUS) {
+                                thermalAborted = true;
+                                abortReason = "Thermal cutoff during warmup: " + tc.tempCelsius() + " C";
+                                break;
+                            }
+                        }
+                        if (thermalAborted) break;
+
+                        List<String> trialJsons = new ArrayList<>();
+                        List<Double> trialFps = new ArrayList<>();
+                        for (int t = 1; t <= safeTrials; t++) {
+                            CompletableFuture<Void> rst = new CompletableFuture<>();
+                            Platform.runLater(() -> {
+                                host.mapView().resetPerfStats();
+                                rst.complete(null);
+                            });
+                            rst.get();
+                            for (int sec = 0; sec < safeTrialSec; sec += Math.min(5, safeTrialSec - sec)) {
+                                int slice = Math.min(5, safeTrialSec - sec);
+                                Thread.sleep(slice * 1000L);
+                                ActiveGpuContextReport tc = host.mapView().getActiveGpuContextReport();
+                                if (tc.tempCelsius() >= THERMAL_CUTOFF_CELSIUS) {
+                                    thermalAborted = true;
+                                    abortReason = "Thermal cutoff at " + ch + "/" + motion + " t=" + t + ": " + tc.tempCelsius() + " C";
+                                    break;
+                                }
+                            }
+                            CompletableFuture<String> snap = new CompletableFuture<>();
+                            final int tNum = t;
+                            Platform.runLater(() -> {
+                                RenderStats rs = host.mapView().getActiveRenderStats();
+                                ActiveGpuContextReport gpu = host.mapView().getActiveGpuContextReport();
+                                Runtime rt = Runtime.getRuntime();
+                                double heapMb = (rt.totalMemory() - rt.freeMemory()) / (1024.0 * 1024.0);
+                                trialFps.add(rs.fps());
+                                snap.complete(String.format(Locale.US,
+                                        "{\"trial\":%d,\"frames\":%d,\"fps\":%.2f,\"low1Fps\":%.2f,\"avgMs\":%.2f,\"p95Ms\":%.2f,\"p99Ms\":%.2f,\"drawCalls\":%d,\"tris\":%d,\"trees\":%d,\"heapMb\":%.2f,\"vramUsedMb\":%d,\"gpuUtilPct\":%d,\"powerW\":%.2f,\"tempC\":%d,\"actualRenderer\":\"%s\",\"driverVersion\":\"%s\",\"actualMatchesRequested\":%s}",
+                                        tNum, rs.frames(), rs.fps(), rs.onePercentLowFps(), rs.avgFrameMs(), rs.p95FrameMs(), rs.p99FrameMs(),
+                                        rs.drawCalls(), rs.triangles(), rs.activeTrees(), heapMb, gpu.vramUsedMb(), gpu.gpuUtilPct(),
+                                        gpu.powerWatts(), gpu.tempCelsius(), esc(gpu.actualRenderer()), esc(gpu.driverVersion()),
+                                        gpu.actualMatchesRequested()));
+                            });
+                            trialJsons.add(snap.get());
+                            System.err.println("GO_BENCH_" + ch + "_" + motion + "_t" + t + ":" + trialJsons.get(trialJsons.size() - 1));
+                            if (thermalAborted) break;
+                        }
+                        List<Double> sortedFps = new ArrayList<>(trialFps);
+                        sortedFps.sort(Double::compareTo);
+                        double medianFps = sortedFps.isEmpty() ? 0.0
+                                : (sortedFps.size() % 2 == 1
+                                ? sortedFps.get(sortedFps.size() / 2)
+                                : (sortedFps.get(sortedFps.size() / 2 - 1) + sortedFps.get(sortedFps.size() / 2)) * 0.5);
+                        runs.add(String.format(Locale.US,
+                                "    {\"chapter\":\"%s\",\"motion\":\"%s\",\"quality\":\"%s\",\"res\":\"%dx%d\",\"gpuPreference\":\"%s\",\"fpsLimit\":%d,\"warmupSec\":%d,\"trialSec\":%d,\"medianFps\":%.2f,\"trials\":[%s]}",
+                                esc(ch), esc(motion), quality.name(), width, height, gpuPref.name(), gs.fpsLimit(),
+                                safeWarmup, safeTrialSec, medianFps, String.join(",", trialJsons)));
+                        if (thermalAborted) break;
+                    }
+                    if (thermalAborted) break;
+                }
+                String json = "{\n  \"task\": \"GO\",\n"
+                        + "  \"version\": \"" + GameVersion.VERSION + "\",\n"
+                        + "  \"measurementScope\": \"lwjgl_offscreen_render_loop\",\n"
+                        + "  \"externalPresentMon\": \"DOĞRULANMADI\",\n"
+                        + "  \"thermalCutoffC\": " + THERMAL_CUTOFF_CELSIUS + ",\n"
+                        + "  \"thermalAborted\": " + thermalAborted + ",\n"
+                        + "  \"abortReason\": \"" + esc(abortReason) + "\",\n"
+                        + "  \"runs\": [\n" + String.join(",\n", runs) + "\n  ]\n}\n";
+                writeFile(outputPath, json);
+                System.err.println("GO_BENCH_SAVED:" + new File(outputPath).getAbsolutePath());
+            } catch (Exception e) {
+                e.printStackTrace(System.err);
+            } finally {
+                Platform.runLater(host::finishAndExit);
+            }
+        }, "vatan-go-bench");
+        bench.setDaemon(true);
+        bench.start();
+    }
+
     private static String buildSoakJson(int plannedMin, int fpsCap, boolean aborted, String reason,
                                         long elapsedSec, List<String> samples) {
         return "{\n  \"version\": \"" + GameVersion.VERSION + "\",\n"
