@@ -146,9 +146,9 @@
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-text-fill: #f5ebd7;
-    -fx-font-size: 13.5px;
-    -fx-min-height: 44px;
-    -fx-padding: 8 14 8 14;
+    -fx-font-size: 13px;
+    -fx-min-height: 34px;
+    -fx-padding: 5 11 5 11;
     -fx-alignment: CENTER_LEFT;
     -fx-cursor: hand;
 }

@@ -83,6 +83,8 @@ public final class M2CScreenAndLocaleRunner {
             cmd.add("-Duser.language=" + gc.osLang);
             cmd.add("-Duser.country=" + gc.osCountry);
             cmd.add("-Duser.home=" + home.toAbsolutePath());
+            cmd.add("-Dvatan.require.isolated.profile=true");
+            cmd.add("-Dvatan.profile.dir=" + home.resolve(".vatan").toAbsolutePath());
             cmd.add("-cp");
             cmd.add(cp);
             cmd.add("com.vatan.main.Vatan");
@@ -178,6 +180,8 @@ public final class M2CScreenAndLocaleRunner {
                     "-Duser.language=" + cc.osLang,
                     "-Duser.country=" + cc.osCountry,
                     "-Duser.home=" + home.toAbsolutePath(),
+                    "-Dvatan.require.isolated.profile=true",
+                    "-Dvatan.profile.dir=" + home.resolve(".vatan").toAbsolutePath(),
                     "-cp", cp,
                     "com.vatan.main.Vatan",
                     "--cli",

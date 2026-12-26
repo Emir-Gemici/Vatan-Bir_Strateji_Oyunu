@@ -1147,16 +1147,21 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         try {
                             String mode = isReliefActive() ? "B" : "A";
                             lines.add("MODE=" + mode + " SIZE=" + Math.round(scene.getWidth()) + "x" + Math.round(scene.getHeight()));
-                            int scrollCount = isReliefActive() ? countScrollPanes(reliefPanel) : 0;
+                            int scrollCount = isReliefActive() ? countScrollPanes(reliefPanel) : countScrollPanes(classicBriefingPanel);
                             lines.add("B_SCROLLPANES=" + scrollCount);
-                            // 1) Real KeyEvent PAGE_DOWN / PAGE_UP on reading pane
+                            int preGuardTurn = lastSnapshot == null ? -1 : lastSnapshot.turn();
+                            // 1) Real KeyEvent PAGE_DOWN / PAGE_UP / ESCAPE must NOT submit a choice
                             javafx.scene.input.KeyEvent pd = new javafx.scene.input.KeyEvent(
                                     javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.PAGE_DOWN, false, false, false, false);
                             javafx.scene.input.KeyEvent pu = new javafx.scene.input.KeyEvent(
                                     javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.PAGE_UP, false, false, false, false);
+                            javafx.scene.input.KeyEvent escCheck = new javafx.scene.input.KeyEvent(
+                                    javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.ESCAPE, false, false, false, false);
                             scene.getRoot().fireEvent(pd);
                             scene.getRoot().fireEvent(pu);
-                            lines.add("KEY_PAGING_FIRED=true");
+                            scene.getRoot().fireEvent(escCheck);
+                            int afterKeyTurn = lastSnapshot == null ? -1 : lastSnapshot.turn();
+                            lines.add("KEY_PAGING_FIRED=true NO_SELECT_ON_PAGE_ESC=" + (preGuardTurn == afterKeyTurn));
                             // 2) Check choice card count & visibility inside active choices box
                             VBox cb = activeChoicesBox();
                             int visibleChoices = 0;
@@ -2092,7 +2097,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         VBox briefing = new VBox(6);
         briefing.getStyleClass().add("briefing-panel");
         briefing.setMaxHeight(Region.USE_PREF_SIZE);
-        briefing.maxHeightProperty().bind(hud.heightProperty().multiply(0.34));
+        briefing.maxHeightProperty().bind(hud.heightProperty().multiply(0.42));
         briefing.heightProperty().addListener((obs, oldH, newH) -> {
             mapView.setBottomOverlayInset(newH.doubleValue());
         });
@@ -2212,19 +2217,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         eventTextLabel.setMinWidth(0);
         eventTextLabel.prefWidthProperty().bind(hud.widthProperty().multiply(0.41));
         eventTextLabel.prefHeightProperty().bind(javafx.beans.binding.Bindings
-                .min(148, javafx.beans.binding.Bindings.max(98, hud.heightProperty().multiply(0.135))));
-        choicesBox = new VBox(5);
+                .min(148, javafx.beans.binding.Bindings.max(96, hud.heightProperty().multiply(0.14))));
+        choicesBox = new VBox(4);
         choicesBox.setMinWidth(0);
-        ScrollPane choicesScroll = new ScrollPane(choicesBox);
-        choicesScroll.setFitToWidth(true);
-        choicesScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        choicesScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        choicesScroll.getStyleClass().add("transparent-scroll");
-        choicesScroll.setMinWidth(0);
-        choicesScroll.setPrefWidth(0);
-        choicesScroll.prefHeightProperty().bind(eventTextLabel.prefHeightProperty());
-        HBox.setHgrow(choicesScroll, Priority.ALWAYS);
-        HBox decision = new HBox(16, eventTextLabel, choicesScroll);
+        choicesBox.setFillWidth(true);
+        HBox.setHgrow(choicesBox, Priority.ALWAYS);
+        HBox decision = new HBox(16, eventTextLabel, choicesBox);
         briefing.getChildren().addAll(headerRow, tensionTimerBar, decision);
         classicBriefingPanel = briefing;
         reliefPanel = new Ch1ReliefDecisionPanel(this::showHistoryModal, () -> {
