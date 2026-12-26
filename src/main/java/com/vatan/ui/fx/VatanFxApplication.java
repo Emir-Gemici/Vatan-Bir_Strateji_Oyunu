@@ -241,7 +241,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         List<String> rawArgs = getParameters().getRaw();
         demoMode = rawArgs.contains("--demo") || "true".equalsIgnoreCase(getParameters().getNamed().get("demo"));
         devMode = rawArgs.contains("--dev") || "true".equalsIgnoreCase(getParameters().getNamed().get("dev"));
-        skipIntroFlag = rawArgs.contains("--skip-intro") || getParameters().getNamed().containsKey("screenshot");
+        skipIntroFlag = rawArgs.contains("--skip-intro") || getParameters().getNamed().containsKey("screenshot") || getParameters().getNamed().containsKey("screen-probe");
 
         UiSoundEffects.setSfxEnabled(profileManager.isSfxEnabled());
         UiSoundEffects.setSfxVolume(profileManager.getSfxVolume());
@@ -605,6 +605,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String autoStart = getParameters().getNamed().get("auto-start");
         String autoMode = getParameters().getNamed().get("auto-mode");
         String screenshotPath = getParameters().getNamed().get("screenshot");
+        String screenProbePath = getParameters().getNamed().get("screen-probe");
         String autoClose = getParameters().getNamed().get("auto-close-ms");
         String perfProbePath = getParameters().getNamed().get("perf-probe");
         String perfProbeV6Path = getParameters().getNamed().get("perf-probe-v6");
@@ -883,6 +884,22 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             }, "vatan-screenshot");
             snapThread.setDaemon(true);
             snapThread.start();
+        }
+        if (screenProbePath != null && !screenProbePath.isBlank()) {
+            long delayMs = 1700;
+            if (autoClose != null) {
+                try { delayMs = Math.max(900, Long.parseLong(autoClose) - 700); } catch (NumberFormatException ignored) { }
+            }
+            final long waitMs = delayMs;
+            final String reqId = (autoMode != null && !autoMode.isBlank()) ? autoMode.trim().toLowerCase(Locale.ROOT)
+                    : ((autoStart != null && !autoStart.isBlank()) ? autoStart.trim().toLowerCase(Locale.ROOT) : "menu");
+            Thread probeThread = new Thread(() -> {
+                try { Thread.sleep(waitMs); } catch (InterruptedException ignored) { }
+                Platform.runLater(() -> ScreenSurfaceProbe.captureToFile(scene, primaryStage, screenProbePath, reqId, activeChapterId,
+                        menuOverlay, hudPane, atlasPane, flowchartPane, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, eventTextLabel));
+            }, "vatan-screen-probe");
+            probeThread.setDaemon(true);
+            probeThread.start();
         }
 
         if (autoClose != null) {

@@ -122,6 +122,26 @@ final class ReadingPane extends VBox {
 
     String getText() { return text; }
 
+    int getPageCount() { return pages.size(); }
+
+    int getCurrentPage() { return page; }
+
+    String getCurrentPageText() {
+        return (pages.isEmpty() || page < 0 || page >= pages.size()) ? "" : pages.get(page);
+    }
+
+    String getDisplayedBodyText() {
+        return body.getText() == null ? "" : body.getText();
+    }
+
+    List<String> getPagesSnapshot() {
+        return List.copyOf(pages);
+    }
+
+    boolean isBodyWithinAreaBounds() {
+        return body.getLayoutBounds().getHeight() <= area.getHeight() + 2.0;
+    }
+
     void finishReveal() {
         if (typeTimer != null) {
             typeTimer.stop();
