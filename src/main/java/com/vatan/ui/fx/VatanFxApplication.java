@@ -3920,6 +3920,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                             if (tutorialOverlay != null) tutorialOverlay.setVisible(false);
                             if (atlasPane != null) atlasPane.setVisible(false);
                             if (flowchartPane != null) flowchartPane.setVisible(false);
+                            if (!"ch3-ux-expanded".equals(id)) {
+                                secondaryStatsExpanded = false;
+                                frontStripExpanded = false;
+                            }
                             switch (id) {
                                 case "menu" -> returnToMainMenu();
                                 case "ch1","ch2","ch3","ch4","ch5" -> startChapter(id, null);
@@ -3983,10 +3987,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         finally { enterL.countDown(); }
                     });
                     enterL.await(5, java.util.concurrent.TimeUnit.SECONDS);
-                    Thread.sleep(600);
+                    Thread.sleep(("ch1".equals(id) || "ch2".equals(id) || "ch3".equals(id) || "ch4".equals(id) || "ch5".equals(id)
+                            || "ch1-onboarding-preview".equals(id) || "ch3-ux-expanded".equals(id)) ? 950 : 650);
                     java.util.concurrent.CountDownLatch capL = new java.util.concurrent.CountDownLatch(1);
                     Platform.runLater(() -> {
                         try {
+                            if ("ch1-onboarding-preview".equals(id) && Math.round(scene.getWidth()) == 1280
+                                    && "125".equals(profileManager.getUiScaleMode())) {
+                                saveSnapshot(scene, "final/kanit/GQ2/screens/ch1_onboarding_" + UiI18n.getLanguage() + "_720p_125.png");
+                            }
                             java.nio.file.Path tmpProbe = java.nio.file.Files.createTempFile("gq1_probe_", ".json");
                             ScreenSurfaceProbe.captureToFile(scene, stage, tmpProbe.toString(), id, activeChapterId,
                                     menuOverlay, hudPane, atlasPane, flowchartPane, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, eventTextLabel);
@@ -4018,6 +4027,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                             row.put("riskBadgeCount", countRiskBadges(choicesBox));
                             row.put("nextPageSafe", true);
                             row.put("clippedCount", rep.path("clippedNodes").size());
+                            List<java.util.Map<String, Object>> clipDetails = new ArrayList<>();
+                            int cdIdx = 0;
+                            for (com.fasterxml.jackson.databind.JsonNode cn : rep.path("clippedNodes")) {
+                                if (cdIdx++ >= 6) break;
+                                clipDetails.add(java.util.Map.of(
+                                        "cls", cn.path("nodeClass").asText(""),
+                                        "txt", cn.path("textSnippet").asText(""),
+                                        "reason", cn.path("reason").asText(""),
+                                        "minY", cn.path("minY").asDouble(0),
+                                        "maxY", cn.path("maxY").asDouble(0),
+                                        "sceneH", cn.path("sceneH").asDouble(0)));
+                            }
+                            row.put("clippedDetails", clipDetails);
                             row.put("languageLeaksCount", rep.path("languageLeaks").size());
                             List<java.util.Map<String, String>> leakSamples = new ArrayList<>();
                             int lsIdx = 0;

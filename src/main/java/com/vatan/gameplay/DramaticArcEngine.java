@@ -10,22 +10,24 @@ import java.util.Optional;
 public final class DramaticArcEngine {
 
     public enum ActPhase {
-        OPENING("1. Perde: Açılış", 0.28),
-        BONDING("2. Perde: Bağ Kurma", 0.42),
-        RISING_TENSION("3. Perde: Yükselen Gerilim", 0.62),
-        TURNING_POINT("4. Perde: Kırılma Noktası", 0.80),
-        CLIMAX("5. Perde: Doruk & Sonuç", 0.96),
-        EPILOGUE("6. Perde: Epilog", 0.50);
+        OPENING("1. Perde: Açılış", "Act 1: Opening", 0.28),
+        BONDING("2. Perde: Bağ Kurma", "Act 2: Bonding", 0.42),
+        RISING_TENSION("3. Perde: Yükselen Gerilim", "Act 3: Rising Tension", 0.62),
+        TURNING_POINT("4. Perde: Kırılma Noktası", "Act 4: Turning Point", 0.80),
+        CLIMAX("5. Perde: Doruk & Sonuç", "Act 5: Climax & Resolution", 0.96),
+        EPILOGUE("6. Perde: Epilog", "Act 6: Epilogue", 0.50);
 
         private final String label;
+        private final String labelEn;
         private final double baseTension;
 
-        ActPhase(String label, double baseTension) {
+        ActPhase(String label, String labelEn, double baseTension) {
             this.label = label;
+            this.labelEn = labelEn;
             this.baseTension = baseTension;
         }
 
-        public String getLabel() { return label; }
+        public String getLabel() { return com.vatan.ui.UiI18n.isEnglish() ? labelEn : label; }
         public double getBaseTension() { return baseTension; }
     }
 

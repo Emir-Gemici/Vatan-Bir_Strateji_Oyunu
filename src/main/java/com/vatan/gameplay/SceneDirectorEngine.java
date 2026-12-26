@@ -15,24 +15,26 @@ import java.util.Set;
 public final class SceneDirectorEngine {
 
     public enum CameraPreset {
-        WIDE_ESTABLISHING("Geniş Kuruluş Planı", 1.00, 0.0),
-        TWO_SHOT("İkili Diyalog Planı", 1.05, 0.0),
-        SPEAKER_CLOSEUP("Konuşmacı Yakın Plan", 1.12, -18.0),
-        COUNTER_SHOT("Karşı Açı Tepki Planı", 1.11, 18.0),
-        DRAMATIC_PUSH_IN("Gerilimli İlerleme", 1.17, 0.0),
-        LOW_ANGLE_CRISIS("Alçak Açı Kriz Planı", 1.20, -10.0);
+        WIDE_ESTABLISHING("Geniş Kuruluş Planı", "Wide Establishing Shot", 1.00, 0.0),
+        TWO_SHOT("İkili Diyalog Planı", "Two-Shot Dialogue", 1.05, 0.0),
+        SPEAKER_CLOSEUP("Konuşmacı Yakın Plan", "Speaker Close-Up", 1.12, -18.0),
+        COUNTER_SHOT("Karşı Açı Tepki Planı", "Counter-Shot Reaction", 1.11, 18.0),
+        DRAMATIC_PUSH_IN("Gerilimli İlerleme", "Dramatic Push-In", 1.17, 0.0),
+        LOW_ANGLE_CRISIS("Alçak Açı Kriz Planı", "Low-Angle Crisis Shot", 1.20, -10.0);
 
         private final String label;
+        private final String labelEn;
         private final double zoom;
         private final double panX;
 
-        CameraPreset(String label, double zoom, double panX) {
+        CameraPreset(String label, String labelEn, double zoom, double panX) {
             this.label = label;
+            this.labelEn = labelEn;
             this.zoom = zoom;
             this.panX = panX;
         }
 
-        public String getLabel() { return label; }
+        public String getLabel() { return com.vatan.ui.UiI18n.isEnglish() ? labelEn : label; }
         public double getZoom() { return zoom; }
         public double getPanX() { return panX; }
     }
