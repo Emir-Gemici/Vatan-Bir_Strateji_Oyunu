@@ -216,7 +216,8 @@ public class SaveManager {
                                 data.getCh3State() != null ? data.getCh3State().getOyunYolu() : ""
                         )));
                     });
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            System.err.println("Kayıt klasörü listelenemedi (" + saveDir + "): " + e.getMessage());
         }
         return ozetler;
     }
