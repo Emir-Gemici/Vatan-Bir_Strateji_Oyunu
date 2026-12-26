@@ -265,8 +265,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         platformBridge.initialize();
         demoMode = rawArgs.contains("--demo") || "true".equalsIgnoreCase(getParameters().getNamed().get("demo"));
         boolean devRequested = rawArgs.contains("--dev") || "true".equalsIgnoreCase(getParameters().getNamed().get("dev"));
-        boolean allowDevProbeCli = DevAccessPolicy.isDevProbeCliAllowed(DevAccessPolicy.isReleaseProfile(), demoMode);
-        devMode = DevAccessPolicy.isDevToolsAllowed(DevAccessPolicy.isReleaseProfile(), demoMode, devRequested);
+        boolean allowDevProbeCli = DevAccessPolicy.isDevProbeCliAllowed() && !demoMode;
+        devMode = DevAccessPolicy.isDevToolsAllowed(DevAccessPolicy.isReleaseProfile(), devRequested) && !demoMode;
         skipIntroFlag = rawArgs.contains("--skip-intro")
                 || (allowDevProbeCli && (getParameters().getNamed().containsKey("screenshot")
                 || getParameters().getNamed().containsKey("screen-probe")));
@@ -666,7 +666,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             playBackgroundTrack(new MuzikKutusu(), "secim.mp3", -12.0f);
         }
 
-        boolean probeAllowed = DevAccessPolicy.isDevProbeCliAllowed(DevAccessPolicy.isReleaseProfile(), demoMode);
+        boolean probeAllowed = DevAccessPolicy.isDevProbeCliAllowed();
+        if (demoMode) probeAllowed = false;
         String autoStart = probeAllowed ? getParameters().getNamed().get("auto-start") : null;
         String autoMode = probeAllowed ? getParameters().getNamed().get("auto-mode") : null;
         String screenshotPath = probeAllowed ? getParameters().getNamed().get("screenshot") : null;
