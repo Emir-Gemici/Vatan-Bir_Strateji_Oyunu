@@ -26,7 +26,15 @@ dist/
 .classpath
 
 # Saves & local runtime data
-/saves/
+saves/
+!src/test/resources/fixtures/saves/
+src/test/resources/fixtures/saves/*
+!src/test/resources/fixtures/saves/m2a/
+src/test/resources/fixtures/saves/m2a/*
+!src/test/resources/fixtures/saves/m2a/legacy_v4_1_9422b92_ch3.json
+!src/test/resources/fixtures/saves/m2a/legacy_v4_2_56231cd_ch1_pre_t44.json
+!src/test/resources/fixtures/saves/m2a/legacy_v4_8_956f374_ch1_slot_only_unknown.json
+!src/test/resources/fixtures/saves/m2a/legacy_v5_0_1dd2aec_ch1_pending_echo.json
 *.save.json
 
 # Local geo baker cache

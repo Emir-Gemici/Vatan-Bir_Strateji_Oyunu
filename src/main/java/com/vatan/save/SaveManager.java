@@ -93,20 +93,21 @@ public class SaveManager {
         if (veri == null || veri.getChapterId() == null || veri.getChapterId().isBlank()) {
             return false;
         }
-        if (veri.getCurrentQuestionIndex() < 0) {
+        int idx = veri.getCurrentQuestionIndex();
+        if (idx < 0) {
             return false;
         }
         String ch = veri.getChapterId().trim().toLowerCase(Locale.ROOT);
         if ("ch1".equals(ch) || "ch2".equals(ch) || "ch4".equals(ch)) {
-            return veri.getScenarioState() != null;
+            return veri.getScenarioState() != null && idx <= 65;
         }
         if ("ch3".equals(ch)) {
-            return veri.getCh3State() != null;
+            return veri.getCh3State() != null && idx <= 65;
         }
         if ("ch5".equals(ch)) {
-            return veri.getCh5State() != null;
+            return veri.getCh5State() != null && idx <= 17;
         }
-        return true;
+        return false;
     }
 
     public boolean sil(String slotAdi) {

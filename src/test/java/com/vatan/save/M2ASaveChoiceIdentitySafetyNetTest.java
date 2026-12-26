@@ -473,4 +473,77 @@ class M2ASaveChoiceIdentitySafetyNetTest {
             assertEquals(beforeHash, sha256File(p), "SHA-256 mutated for " + entry.getKey());
         }
     }
+
+    @Test
+    void validEndingBoundaryIndicesLoadCleanly() {
+        SaveManager sm = new SaveManager(tempDir.resolve("boundary_ok_saves"));
+
+        SaveData ch1 = new SaveData();
+        ch1.setChapterId("ch1");
+        ch1.setChapterTitle("Chapter 1 Boundary");
+        ch1.setCurrentQuestionIndex(65);
+        ch1.setScenarioState(new ScenarioState());
+        sm.kaydet("ch1_end", ch1);
+
+        SaveData ch3 = new SaveData();
+        ch3.setChapterId("ch3");
+        ch3.setChapterTitle("Chapter 3 Boundary");
+        ch3.setCurrentQuestionIndex(65);
+        ch3.setCh3State(new SaveData.Ch3State());
+        sm.kaydet("ch3_end", ch3);
+
+        SaveData ch5 = new SaveData();
+        ch5.setChapterId("ch5");
+        ch5.setChapterTitle("Chapter 5 Boundary");
+        ch5.setCurrentQuestionIndex(17);
+        ch5.setCh5State(new SaveData.Ch5State());
+        sm.kaydet("ch5_end", ch5);
+
+        assertEquals(65, sm.yukle("ch1_end").orElseThrow().getCurrentQuestionIndex());
+        assertEquals(65, sm.yukle("ch3_end").orElseThrow().getCurrentQuestionIndex());
+        assertEquals(17, sm.yukle("ch5_end").orElseThrow().getCurrentQuestionIndex());
+        assertEquals(3, sm.slotlariListele().size());
+    }
+
+    @Test
+    void outOfBoundsAndUnknownChapterSavesReturnEmptyWithoutMutatingDiskBytes() throws Exception {
+        SaveManager sm = new SaveManager(tempDir.resolve("bounds_bad_saves"));
+        Files.createDirectories(sm.getSaveDir());
+        Map<String, String> cases = Map.ofEntries(
+                Map.entry("ch1_66", "{\"chapterId\":\"ch1\",\"currentQuestionIndex\":66,\"scenarioState\":{}}"),
+                Map.entry("ch1_9999", "{\"chapterId\":\"ch1\",\"currentQuestionIndex\":9999,\"scenarioState\":{}}"),
+                Map.entry("ch2_66", "{\"chapterId\":\"ch2\",\"currentQuestionIndex\":66,\"scenarioState\":{}}"),
+                Map.entry("ch4_66", "{\"chapterId\":\"ch4\",\"currentQuestionIndex\":66,\"scenarioState\":{}}"),
+                Map.entry("ch3_66", "{\"chapterId\":\"ch3\",\"currentQuestionIndex\":66,\"ch3State\":{}}"),
+                Map.entry("ch5_18", "{\"chapterId\":\"ch5\",\"currentQuestionIndex\":18,\"ch5State\":{}}"),
+                Map.entry("ch5_999", "{\"chapterId\":\"ch5\",\"currentQuestionIndex\":999,\"ch5State\":{}}"),
+                Map.entry("unknown_ch99", "{\"chapterId\":\"ch99\",\"currentQuestionIndex\":0,\"scenarioState\":{}}"),
+                Map.entry("unknown_name", "{\"chapterId\":\"unknown\",\"currentQuestionIndex\":0,\"scenarioState\":{}}")
+        );
+        Map<String, byte[]> beforeBytes = new HashMap<>();
+        Map<String, String> beforeHashes = new HashMap<>();
+        for (Map.Entry<String, String> entry : cases.entrySet()) {
+            Path p = sm.slotPath(entry.getKey());
+            Files.writeString(p, entry.getValue(), StandardCharsets.UTF_8);
+            byte[] before = Files.readAllBytes(p);
+            beforeBytes.put(entry.getKey(), before);
+            beforeHashes.put(entry.getKey(), sha256(before));
+        }
+
+        for (String key : cases.keySet()) {
+            Path p = sm.slotPath(key);
+            assertTrue(sm.yukle(key).isEmpty(), "Expected Optional.empty() for " + key);
+            assertTrue(Files.exists(p), "File must not be deleted for " + key);
+            assertArrayEquals(beforeBytes.get(key), Files.readAllBytes(p), "Disk bytes mutated for " + key);
+            assertEquals(beforeHashes.get(key), sha256File(p), "SHA-256 mutated for " + key);
+        }
+
+        assertTrue(sm.slotlariListele().isEmpty(), "Invalid/unknown saves must be excluded from slotlariListele()");
+        for (String key : cases.keySet()) {
+            Path p = sm.slotPath(key);
+            assertTrue(Files.exists(p), "File must not be deleted after slotlariListele() for " + key);
+            assertArrayEquals(beforeBytes.get(key), Files.readAllBytes(p), "Disk bytes mutated after list for " + key);
+            assertEquals(beforeHashes.get(key), sha256File(p), "SHA-256 mutated after list for " + key);
+        }
+    }
 }
