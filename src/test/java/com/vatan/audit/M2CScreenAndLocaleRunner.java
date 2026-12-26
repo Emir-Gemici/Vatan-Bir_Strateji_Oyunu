@@ -185,9 +185,14 @@ public final class M2CScreenAndLocaleRunner {
             );
             RunOutput out = runProcess(cmd, "1\n0\n0\n", CLI_TIMEOUT_SEC);
             boolean hasReplacementChar = out.stdout.indexOf('\uFFFD') >= 0;
-            boolean hasTurkishGlyphs = out.stdout.contains("Şehzade") && out.stdout.contains("Abdülhamid")
-                    && out.stdout.contains("Çıkış");
-            boolean ignoresLangEn = "en".equals(cc.appLang) && out.stdout.contains("15 Olay");
+            boolean hasExpectedLangText = "en".equals(cc.appLang)
+                    ? (out.stdout.contains("Prince Mustafa") && out.stdout.contains("Abdülhamid")
+                            && out.stdout.contains("Kazım") && out.stdout.contains("Pamukoğlu")
+                            && out.stdout.contains("Exit") && !out.stdout.contains("Seçiminiz")
+                            && !out.stdout.contains("BÖLÜM SEÇİMİ"))
+                    : (out.stdout.contains("Şehzade") && out.stdout.contains("Abdülhamid")
+                            && out.stdout.contains("Çıkış"));
+            boolean ignoresLangEn = "en".equals(cc.appLang) && (out.stdout.contains("15 Olay") || out.stdout.contains("Seçiminiz") || out.stdout.contains("BÖLÜM SEÇİMİ"));
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", cc.id);
             row.put("osLocale", cc.osLang + "-" + cc.osCountry);
@@ -195,12 +200,12 @@ public final class M2CScreenAndLocaleRunner {
             row.put("exitCode", out.exitCode);
             row.put("timedOut", out.timedOut);
             row.put("hasReplacementChar", hasReplacementChar);
-            row.put("hasCleanTurkishUtf8Glyphs", hasTurkishGlyphs);
+            row.put("hasCleanUtf8AndLang", hasExpectedLangText);
             row.put("ignoresLangEnShows15Olay", ignoresLangEn);
-            row.put("status", ignoresLangEn ? "DEFECT_PRESENT" : ((out.exitCode == 0 && !hasReplacementChar) ? "OK" : "FAIL"));
+            row.put("status", ignoresLangEn ? "DEFECT_PRESENT" : ((out.exitCode == 0 && !hasReplacementChar && hasExpectedLangText) ? "OK" : "FAIL"));
             row.put("stdoutSample", ScreenSurfaceProbe.sanitizeText(tail(out.stdout.replace("\u001B", ""), 500)));
             cliResults.add(row);
-            System.out.println("  CLI " + cc.id + " -> exit=" + out.exitCode + " cleanUtf8=" + (!hasReplacementChar && hasTurkishGlyphs) + " ignoresEn=" + ignoresLangEn);
+            System.out.println("  CLI " + cc.id + " -> exit=" + out.exitCode + " cleanUtf8=" + (!hasReplacementChar && hasExpectedLangText) + " ignoresEn=" + ignoresLangEn);
             if (ignoresLangEn) {
                 defects.add(new DefectEntry(
                         "CLI_IGNORES_LANG_EN_" + cc.id.toUpperCase(Locale.ROOT),

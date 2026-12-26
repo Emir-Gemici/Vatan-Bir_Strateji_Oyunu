@@ -58,14 +58,15 @@ class ChoiceOrdererAndTickerTest {
             String tr = HistoricalTicker.buildLine(snap, "");
             assertTrue(tr.contains("DİVAN ÇAVUŞU"));
             assertTrue(tr.contains("KRİTİK ALARM"));
-            assertTrue(tr.contains("Rota: SADAKAT"));
+            assertTrue(tr.contains("Rota: Sadakat"));
 
             UiI18n.setLanguage("en");
             String en = HistoricalTicker.buildLine(snap, "Council Decree");
             assertTrue(en.contains("DIVAN HERALD"));
             assertTrue(en.contains("CRITICAL ALERT"));
             assertTrue(en.contains("Latest: Council Decree"));
-            assertTrue(en.contains("Route: SADAKAT"));
+            assertTrue(en.contains("Route: Loyalty"));
+            assertFalse(en.contains("SADAKAT"), "Raw route code must not leak in EN ticker");
             assertFalse(en.contains("Son gelişme"));
             assertFalse(en.contains("DİVAN"));
         } finally {
