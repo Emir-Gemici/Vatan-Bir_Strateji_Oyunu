@@ -20,6 +20,7 @@ public class ScenarioState implements RenkliYazici {
     private Map<String, Integer> regions = new LinkedHashMap<>();
     private Map<String, Integer> relationships = new LinkedHashMap<>();
     private List<DelayedConsequence> pendingConsequences = new ArrayList<>();
+    private Set<String> resolvedConsequenceIds = new LinkedHashSet<>();
     private List<String> memoryLog = new ArrayList<>();
     private Set<String> flags = new LinkedHashSet<>();
     private String route = "TARIHSEL";
@@ -151,8 +152,20 @@ public class ScenarioState implements RenkliYazici {
 
     public void scheduleConsequence(DelayedConsequence effect, int currentTurn) {
         if (effect == null) return;
+        String id = effect.getId();
+        if (id != null && !id.isBlank()) {
+            String trimmed = id.trim();
+            if (resolvedConsequenceIds.contains(trimmed)) {
+                return;
+            }
+            for (DelayedConsequence existing : pendingConsequences) {
+                if (existing != null && trimmed.equals(existing.getId())) {
+                    return;
+                }
+            }
+        }
         int trigger = currentTurn + Math.max(1, effect.getAfterTurns());
-        pendingConsequences.add(effect.copyWithTriggerTurn(trigger));
+        pendingConsequences.add(effect.copyWithTurns(currentTurn, trigger));
     }
 
     public void markDivergence(int turn, String note) {
@@ -170,8 +183,12 @@ public class ScenarioState implements RenkliYazici {
         copy.pendingConsequences = new ArrayList<>();
         for (DelayedConsequence d : this.pendingConsequences) {
             if (d != null) {
-                copy.pendingConsequences.add(d.copyWithTriggerTurn(d.getTriggerTurn()));
+                copy.pendingConsequences.add(d.copyWithTurns(d.getOriginTurn(), d.getTriggerTurn()));
             }
+        }
+        copy.resolvedConsequenceIds = new LinkedHashSet<>();
+        for (String rid : this.resolvedConsequenceIds) {
+            if (rid != null && !rid.isBlank()) copy.resolvedConsequenceIds.add(rid);
         }
         copy.memoryLog = new ArrayList<>();
         for (String m : this.memoryLog) {
@@ -206,6 +223,15 @@ public class ScenarioState implements RenkliYazici {
         if (pendingConsequences != null) {
             for (DelayedConsequence d : pendingConsequences) {
                 if (d != null) this.pendingConsequences.add(d);
+            }
+        }
+    }
+    public Set<String> getResolvedConsequenceIds() { return resolvedConsequenceIds; }
+    public void setResolvedConsequenceIds(Set<String> resolvedConsequenceIds) {
+        this.resolvedConsequenceIds = new LinkedHashSet<>();
+        if (resolvedConsequenceIds != null) {
+            for (String rid : resolvedConsequenceIds) {
+                if (rid != null && !rid.isBlank()) this.resolvedConsequenceIds.add(rid.trim());
             }
         }
     }

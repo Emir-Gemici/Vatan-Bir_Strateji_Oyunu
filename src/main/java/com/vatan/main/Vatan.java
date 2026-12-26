@@ -7,8 +7,11 @@ import com.vatan.engine.*;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
 import com.vatan.ui.BitisEkrani;
+import com.vatan.ui.UiI18n;
 import org.fusesource.jansi.AnsiConsole;
 
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -116,7 +119,9 @@ public class Vatan {
         for (String arg : args) {
             if ("--cli".equalsIgnoreCase(arg) || "-cli".equalsIgnoreCase(arg)) {
                 forceCli = true;
-                break;
+            } else if (arg != null && (arg.startsWith("--lang=") || arg.startsWith("-lang="))) {
+                String lang = arg.substring(arg.indexOf('=') + 1).trim();
+                UiI18n.setLanguage(lang);
             }
         }
         if (!forceCli && !java.awt.GraphicsEnvironment.isHeadless()) {
@@ -124,7 +129,9 @@ public class Vatan {
                 com.vatan.ui.fx.VatanFxApplication.launchApp(args);
                 return;
             } catch (Throwable t) {
-                System.err.println("3D masaüstü arayüzü başlatılamadı, klasik terminal moduna geçiliyor: " + t.getMessage());
+                System.err.println(UiI18n.t(
+                        "3D masaüstü arayüzü başlatılamadı, klasik terminal moduna geçiliyor: ",
+                        "Could not launch 3D desktop UI, falling back to classic terminal mode: ") + t.getMessage());
                 t.printStackTrace(System.err);
             }
         }
@@ -132,10 +139,15 @@ public class Vatan {
     }
 
     public static void runCli() {
-        AnsiConsole.systemInstall();
+        if (System.console() != null) {
+            AnsiConsole.systemInstall();
+        } else {
+            System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
+        }
         InputHandler input = InputHandler.getInstance();
         SaveManager saveManager = new SaveManager();
         MuzikKutusu startMusic = new MuzikKutusu();
+        boolean en = UiI18n.isEnglish();
 
         boolean calisiyor = true;
         boolean creditsShown = false;
@@ -143,10 +155,10 @@ public class Vatan {
             MuzikKutusu.herseyiSustur();
             startMusic.oynat("secim.mp3", 6);
             System.out.println("\n" + RenkliYazici.ARKA_MAVI + RenkliYazici.SARI + "=== " + GameVersion.bannerTitle() + " ===" + RenkliYazici.RESET);
-            System.out.println("[1] Yeni Oyun (Bölüm Seçimi)");
-            System.out.println("[2] Kayıtlı Oyunu Yükle");
-            System.out.println("[3] Yapım Ekibi (Emeği Geçenler)");
-            System.out.println("[0] Çıkış");
+            System.out.println(UiI18n.t("[1] Yeni Oyun (Bölüm Seçimi)", "[1] New Game (Chapter Select)"));
+            System.out.println(UiI18n.t("[2] Kayıtlı Oyunu Yükle", "[2] Load Saved Game"));
+            System.out.println(UiI18n.t("[3] Yapım Ekibi (Emeği Geçenler)", "[3] Credits"));
+            System.out.println(UiI18n.t("[0] Çıkış", "[0] Exit"));
 
             int anaSecim = input.secimAl(0, 3);
             switch (anaSecim) {
@@ -161,27 +173,40 @@ public class Vatan {
                     break;
                 case 3:
                     MuzikKutusu.herseyiSustur();
-                    new BitisEkrani().EmegiGecenlerBitis();
+                    showCreditsFastOrFull(en);
                     creditsShown = true;
                     break;
             }
         }
         MuzikKutusu.herseyiSustur();
         if (!creditsShown) {
-            new BitisEkrani().EmegiGecenlerBitis();
+            showCreditsFastOrFull(en);
         }
     }
 
+    private static void showCreditsFastOrFull(boolean en) {
+        if (System.console() == null) {
+            System.out.println(en
+                    ? "\n=== VATAN — Thanks for playing! ==="
+                    : "\n=== VATAN — Oynadığınız için teşekkürler! ===");
+            return;
+        }
+        new BitisEkrani().EmegiGecenlerBitis();
+    }
+
     private static void bolumSecimMenusu(InputHandler input, SaveManager saveManager) {
+        boolean en = UiI18n.isEnglish();
         System.out.println("\n" + RenkliYazici.MAVI + "=================================================" + RenkliYazici.RESET);
-        System.out.println(RenkliYazici.SARI + "              BÖLÜM SEÇİMİ (CHAPTERS)            " + RenkliYazici.RESET);
+        System.out.println(RenkliYazici.SARI + (en
+                ? "                CHAPTER SELECTION                "
+                : "              BÖLÜM SEÇİMİ (CHAPTERS)            ") + RenkliYazici.RESET);
         System.out.println(RenkliYazici.MAVI + "=================================================" + RenkliYazici.RESET);
-        System.out.println("[1] Chapter 1: Şehzade Mustafa (Aktif - 15 Olay)");
-        System.out.println("[2] Chapter 2: II. Abdülhamid (Aktif - 15 Olay)");
-        System.out.println("[3] Chapter 3: Enver Paşa (Aktif - 65 Olay)");
-        System.out.println("[4] Chapter 4: Kazım Karabekir (Aktif - 15 Olay)");
-        System.out.println("[5] Chapter 5: Osman Pamukoğlu (Aktif - 17 Olay)");
-        System.out.println("[0] Ana Menüye Dön");
+        System.out.println(ChapterMetadataCatalog.cliChapterLine("ch1", 1, en));
+        System.out.println(ChapterMetadataCatalog.cliChapterLine("ch2", 2, en));
+        System.out.println(ChapterMetadataCatalog.cliChapterLine("ch3", 3, en));
+        System.out.println(ChapterMetadataCatalog.cliChapterLine("ch4", 4, en));
+        System.out.println(ChapterMetadataCatalog.cliChapterLine("ch5", 5, en));
+        System.out.println(UiI18n.t("[0] Ana Menüye Dön", "[0] Return to Main Menu"));
 
         int chapterSecimi = input.secimAl(0, 5);
         switch (chapterSecimi) {
@@ -208,15 +233,17 @@ public class Vatan {
     private static void kayitYuklemeMenusu(InputHandler input, SaveManager saveManager) {
         List<SaveManager.SlotOzeti> slotlar = saveManager.slotlariListele();
         if (slotlar.isEmpty()) {
-            System.out.println(RenkliYazici.SARI + "\nHenüz kayıtlı bir oyun bulunamadı (" + saveManager.getSaveDir() + ").\n" + RenkliYazici.RESET);
-            input.enterBekle("Ana menüye dönmek için Enter'a basın...");
+            System.out.println(RenkliYazici.SARI + UiI18n.t(
+                    "\nHenüz kayıtlı bir oyun bulunamadı (",
+                    "\nNo saved games found (") + saveManager.getSaveDir() + ").\n" + RenkliYazici.RESET);
+            input.enterBekle(UiI18n.t("Ana menüye dönmek için Enter'a basın...", "Press Enter to return to main menu..."));
             return;
         }
-        System.out.println("\n" + RenkliYazici.MAVI + "=== KAYITLI OYUNLAR ===" + RenkliYazici.RESET);
+        System.out.println("\n" + RenkliYazici.MAVI + UiI18n.t("=== KAYITLI OYUNLAR ===", "=== SAVED GAMES ===") + RenkliYazici.RESET);
         for (int i = 0; i < slotlar.size(); i++) {
             System.out.println("[" + (i + 1) + "] " + slotlar.get(i).displayLine());
         }
-        System.out.println("[0] Geri Dön");
+        System.out.println(UiI18n.t("[0] Geri Dön", "[0] Back"));
 
         int secim = input.secimAl(0, slotlar.size());
         if (secim == 0) {
@@ -225,8 +252,10 @@ public class Vatan {
         String slotAdi = slotlar.get(secim - 1).slotAdi();
         Optional<SaveData> veriOpt = saveManager.yukle(slotAdi);
         if (veriOpt.isEmpty()) {
-            System.out.println(RenkliYazici.KIRMIZI + "\nSeçilen kayıt yüklenemedi veya bozuk.\n" + RenkliYazici.RESET);
-            input.enterBekle("Devam etmek için Enter'a basın...");
+            System.out.println(RenkliYazici.KIRMIZI + UiI18n.t(
+                    "\nSeçilen kayıt yüklenemedi veya bozuk.\n",
+                    "\nSelected save could not be loaded or is corrupt.\n") + RenkliYazici.RESET);
+            input.enterBekle(UiI18n.t("Devam etmek için Enter'a basın...", "Press Enter to continue..."));
             return;
         }
         SaveData veri = veriOpt.get();

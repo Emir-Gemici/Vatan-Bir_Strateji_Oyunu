@@ -11,6 +11,7 @@ import java.util.Map;
 public class DelayedConsequence {
     private String id;
     private int afterTurns = 2;
+    private int originTurn;
     private int triggerTurn;
     private String speaker;
     private String title;
@@ -24,10 +25,15 @@ public class DelayedConsequence {
     }
 
     public DelayedConsequence copyWithTriggerTurn(int turn) {
+        return copyWithTurns(this.originTurn, turn);
+    }
+
+    public DelayedConsequence copyWithTurns(int originTurn, int triggerTurn) {
         DelayedConsequence c = new DelayedConsequence();
         c.id = this.id;
         c.afterTurns = this.afterTurns;
-        c.triggerTurn = turn;
+        c.originTurn = originTurn;
+        c.triggerTurn = triggerTurn;
         c.speaker = this.speaker;
         c.title = this.title;
         c.text = this.text;
@@ -42,6 +48,8 @@ public class DelayedConsequence {
     public void setId(String id) { this.id = id; }
     public int getAfterTurns() { return afterTurns; }
     public void setAfterTurns(int afterTurns) { this.afterTurns = afterTurns; }
+    public int getOriginTurn() { return originTurn; }
+    public void setOriginTurn(int originTurn) { this.originTurn = originTurn; }
     public int getTriggerTurn() { return triggerTurn; }
     public void setTriggerTurn(int triggerTurn) { this.triggerTurn = triggerTurn; }
     public String getSpeaker() { return speaker; }

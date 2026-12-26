@@ -4,14 +4,19 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("VATAN 3D — Definitive Edition")]
+#if !CUSTOM_ASSEMBLY_INFO
+[assembly: AssemblyTitle("VATAN 3D — v7.0.0-M4")]
 [assembly: AssemblyProduct("VATAN")]
-[assembly: AssemblyVersion("6.0.0.0")]
-[assembly: AssemblyFileVersion("6.0.0.0")]
+[assembly: AssemblyVersion("7.0.0.0")]
+[assembly: AssemblyFileVersion("7.0.0.0")]
+[assembly: AssemblyInformationalVersion("7.0.0-M4")]
+#endif
 
 class WindowsLauncher {
     [STAThread]
@@ -20,12 +25,16 @@ class WindowsLauncher {
         string staging = null;
         try {
             var assembly = Assembly.GetExecutingAssembly();
+            string infoVer = GetInformationalVersion(assembly);
+            string zipSha12 = ComputeEmbeddedZipSha12(assembly);
+            string safeVer = SanitizeFolderToken(infoVer);
+            string folderKey = "v" + safeVer + "-" + zipSha12;
             string rawRoot = verify
                 ? Path.GetFullPath(args[1])
                 : Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "VATAN",
-                    assembly.ManifestModule.ModuleVersionId.ToString("N"));
+                    folderKey);
             string root = rawRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             string gameDiscrete = Path.Combine(root, "VATAN.exe");
             string gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
@@ -34,7 +43,7 @@ class WindowsLauncher {
                 if (Directory.Exists(root)) {
                     if (verify) throw new IOException("Hedef klasör zaten var: " + root);
                     try { Directory.Delete(root, true); } catch {
-                        root = root + ".r" + Guid.NewGuid().ToString("N").Substring(0, 6);
+                        root = root + ".r" + zipSha12.Substring(0, 6);
                         gameDiscrete = Path.Combine(root, "VATAN.exe");
                         gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
                     }
@@ -45,7 +54,7 @@ class WindowsLauncher {
                 using (var stream = assembly.GetManifestResourceStream("game.zip")) {
                     if (stream == null) throw new InvalidDataException("Gömülü game.zip kaynağı bulunamadı.");
                     using (var progress = new Form {
-                        Text = "VATAN v6.0.0  •  Oyun dosyaları hazırlanıyor",
+                        Text = "VATAN v" + infoVer + "  •  Oyun dosyaları hazırlanıyor",
                         StartPosition = FormStartPosition.CenterScreen,
                         Width = 440, Height = 90,
                         ControlBox = false, FormBorderStyle = FormBorderStyle.FixedDialog
@@ -126,8 +135,38 @@ class WindowsLauncher {
         }
     }
 
+    static string GetInformationalVersion(Assembly assembly) {
+        var attr = (AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(
+            assembly, typeof(AssemblyInformationalVersionAttribute));
+        if (attr != null && !string.IsNullOrWhiteSpace(attr.InformationalVersion)) {
+            return attr.InformationalVersion.Trim();
+        }
+        return "7.0.0-local";
+    }
+
+    static string ComputeEmbeddedZipSha12(Assembly assembly) {
+        using (var stream = assembly.GetManifestResourceStream("game.zip")) {
+            if (stream == null) return "nozip0000000";
+            using (var sha = SHA256.Create()) {
+                byte[] hash = sha.ComputeHash(stream);
+                var sb = new StringBuilder(12);
+                for (int i = 0; i < 6; i++) {
+                    sb.Append(hash[i].ToString("x2"));
+                }
+                return sb.ToString();
+            }
+        }
+    }
+
+    static string SanitizeFolderToken(string value) {
+        if (string.IsNullOrWhiteSpace(value)) return "7.0.0";
+        string cleaned = Regex.Replace(value.Trim(), @"[^A-Za-z0-9._-]", "-");
+        cleaned = cleaned.Trim('-', '.');
+        if (cleaned.Length > 48) cleaned = cleaned.Substring(0, 48).Trim('-', '.');
+        return string.IsNullOrEmpty(cleaned) ? "7.0.0" : cleaned;
+    }
+
     static bool ShouldUsePowerSaveHost(string[] args) {
-        // 1) CLI --gpu-mode=... always takes highest precedence
         foreach (var raw in args) {
             if (raw != null && raw.StartsWith("--gpu-mode=", StringComparison.OrdinalIgnoreCase)) {
                 string mode = raw.Substring("--gpu-mode=".Length).Trim().ToUpperInvariant();
@@ -139,13 +178,12 @@ class WindowsLauncher {
                 }
             }
         }
-        // 2) Saved profile preference (~/.vatan/profile.json)
         try {
             string profilePath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 ".vatan", "profile.json");
             if (File.Exists(profilePath)) {
-                string json = File.ReadAllText(profilePath, System.Text.Encoding.UTF8);
+                string json = File.ReadAllText(profilePath, Encoding.UTF8);
                 var mPref = Regex.Match(json, "\"gpuPreference\"\\s*:\\s*\"([^\"]+)\"");
                 if (mPref.Success) {
                     string pref = mPref.Groups[1].Value.Trim().ToUpperInvariant();
@@ -167,7 +205,7 @@ class WindowsLauncher {
     static string QuoteArg(string arg) {
         if (string.IsNullOrEmpty(arg)) return "\"\"";
         if (arg.IndexOfAny(new[] { ' ', '\t', '"' }) < 0) return arg;
-        var sb = new System.Text.StringBuilder();
+        var sb = new StringBuilder();
         sb.Append('"');
         int bs = 0;
         foreach (char c in arg) {

@@ -8,9 +8,10 @@ Bu belge, projeyi ve aktif denetim/düzeltme sürecini hiçbir önceki konuşma 
 ---
 
 ## 1. Dallar, Commitler ve Kırmızı Çizgiler
-- **Yalnızca 2 dal mevcuttur (yerelde ve `origin`'de):**
-  - **`main`** — aktif geliştirme dalı ve en güncel sürüm hattı.
+- **KALICI 2-DAL KURALI (26 Aralık 2026 — ASLA İHLAL ETME):** Yerel ve `origin` depoda **Yalnızca 2 dal bulunur:**
+  - **`main`** — aktif geliştirme dalı ve en güncel sürüm hattı (**`v7`, `v6`, `v5`, `feature/*` vb. hiçbir yeni dal açılmaz/pushlanmaz**; tüm çalışmalar doğrudan `main` üzerinde yürütülür).
   - **`orijinal-v3`** (`b9b9fe5609671a2201d80b189338a0b78a78c91b`) + **`v3.0-orijinal`** etiketi — dokunulmaz AI öncesi Beta V3.0 anı dalı.
+- **Yayın & Arşiv Kuralı:** Tüm önemli sürümlerde (`v3.0-orijinal`, `v4.8.0`, `v5.2.0`, `v6.0.0`, `v7.0.0-M4`...) GitHub Releases açıklamaları hem **GitHub Releases** dosyalarını hem **Google Drive** arşiv bağlantısını (`https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o`) içerir.
 - **Dokunulmaz Referanslar (Asla değiştirme/silme/force-push yapma):**
   - `orijinal-v3` dalı ve `v3.0-orijinal` etiketi
   - `O:\Vatan\Exeler\` altındaki arşivlenmiş EXE'ler ve `VatanBetaV3.0.exe`

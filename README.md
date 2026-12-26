@@ -1,26 +1,25 @@
 🇹🇷 **Türkçe** | [🇬🇧 English](README.en.md)
 
-# VATAN: Tarihsel Strateji Simülasyonu (`v6.0.0 — Definitive Edition`)
+# VATAN: Tarihsel Strateji Simülasyonu (`v7.0.0-M4`)
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
-**VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine, karakter psikolojisine ve dünya dengelerine yön verdiğiniz tarihsel strateji simülasyonudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden **`orijinal-v3`** dalı, **`v3.0-orijinal`** etiketi ve `VatanBetaV3.0.exe` arşivinde anı olarak korunmaktadır. Depoda yalnızca **`main`** (en güncel sürüm) ve **`orijinal-v3`** dalları tutulur.
+**VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine, karakter psikolojisine ve dünya dengelerine yön verdiğiniz tarihsel strateji simülasyonudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden **`orijinal-v3`** dalı, **`v3.0-orijinal`** etiketi ve `VATAN-v3.0-orijinal-BetaV3.0.exe` arşivinde anı olarak korunmaktadır. Depoda (yerel ve `origin`) **kalıcı 2-dal kuralı** geçerlidir: yalnızca **`main`** (en güncel sürüm) ve **`orijinal-v3`** dalları tutulur.
 
 ---
 
 ## İndirme Bağlantıları (Windows x64 — Java Kurulumu Gerekmez)
 
-- **GitHub Releases (En Güncel `v6.0.0` — Ticari Temiz & Demo, 7 Dosya):** [v6.0.0 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) · [Tüm Sürümler](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
-- **Google Drive Sürüm Arşivi (`v3.0` – `v6.0.0-RC Definitive`):** [VATAN Drive Klasörü](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [`SHA256SUMS-v6.0.0-RC.txt`](https://drive.google.com/file/d/16MavBb5A4g8KyK2XM7XMp1kFWXMY1iAV/view?usp=sharing)
+- **GitHub Releases (Tüm Önemli Sürümler):** [v7.0.0-M4 (`Latest`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [Tüm Sürümler](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
+- **Google Drive Sürüm Arşivi (`v3.0` – `v7.0.0-M4 Full`):** [VATAN Drive Klasörü](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o)
 
-| Sürüm | Tür | Boyut | GitHub Releases | Google Drive | SHA-256 (İlk 8) |
-|---|---|---:|---|---|---|
-| **`v6.0.0-RC Definitive`** *(En Güncel)* | Yaşayan 3D + **277 olay** + **195/195 yeni ses** + 5 bölüm | `182,7 MB` | — *(yalnız Drive)* | [Drive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `d9f7e6e0` |
-| **`v6.0.0-RC CommercialClean`** | Yaşayan 3D + 277 olay kapalı beta (`MP3=0`, `LGPL=0`) | `62,2 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `108963be` |
-| **`v6.0.0-RC Demo`** | Ücretsiz 65-olaylı Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `62,2 MB` | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `970c9d03` |
-| `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | `211,7 MB` | — | [Drive](https://drive.google.com/file/d/11MfJbYt_SYV54o0pLqSDrNbcIV3cnAyA/view?usp=sharing) | `4a3e6d66` |
-| `v4.8.0 3D` | JavaFX 3D kararlı sürüm | `210,7 MB` | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive](https://drive.google.com/file/d/1-tuBWontVc6_1SAXZDr4D1QJy-ZY7Mfc/view?usp=sharing) | `eae0c089` |
-| `Beta V3.0` *(AI öncesi orijinal)* | El emeği ANSI terminal sürümü (`orijinal-v3`) | `154,4 MB` | — | [Drive](https://drive.google.com/file/d/12SRjKAN3Olch9SBLG1yLFT0rWKcQoQzY/view?usp=sharing) | `a5a1ab94` |
+| Sürüm | Tür | GitHub Releases | Google Drive | Not |
+|---|---|---|---|---|
+| **`v7.0.0-M4`** *(En Güncel)* | `CommercialClean` + `Demo` (`MP3=0`, `LGPL=0`) + yerel `Full` | [İndir (`v7.0.0-M4`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | 277 olay, tohumlu sıra, görünür bedel, tam TR/EN, deterministik açılım, **`247/247`** test |
+| `v6.0.0` (`RC` / `RC2-final`) | Yaşayan 3D + 277 olay (`MP3=0` public / `Definitive` yerel) | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | Önceki sürüm (`RC2-final` yerelde arşivli) |
+| `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | [İndir (`v5.2.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v5.2.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `211,7 MB`, `4a3e6d66` |
+| `v4.8.0 3D` | JavaFX 3D kararlı sürüm | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `210,7 MB`, `eae0c089` |
+| `v3.0-orijinal` *(AI öncesi)* | El emeği ANSI terminal sürümü (`orijinal-v3`) | [İndir (`v3.0-orijinal`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v3.0-orijinal) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `154,4 MB`, `a5a1ab94` |
 
 > **Kod İmzası / SmartScreen Notu:** EXE dosyaları **imzasızdır (EV/OV Authenticode sertifikası yoktur)**; Windows SmartScreen "Bilinmeyen yayıncı" uyarısı gösterebilir. Çalıştırmadan önce `SHA256SUMS.txt` ile bütünlük doğrulaması yapmanız önerilir.
 
@@ -87,12 +86,12 @@ $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 .\mvnw.cmd -B clean test "-Dfile.encoding=UTF-8"
 .\mvnw.cmd -B test "-Dfile.encoding=UTF-8" "-Duser.language=tr" "-Duser.country=TR"
 
-# Bağımsız Windows x64 tek EXE (mutlak -OutDir kullanın!)
-.\scripts\package-windows.ps1 -OutDir "$PWD\target\rc-definitive" -ExeName "VATAN-v6.0.0-Definitive-RC-Windows-x64.exe"
+# Bağımsız Windows x64 tek EXE (otomatik kanal, profil, Git SHA ve deterministik açılım klasörü damgalar)
+.\scripts\package-windows.ps1 -Channel M4 -OutDir "$PWD\target\m4-full"
 
 # Ticari temiz / Demo paket (MP3=0, LGPL=0)
-.\scripts\package-windows.ps1 -CommercialClean -OutDir "$PWD\target\rc-commercial" -ExeName "VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe"
-.\scripts\package-windows.ps1 -DemoBuild -OutDir "$PWD\target\rc-demo" -ExeName "VATAN-v6.0.0-Demo-RC-Windows-x64.exe"
+.\scripts\package-windows.ps1 -CommercialClean -Channel M4 -OutDir "$PWD\target\m4-commercial"
+.\scripts\package-windows.ps1 -DemoBuild -Channel M4 -OutDir "$PWD\target\m4-demo"
 ```
 
 ---

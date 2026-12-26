@@ -219,7 +219,8 @@
         {
           "text": "Stall the handover with formal pretexts while moving serviceable arms into the bastions by night.",
           "resultTitle": "SILENT RESISTANCE",
-          "resultText": "While inspectors wrestled with ledgers, crates descended quietly into Erzurum's forts. The heart of the corps survived."
+          "resultText": "While inspectors wrestled with ledgers, crates descended quietly into Erzurum's forts. The heart of the corps survived.",
+          "memoryNote": "Colonel Rüştü Bey will carry your refusal to surrender the 15th Corps' rifles all his life."
         },
         {
           "text": "Turn in worn-out rifles to buy quiet, agreeing on paper to cut unit strength.",
@@ -300,12 +301,19 @@
         {
           "text": "Stand straight, salute sharply: 'My Corps and I are at your command, Pasha!'",
           "resultTitle": "TURNING POINT OF INDEPENDENCE",
-          "resultText": "In that heartbeat a regular corps stood behind a civilian leader. Mustafa Kemal's eyes glistened; fresh hope carried across Anatolia."
+          "resultText": "In that heartbeat a regular corps stood behind a civilian leader. Mustafa Kemal's eyes glistened; fresh hope carried across Anatolia.",
+          "memoryNote": "Historical memory: 'I and my corps are at your command, Pasha!' reshaped the fate of the Independence War."
         },
         {
           "text": "Keep public distance to placate Istanbul and send only a secret note after dark.",
           "resultTitle": "NIGHT OF HESITATION",
           "resultText": "Deep doubt rippled among delegates; the fragile spirit of unity suffered a blow."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "silahlar_kurtarildi",
+          "extraText": "The aide whispers proudly: \"Keeping our divisions standing and armed gave us the strength to speak that solemn pledge today, Pasha.\""
         }
       ]
     },
@@ -419,7 +427,14 @@
         {
           "text": "Every orphan is our own child! Open schools, workshops, and soup kitchens directly.",
           "resultTitle": "FATHER OF ORPHANS",
-          "resultText": "Soup steamed in the courtyard and pencils scratched against slates. People spoke of you not only as a commander, but as Father of Orphans."
+          "resultText": "Soup steamed in the courtyard and pencils scratched against slates. People spoke of you not only as a commander, but as Father of Orphans.",
+          "memoryNote": "Headmaster Naci Bey: The orphans will never forget a leader who opened schools even amid war."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "emrinizdeyiz",
+          "extraText": "The headmaster smiles: \"Because of the trust you forged with Ankara, Erzurum merchants gathered firewood and flour for the orphanages.\""
         }
       ]
     },
@@ -526,6 +541,12 @@
           "resultTitle": "PATIENT DIPLOMACY",
           "resultText": "Without firm proof, the inspector stalled while Black Sea crates crept steadily inland."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "gurbuz_cocuklar",
+          "extraText": "The interpreter leans in: \"Rawlinson could not hide his surprise seeing the orphanage workshops and disciplined ranks in town.\""
+        }
       ]
     },
     "ch4_e27_misak_i_milli": {
@@ -557,7 +578,8 @@
         {
           "text": "Disarm the mission and detain Rawlinson under firm guard as leverage for Malta exiles.",
           "resultTitle": "COUNTER-LEVERAGE IN ERZURUM",
-          "resultText": "Honor held firm in Erzurum; London realized Ankara held real leverage at last."
+          "resultText": "Honor held firm in Erzurum; London realized Ankara held real leverage at last.",
+          "memoryNote": "Holding the British mission became the Eastern Front's clearest reply to the March 16 occupation."
         },
         {
           "text": "Escort the British party safely back to Trabzon pier to avoid deepening Allied hostility.",
@@ -778,6 +800,12 @@
           "resultTitle": "HARDENED BATTALIONS",
           "resultText": "Shell counts stayed modest, yet regiments kept their footing through the freezing rain."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "sihhiye_ag_kuruldu",
+          "extraText": "Major Fuat Bey adds: \"The medical network and steam boilers Dr. İbrahim Tali Bey set up last winter still hold; epidemic risk is far lower, Pasha.\""
+        }
       ]
     },
     "ch4_e40_tbmm_taarruz_emri": {
@@ -928,7 +956,8 @@
         {
           "text": "Take the city without harming a single civilian and register every captured store.",
           "resultTitle": "VICTOR OF THE EAST IN KARS!",
-          "resultText": "On 30 October 1920 cheers echoed over Kars Fortress as hundreds of guns and thousands of rifles entered service intact."
+          "resultText": "On 30 October 1920 cheers echoed over Kars Fortress as hundreds of guns and thousands of rifles entered service intact.",
+          "memoryNote": "The flag raised over Kars Citadel ended forty-two years of separation."
         }
       ]
     },
@@ -986,6 +1015,12 @@
           "text": "Secure Iğdır and hold open the strategic corridor to Nakhchivan.",
           "resultTitle": "GATEWAY ON THE ARAS",
           "resultText": "Below Mount Ararat a lasting diplomatic and supply link took shape."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "baku_ikmal_acildi",
+          "extraText": "The cavalry regiment commander adds: \"Thanks to the Nakhchivan supply line opened in August, we enter this plain with clear guides, Pasha.\""
         }
       ]
     },
@@ -1053,6 +1088,12 @@
           "text": "Direct resources first toward orphanages, trade schools, rail repair, and rebuilding the east.",
           "resultTitle": "PATH OF REBUILDING AND LEARNING",
           "resultText": "Barracks began feeding workshops and classrooms as scarred eastern towns rose once more."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": null,
+          "extraText": "Hamit Bey whispers: \"The steady discipline of Colonel Rüştü Bey's 3rd Caucasus Division lends heavy weight to our voice at the table, Pasha.\""
         }
       ]
     },
@@ -1135,6 +1176,12 @@
           "resultTitle": "STRATEGIC COMPROMISE",
           "resultText": "Batum remained a quiet sorrow, yet the eastern border held and vital aid rolled toward the west."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "rawlinson_gozetim",
+          "extraText": "The clerk adds: \"Holding Rawlinson's mission under watch at Erzurum pressed London and strengthened Ankara's hand, Pasha.\""
+        }
       ]
     },
     "ch4_e58_ikinci_inonu_ve_kafkas": {
@@ -1171,12 +1218,19 @@
         {
           "text": "Rush the veteran 12th Division and half our arsenal from Trabzon to İnebolu at once!",
           "resultTitle": "CONVOY OF INDEPENDENCE",
-          "resultText": "Crates crossed the sea and rolled south by oxcart—the east's sacrifice became the spine of the Western Front."
+          "resultText": "Crates crossed the sea and rolled south by oxcart—the east's sacrifice became the spine of the Western Front.",
+          "memoryNote": "Victory convoys sent west from Kars became one of the turning stones of Sakarya."
         },
         {
           "text": "Ship the inventoried artillery and rifles from Kars Fortress westward in ordered convoys.",
           "resultTitle": "KARS ARSENAL WESTWARD",
           "resultText": "The very guns cataloged on Kars's walls in October now steam toward the Sakarya ridges!"
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "kars_kurtuldu",
+          "extraText": "The logistics officer reports eagerly: \"The clean ammunition crates inventoried at Kars stand ready for the first trains down to Trabzon, Pasha.\""
         }
       ]
     },
@@ -1196,6 +1250,12 @@
           "text": "Keep celebrations brief and hold eastern garrisons at strict alert despite fatigue.",
           "resultTitle": "STERN VIGIL",
           "resultText": "Security held airtight through the talks, though worn ranks grew quietly weary."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "batiya_yardim_gitti",
+          "extraText": "Sergeant Bekir salutes with tears in his eyes: \"Gunners at Polatlı shouted 'these shells came from Kars!' as they fired, Pasha!\""
         }
       ]
     },
@@ -1234,6 +1294,12 @@
           "text": "Invest in schools, the Varlık press, and vocational workshops to train tomorrow's builders.",
           "resultTitle": "LEARNING AND CRAFT",
           "resultText": "Graduates of the trade schools became the east's first printers, smiths, and teachers."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "gurbuz_cocuklar",
+          "extraText": "Sabri Efendi smiles proudly: \"Apprentices raised in our orphanages now stand at the typesetting bench printing the paper, Pasha.\""
         }
       ]
     },
@@ -1340,6 +1406,24 @@
       "title": "SHAKEN FRONT — A HARD PEACE",
       "rank": "Tested Commander",
       "text": "Winter attrition, supply shortfalls, disease, and friction with Ankara eroded the front's endurance. Gains in the east stood overshadowed by heavy wounds carried into the young state."
+    }
+  },
+  "echoes": {
+    "ch4_echo_silah": {
+      "title": "Harvest of the Hidden Crates",
+      "text": "Rifle bolts and ammunition crates hidden around Erzurum and Tortum revived the divisions during the darkest hour."
+    },
+    "ch4_echo_yetimler": {
+      "title": "Labor from Workshops to the Front",
+      "text": "Apprentices trained at the industrial school quietly sustain the front with boots, tailoring, and field signaling."
+    },
+    "ch4_echo_kars": {
+      "title": "Diplomatic Weight of Kars",
+      "text": "The disciplined takeover of Kars strengthened the Eastern Front's hand beyond dispute at the Gümrü table."
+    },
+    "ch4_echo_sevkiyat": {
+      "title": "Telegram of Gratitude from the West",
+      "text": "Eastern munitions reaching the front via İnebolu were met with deep joy and relief inside the Grand National Assembly."
     }
   }
 }

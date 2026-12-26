@@ -164,12 +164,14 @@ public final class HistoricalGazetteer {
 
     /** Dönemin ulaşım imkânlarına göre yaklaşık kuş uçuşu / intikal süresini biçimlendirir (oyun içi bilgi). */
     public static String formatPeriodTravelTime(String chapterId, double km) {
-        if (km <= 1.0) return "Karargâh İçi";
+        boolean en = com.vatan.ui.UiI18n.isEnglish();
+        if (km <= 1.0) return en ? "In HQ" : "Karargâh İçi";
         String ch = chapterId == null ? "ch1" : chapterId.toLowerCase(java.util.Locale.ROOT);
         if ("ch5".equals(ch)) {
             double hours = km / 110.0;
-            return hours < 1.0 ? Math.max(10, Math.round(hours * 60)) + " dk (helikopter/intikal)"
-                    : String.format(java.util.Locale.ROOT, "%.1f saat (hava/konvoy)", hours);
+            return hours < 1.0
+                    ? Math.max(10, Math.round(hours * 60)) + (en ? " min (heli/deployment)" : " dk (helikopter/intikal)")
+                    : String.format(java.util.Locale.ROOT, en ? "%.1f hrs (air/convoy)" : "%.1f saat (hava/konvoy)", hours);
         }
         double kmPerDay = switch (ch) {
             case "ch1" -> 65.0;   // 16. yy ulak / atlı konak
@@ -179,7 +181,7 @@ public final class HistoricalGazetteer {
             default -> 75.0;
         };
         double days = km / kmPerDay;
-        if (days < 1.0) return "≈1 günden az";
-        return String.format(java.util.Locale.ROOT, "≈%.1f gün", days);
+        if (days < 1.0) return en ? "≈< 1 day" : "≈1 günden az";
+        return String.format(java.util.Locale.ROOT, en ? "≈%.1f days" : "≈%.1f gün", days);
     }
 }

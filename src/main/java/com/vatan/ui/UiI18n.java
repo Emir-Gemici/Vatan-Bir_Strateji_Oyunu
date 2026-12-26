@@ -37,8 +37,9 @@ public final class UiI18n {
     }
 
     public static String demoRibbon() {
-        return t("DEMO SÜRÜMÜ  •  Chapter 1: Şehzade Mustafa tam oynanabilir  •  Tam sürüm 5 bölüm / 127 olay",
-                "DEMO EDITION  •  Chapter 1: Şehzade Mustafa fully playable  •  Full game: 5 chapters / 127 events");
+        int total = com.vatan.core.ChapterMetadataCatalog.TOTAL_EVENTS;
+        return t("DEMO SÜRÜMÜ  •  Chapter 1: Şehzade Mustafa tam oynanabilir  •  Tam sürüm 5 bölüm / " + total + " olay",
+                "DEMO EDITION  •  Chapter 1: Prince Mustafa fully playable  •  Full game: 5 chapters / " + total + " events");
     }
 
     public static String trustTier(int trust) {

@@ -2,6 +2,7 @@ package com.vatan.gameplay;
 
 import java.util.Locale;
 
+import com.vatan.core.RouteLabelCatalog;
 import com.vatan.ui.UiI18n;
 import com.vatan.ui.model.HudSnapshot;
 
@@ -39,9 +40,7 @@ public final class HistoricalTicker {
                 ? "Awaiting decision in " + snapshot.chapterTitle()
                 : snapshot.chapterTitle() + " sahasında karar bekleniyor")
                 : UiI18n.t("Son gelişme: ", "Latest: ") + lastOutcomeTitle;
-        String route = (snapshot.route() == null || snapshot.route().isBlank())
-                ? UiI18n.t("TARİHSEL", "HISTORICAL")
-                : snapshot.route();
+        String route = RouteLabelCatalog.format(snapshot.route());
         return src + "  •  " + crisisWord + "  •  " + outcome
                 + "  •  " + UiI18n.t("Rota: ", "Route: ") + route;
     }

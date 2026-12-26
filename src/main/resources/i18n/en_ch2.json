@@ -14,12 +14,14 @@
         {
           "text": "Pay overdue garrison arrears at once and win the army's trust first.",
           "resultTitle": "FIRST TRUST IN THE BARRACKS",
-          "resultText": "Cheers rang across the barracks yards. The treasury bled further, yet the capital's immediate security steadied."
+          "resultText": "Cheers rang across the barracks yards. The treasury bled further, yet the capital's immediate security steadied.",
+          "memoryNote": "Paying garrison stipends on accession day built early trust inside the barracks."
         },
         {
           "text": "Declare immediate palace austerity from your own privy purse and radiate calm.",
           "resultTitle": "QUIET AUSTERITY AT COURT",
-          "resultText": "Dolmabahçe's pomp gave way to measured gravity. Clerks remained strained, yet creditors noticed the restraint."
+          "resultText": "Dolmabahçe's pomp gave way to measured gravity. Clerks remained strained, yet creditors noticed the restraint.",
+          "memoryNote": "In the first week of his reign, Abdülhamid trimmed personal palace outlays."
         },
         {
           "text": "Double night patrols and watch every political coffeehouse closely.",
@@ -76,12 +78,14 @@
         {
           "text": "Empower a broad Chamber of Deputies and soften palace reserve clauses.",
           "resultTitle": "A BOLD CONSTITUTIONAL VOICE",
-          "resultText": "Reformers and provincial notables cheered, while conservative pashas darkened in quiet alarm."
+          "resultText": "Reformers and provincial notables cheered, while conservative pashas darkened in quiet alarm.",
+          "memoryNote": "Promising an empowered parliament raised hopes among reformers and young officers."
         },
         {
           "text": "Proclaim Kanun-ı Esasi while preserving reserve powers to prorogue and exile.",
           "resultTitle": "CONTROLLED CONSTITUTIONALISM",
-          "resultText": "Cannon salvos interrupted the conference hall. Europe paused in surprise, yet the quiet tug-of-war between palace and parliament began immediately."
+          "resultText": "Cannon salvos interrupted the conference hall. Europe paused in surprise, yet the quiet tug-of-war between palace and parliament began immediately.",
+          "memoryNote": "Article 113 of the Kanun-ı Esasi stayed preserved as the palace's final safeguard."
         },
         {
           "text": "Postpone the constitution and consolidate imperial authority directly in the palace.",
@@ -257,7 +261,8 @@
         {
           "text": "Hold Plevna at all costs and rush ammunition convoys from the capital.",
           "resultTitle": "EPIC OF PLEVNA",
-          "resultText": "Osman Pasha pinned down the Tsar's armies for 145 days. The treasury strained hard, yet the world watched Ottoman resilience in awe."
+          "resultText": "Osman Pasha pinned down the Tsar's armies for 145 days. The treasury strained hard, yet the world watched Ottoman resilience in awe.",
+          "memoryNote": "Gazi Osman Pasha never forgot the trust you placed in him at Plevna."
         },
         {
           "text": "Preserve the army; withdraw toward Edirne and Çatalca while seeking an armistice.",
@@ -364,6 +369,16 @@
           "resultTitle": "UNEASY MIDDLE GROUND",
           "resultText": "Friction eased slightly, leaving neither hardliners nor reformers fully satisfied."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "guclu_meclis",
+          "extraText": "Ahmed Vefik Pasha warns softly: \"Memory of the strong parliament you opened in 1876 remains vivid, Your Majesty; locking its doors may leave a lasting scar.\""
+        },
+        {
+          "requiredFlag": "acik_kursu_1877",
+          "extraText": "Ahmed Vefik Pasha adds: \"Provincial grievances voiced on the open rostrum you preserved in 1877 remain in the minutes; deputies will not readily forget being silenced.\""
+        }
       ]
     },
     "ch2_02g_ayastefanos": {
@@ -401,6 +416,12 @@
           "text": "Treat it strictly as an isolated plot and shield the broader refugee community from blame.",
           "resultTitle": "CONTAINING THE RUMOR",
           "resultText": "Refugees stayed loyal to the throne, though anxiety lingered inside the guardhouses."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "merkezi_irade",
+          "extraText": "Hafız Mehmed Pasha hands over the dispatch: \"Because you tightened central authority, guards reached the palace within minutes, Your Majesty.\""
         }
       ]
     },
@@ -496,6 +517,12 @@
           "text": "Stage naval drills in the Mediterranean and slip arms to local Tunisian resistance.",
           "resultTitle": "NAVAL SIGNAL",
           "resultText": "Support echoed among Muslim publics, while relations with Paris plunged into frost."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "berlin_dengesi",
+          "extraText": "The governor adds a note: \"The Anglo-German chill born at the Berlin table emboldened France even further, Your Majesty.\""
         }
       ]
     },
@@ -597,6 +624,12 @@
           "resultTitle": "THE TOPHANE FORMULA",
           "resultText": "Another ruinous war was averted. Direct control faded, yet nominal sovereignty and precious peace remained."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "berlin_dengesi",
+          "extraText": "Süreyya Pasha adds carefully: \"By the balance you struck at Berlin, Britain now guards her own ledger rather than backing Russia, Your Majesty.\""
+        }
       ]
     },
     "ch2_04f_misir_komiseri": {
@@ -640,6 +673,12 @@
           "resultTitle": "DOUBLE-BLIND SURVEILLANCE",
           "resultText": "Few plots escaped the palace's eyes, though quiet fear deepened across society."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "merkezi_irade",
+          "extraText": "Ragıb Bey scans the folders: \"Thanks to the centralized discipline set after 1877–1878, every cipher flows directly to Yıldız.\""
+        }
       ]
     },
     "ch2_05_maarif_telgraf": {
@@ -657,7 +696,18 @@
         {
           "text": "Back modern schools, hospitals, and the imperial telegraph network fully!",
           "resultTitle": "QUIET MODERNIZATION",
-          "resultText": "From Baghdad to Salonica, every province wired straight into Yıldız within hours as a new generation of doctors and engineers rose."
+          "resultText": "From Baghdad to Salonica, every province wired straight into Yıldız within hours as a new generation of doctors and engineers rose.",
+          "memoryNote": "Schools and telegraph wires linked the memory of Yıldız across all four corners of the empire."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "guclu_meclis",
+          "extraText": "Münif Pasha adds: \"The school bills debated in the 1876 parliament keep provincial notables eager to donate.\""
+        },
+        {
+          "requiredFlag": "mali_disiplin",
+          "extraText": "Münif Pasha smiles: \"Without the fiscal standing secured under Muharrem, no lender would have backed these lines, Your Majesty.\""
         }
       ]
     },
@@ -792,6 +842,12 @@
           "resultTitle": "BLOODY SIEGE",
           "resultText": "The building was retaken, yet heavy bloodshed ignited uproar across European capitals."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "merkezi_irade",
+          "extraText": "Nazım Pasha adds: \"Under your tight patrol order, sparks spilling into nearby quarters are extinguished far quicker, Your Majesty.\""
+        }
       ]
     },
     "ch2_06a_girit_krizi": {
@@ -840,6 +896,16 @@
           "resultTitle": "PRUDENT VICTORY",
           "resultText": "For the first time in decades the army celebrated victory, reparations eased the treasury, and Europe kept its fleets at anchor."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "plevne_ruhu",
+          "extraText": "Marshal Edhem Pasha speaks with emotion: \"The spirit of resistance from Plevna lives again inside these young battalions, Your Majesty!\""
+        },
+        {
+          "requiredFlag": "alman_ekol",
+          "extraText": "Edhem Pasha taps the map: \"Young staff officers trained under Goltz Pasha ran the rail deployment like clockwork.\""
+        }
       ]
     },
     "ch2_06c_teselya_barisi": {
@@ -858,6 +924,12 @@
           "text": "Yield nothing on Crete and issue a defiance note to the patrolling squadrons.",
           "resultTitle": "STAND OVER CRETE",
           "resultText": "Domestic pride stayed strong, yet Great Power patience wore dangerously thin."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "kibris_sozlesmesi",
+          "extraText": "Tevfik Pasha reminds you quietly: \"The Mediterranean balance you opened with Cyprus in 1878 now puts British warships across from us at Crete as well.\""
         }
       ]
     },
@@ -881,7 +953,18 @@
         {
           "text": "Grant the preliminary concession to Germany to build an iron spine to Baghdad.",
           "resultTitle": "IRON ROAD TO BAGHDAD",
-          "resultText": "German capital opened huge construction sites, balancing Anglo-Russian pressure with a bold Central European counterweight."
+          "resultText": "German capital opened huge construction sites, balancing Anglo-Russian pressure with a bold Central European counterweight.",
+          "memoryNote": "Preliminary talks on the Baghdad Railway shaped Great Power rivalries for years."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "misir_ekseni",
+          "extraText": "İzzet Pasha whispers: \"After the 1882 Egyptian rupture, the counterweight against London you sought stands at our door at last, Your Majesty.\""
+        },
+        {
+          "requiredFlag": "alman_ekol",
+          "extraText": "İzzet Pasha adds: \"German staff instructors at Harbiye cannot stop praising the military value of this line.\""
         }
       ]
     },
@@ -902,6 +985,12 @@
           "resultTitle": "UNHEEDED WARNING",
           "resultText": "The aging hero withdrew in silence; palace suspicion marched on unchanged."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "plevne_ruhu",
+          "extraText": "Gazi Osman Pasha smiles faintly: \"I never forgot your loyalty during the nights at Plevna, Your Majesty; that is why I speak plainly.\""
+        }
       ]
     },
     "ch2_06f_gazi_osman_vefati": {
@@ -920,6 +1009,12 @@
           "text": "Keep the ceremony modest out of security caution and tighten palace patrols.",
           "resultTitle": "A MUTED BURIAL",
           "resultText": "Order held tight, though junior officers resented the guarded tribute to a national hero."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "plevne_ruhu",
+          "extraText": "The War Minister adds: \"Veterans of Plevna stand upright in the very front rank beside his coffin today, Your Majesty.\""
         }
       ]
     },
@@ -950,6 +1045,12 @@
           "resultTitle": "DEBT-FREE MONUMENT",
           "resultText": "Without a single foreign loan, the iron road crept toward Medina, lifting prestige across three continents."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "mali_disiplin",
+          "extraText": "Meissner Pasha bows gratefully: \"The strict bookkeeping established after Muharrem ensures every donated kuruş turns into steel rail, Your Majesty.\""
+        }
       ]
     },
     "ch2_07_filistin_herzl": {
@@ -967,7 +1068,14 @@
         {
           "text": "Refuse outright: not a single inch of imperial soil is for sale!",
           "resultTitle": "HISTORIC REFUSAL",
-          "resultText": "The refusal stood firm in the imperial record—lifting prestige across the Islamic world while leaving debt pressures intact."
+          "resultText": "The refusal stood firm in the imperial record—lifting prestige across the Islamic world while leaving debt pressures intact.",
+          "memoryNote": "Chief Secretary Tahsin Pasha carefully entered the refusal over Palestine in the state ledger."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "hicaz_tamam",
+          "extraText": "Tahsin Pasha bows in respect: \"The unity awakened by the Hejaz Railway lends added weight to your answer today, Your Majesty.\""
         }
       ]
     },
@@ -992,6 +1100,12 @@
           "text": "Freeze the Gulf extension at Baghdad to calm London's imperial nerves.",
           "resultTitle": "HALTED SHORT OF THE SEA",
           "resultText": "Britain eased its protests, though the line lost its direct outlet to the Persian Gulf."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "alman_ekol",
+          "extraText": "Zihni Pasha adds: \"The joint survey by German engineers and officers strengthens the route from a defensive standpoint as well.\""
         }
       ]
     },
@@ -1069,6 +1183,16 @@
           "resultTitle": "STEADY COMPOSURE",
           "resultText": "Foreign envoys admired the Sultan's calm, keeping public panic firmly in check."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "filistin_ret",
+          "extraText": "Fehim Pasha adds quietly: \"Traces of foreign-funded networks stretch all the way across European capitals, Your Majesty.\""
+        },
+        {
+          "requiredFlag": "modern_telgraf",
+          "extraText": "Fehim Pasha sets down the memo: \"Telegraph wires sealed every port and border crossing within minutes.\""
+        }
       ]
     },
     "ch2_06k_suikast_sorusturma": {
@@ -1112,6 +1236,12 @@
           "resultTitle": "BRINKMANSHIP ON THE RED SEA",
           "resultText": "Garrisons stood tall, though Britain's naval shadow crept right toward the Straits."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "misir_ekseni",
+          "extraText": "Ferid Pasha whispers: \"The unresolved Egyptian file of 1882 returns before us now along the Taba border, Your Majesty.\""
+        }
       ]
     },
     "ch2_06m_erzurum_vergi": {
@@ -1141,6 +1271,16 @@
           "resultTitle": "BROKEN TRUST IN ANATOLIA",
           "resultText": "The ledger balanced on paper, while resentment deepened in the empire's loyal heartland."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "vefa_devleti",
+          "extraText": "The treasurer notes: \"The public still remembers the compassion of Darülaceze; a direct word from you could calm anger quickly, Your Majesty.\""
+        },
+        {
+          "requiredFlag": "dogu_kalkani",
+          "extraText": "The treasurer adds nervously: \"Security costs in the East already weigh heavy; if tax unrest joins them, the frontier will shake too.\""
+        }
       ]
     },
     "ch2_06n_selanik_ittihat": {
@@ -1164,6 +1304,12 @@
           "text": "Open a quiet channel to moderate officers and restore steady pay to avert rupture.",
           "resultTitle": "FIRST QUIET CHANNEL",
           "resultText": "A faction of pragmatic officers signaled openness to talking with the palace."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "murzsteg_kabul",
+          "extraText": "Sadık Bey shakes his head: \"Foreign oversight after Ilinden and Mürzsteg pushed the young officers past the edge of patience, Your Majesty.\""
         }
       ]
     },
@@ -1189,6 +1335,16 @@
           "resultTitle": "DUAL WATCH",
           "resultText": "Hostile couriers were caught, yet domestic impatience kept climbing."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "alman_yakinlasma",
+          "extraText": "Nuri Bey points to a sheet: \"Berlin's embassy wired a cautious note of support against the Reval alignment.\""
+        },
+        {
+          "requiredFlag": null,
+          "extraText": "The undersecretary adds calmly: \"Thanks to tight coordination with the Palace Secretariat, the Reval ciphers reached us before any other capital.\""
+        }
       ]
     },
     "ch2_11b_niyazi_enver_dag": {
@@ -1207,6 +1363,16 @@
           "text": "Hold fire and send a conciliatory delegation to hear the rebels' real demands.",
           "resultTitle": "A TRUCE DELEGATION",
           "resultText": "First blood stayed delayed, yet the mountain officers insisted only on the Constitution."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "modern_telgraf",
+          "extraText": "Osman Hidayet Pasha adds: \"Ironically, Your Majesty, the very telegraph network you built now carries their coded appeals.\""
+        },
+        {
+          "requiredFlag": "rumeli_gerilimi",
+          "extraText": "The Pasha exhales: \"Rumelian resentment built over years stands ready to flare from a single spark.\""
         }
       ]
     },
@@ -1242,6 +1408,20 @@
           "resultTitle": "ROUTE: YILDIZ–SALONICA COMPACT",
           "resultText": "Old rivals cautiously sat across the same table to spare the empire rupture."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "suikast_sertlik",
+          "extraText": "The aide adds fearfully: \"The harsh surveillance network tightened since 1905 only sharpened the resentment of young officers, Your Majesty.\""
+        },
+        {
+          "requiredFlag": "ittihat_temasi",
+          "extraText": "The aide reminds you softly: \"The moderate channel you left open in Salonika in 1907 remains alive; a bridge can still be built if you wish.\""
+        },
+        {
+          "requiredFlag": "jorris_ajan",
+          "extraText": "The aide passes a coded slip: \"In the European intelligence summary from Yıldız, the Jorris channel sent no warning of this assassination; foreign links stay dark.\""
+        }
       ]
     },
     "ch2_11d_medine_ve_rumeli": {
@@ -1265,6 +1445,12 @@
           "text": "Highlight the triumph of the Medina railway to soothe public nerves while talks continue.",
           "resultTitle": "GLOW FROM MEDINA",
           "resultText": "News of the sacred rail line lifted morale in Istanbul, tempering tensions briefly."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "modern_telgraf",
+          "extraText": "İbrahim Pasha rubs his eyes: \"Telegraph clerks in Salonika send forty signed demands within a single hour, Your Majesty.\""
         }
       ]
     },
@@ -1290,6 +1476,16 @@
           "resultTitle": "PERILOUS DELAY",
           "resultText": "Rumelian battalions crowded trains bound for Istanbul as anger boiled over."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "suikast_sertlik",
+          "extraText": "Tahsin Pasha swallows hard: \"Three years of severe security crackdowns doubled the pressure weighing on us tonight, Your Majesty.\""
+        },
+        {
+          "requiredFlag": "ittihat_temasi",
+          "extraText": "Tahsin Pasha smiles faintly: \"The moderate wing of the Unionists seeks a shared transition rather than open conflict with the palace.\""
+        }
       ]
     },
     "ch2_12b_bosna_bulgar": {
@@ -1314,6 +1510,12 @@
           "resultTitle": "OVEREXTENDED DEFIANCE",
           "resultText": "Diplomacy froze and an exhausted army stood exposed on every side."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "mesrutiyet_sozu",
+          "extraText": "Kâmil Pasha adds: \"This sudden external blow puts the fresh constitutional euphoria to a stern test, Your Majesty.\""
+        }
       ]
     },
     "ch2_12c_meclis_acilisi_1908": {
@@ -1333,6 +1535,16 @@
           "resultTitle": "COOL PROTOCOL",
           "resultText": "Imperial dignity held firm, while suspicion hardened inside the chamber."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "guclu_meclis",
+          "extraText": "Ahmed Rıza Bey bows with respect: \"Because you kept the spirit of the 1876 parliament alive, this chamber gazes upon you with distinct honor today, Your Majesty.\""
+        },
+        {
+          "requiredFlag": "ittihat_temasi",
+          "extraText": "Ahmed Rıza Bey adds: \"Our moderate colleagues earnestly wish this unity to endure.\""
+        }
       ]
     },
     "ch2_12d_otuzbir_mart_esigi": {
@@ -1351,6 +1563,12 @@
           "text": "Look once more over the dark Bosphorus and commend the empire to a new century.",
           "resultTitle": "SILENT WITNESS OF HISTORY",
           "resultText": "The long night passed as dawn crept across the ridges of Yıldız."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "mesrutiyet_sozu",
+          "extraText": "Ali Cevad Bey bows his head: \"Your pledged word to the Constitution remains a shield against bloodshed tonight, Your Majesty.\""
         }
       ]
     }
@@ -1385,6 +1603,28 @@
       "title": "SHAKEN THRONE — EARLY COLLAPSE",
       "rank": "Broken Equilibrium",
       "text": "Fiscal exhaustion, domestic fury, and foreign pressure snapped the empire's fragile tightrope before reforms could take root."
+    }
+  },
+  "echoes": {
+    "ch2_echo_anayasa": {
+      "title": "Echoes in Foreign Capitals",
+      "text": "Although the proclamation of the Kanun-ı Esasi drew praise in London and Paris, Russia refused to ease its pressure."
+    },
+    "ch2_echo_muharrem": {
+      "title": "Ottoman Bonds on European Exchanges",
+      "text": "Under the Decree of Muharrem, Ottoman bonds regained credibility; the first foreign bids for rail lines are arriving."
+    },
+    "ch2_echo_telgraf": {
+      "title": "First Wire Along the New Line",
+      "text": "Thanks to telegraph lines reaching distant provinces, crisis dispatches now reach Yıldız in hours rather than weeks."
+    },
+    "ch2_echo_bagdat": {
+      "title": "Railway Customs Revenue",
+      "text": "As the first locomotives crossed central Anatolia, grain shipments and customs collections climbed visibly."
+    },
+    "ch2_echo_suikast": {
+      "title": "European Press After the Bombing",
+      "text": "The outcry over the harsh investigation and spy network lingered in foreign papers and Rumelia for years."
     }
   }
 }

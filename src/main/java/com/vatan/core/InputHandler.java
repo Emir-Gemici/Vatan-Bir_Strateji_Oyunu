@@ -1,5 +1,7 @@
 package com.vatan.core;
 
+import com.vatan.ui.UiI18n;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -66,10 +68,12 @@ public class InputHandler implements RenkliYazici {
             throw new IllegalArgumentException("Geçersiz seçim aralığı: " + min + ".." + max);
         }
         while (true) {
-            System.out.print("Seçiminiz (" + min + "-" + max + "): ");
+            System.out.print(UiI18n.t("Seçiminiz (" + min + "-" + max + "): ", "Your choice (" + min + "-" + max + "): "));
             String raw = satirOkuStrict().trim();
             if (raw.isEmpty()) {
-                kirmiziYaz("Lütfen " + min + " ile " + max + " arasında bir sayı giriniz.\n");
+                kirmiziYaz(UiI18n.t(
+                        "Lütfen " + min + " ile " + max + " arasında bir sayı giriniz.\n",
+                        "Please enter a number between " + min + " and " + max + ".\n"));
                 continue;
             }
             try {
@@ -77,9 +81,13 @@ public class InputHandler implements RenkliYazici {
                 if (deger >= min && deger <= max) {
                     return deger;
                 }
-                kirmiziYaz("Geçersiz seçim (" + deger + "). Lütfen " + min + " ile " + max + " arasında bir sayı giriniz.\n");
+                kirmiziYaz(UiI18n.t(
+                        "Geçersiz seçim (" + deger + "). Lütfen " + min + " ile " + max + " arasında bir sayı giriniz.\n",
+                        "Invalid choice (" + deger + "). Please enter a number between " + min + " and " + max + ".\n"));
             } catch (NumberFormatException e) {
-                kirmiziYaz("Geçersiz giriş ('" + raw + "'). Lütfen sadece sayı giriniz.\n");
+                kirmiziYaz(UiI18n.t(
+                        "Geçersiz giriş ('" + raw + "'). Lütfen sadece sayı giriniz.\n",
+                        "Invalid input ('" + raw + "'). Please enter digits only.\n"));
             }
         }
     }

@@ -42,17 +42,17 @@ public final class ScreenSurfaceProbe {
     private static final List<String> TURKISH_UI_KEYWORDS = List.of(
             "Bölüm", "Seçimi", "Ayarlar", "Nişanlar", "Harita", "Lejantı",
             "Devam Et", "Ana Menü", "Harekat Odası", "Kayıt", "Gösterge",
-            "Divan", "Şema", "Arşiv", "Vekayiname", "Yüz Yirmi Yedi"
+            "Divan İstişaresi", "Şema", "Arşiv", "Vekayiname", "Yüz Yirmi Yedi"
     );
 
     private static final List<String> HISTORICAL_PROPER_NOUN_WHITELIST = List.of(
-            "Şehzade", "Paşa", "Kâzım", "Abdülhamid", "İstanbul", "Çanakkale",
-            "Hakkâri", "Osman", "Pamukoğlu", "Enver", "Karabekir", "Mustafa",
-            "Mürzsteg", "Selânik", "Kanun-ı", "Atatürk", "Büyük", "VATAN",
-            "Amasya", "Konya", "Erzurum", "Kars", "Sarıkamış", "Yıldız",
+            "Şehzade", "Paşa", "Kâzım", "Kazım", "Abdülhamid", "İstanbul", "Çanakkale",
+            "Hakkâri", "Hakkari", "İkiyaka", "İshak", "Osman", "Pamukoğlu", "Enver",
+            "Karabekir", "Mustafa", "Mürzsteg", "Selânik", "Kanun-ı", "Atatürk", "Büyük",
+            "VATAN", "Amasya", "Konya", "Erzurum", "Kars", "Sarıkamış", "Yıldız",
             "Harbiye", "Meclis-i", "Mebusan", "Otağ-ı", "Hümayun", "Aköyük",
             "Gürbüz", "Çegan", "Balkaya", "Cilo", "Tuğgeneral", "Şemsi",
-            "Taşlıcalı", "Hürrem", "Rüstem", "Çiller", "Güreş"
+            "Taşlıcalı", "Hürrem", "Rüstem", "Süleyman", "Çiller", "Güreş"
     );
 
     private static final Pattern PROPER_NOUN_PATTERN = buildProperNounPattern();

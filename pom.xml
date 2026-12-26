@@ -6,7 +6,7 @@
 
     <groupId>com.vatan</groupId>
     <artifactId>vatan</artifactId>
-    <version>6.0.0</version>
+    <version>7.0.0</version>
     <packaging>jar</packaging>
 
     <name>VATAN: Tarihsel Strateji Simülasyonu</name>
@@ -25,6 +25,10 @@
         <javafx.version>21.0.5</javafx.version>
         <lwjgl.version>3.3.4</lwjgl.version>
         <vatan.commercial.clean>false</vatan.commercial.clean>
+        <vatan.demo.build>false</vatan.demo.build>
+        <vatan.build.channel>M4</vatan.build.channel>
+        <vatan.build.profile>Full</vatan.build.profile>
+        <vatan.git.sha>local</vatan.git.sha>
         <vatan.audio.exclude.root>__none__</vatan.audio.exclude.root>
         <vatan.audio.exclude.nested>__none__</vatan.audio.exclude.nested>
         <argLine></argLine>
@@ -297,6 +301,7 @@
             <id>commercial-clean</id>
             <properties>
                 <vatan.commercial.clean>true</vatan.commercial.clean>
+                <vatan.build.profile>CommercialClean</vatan.build.profile>
                 <vatan.audio.exclude.root>*.mp3</vatan.audio.exclude.root>
                 <vatan.audio.exclude.nested>**/*.mp3</vatan.audio.exclude.nested>
             </properties>

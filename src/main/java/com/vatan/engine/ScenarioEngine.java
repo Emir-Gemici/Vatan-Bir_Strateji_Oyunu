@@ -1,11 +1,15 @@
 package com.vatan.engine;
 
 import com.vatan.core.*;
+import com.vatan.gameplay.EndingDecisionSummary;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
+import com.vatan.ui.StoryLocalization;
+import com.vatan.ui.UiI18n;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -58,8 +62,13 @@ public class ScenarioEngine implements RenkliYazici {
 
                 List<DelayedConsequence> echoes = processDueConsequences(def, state, i + 1);
                 for (DelayedConsequence echo : echoes) {
-                    sariYaz("\n  [Geçmişin Yankısı] " + echo.getTitle());
-                    System.out.println("  " + echo.getText() + "\n");
+                    String[] echoTr = StoryLocalization.translateEcho(def.getId(), echo.getId(), echo.getTitle(), echo.getText());
+                    String originSuffix = echo.getOriginTurn() > 0
+                            ? UiI18n.t(" (Tur " + echo.getOriginTurn() + " kararının yankısı)",
+                                    " (Echo of your Turn " + echo.getOriginTurn() + " decision)")
+                            : "";
+                    sariYaz(UiI18n.t("\n  [Geçmişin Yankısı] ", "\n  [Echo of the Past] ") + echoTr[0] + originSuffix);
+                    System.out.println("  " + echoTr[1] + "\n");
                 }
 
                 List<ChoiceIdentity.PresentationSlot> cliSlots = ChoiceIdentity.resolveCliAvailable(def.getId(), ev, state);
@@ -110,12 +119,20 @@ public class ScenarioEngine implements RenkliYazici {
                 }
 
                 String[] choiceTexts = new String[cliSlots.size()];
+                StoryLocalization.EventTranslation evTr = StoryLocalization.translateEvent(def.getId(), ev.getId());
                 for (int c = 0; c < cliSlots.size(); c++) {
                     ChoiceIdentity.PresentationSlot slot = cliSlots.get(c);
-                    choiceTexts[c] = slot.displayText() + ChoiceSignalFormatter.formatCliSuffix(def, slot.choice());
+                    String baseChoice = (evTr != null && slot.rawIndex() >= 0 && slot.rawIndex() < evTr.choices().length
+                            && !evTr.choices()[slot.rawIndex()].isBlank())
+                            ? evTr.choices()[slot.rawIndex()]
+                            : slot.displayText();
+                    choiceTexts[c] = baseChoice + ChoiceSignalFormatter.formatCliSuffix(def, slot.choice());
                 }
 
-                GameUI.getActive().showEvent(ev.getTitle(), ev.getSpeaker(), resolveEventText(ev, state), choiceTexts);
+                String dispTitle = (evTr != null && !evTr.title().isBlank()) ? evTr.title() : ev.getTitle();
+                String dispSpeaker = (evTr != null && !evTr.speaker().isBlank()) ? evTr.speaker() : ev.getSpeaker();
+                String dispBody = StoryLocalization.resolveLocalizedEventText(def.getId(), ev, state, this);
+                GameUI.getActive().showEvent(dispTitle, dispSpeaker, dispBody, choiceTexts);
                 int picked = GameUI.getActive().awaitChoice(1, cliSlots.size());
                 eventMusic.durdur();
 
@@ -131,7 +148,7 @@ public class ScenarioEngine implements RenkliYazici {
             }
 
             ScenarioEnding ending = resolveEnding(def, state);
-            printEnding(def, state, ending);
+            printEnding(def, state, ending, kararGecmisi);
             return ending;
         } finally {
             eventMusic.durdur();
@@ -213,7 +230,14 @@ public class ScenarioEngine implements RenkliYazici {
         }
         List<DelayedConsequence> remaining = new ArrayList<>();
         for (DelayedConsequence d : state.getPendingConsequences()) {
+            String did = (d.getId() == null) ? "" : d.getId().trim();
+            if (!did.isEmpty() && state.getResolvedConsequenceIds().contains(did)) {
+                continue;
+            }
             if (d.getTriggerTurn() <= currentTurn) {
+                if (!did.isEmpty()) {
+                    state.getResolvedConsequenceIds().add(did);
+                }
                 triggered.add(d);
                 if (d.getStatChanges() != null) {
                     for (Map.Entry<String, Integer> e : d.getStatChanges().entrySet()) {
@@ -277,7 +301,14 @@ public class ScenarioEngine implements RenkliYazici {
 
     public void durumYazdir(ScenarioDefinition def, ScenarioState state, int currentTurn, int totalTurns) {
         maviYaz("==========================================================================");
-        sariYaz(String.format("  %s  |  Tur: %d/%d  |  Rota: %s", def.getTitle(), currentTurn, totalTurns, state.getRoute()));
+        sariYaz(String.format(Locale.ROOT,
+                UiI18n.isEnglish()
+                        ? "  %s  |  Turn: %d/%d  |  Route: %s"
+                        : "  %s  |  Tur: %d/%d  |  Rota: %s",
+                ChapterMetadataCatalog.get(def.getId()).title(),
+                currentTurn,
+                totalTurns,
+                RouteLabelCatalog.format(state.getRoute())));
         maviYaz("--------------------------------------------------------------------------");
         StringBuilder sb = new StringBuilder("  ");
         int count = 0;
@@ -311,18 +342,34 @@ public class ScenarioEngine implements RenkliYazici {
         maviYaz("==========================================================================");
     }
 
-    private void printEnding(ScenarioDefinition def, ScenarioState state, ScenarioEnding ending) {
+    private void printEnding(ScenarioDefinition def, ScenarioState state, ScenarioEnding ending, List<KararKaydi> kararGecmisi) {
         System.out.println();
         maviYaz("==========================================================================");
         String toneColor = "GOOD".equalsIgnoreCase(ending.getTone()) ? YESIL
                 : ("BAD".equalsIgnoreCase(ending.getTone()) ? KIRMIZI : SARI);
-        System.out.println(toneColor + BOLD + "  >>> " + ending.getTitle() + " <<<" + RESET);
-        if (ending.getRank() != null && !ending.getRank().isBlank()) {
-            System.out.println("  TARİHİN SİZE LAYIK GÖRDÜĞÜ SIFAT: " + SARI + ending.getRank() + RESET);
+        StoryLocalization.EndingTranslation endTr = StoryLocalization.translateEnding(def.getId(), ending.getId());
+        String endTitle = (endTr != null && !endTr.title().isBlank()) ? endTr.title() : ending.getTitle();
+        String endRank = (endTr != null && !endTr.rank().isBlank()) ? endTr.rank() : ending.getRank();
+        String endText = (endTr != null && !endTr.text().isBlank()) ? endTr.text() : ending.getText();
+        System.out.println(toneColor + BOLD + "  >>> " + endTitle + " <<<" + RESET);
+        if (endRank != null && !endRank.isBlank()) {
+            System.out.println(UiI18n.t("  TARİHİN SİZE LAYIK GÖRDÜĞÜ SIFAT: ", "  HISTORICAL TITLE: ") + SARI + endRank + RESET);
         }
-        System.out.println("  Rota: " + state.getRoute());
+        System.out.println(UiI18n.t("  Rota: ", "  Route: ") + RouteLabelCatalog.format(state.getRoute()));
         maviYaz("--------------------------------------------------------------------------");
-        System.out.println(ending.getText());
+        System.out.println(endText);
+        EndingDecisionSummary.Summary decSum = EndingDecisionSummary.build(
+                def.getId(), state, kararGecmisi, UiI18n.isEnglish());
+        if (!decSum.decisiveChoices().isEmpty() || !decSum.unmetConditionNote().isBlank()) {
+            maviYaz("--------------------------------------------------------------------------");
+            sariYaz("  " + decSum.header());
+            for (String line : decSum.decisiveChoices()) {
+                System.out.println("  • " + line);
+            }
+            if (!decSum.unmetConditionNote().isBlank()) {
+                System.out.println("  → " + decSum.unmetConditionNote());
+            }
+        }
         maviYaz("==========================================================================\n");
     }
 

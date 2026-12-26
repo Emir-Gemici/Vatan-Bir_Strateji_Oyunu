@@ -74,6 +74,12 @@
           "resultTitle": "MEASURED AXES",
           "resultText": "Timber reached the Golden Horn while upland villages kept their winter fuel. The shipment ran slightly late, yet resentment never caught fire."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "barbaros_temasi",
+          "extraText": "Sinan Reis lowers his voice: \"The Admiral still speaks of the hardtack you shared last year; his eyes brighten whenever your name is spoken.\""
+        }
       ]
     },
     "ch1_m04_irakeyn_menzili": {
@@ -242,6 +248,12 @@
           "resultTitle": "BREATHING ROOM FOR TRADE",
           "resultText": "İzmir's quays buzzed anew, though the annual purse collected less silver."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "barbaros_temasi",
+          "extraText": "Piri Çavuş smiles quietly: \"Barbaros Pasha's men answer to a single nod from you, my Prince; the Aegean stands ready.\""
+        }
       ]
     },
     "ch1_m11_buda_hazirligi": {
@@ -278,17 +290,20 @@
         {
           "text": "Gather the sanjak beys and Janissary elders for a grand departure procession.",
           "resultTitle": "FAREWELL BENEATH SWORDS",
-          "resultText": "Crowds and Janissaries cheered your name along the road. Yet couriers exaggerated the spectacle in Istanbul, planting seeds of suspicion."
+          "resultText": "Crowds and Janissaries cheered your name along the road. Yet couriers exaggerated the spectacle in Istanbul, planting seeds of suspicion.",
+          "memoryNote": "Sultan Süleyman remembered reports of the grand procession held along your road."
         },
         {
           "text": "I accept the decree without murmur; we will guard the eastern march with honor.",
           "resultTitle": "DIGNITY AND OBEDIENCE",
-          "resultText": "You departed Manisa in calm dignity without a single complaint. Sultan Süleyman took note of your restraint, though longing for Manisa lingered."
+          "resultText": "You departed Manisa in calm dignity without a single complaint. Sultan Süleyman took note of your restraint, though longing for Manisa lingered.",
+          "memoryNote": "Lala Cafer Pasha will recall your dignified obedience to the Amasya decree all his life."
         },
         {
           "text": "Send a courteous yet candid petition asking the Sultan my father his intent.",
           "resultTitle": "OPEN PETITION TO THE COURT",
-          "resultText": "Your letter was read in hushed silence before the Divan; some pashas were moved, while rivals marked it as a veiled challenge."
+          "resultText": "Your letter was read in hushed silence before the Divan; some pashas were moved, while rivals marked it as a veiled challenge.",
+          "memoryNote": "The Divan scribes took lasting note of your candid petition."
         }
       ]
     },
@@ -350,12 +365,14 @@
         {
           "text": "Establish a coded courier network with trusted Janissary officers.",
           "resultTitle": "SECRET CORPS NETWORK",
-          "resultText": "Whispers from Istanbul's barracks now flow straight to Amasya—yet informants at court have noticed the midnight traffic."
+          "resultText": "Whispers from Istanbul's barracks now flow straight to Amasya—yet informants at court have noticed the midnight traffic.",
+          "memoryNote": "The Janissary Corps treated your discretion like a sworn bond of loyalty."
         },
         {
           "text": "Cast the letter into the brazier; tell him the Corps swears loyalty to the Sultan alone.",
           "resultTitle": "SEDITION IN ASHES",
-          "resultText": "The missive turned to ash before rebellion could take breath. A few soldiers murmured, yet eyes at court recorded your pure loyalty."
+          "resultText": "The missive turned to ash before rebellion could take breath. A few soldiers murmured, yet eyes at court recorded your pure loyalty.",
+          "memoryNote": "The Corps veterans never forgot the night you burned the letter."
         },
         {
           "text": "Lock the letter in a chest; offer neither promise nor harsh rejection.",
@@ -477,6 +494,12 @@
           "resultTitle": "CLEAN LEDGERS AND PROTOCOL",
           "resultText": "Rüstem Pasha did not become your friend, yet he found not a single misplaced coin to use against you."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "ibrahim_dersi",
+          "extraText": "Kethüda Bey bows and adds: \"All who saw the fate of Ibrahim Pasha know that the bearer of this seal now keeps far sharper ledgers.\""
+        }
       ]
     },
     "ch1_m21_erzurum_serhad": {
@@ -518,7 +541,18 @@
         {
           "text": "Distribute grain from personal stores, unseal locked barns, and try profiteers fairly.",
           "resultTitle": "PROSPERITY BORN OF JUSTICE",
-          "resultText": "Hearths burned warm across Amasya and judges invoked your name in mercy, though your personal treasury ran notably lighter."
+          "resultText": "Hearths burned warm across Amasya and judges invoked your name in mercy, though your personal treasury ran notably lighter.",
+          "memoryNote": "The people of Amasya will remember the royal granary opened in famine for generations."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "ocak_sadakat_emri",
+          "extraText": "The Judge of Amasya adds softly: \"Couriers from the capital say the firm order you sent the Corps restored calm across the town.\""
+        },
+        {
+          "requiredFlag": "gizli_ocak_agi",
+          "extraText": "The Judge glances anxiously toward the window: \"My Prince, Janissaries inside the inns whisper prayers in your name; such devotion brings both hope and peril.\""
         }
       ]
     },
@@ -567,6 +601,12 @@
           "text": "Heed her warning and renew our discreet circle of confidantes inside Istanbul.",
           "resultTitle": "A THREAD BETWEEN PALACES",
           "resultText": "Palace rumors reached Amasya before they grew cold, though the secret thread carried real risk."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "hurrem_suhulu",
+          "extraText": "Dilşad Hatun adds quietly: \"The polite gifts you sent years ago calmed the storm for a while, yet thorns still hide beneath rose-scented paper.\""
         }
       ]
     },
@@ -813,6 +853,12 @@
           "resultTitle": "COVENANT OF THE PASS",
           "resultText": "The Silifke–Konya road gained vigilant guards while regular dues returned to the purse."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "lala_cafer_vesayeti",
+          "extraText": "Lala Cafer Pasha's farewell note records the old tax rolls of these very tribes, naming each corrupt collector line by line."
+        }
       ]
     },
     "ch1_m35_istanbul_jurnalleri": {
@@ -861,6 +907,12 @@
           "resultTitle": "FORMAL MEDIATION",
           "resultText": "Rüstem Pasha shelved the scroll, yet the guilds saw you had carried their voice upward."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "manisa_vakif_ahdi",
+          "extraText": "Master Şerafeddin smiles: \"Our guild brothers in Manisa still bless your soup kitchen, my Prince; we look for that same hand here.\""
+        }
       ]
     },
     "ch1_07_akdeniz_donanma": {
@@ -879,6 +931,12 @@
           "text": "Strengthen discreet supply ties with western coastal sanjaks and naval captains.",
           "resultTitle": "BLUE SUPPORT",
           "resultText": "Your influence deepened along Aegean and southern harbors, drawing sharp palace scrutiny once more."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "barbaros_temasi",
+          "extraText": "The corsair captain strikes his chest: \"The loyalty you showed the late Barbaros Pasha is still told inside the shipyard, my Prince.\""
         }
       ]
     },
@@ -903,6 +961,12 @@
           "text": "Collect a modest bridge toll from wealthy merchants and build a lasting stone arch.",
           "resultTitle": "STONE ARCH, SHARED COST",
           "resultText": "A solid stone arch rose over the torrent, sparing travelers for decades to come."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "sivas_kucaklasmasi",
+          "extraText": "Yakub Ağa bows in respect: \"Across Aleppo and Damascus, your meeting with your father at Sivas is still remembered with hope.\""
         }
       ]
     },
@@ -951,6 +1015,12 @@
           "text": "Mount up, greet the troopers openly at the gate, and lead their campaign prayer yourself.",
           "resultTitle": "SALUTE BEFORE THE RANKS",
           "resultText": "The Konya plain shook with roaring praise! By dusk four separate informants spurred their horses hard toward Istanbul."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "karaman_sukhuneti",
+          "extraText": "Mustafa Ağa adds: \"Even in the uplands of Karaman, everyone speaks of your justice; the soldiers grow eager at the sound of it.\""
         }
       ]
     },
@@ -1041,7 +1111,14 @@
         {
           "text": "Capture the plotter red-handed with loyal agents and send the forged seal and live witnesses straight to my father.",
           "resultTitle": "FORGED SEAL SHATTERED",
-          "resultText": "Engraver and courier were seized in the dark; ironclad proof traveled north and tore away the poisoned rumor."
+          "resultText": "Engraver and courier were seized in the dark; ironclad proof traveled north and tore away the poisoned rumor.",
+          "memoryNote": "Secret Scribe: Carefully tracing the forged seal shook the intriguers inside the palace."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "divan_ittifaki",
+          "extraText": "The Secret Scribe whispers: \"Friends you won in the Divan quietly warned us that this forged seal strays from the true Chancery pattern.\""
         }
       ]
     },
@@ -1067,6 +1144,12 @@
           "resultTitle": "ANSWERING ALONE",
           "resultText": "The judges bowed out with heavy hearts, admiring your mercy yet leaving you legally bare."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "bosnali_ahmed_guveni",
+          "extraText": "The Judge adds: \"Your new tutor, Bosnian Ahmed Pasha, stands ready to press his own seal beside this record.\""
+        }
       ]
     },
     "ch1_m46_payitaht_saray_fisiltisi": {
@@ -1090,6 +1173,12 @@
           "text": "Rally every sympathetic vizier behind a joint petition seeking an honest hearing.",
           "resultTitle": "JOINT PETITION",
           "resultText": "Your bold plea rattled the council; a few veteran pashas held firm, though the Sultan read it as pressure."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "hurrem_suhulu",
+          "extraText": "Feridun Çelebi sighs: \"Once your gracious gifts postponed the storm, my Prince; in a struggle for the throne, gifts no longer buy peace.\""
         }
       ]
     },
@@ -1115,6 +1204,12 @@
           "resultTitle": "PROTECTING BOTH BROTHERS",
           "resultText": "The page crumbled to ash; you urged Bayezid to keep steady counsel and gave court spies zero ammunition."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "selim_bayezid_dengesi",
+          "extraText": "Hasan Bey whispers with downcast eyes: \"Without the balance you kept earlier, Selim's agents would have seized this letter on the road.\""
+        }
       ]
     },
     "ch1_08_taslicali_yahya": {
@@ -1127,12 +1222,23 @@
         {
           "text": "Justice is the pillar of sovereignty; when pen and sword rise together, the state endures.",
           "resultTitle": "VOICE OF LEARNING AND JUSTICE",
-          "resultText": "Your counsel moved into verse and traveled from inn to inn across Anatolia, etching a wise prince into memory."
+          "resultText": "Your counsel moved into verse and traveled from inn to inn across Anatolia, etching a wise prince into memory.",
+          "memoryNote": "Taşlıcalı Yahya Bey will remember your fidelity in verse for the rest of his days."
         },
         {
           "text": "Exalt the spirit of ghaza and deliver a fiery speech praising Janissary might.",
           "resultTitle": "MILITARY FERVOR",
           "resultText": "Cheers rippled among soldiers, while spies adorned the verses as a rallying cry toward the throne."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "lala_cafer_vesayeti",
+          "extraText": "Taşlıcalı Yahya Bey whispers with glistening eyes: \"Even from Istanbul, Lala Cafer Pasha awaits word of your pen and conduct, my Prince.\""
+        },
+        {
+          "requiredFlag": null,
+          "extraText": "Yahya Bey sets his reed pen down in reverence: \"Every couplet I write shall carry your voice into the conscience of tomorrow.\""
         }
       ]
     },
@@ -1158,6 +1264,12 @@
           "resultTitle": "LAWFUL DISPERSAL",
           "resultText": "The governors left somberly, yet no watcher could tie your hands to conspiracy."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "ibrahim_dersi",
+          "extraText": "Yusuf Bey swallows hard: \"A court that struck down Ibrahim Pasha in one night spared not even forty years of service; you have not forgotten that.\""
+        }
       ]
     },
     "ch1_m50_levent_donanma_ulagi": {
@@ -1181,6 +1293,12 @@
           "text": "I am no fugitive fleeing my own soil; keep your hulls guarding the Ottoman coast.",
           "resultTitle": "REFUSING FLIGHT",
           "resultText": "Kemal Reis bowed deeply and sailed back to sea—confirming you would face history head-on."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "akdeniz_ikmal_haddi",
+          "extraText": "Kemal Reis whispers: \"The coastal ties we forged since 1551 hold fast; every landing waits upon your command.\""
         }
       ]
     },
@@ -1206,6 +1324,12 @@
           "resultTitle": "OLD CUSTOM",
           "resultText": "Scholars fell silent and the beys stepped back as the ancient machinery creaked onward unchanged."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "manisa_vakif_ahdi",
+          "extraText": "Abdullah Çelebi smiles gently: \"The foundation you laid in Manisa has grown into a broad call for reform here in Konya, my Prince.\""
+        }
       ]
     },
     "ch1_09_cihangir_uyari": {
@@ -1224,6 +1348,12 @@
           "text": "Console Cihangir and dispatch a second letter reaffirming loyalty to our father.",
           "resultTitle": "BROTHERHOOD AND FORTITUDE",
           "resultText": "Your gentle note comforted the frail prince and moved conscientious statesmen watching inside the palace."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "karaman_sukhuneti",
+          "extraText": "The courier adds: \"The townsfolk of Konya stood along the road, blessing even the greeting sent by your brother.\""
         }
       ]
     },
@@ -1249,6 +1379,12 @@
           "resultTitle": "RIDGES IN SHADOW",
           "resultText": "Under cover of dusk, hundreds of silent veterans slipped onto the hills above Ereğli."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "gizli_ocak_agi",
+          "extraText": "Once Sinan Ağa withdraws, a quiet courier slips inside: \"Officers marching from the Istanbul barracks await your signal, my Prince.\""
+        }
       ]
     },
     "ch1_10_nahcivan_yol_ayrimi": {
@@ -1261,7 +1397,8 @@
         {
           "text": "Never betrayal! I will wait unarmed and in quiet honor for the Sultan's summons.",
           "resultTitle": "PATH OF LOYALTY",
-          "resultText": "Your sword stayed inside its sheath and stillness fell over your tent; every gaze now turned toward Aköyük."
+          "resultText": "Your sword stayed inside its sheath and stillness fell over your tent; every gaze now turned toward Aköyük.",
+          "memoryNote": "Turning point: You chose to approach the imperial tent unarmed and with dignity."
         },
         {
           "text": "Demand an open hearing before the Sheikh ul-Islam and Divan viziers without shedding blood.",
@@ -1271,12 +1408,28 @@
         {
           "text": "Neither mutiny nor blind surrender! Rally scholars, guilds, and beys behind a Reform Coalition.",
           "resultTitle": "COALITION FOR REFORM",
-          "resultText": "For the first time across the camp, men spoke of fair law and reform louder than faction—carving a bold alternate path."
+          "resultText": "For the first time across the camp, men spoke of fair law and reform louder than faction—carving a bold alternate path.",
+          "memoryNote": "The Reform Coalition forged with scholars and guilds placed the empire's future on new scales."
         },
         {
           "text": "Plotters strike at both my life and the realm! Accept the Corps' acclaim and march to guard the throne.",
           "resultTitle": "MARCH OF THE JANISSARIES",
-          "resultText": "Torches flared and horsetail standards rose—breaking history from its recorded course."
+          "resultText": "Torches flared and horsetail standards rose—breaking history from its recorded course.",
+          "memoryNote": "This irreversible step turned the Ottoman succession wholly into alternate history."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "cihangir_sahit",
+          "extraText": "The Sipahi commander warns softly: \"Prince Cihangir's warning still rings in our ears; the guard shifts around the imperial pavilion look unusual.\""
+        },
+        {
+          "requiredFlag": "esnaf_destegi",
+          "extraText": "Outside the tent rises the prayer of the Konya guilds: \"Market and scholars stand behind you, my Prince; raise the banner of reform and none will hold back.\""
+        },
+        {
+          "requiredFlag": "divan_ittifaki",
+          "extraText": "The Sipahi commander adds: \"Elder pashas in the Divan are likewise ready to back a formal, open hearing.\""
         }
       ]
     },
@@ -1384,6 +1537,12 @@
           "resultTitle": "CAUTION ON THE HILT",
           "resultText": "Ahmed bit his lip—both sides now rested bare fingers upon their hilts."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "bosnali_ahmed_guveni",
+          "extraText": "Ahmed Pasha lowers his voice: \"I have never forgotten the trust you placed in me since arriving in Konya; if needed, I shall shield your door with my life.\""
+        }
       ]
     },
     "ch1_m59_ulema_ve_ocak_tartismasi": {
@@ -1407,6 +1566,16 @@
           "text": "Put the scholars forward; let law and custom speak while blades stay sheathed.",
           "resultTitle": "SCHOLARS LEAD",
           "resultText": "Judges stepped ahead; soldiers grumbled yet yielded to the rule of law."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "ulema_ahdi",
+          "extraText": "Abdülkerim Efendi adjusts his turban: \"The witnessed parchment sealed in Konya rests with the scholars; all is ready for mediation.\""
+        },
+        {
+          "requiredFlag": "ocak_hazirlik_yemini",
+          "extraText": "An officer mutters through the flap: \"Remember the oath sworn last night, my Prince; forty senior officers wait mounted until dawn.\""
         }
       ]
     },
@@ -1447,6 +1616,16 @@
           "resultTitle": "WALKING TOWARD FATE",
           "resultText": "You laid down your sword and walked onward in quiet honor."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "sahte_mektup_bozuldu",
+          "extraText": "The Chief Attendant adds hopefully: \"Loyal lords who remember how you exposed the forged seal wait around the pavilion to testify on your behalf.\""
+        },
+        {
+          "requiredFlag": null,
+          "extraText": "The Chief Attendant whispers with hope: \"The years of reverence and trust you nurtured in your father's heart still endure, my Prince.\""
+        }
       ]
     },
     "ch1_12_akoyuk_final": {
@@ -1476,6 +1655,12 @@
           "resultTitle": "THE CURTAIN PARTS",
           "resultText": "The silk parted; every letter, loyalty, and rumor of twenty years met the scale of history."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "sivas_kucaklasmasi",
+          "extraText": "One of the guards murmurs gently: \"The prince who once made the Sultan smile at Sivas still lives in every heart.\""
+        }
       ]
     },
     "ch1_m62_halep_ve_cihangir": {
@@ -1499,6 +1684,16 @@
           "text": "Hold solemn prayers in Aleppo and guard the relics destined for Bursa's Muradiye tomb.",
           "resultTitle": "TRUST OF MURADİYE",
           "resultText": "Brotherly grief stirred tears across Syria as the final trust rode north toward Bursa."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "cihangir_sahit",
+          "extraText": "The Judge wipes his eyes: \"Prince Cihangir clutched the seal of the letter he wrote his elder brother until his final breath.\""
+        },
+        {
+          "requiredFlag": "akdeniz_ikmal_haddi",
+          "extraText": "The harbor sergeant adds: \"Naval grain landed at Iskenderun carried us cleanly through the winter.\""
         }
       ]
     },
@@ -1524,6 +1719,16 @@
           "resultTitle": "RESPECT FOR CONSCIENCE",
           "resultText": "Prayers rose from Bursa to Amasya; the wound scarred gently over, never forgotten."
         }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "baba_ogul_yuzlesme",
+          "extraText": "The tomb keeper whispers in wonder: \"Revealing the truth at Aköyük calmed public anger and turned grief into hope.\""
+        },
+        {
+          "requiredFlag": "selim_bayezid_dengesi",
+          "extraText": "Even from Bursa, the quiet gaze of your surviving brothers feels near; everyone awaits who will inherit the throne."
+        }
       ]
     },
     "ch1_m64_amasya_barisi_1555": {
@@ -1547,6 +1752,12 @@
           "text": "Reject the parchment; garrison the eastern forts and hold the army ready.",
           "resultTitle": "ENDLESS FRONTIER WAR",
           "resultText": "Soldiers cheered while coffers bled and Anatolian peasants groaned under another levy."
+        }
+      ],
+      "dialogueVariants": [
+        {
+          "requiredFlag": "muradiye_emaneti",
+          "extraText": "Ferruhzad Bey bows and adds: \"Our Shah knows well how deeply that solemn memory in Bursa echoed across the entire East.\""
         }
       ]
     },
@@ -1600,6 +1811,24 @@
       "title": "THE EXTINGUISHED HEARTH — TRIUMPH OF INTRIGUE",
       "rank": "Shadowed Destiny",
       "text": "Court slander encircled every gate while broken trust left Konya isolated. Neither Corps nor Divan rallied in time, and the empire mourned a prince lost in the shadows of power."
+    }
+  },
+  "echoes": {
+    "ch1_echo_gecit": {
+      "title": "Whispers in the Capital",
+      "text": "Exaggerated reports of the cheering crowds along the Amasya road still linger in the palace corridors."
+    },
+    "ch1_echo_vakar": {
+      "title": "Echo of the Amasya Departure",
+      "text": "The poise you showed leaving Manisa is still praised by the elder viziers of the Divan."
+    },
+    "ch1_echo_ocak_sadakat": {
+      "title": "Discipline of the Corps",
+      "text": "That unsealed letter cast into the brazier silenced seditious rumors inside the army for months."
+    },
+    "ch1_echo_muhur": {
+      "title": "The Broken Seal Plot",
+      "text": "Exposing the forged letter forced every dispatch traveling from Konya to the capital to be weighed anew."
     }
   }
 }

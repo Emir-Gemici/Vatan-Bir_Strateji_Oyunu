@@ -1,8 +1,11 @@
 ﻿param(
     [string]$OutDir = "",
-    [string]$ExeName = "VATAN-v6.0.0-Definitive-Windows-x64.exe",
+    [string]$ExeName = "",
+    [string]$Channel = "M4",
+    [string]$GitSha = "",
     [switch]$CommercialClean,
-    [switch]$DemoBuild
+    [switch]$DemoBuild,
+    [switch]$SkipTests
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
@@ -11,21 +14,46 @@ if (!$env:JAVA_HOME) { $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11" }
 $bin = "$env:JAVA_HOME\bin"
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (!(Test-Path -LiteralPath $csc)) { throw "csc.exe bulunamadı: $csc" }
+
+[xml]$pom = Get-Content pom.xml -Raw -Encoding UTF8
+$ver = $pom.project.version
+if (!$GitSha) {
+    try { $GitSha = (git rev-parse --short HEAD 2>$null).Trim() } catch { $GitSha = "local" }
+    if (!$GitSha) { $GitSha = "local" }
+}
+$profileName = if ($DemoBuild) { "Demo" } elseif ($CommercialClean) { "CommercialClean" } else { "Full" }
+$isDemoStr = if ($DemoBuild) { "true" } else { "false" }
+if (!$ExeName) {
+    $chanPart = if ($Channel) { "-$Channel" } else { "" }
+    $ExeName = "VATAN-v$ver$chanPart-$profileName-Windows-x64.exe"
+}
+
 $dest = if ($OutDir) { [IO.Path]::GetFullPath($OutDir) } else { Join-Path $PWD "target\windows-$([guid]::NewGuid().ToString('N').Substring(0,8))" }
 $inputDir = "$dest\input"
 $runtime = "$dest\runtime"
 $exe = "$dest\$ExeName"
 
+$mvnProps = @(
+    "-Dvatan.build.channel=$Channel",
+    "-Dvatan.build.profile=$profileName",
+    "-Dvatan.demo.build=$isDemoStr",
+    "-Dvatan.git.sha=$GitSha"
+)
+if ($SkipTests) { $mvnProps += "-DskipTests" }
+
 if ($CommercialClean) {
-    .\mvnw.cmd -B -Pcommercial-clean clean test package
+    if ($SkipTests) {
+        .\mvnw.cmd -B -Pcommercial-clean @mvnProps clean package
+    } else {
+        .\mvnw.cmd -B -Pcommercial-clean @mvnProps clean test package
+    }
 } else {
-    .\mvnw.cmd -B clean package
+    .\mvnw.cmd -B @mvnProps clean package
 }
 if ($LASTEXITCODE) { throw "Maven failed" }
 
 New-Item -ItemType Directory -Force -Path $inputDir | Out-Null
-[xml]$pom = Get-Content pom.xml -Raw -Encoding UTF8
-$jar = "$($pom.project.artifactId)-$($pom.project.version).jar"
+$jar = "$($pom.project.artifactId)-$ver.jar"
 if ($CommercialClean) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $z = [IO.Compression.ZipFile]::OpenRead("$PWD\target\$jar")
@@ -118,9 +146,21 @@ if (Test-Path -LiteralPath $noticesSrc) {
     Copy-Item -LiteralPath $noticesSrc -Destination "$dest\THIRD_PARTY_NOTICES.txt" -Force
 }
 
+$infoVer = "$ver-$Channel-$profileName+$GitSha"
+$asmInfoPath = "$dest\AssemblyInfo.generated.cs"
+$asmInfo = @"
+using System.Reflection;
+[assembly: AssemblyTitle("VATAN 3D — v$ver-$Channel ($profileName)")]
+[assembly: AssemblyProduct("VATAN")]
+[assembly: AssemblyVersion("$ver.0")]
+[assembly: AssemblyFileVersion("$ver.0")]
+[assembly: AssemblyInformationalVersion("$infoVer")]
+"@
+[IO.File]::WriteAllText($asmInfoPath, $asmInfo, (New-Object Text.UTF8Encoding($false)))
+
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory("$dest\VATAN", "$dest\game.zip", [IO.Compression.CompressionLevel]::Fastest, $false)
-& $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/resource:$dest\game.zip,game.zip" "/out:$exe" scripts\WindowsLauncher.cs
+& $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /define:CUSTOM_ASSEMBLY_INFO /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/resource:$dest\game.zip,game.zip" "/out:$exe" scripts\WindowsLauncher.cs $asmInfoPath
 if ($LASTEXITCODE) { throw "Windows launcher build failed" }
 
 $check = Start-Process -FilePath $exe -ArgumentList "--extract `"$dest\check`"" -WindowStyle Hidden -Wait -PassThru

@@ -7,6 +7,7 @@ import java.util.Locale;
 /**
  * Beş bölümdeki her ulaşılabilir son için benzersiz kişisel, toplumsal ve
  * tarihî/alternatif karşılaştırmalı epilog kataloğu (TR &amp; EN).
+ * M4 (N6): 18 JSON son kimliğinin tamamı birbiriyle çakışmayan özgün epilog üretir.
  */
 public final class EndingEpilogueCatalog {
 
@@ -21,7 +22,25 @@ public final class EndingEpilogueCatalog {
         boolean en = UiI18n.isEnglish();
 
         if ("ch1".equals(ch)) {
-            if (key.contains("ALTIN_CAG") || key.contains("ALTIN ÇAĞ") || key.contains("REFORM") || key.contains("ADIL") || key.contains("SALTANAT")) {
+            if (key.contains("KANLI_SALTANAT") || key.contains("KANLI SALTANAT")) {
+                return new EpilogueEntry(
+                        en ? "A bloodstained throne yields fragile rule; haunted by civil war, Mustafa governs under constant suspicion."
+                           : "Kanlı bir taht mücadelesinin ardından kazanılan saltanat kırılgan kalır; Mustafa ağır bir vicdan ve şüphe gölgesi taşır.",
+                        en ? "Provinces count their dead while rival factions quietly await the next fracture."
+                           : "Vilayetler kardeş kavgasının yaralarını sararken saray içi hizipler yeni bir kırılma bekler.",
+                        en ? "Alternate tragic history — civil conflict after 1553."
+                           : "Alternatif trajik tarih — 1553 sonrası iç savaş senaryosu.");
+            }
+            if (key.contains("ISLAHAT_SULTANI") || key.contains("ISLAHAT")) {
+                return new EpilogueEntry(
+                        en ? "Backed by scholars and guilds, Mustafa ascends as a reforming sultan determined to renew courts and treasuries."
+                           : "Ulema ve ahîlerin desteğiyle tahta çıkan Mustafa, adliye ve maliyeyi yenileyen bir ıslahat sultanı olarak anılır.",
+                        en ? "Anatolian towns thrive under fairer tax ledgers and revitalized civic foundations."
+                           : "Anadolu şehirleri adil vergi defterleri ve canlanan vakıf düzeniyle nefes alır.",
+                        en ? "Alternate history — reform coalition victory beyond 1553."
+                           : "Alternatif tarih — 1553 sonrası Islahat İttifakı zaferi.");
+            }
+            if (key.contains("ALTIN_CAG") || key.contains("ALTIN ÇAĞ") || key.contains("ADIL")) {
                 return new EpilogueEntry(
                         en ? "Prince Mustafa preserves the Amasya council intact, ushering in an alternate golden era of restrained statecraft."
                            : "Şehzade Mustafa, Amasya divanını koruyarak adalet ve ölçülü devlet aklıyla anılan alternatif bir altın çağ başlatır.",
@@ -30,7 +49,7 @@ public final class EndingEpilogueCatalog {
                         en ? "Alternate history — diverges from the historical execution at Aköyük (6 October 1553)."
                            : "Alternatif tarih — 6 Ekim 1553 Aköyük tarihî akışından sapar.");
             }
-            if (key.contains("YENICERI_IHTILALI") || key.contains("İHTİLAL") || key.contains("ISYAN") || key.contains("TAHT")) {
+            if (key.contains("YENICERI_IHTILALI") || key.contains("İHTİLAL") || key.contains("TAHT")) {
                 return new EpilogueEntry(
                         en ? "Carried to power by the Janissary Corps, Mustafa inherits a throne shadowed by military intervention."
                            : "Yeniçeri ocağının desteğiyle tahta yürüyen Mustafa, askerî vesayetin gölgesinde ağır bir saltanat sınavı devralır.",
@@ -67,7 +86,16 @@ public final class EndingEpilogueCatalog {
                         en ? "Alternate history — smoother constitutional transition beyond 1908."
                            : "Alternatif tarih — 1908 sonrası daha yumuşak meşruti geçiş senaryosu.");
             }
-            if (key.contains("DENGE") || key.contains("ULU_HAKAN") || key.contains("ALTIN")) {
+            if (key.contains("ITTIHAD") || key.contains("İTTİHAD") || key.contains("UZLASI")) {
+                return new EpilogueEntry(
+                        en ? "Through a quiet accord with moderate Unionists, Abdülhamid II keeps throne and parliament aligned through 1909."
+                           : "Ilımlı İttihatçılarla kurulan sessiz mutabakat sayesinde II. Abdülhamid saltanat ile meclisi 1909'a kadar dengede tutar.",
+                        en ? "Young officers temper factional haste, giving civil reforms room to mature."
+                           : "Genç subaylar hizip aceleciliğini dizginler; sivil ıslahatlar nefes alacak zaman bulur.",
+                        en ? "Alternate history — negotiated constitutional accord instead of deposition."
+                           : "Alternatif tarih — hal yerine müzakereli meşruti uzlaşı senaryosu.");
+            }
+            if (key.contains("DENGE") || key.contains("ULU_HAKAN")) {
                 return new EpilogueEntry(
                         en ? "Sultan Abdülhamid II extends decades of delicate diplomacy between rival empires, keeping the treasury afloat without war."
                            : "Sultan II. Abdülhamid, rakip büyük güçler arasındaki ince dengeyi koruyarak imparatorluğu büyük bir savaştan uzak tutar.",
@@ -75,6 +103,15 @@ public final class EndingEpilogueCatalog {
                            : "Açılan mektepler, hastaneler ve demiryolu istasyonları vilayetlerde kalıcı bir kamu altyapısı bırakır.",
                         en ? "Alternate balance — extends the cautious diplomatic equilibrium of 1876–1908."
                            : "Alternatif denge — 1876–1908 ihtiyatlı diplomasi çizgisini daha uzun ömürlü kılar.");
+            }
+            if (key.contains("DEMIR_YILDIZ") || key.contains("DEMIR_YUMRUK") || key.contains("YILDIZ_DEVRI")) {
+                return new EpilogueEntry(
+                        en ? "Behind tightly guarded gates at Yıldız, Abdülhamid II preserves order through surveillance and sheer royal endurance."
+                           : "Yıldız'ın sıkı korunan kapıları ardında II. Abdülhamid, düzeni hafiye ağı ve sabırlı bir merkezî iradeyle ayakta tutar.",
+                        en ? "Quiet streets mask deepening resentment among younger officers and provincial intellectuals."
+                           : "Sakin görünen sokaklar, genç subay ve taşra aydınları arasında derinleşen bir hoşnutsuzluğu örter.",
+                        en ? "Alternate prolonged autocracy — delays open confrontation past 1908."
+                           : "Alternatif uzun merkezî dönem — 1908 kırılmasını geciktirir.");
             }
             if (key.contains("ERKEN_COKUS") || key.contains("ÇÖKÜŞ")) {
                 return new EpilogueEntry(
@@ -141,7 +178,7 @@ public final class EndingEpilogueCatalog {
         }
 
         if ("ch4".equals(ch)) {
-            if (key.contains("SARSILAN") || key.contains("CEKILME") || key.contains("ÇEKİLME") || key.contains("BAD")) {
+            if (key.contains("SARSILAN") || key.contains("CEKILME") || key.contains("ÇEKİLME")) {
                 return new EpilogueEntry(
                         en ? "Overstretched supply lines weaken the 15th Corps before winter, forcing painful eastern compromises."
                            : "Zorlanan ikmal hatları kış bastırmadan 15. Kolordu'yu yıpratır ve Doğu'da ağır tavizlere yol açar.",
@@ -149,6 +186,24 @@ public final class EndingEpilogueCatalog {
                            : "Doğu kasabaları ve yetimhaneler Ankara'dan gelecek desteği beklerken uzun bir kıtlık sınavı verir.",
                         en ? "Alternate setback branch diverging from historical eastern victories."
                            : "Tarihî doğu zaferlerinden sapan alternatif zorlanma sonu.");
+            }
+            if (key.contains("YETIM") || key.contains("SAFAGI") || key.contains("IMAR")) {
+                return new EpilogueEntry(
+                        en ? "Karabekir crowns his command by turning eastern barracks into schools, workshops, and printing houses for war orphans."
+                           : "Karabekir, Doğu kışlalarını savaş yetimleri için mekteplere, atölyelere ve matbaalara dönüştürerek görevini taçlandırır.",
+                        en ? "A resilient generation of young craftsmen and teachers lifts war-torn towns out of ruin."
+                           : "Yetişen genç ustalar ve öğretmenler, harpten çıkmış kasabaları ilim ve emekle yeniden ayağa kaldırır.",
+                        en ? "Rooted in Karabekir's historical Gürbüz Çocuklar orphanages (1919–1922)."
+                           : "Karabekir'in 1919–1922 Gürbüz Çocuklar yetimhane geleneğine dayanır.");
+            }
+            if (key.contains("YORULAN")) {
+                return new EpilogueEntry(
+                        en ? "Hard-won peace arrives after bitter winter attrition, leaving both commander and corps deeply exhausted."
+                           : "Çetin kış yıpranmasının ardından gelen barış, hem komutanı hem de 15. Kolordu'yu derinden yorgun düşürür.",
+                        en ? "Borders hold intact, yet rebuilding ravaged eastern districts takes years of quiet sacrifice."
+                           : "Sınırlar korunur ancak harap olmuş doğu kazalarının onarımı yıllar süren sabırlı bir fedakârlık ister.",
+                        en ? "Alternate attrition branch grounded in Eastern Front logistics."
+                           : "Doğu Cephesi lojistik şartlarını yansıtan alternatif yıpranmalı zafer sonu.");
             }
             if (key.contains("BATI") || key.contains("ZAFER_KOPRUSU") || key.contains("SAKARYA")) {
                 return new EpilogueEntry(

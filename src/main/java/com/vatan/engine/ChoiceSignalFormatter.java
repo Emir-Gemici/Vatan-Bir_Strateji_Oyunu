@@ -113,17 +113,21 @@ public final class ChoiceSignalFormatter {
     }
 
     public static String formatCliSuffix(ScenarioDefinition def, ScenarioChoice choice) {
+        return formatCliSuffix(def, choice, com.vatan.ui.UiI18n.isEnglish());
+    }
+
+    public static String formatCliSuffix(ScenarioDefinition def, ScenarioChoice choice, boolean english) {
         if (choice == null) {
             return "";
         }
-        String ben = formatBenefitBadge(def, choice, false);
-        String risk = formatRiskBadge(def, choice, false);
+        String ben = formatBenefitBadge(def, choice, english);
+        String risk = formatRiskBadge(def, choice, english);
         if (ben.isBlank() && risk.isBlank()) {
             return "";
         }
         StringBuilder sb = new StringBuilder(" [");
         if (!ben.isBlank()) {
-            sb.append("Kazanç: ").append(ben);
+            sb.append(english ? "Gain: " : "Kazanç: ").append(ben);
         }
         if (!risk.isBlank()) {
             if (!ben.isBlank()) {
