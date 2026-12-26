@@ -154,6 +154,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private Label eventSpeakerLabel;
     private ReadingPane eventTextLabel;
     private Ch1ReliefDecisionPanel reliefPanel;
+    private javafx.scene.image.ImageView classicLalaPortraitView;
     private Pane reliefTableFrame;
     private VBox classicBriefingPanel;
     private final javafx.beans.property.BooleanProperty reliefModeActiveProp = new javafx.beans.property.SimpleBooleanProperty(false);
@@ -698,6 +699,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String nextShotPath = probeAllowed ? getParameters().getNamed().get("next-screenshot") : null;
         String goBenchPath = probeAllowed ? getParameters().getNamed().get("go-bench") : null;
         String gxFxMaskParam = probeAllowed ? getParameters().getNamed().get("gx-fx-mask") : null;
+        String gyInputProbePath = probeAllowed ? getParameters().getNamed().get("gy-input-probe") : null;
+        boolean benchKeepHudFlag = probeAllowed && (rawArgs.contains("--bench-keep-hud") || "true".equalsIgnoreCase(getParameters().getNamed().get("bench-keep-hud")));
         if (gxFxMaskParam != null && !gxFxMaskParam.isBlank()) {
             try { mapView.setGxFeatureMask(Integer.parseInt(gxFxMaskParam.trim())); } catch (NumberFormatException ignored) { }
         }
@@ -719,7 +722,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 mapView.loadAtlasEra(chapterId);
                 mapView.setIdleOrbit(true);
                 menuOverlay.setVisible(false);
-                hudPane.setVisible(false);
+                hudPane.setVisible(benchKeepHudFlag);
+                if (benchKeepHudFlag) {
+                    applyPresentationModeForChapter(chapterId);
+                }
                 atlasPane.setVisible(false);
                 mapView.resetPerfStats();
             }
@@ -1029,7 +1035,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         if (screenshotPath != null && !screenshotPath.isBlank()) {
             long delayMs = 1700;
-            if (autoClose != null) {
+        if (autoClose != null) {
                 try {
                     delayMs = Math.max(900, Long.parseLong(autoClose) - 700);
                 } catch (NumberFormatException ignored) { }
@@ -1115,7 +1121,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         if (screenProbePath != null && !screenProbePath.isBlank()) {
             long delayMs = 1700;
-            if (autoClose != null) {
+        if (autoClose != null) {
                 try { delayMs = Math.max(900, Long.parseLong(autoClose) - 700); } catch (NumberFormatException ignored) { }
             }
             final long waitMs = delayMs;
@@ -1130,6 +1136,84 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             probeThread.start();
         }
 
+        if (gyInputProbePath != null && !gyInputProbePath.isBlank()) {
+            final String inOut = gyInputProbePath;
+            Thread ipThread = new Thread(() -> {
+                List<String> lines = new ArrayList<>();
+                try {
+                    Thread.sleep(2600);
+                    java.util.concurrent.CountDownLatch l1 = new java.util.concurrent.CountDownLatch(1);
+                    Platform.runLater(() -> {
+                        try {
+                            String mode = isReliefActive() ? "B" : "A";
+                            lines.add("MODE=" + mode + " SIZE=" + Math.round(scene.getWidth()) + "x" + Math.round(scene.getHeight()));
+                            int scrollCount = isReliefActive() ? countScrollPanes(reliefPanel) : 0;
+                            lines.add("B_SCROLLPANES=" + scrollCount);
+                            // 1) Real KeyEvent PAGE_DOWN / PAGE_UP on reading pane
+                            javafx.scene.input.KeyEvent pd = new javafx.scene.input.KeyEvent(
+                                    javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.PAGE_DOWN, false, false, false, false);
+                            javafx.scene.input.KeyEvent pu = new javafx.scene.input.KeyEvent(
+                                    javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.PAGE_UP, false, false, false, false);
+                            scene.getRoot().fireEvent(pd);
+                            scene.getRoot().fireEvent(pu);
+                            lines.add("KEY_PAGING_FIRED=true");
+                            // 2) Check choice card count & visibility inside active choices box
+                            VBox cb = activeChoicesBox();
+                            int visibleChoices = 0;
+                            for (javafx.scene.Node n : cb.getChildren()) {
+                                if (n.isVisible() && n.isManaged()) visibleChoices++;
+                            }
+                            lines.add("VISIBLE_CHOICES=" + visibleChoices);
+                            // 3) Check archive button reachability (turn >= 2) and click choice [2] via real MouseEvent
+                            String preTitle = eventTitleLabel == null ? "" : eventTitleLabel.getText();
+                            int preTurn = lastSnapshot == null ? -1 : lastSnapshot.turn();
+                            if (cb.getChildren().size() >= 2) {
+                                javafx.scene.Node c2 = cb.getChildren().get(1);
+                                javafx.scene.input.MouseEvent mc = new javafx.scene.input.MouseEvent(
+                                        javafx.scene.input.MouseEvent.MOUSE_CLICKED, 10, 10, 10, 10,
+                                        javafx.scene.input.MouseButton.PRIMARY, 1, false, false, false, false,
+                                        false, false, false, true, false, true, null);
+                                c2.fireEvent(mc);
+                            } else {
+                                javafx.scene.input.KeyEvent k2 = new javafx.scene.input.KeyEvent(
+                                        javafx.scene.input.KeyEvent.KEY_PRESSED, "2", "2", javafx.scene.input.KeyCode.DIGIT2, false, false, false, false);
+                                scene.getRoot().fireEvent(k2);
+                            }
+                            lines.add("CHOICE2_MOUSE_OR_KEY_FIRED=true preTurn=" + preTurn + " preTitle=" + preTitle);
+                        } finally { l1.countDown(); }
+                    });
+                    l1.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                    Thread.sleep(900);
+                    java.util.concurrent.CountDownLatch l2 = new java.util.concurrent.CountDownLatch(1);
+                    Platform.runLater(() -> {
+                        try {
+                            int postTurn = lastSnapshot == null ? -1 : lastSnapshot.turn();
+                            lines.add("POST_TURN=" + postTurn + " OUTCOME_VISIBLE=" + (outcomeBanner != null && outcomeBanner.isVisible()));
+                            // 4) Open prior dispatch / archive modal via real button fire, then dismiss via ESCAPE KeyEvent
+                            if (isReliefActive() && reliefPanel.archiveButton().isVisible()) {
+                                reliefPanel.archiveButton().fire();
+                                lines.add("B_ARCHIVE_BTN_OPENED_MODAL=" + modalLayer.isVisible());
+                                javafx.scene.input.KeyEvent esc = new javafx.scene.input.KeyEvent(
+                                        javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.ESCAPE, false, false, false, false);
+                                scene.getRoot().fireEvent(esc);
+                                lines.add("MODAL_ESC_CLOSED=" + (!modalLayer.isVisible()));
+                            }
+                            if (isReliefActive()) {
+                                lines.add("B_REPLAY_VISIBLE=" + reliefPanel.replayButton().isVisible()
+                                        + " B_OUTCOME_VISIBLE=" + reliefPanel.outcomeButton().isVisible());
+                            }
+                            java.io.File f = new java.io.File(inOut);
+                            if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                            java.nio.file.Files.writeString(f.toPath(), String.join(System.lineSeparator(), lines) + System.lineSeparator(), StandardCharsets.UTF_8);
+                        } catch (Exception ex) { ex.printStackTrace(System.err); }
+                        finally { l2.countDown(); }
+                    });
+                    l2.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (Exception ex) { ex.printStackTrace(System.err); }
+            }, "vatan-gy-input-probe");
+            ipThread.setDaemon(true);
+            ipThread.start();
+        }
         if (autoClose != null) {
             try {
                 long ms = Long.parseLong(autoClose);
@@ -1837,11 +1921,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         commandBtn.setOnAction(e -> showCommandModal());
 
         Button councilBtn = new Button(UiI18n.councilButton());
-        councilBtn.getStyleClass().add("toolbar-btn");
+        councilBtn.getStyleClass().add("toolbar-btn-muted");
         councilBtn.setOnAction(e -> showAdvisorModal());
 
         Button saveBtn = new Button(UiI18n.t("Kaydet", "Save"));
-        saveBtn.getStyleClass().add("toolbar-btn");
+        saveBtn.getStyleClass().add("toolbar-btn-muted");
         saveBtn.setOnAction(e -> {
             if (activeSaveAction != null) showSaveSlotModal();
         });
@@ -1882,7 +1966,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         });
 
         audioBtn = new Button(MuzikKutusu.isSesEtkin() ? UiI18n.t("Ses: Açık", "Audio: On") : UiI18n.t("Ses: Kapalı", "Audio: Off"));
-        audioBtn.getStyleClass().add("toolbar-btn");
+        audioBtn.getStyleClass().add("toolbar-btn-muted");
         audioBtn.setTooltip(new Tooltip(UiI18n.t("Ses Aç / Kapat", "Toggle Audio")));
         audioBtn.setOnAction(e -> {
             boolean enable = !MuzikKutusu.isSesEtkin();
@@ -1931,7 +2015,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         karargahBtn.getItems().addAll(miGuide, miSettings, miCredits, new SeparatorMenuItem(), miMenu);
 
         Button cinematicBtn = new Button(UiI18n.cinematicButton());
-        cinematicBtn.getStyleClass().add("toolbar-btn");
+        cinematicBtn.getStyleClass().add("toolbar-btn-muted");
         cinematicBtn.setTooltip(new Tooltip(UiI18n.t("Tam Ekran Sinematik Diyalog (C)", "Full-Screen Cinematic Dialogue (C)")));
         cinematicBtn.setOnAction(e -> {
             UiSoundEffects.playSealClick();
@@ -2041,8 +2125,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         HBox headerRow = new HBox(12);
         headerRow.setAlignment(Pos.CENTER_LEFT);
         heraldryCanvas = new HeraldryCanvas(34);
-        portraitCanvas = new CharacterPortraitCanvas(124);
-        StackPane portraitFrame = new StackPane(portraitCanvas);
+        portraitCanvas = new CharacterPortraitCanvas(112);
+        classicLalaPortraitView = new javafx.scene.image.ImageView(Ch1ReliefDecisionPanel.loadLalaCaferPortrait());
+        classicLalaPortraitView.setPreserveRatio(true);
+        classicLalaPortraitView.setSmooth(true);
+        classicLalaPortraitView.setFitWidth(76);
+        classicLalaPortraitView.setFitHeight(112);
+        classicLalaPortraitView.setVisible(false);
+        StackPane portraitFrame = new StackPane(portraitCanvas, classicLalaPortraitView);
         portraitFrame.getStyleClass().add("portrait-frame");
         portraitFrame.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         portraitFrame.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -2120,10 +2210,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         eventTextLabel = new ReadingPane();
         eventTextLabel.setMinWidth(0);
-        eventTextLabel.prefWidthProperty().bind(hud.widthProperty().multiply(0.42));
+        eventTextLabel.prefWidthProperty().bind(hud.widthProperty().multiply(0.41));
         eventTextLabel.prefHeightProperty().bind(javafx.beans.binding.Bindings
-                .min(200, javafx.beans.binding.Bindings.max(150, hud.heightProperty().multiply(0.185))));
-        choicesBox = new VBox(6);
+                .min(148, javafx.beans.binding.Bindings.max(98, hud.heightProperty().multiply(0.135))));
+        choicesBox = new VBox(5);
         choicesBox.setMinWidth(0);
         ScrollPane choicesScroll = new ScrollPane(choicesBox);
         choicesScroll.setFitToWidth(true);
@@ -2134,7 +2224,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         choicesScroll.setPrefWidth(0);
         choicesScroll.prefHeightProperty().bind(eventTextLabel.prefHeightProperty());
         HBox.setHgrow(choicesScroll, Priority.ALWAYS);
-        HBox decision = new HBox(20, eventTextLabel, choicesScroll);
+        HBox decision = new HBox(16, eventTextLabel, choicesScroll);
         briefing.getChildren().addAll(headerRow, tensionTimerBar, decision);
         classicBriefingPanel = briefing;
         reliefPanel = new Ch1ReliefDecisionPanel(this::showHistoryModal, () -> {
@@ -2150,6 +2240,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         reliefPanel.widthProperty().addListener((obs, oldW, newW) -> {
             if (reliefModeActiveProp.get()) {
                 mapView.setLeftOverlayInset(newW.doubleValue());
+                if (pulseStack != null) pulseStack.setTranslateX(newW.doubleValue() + 10.0);
             }
         });
         hud.setBottom(briefing);
@@ -3524,6 +3615,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             CharacterPortraitCanvas.Mood mood = CharacterPortraitCanvas.Mood.fromContext(lastSnapshot.crisisLevel(), lastMatchedTrust);
             lastPortraitMood = mood;
             portraitCanvas.draw(resolvedSpeaker, lastSnapshot.chapterId(), lastSnapshot.theme(), lastSnapshot.crisisLevel(), mood, prog);
+            boolean showClassicLala = !isReliefActive()
+                    && "ch1".equalsIgnoreCase(lastSnapshot.chapterId())
+                    && "ch1_01_amasya_nakil".equalsIgnoreCase(activeEventId)
+                    && Ch1ReliefDecisionPanel.isLalaCaferSpeaker(resolvedSpeaker, activeEventId)
+                    && classicLalaPortraitView != null && classicLalaPortraitView.getImage() != null;
+            if (classicLalaPortraitView != null) {
+                classicLalaPortraitView.setVisible(showClassicLala);
+                portraitCanvas.setVisible(!showClassicLala);
+            }
             if (isReliefActive()) {
                 String locHint = lastSnapshot.focusRegion() == null ? "" : lastSnapshot.focusRegion();
                 String metaLine = (activeHistoricalDate.isBlank() ? "" : activeHistoricalDate + " • ")
@@ -3593,14 +3693,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     if (!"OFF".equals(strategyHintMode)) {
                         if (slot.benefitBadge() != null && !slot.benefitBadge().isBlank()) {
                             Label ben = new Label(slot.benefitBadge());
-                            ben.setStyle("-fx-background-color: rgba(16,185,129,0.18); -fx-border-color: rgba(110,231,183,0.65); -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #a7f3d0; -fx-font-size: 9.2px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
+                            ben.setStyle("-fx-background-color: rgba(16,185,129,0.22); -fx-border-color: rgba(110,231,183,0.78); -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #bbf7d0; -fx-font-size: 10.5px; -fx-font-weight: bold; -fx-padding: 1 6 1 6;");
                             ben.setTooltip(new Tooltip(slot.signalTooltip()));
                             ben.setMinWidth(Region.USE_PREF_SIZE);
                             badgeStrip.getChildren().add(ben);
                         }
                         if (slot.riskBadge() != null && !slot.riskBadge().isBlank()) {
                             Label rsk = new Label(slot.riskBadge());
-                            rsk.setStyle("-fx-background-color: rgba(239,68,68,0.18); -fx-border-color: rgba(252,165,165,0.65); -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #fecaca; -fx-font-size: 9.2px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
+                            rsk.setStyle("-fx-background-color: rgba(239,68,68,0.24); -fx-border-color: rgba(252,165,165,0.82); -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #fee2e2; -fx-font-size: 10.5px; -fx-font-weight: bold; -fx-padding: 1 6 1 6;");
                             rsk.setTooltip(new Tooltip(slot.signalTooltip()));
                             rsk.setMinWidth(Region.USE_PREF_SIZE);
                             badgeStrip.getChildren().add(rsk);
@@ -3730,14 +3830,35 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             Platform.runLater(() -> {
                 mapView.setBottomOverlayInset(0.0);
                 mapView.setLeftOverlayInset(reliefPanel.getWidth());
+                if (pulseStack != null) pulseStack.setTranslateX(reliefPanel.getWidth() + 10.0);
             });
         } else {
             hudPane.setLeft(null);
             hudPane.setBottom(classicBriefingPanel);
+            if (pulseStack != null) pulseStack.setTranslateX(0.0);
+            String eraBorder = switch (chapterId == null ? "ch1" : chapterId.toLowerCase(Locale.ROOT)) {
+                case "ch2" -> "#c28e50"; // Telegraph / Yıldız Palace warm amber
+                case "ch3" -> "#a34f3f"; // Coast-sketch / Warfront crimson-ochre
+                case "ch4" -> "#7aa1c2"; // Winter snow-dispatch frost-steel
+                case "ch5" -> "#4d917a"; // Cold night field report tactical-emerald
+                default -> "#c4984a";    // Ch1 Ferman bronze
+            };
+            classicBriefingPanel.setStyle("-fx-border-color: " + eraBorder + " transparent transparent transparent; -fx-border-width: 2 0 0 0;");
             mapView.setDeclutterNonFocusLabels(false);
             mapView.setLeftOverlayInset(0.0);
             Platform.runLater(() -> mapView.setBottomOverlayInset(classicBriefingPanel.getHeight()));
         }
+    }
+
+    private static int countScrollPanes(javafx.scene.Node root) {
+        if (root == null) return 0;
+        int c = (root instanceof ScrollPane) ? 1 : 0;
+        if (root instanceof javafx.scene.Parent p) {
+            for (javafx.scene.Node child : p.getChildrenUnmodifiable()) {
+                c += countScrollPanes(child);
+            }
+        }
+        return c;
     }
 
     private void runClassicRandomEventFx(FxGameUI fxUI,

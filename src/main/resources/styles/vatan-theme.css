@@ -36,23 +36,41 @@
 }
 
 .stat-chip {
-    -fx-background-color: rgba(34, 26, 20, 0.88);
-    -fx-border-color: rgba(212, 168, 67, 0.35);
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-padding: 5 10 5 10;
-    -fx-min-width: 112;
+    -fx-background-color: rgba(34, 25, 18, 0.92);
+    -fx-border-color: rgba(196, 156, 76, 0.42);
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-padding: 5 11 5 11;
+    -fx-min-width: 118;
 }
 
 .stat-chip-label {
-    -fx-text-fill: #cfc0a3;
-    -fx-font-size: 10px;
+    -fx-text-fill: #e0d0b0;
+    -fx-font-size: 11.2px;
 }
 
 .stat-chip-value {
-    -fx-text-fill: #fff1d6;
-    -fx-font-size: 13px;
+    -fx-text-fill: #fff6e3;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
+}
+
+.toolbar-btn-muted {
+    -fx-background-color: rgba(36, 28, 21, 0.86);
+    -fx-border-color: rgba(142, 114, 72, 0.48);
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-text-fill: #dfd0b2;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 9 5 9;
+    -fx-cursor: hand;
+}
+
+.toolbar-btn-muted:hover {
+    -fx-background-color: rgba(180, 140, 68, 0.25);
+    -fx-border-color: #d4a843;
+    -fx-text-fill: #fff2d1;
 }
 
 .toolbar-btn {
@@ -97,10 +115,10 @@
 }
 
 .briefing-panel {
-    -fx-background-color: linear-gradient(to bottom, #18120d, #110d09);
-    -fx-border-color: rgba(212, 168, 67, 0.72) transparent transparent transparent;
+    -fx-background-color: linear-gradient(to bottom, rgba(36, 26, 18, 0.96), rgba(22, 16, 11, 0.97));
+    -fx-border-color: rgba(196, 152, 74, 0.72) transparent transparent transparent;
     -fx-border-width: 2 0 0 0;
-    -fx-padding: 10 18 11 18;
+    -fx-padding: 8 16 8 16;
 }
 
 .event-title {

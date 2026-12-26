@@ -11,7 +11,6 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -24,6 +23,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.RadialGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
 
@@ -32,10 +32,11 @@ import java.util.Locale;
 
 /**
  * Playable Chapter 1 local-dev "Kabartma Harita Masası" (Relief Table & Illustrated
- * Decision Folio). Docked in the left ~1/3 of the viewport so the right 2/3 shows
- * the full-height live LWJGL 3D Amasya relief table without dark bottom bars.
+ * Decision Folio). Zero ScrollPanes: uses a BorderPane with a pinned header, flexible
+ * reading + choices body, and permanently visible footer bar so every choice and action
+ * button stays reachable at 720p, 720p+%125, 1080p, and 1600p without clipping or forced scroll.
  */
-public final class Ch1ReliefDecisionPanel extends VBox {
+public final class Ch1ReliefDecisionPanel extends BorderPane {
 
     public static final String LALA_CAFER_PORTRAIT_RES = "/art/ch1_b/lala_cafer_portrait.png";
     public static final String AMASYA_VIGNETTE_RES = "/art/ch1_b/amasya_valley_vignette.png";
@@ -58,174 +59,161 @@ public final class Ch1ReliefDecisionPanel extends VBox {
     private final VBox amasyaVignetteCard;
     private final ReadingPane bodyPane;
     private final VBox choicesContainer;
-    private final ScrollPane choicesScroll;
-    private final ScrollPane folioScroll;
     private final Label attributionLabel;
+    private final VBox centerBox;
+    private final HBox toolsRow;
     private boolean sealStamped = false;
+    private boolean compactMode = false;
+    private boolean hasAmasyaContext = false;
 
     public Ch1ReliefDecisionPanel(Runnable onOpenArchive, Runnable onReplayVoice) {
         this(onOpenArchive, onReplayVoice, null);
     }
 
     public Ch1ReliefDecisionPanel(Runnable onOpenArchive, Runnable onReplayVoice, Runnable onOpenOutcome) {
-        super(8);
-        setAlignment(Pos.TOP_LEFT);
-        setPadding(new Insets(12, 14, 10, 14));
-        setFillWidth(true);
-        setStyle("-fx-background-color: linear-gradient(to right, #1f1711 0%, #2a1f16 5%, #efe3c8 5.5%, #e8d9b8 55%, #e3d2ae 96%, #3c2c1d 98%, #1e1610 100%);"
+        setPadding(new Insets(10, 12, 8, 12));
+        setStyle("-fx-background-color: linear-gradient(to right, #1f1711 0%, #2a1f16 3.5%, #f0e4ca 4%, #eadab9 58%, #e2d1ac 96%, #3c2c1d 98%, #1e1610 100%);"
                 + "-fx-border-color: #9e7e46 #8a6c3c #6a512b #4e3a21;"
                 + "-fx-border-width: 1 3 1 2;");
 
-        // ── Top Hero Identity: Large Uncropped 2:3 Portrait + Speaker Name/Title + Wax Seal ──
+        // ── Top Hero Identity: Uncropped Portrait + Single Speaker Name + Title + Wax Seal ──
         portraitImageView = new ImageView();
         portraitImageView.setPreserveRatio(true);
         portraitImageView.setSmooth(true);
-        portraitImageView.setFitWidth(148);
-        portraitImageView.setFitHeight(222);
+        portraitImageView.setFitWidth(104);
+        portraitImageView.setFitHeight(156);
 
-        fallbackPortraitCanvas = new CharacterPortraitCanvas(142);
+        fallbackPortraitCanvas = new CharacterPortraitCanvas(98);
         fallbackPortraitCanvas.setVisible(false);
 
-        Rectangle portraitShade = new Rectangle(148, 28);
+        Rectangle portraitShade = new Rectangle(104, 20);
         portraitShade.setFill(new LinearGradient(0, 1, 0, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(30, 21, 14, 0.55)),
+                new Stop(0, Color.rgb(30, 21, 14, 0.48)),
                 new Stop(1, Color.rgb(30, 21, 14, 0.0))));
         portraitShade.setMouseTransparent(true);
         StackPane.setAlignment(portraitShade, Pos.BOTTOM_CENTER);
 
         portraitSlot = new StackPane(fallbackPortraitCanvas, portraitImageView, portraitShade);
-        portraitSlot.setMinWidth(148);
-        portraitSlot.setPrefWidth(148);
-        portraitSlot.setMaxWidth(148);
+        portraitSlot.setMinWidth(104);
+        portraitSlot.setPrefWidth(104);
+        portraitSlot.setMaxWidth(104);
         portraitSlot.setAlignment(Pos.CENTER);
-        portraitSlot.setStyle("-fx-background-color: #201812;"
-                + "-fx-border-color: #7c5f34;"
-                + "-fx-border-width: 2;");
+        portraitSlot.setStyle("-fx-background-color: #201812; -fx-border-color: #7c5f34; -fx-border-width: 2;");
 
-        waxSealCanvas = new Canvas(46, 46);
+        waxSealCanvas = new Canvas(44, 44);
         drawWaxSeal(false);
 
         speakerLabel = new Label();
         speakerLabel.setWrapText(true);
-        speakerLabel.setStyle("-fx-text-fill: #6c431f; -fx-font-family: Georgia, serif; -fx-font-size: 13px; -fx-font-weight: bold;");
+        speakerLabel.setStyle("-fx-text-fill: #6c431f; -fx-font-family: Georgia, serif; -fx-font-size: 12.5px; -fx-font-weight: bold;");
 
         titleLabel = new Label();
         titleLabel.setWrapText(true);
-        titleLabel.setStyle("-fx-text-fill: #23180f; -fx-font-family: Georgia, serif; -fx-font-size: 18px; -fx-font-weight: bold;");
+        titleLabel.setStyle("-fx-text-fill: #1f150c; -fx-font-family: Georgia, serif; -fx-font-size: 16px; -fx-font-weight: bold;");
 
         metaLabel = new Label();
         metaLabel.setWrapText(true);
-        metaLabel.setStyle("-fx-text-fill: #5a442d; -fx-font-size: 11px;");
+        metaLabel.setStyle("-fx-text-fill: #5a442d; -fx-font-size: 10.5px;");
 
         trustPill = new Label();
         trustPill.setVisible(false);
         trustPill.setManaged(false);
-        trustPill.setStyle("-fx-background-color: rgba(120,86,42,0.18); -fx-text-fill: #3d2814;"
+        trustPill.setStyle("-fx-background-color: rgba(120,86,42,0.18); -fx-text-fill: #35210f;"
                 + "-fx-border-color: #8f6b3a; -fx-border-radius: 3; -fx-background-radius: 3;"
                 + "-fx-padding: 1 7 1 7; -fx-font-size: 10.5px; -fx-font-weight: bold;");
 
-        HBox sealRow = new HBox(8, waxSealCanvas, trustPill);
+        HBox sealRow = new HBox(7, waxSealCanvas, trustPill);
         sealRow.setAlignment(Pos.CENTER_LEFT);
 
-        VBox identityCol = new VBox(5, speakerLabel, titleLabel, metaLabel, sealRow);
+        VBox identityCol = new VBox(3, speakerLabel, titleLabel, metaLabel, sealRow);
         identityCol.setMinWidth(0);
         HBox.setHgrow(identityCol, Priority.ALWAYS);
 
-        HBox heroRow = new HBox(12, portraitSlot, identityCol);
+        HBox heroRow = new HBox(10, portraitSlot, identityCol);
         heroRow.setAlignment(Pos.TOP_LEFT);
-        heroRow.setPadding(new Insets(0, 0, 6, 6));
+        heroRow.setPadding(new Insets(0, 0, 5, 4));
         heroRow.setStyle("-fx-border-color: transparent transparent #b79c71 transparent; -fx-border-width: 0 0 1 0;");
+        setTop(heroRow);
 
-        // ── Meaningful-size Amasya Valley Vignette Plate (shown ONLY on Amasya turns!) ──
+        // ── Optional Wide Amasya Valley Plate (hidden on compact <840px heights so 3 choices fit!) ──
         amasyaVignetteView = new ImageView(loadAmasyaVignette());
         amasyaVignetteView.setPreserveRatio(true);
         amasyaVignetteView.setSmooth(true);
-        amasyaVignetteView.setFitWidth(288);
-        amasyaVignetteView.setFitHeight(162);
+        amasyaVignetteView.setFitWidth(280);
+        amasyaVignetteView.setFitHeight(104);
         Label vigCap = new Label(UiI18n.t("Amasya Vadisi ve Yeşilırmak (Temsilî Çizim)", "Amasya Valley & Yeşilırmak (Illustrative Plate)"));
-        vigCap.setStyle("-fx-text-fill: #4f3b26; -fx-font-family: Georgia, serif; -fx-font-size: 9.5px; -fx-font-style: italic;");
-        amasyaVignetteCard = new VBox(3, amasyaVignetteView, vigCap);
+        vigCap.setStyle("-fx-text-fill: #4f3b26; -fx-font-family: Georgia, serif; -fx-font-size: 9px; -fx-font-style: italic;");
+        amasyaVignetteCard = new VBox(2, amasyaVignetteView, vigCap);
         amasyaVignetteCard.setAlignment(Pos.CENTER);
-        amasyaVignetteCard.setPadding(new Insets(4, 4, 4, 4));
-        amasyaVignetteCard.setStyle("-fx-background-color: #dfd0b0; -fx-border-color: #8f6f3e; -fx-border-width: 1.5;");
+        amasyaVignetteCard.setPadding(new Insets(3, 4, 3, 4));
+        amasyaVignetteCard.setStyle("-fx-background-color: #dfd0b0; -fx-border-color: #8f6f3e; -fx-border-width: 1;");
         amasyaVignetteCard.setVisible(false);
         amasyaVignetteCard.setManaged(false);
 
-        // ── Textured Archival Ferman Text (NO flat sterile white box!) ──
+        // ── Scroll-Free Paginated Ferman Text ──
         bodyPane = new ReadingPane();
         bodyPane.setMinWidth(0);
-        bodyPane.setFontSizePx(13.5);
-        bodyPane.setStyle("-fx-background-color: linear-gradient(to bottom, rgba(247,239,220,0.88), rgba(232,217,184,0.82));"
-                + "-fx-padding: 8 10 8 10;"
+        bodyPane.setFontSizePx(13.0);
+        bodyPane.setStyle("-fx-background-color: linear-gradient(to bottom, rgba(249,241,224,0.92), rgba(235,221,190,0.86));"
+                + "-fx-padding: 6 9 6 9;"
                 + "-fx-border-color: #b79c71 transparent #b79c71 transparent; -fx-border-width: 1 0 1 0;");
-        bodyPane.setTextColorOverride("#22170e");
+        bodyPane.setTextColorOverride("#1e140b");
+        VBox.setVgrow(bodyPane, Priority.ALWAYS);
 
-        // ── Action & Risk Cards (warm walnut/ink styling with crisp separation!) ──
-        choicesContainer = new VBox(6);
+        // ── Scroll-Free Full-Width Choice Cards (NO ScrollPane!) ──
+        choicesContainer = new VBox(5);
         choicesContainer.setMinWidth(0);
-        choicesContainer.setStyle("-fx-background-color: transparent;");
-        choicesScroll = new ScrollPane(choicesContainer);
-        choicesScroll.setFitToWidth(true);
-        choicesScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        choicesScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        choicesScroll.getStyleClass().add("transparent-scroll");
-        choicesScroll.setMinWidth(0);
-        choicesScroll.setStyle("-fx-background-color: rgba(34,24,16,0.92); -fx-background: rgba(34,24,16,0.92);"
-                + "-fx-padding: 6; -fx-border-color: #8c6c3b; -fx-border-width: 1; -fx-background-radius: 2;");
+        choicesContainer.setFillWidth(true);
+        choicesContainer.setPadding(new Insets(5, 6, 5, 6));
+        choicesContainer.setStyle("-fx-background-color: rgba(34,24,16,0.94);"
+                + "-fx-border-color: #8c6c3b; -fx-border-width: 1; -fx-background-radius: 2;");
 
-        // ── Real Archive / Last Report / Replay Buttons ──
+        centerBox = new VBox(5, amasyaVignetteCard, bodyPane, choicesContainer);
+        centerBox.setFillWidth(true);
+        centerBox.setPadding(new Insets(5, 0, 5, 4));
+        setCenter(centerBox);
+
+        // ── Permanently Pinned Footer Bar (NEVER clipped at 720p or 1080p!) ──
         archiveBtn = new Button(UiI18n.t("Önceki Belge", "Prior Dispatch"));
-        archiveBtn.getStyleClass().add("toolbar-btn");
-        archiveBtn.setStyle("-fx-font-size: 10.5px; -fx-padding: 3 9 3 9;");
+        archiveBtn.getStyleClass().add("toolbar-btn-muted");
+        archiveBtn.setStyle("-fx-font-size: 10.5px; -fx-padding: 3 8 3 8;");
         archiveBtn.setVisible(false);
         archiveBtn.setManaged(false);
         archiveBtn.setOnAction(e -> { if (onOpenArchive != null) onOpenArchive.run(); });
 
         outcomeBtn = new Button(UiI18n.t("Son raporu oku", "Read last report"));
-        outcomeBtn.getStyleClass().add("toolbar-btn");
-        outcomeBtn.setStyle("-fx-font-size: 10.5px; -fx-padding: 3 9 3 9;");
+        outcomeBtn.getStyleClass().add("toolbar-btn-muted");
+        outcomeBtn.setStyle("-fx-font-size: 10.5px; -fx-padding: 3 8 3 8;");
         outcomeBtn.setVisible(false);
         outcomeBtn.setManaged(false);
         outcomeBtn.setOnAction(e -> { if (onOpenOutcome != null) onOpenOutcome.run(); });
 
         replayBtn = new Button(UiI18n.t("Tekrar Dinle", "Replay Voice"));
-        replayBtn.getStyleClass().add("toolbar-btn");
-        replayBtn.setStyle("-fx-font-size: 10.5px; -fx-padding: 3 9 3 9;");
+        replayBtn.getStyleClass().add("toolbar-btn-muted");
+        replayBtn.setStyle("-fx-font-size: 10.5px; -fx-padding: 3 8 3 8;");
         replayBtn.setOnAction(e -> { if (onReplayVoice != null) onReplayVoice.run(); });
 
-        HBox toolsRow = new HBox(6, outcomeBtn, archiveBtn, replayBtn);
+        toolsRow = new HBox(6, outcomeBtn, archiveBtn, replayBtn);
         toolsRow.setAlignment(Pos.CENTER_LEFT);
-        toolsRow.setPadding(new Insets(2, 0, 0, 6));
 
         attributionLabel = new Label(UiI18n.t(
-                "Görsel: VATAN CC BY 4.0 • AI destekli temsili çizim (Lala Cafer Paşa, Amasya Vadisi)",
-                "Art: VATAN CC BY 4.0 • AI-assisted illustrative art (Lala Cafer Pasha, Amasya Valley)"));
+                "Görsel: VATAN CC BY 4.0 • Temsilî çizim (Lala Cafer Paşa, Amasya Vadisi)",
+                "Art: VATAN CC BY 4.0 • Illustrative art (Lala Cafer Pasha, Amasya Valley)"));
         attributionLabel.setWrapText(true);
-        attributionLabel.setStyle("-fx-text-fill: #6a5337; -fx-font-size: 9px;");
-        attributionLabel.setPadding(new Insets(0, 0, 0, 6));
+        attributionLabel.setStyle("-fx-text-fill: #5f492e; -fx-font-size: 8.8px;");
         attributionLabel.setVisible(false);
         attributionLabel.setManaged(false);
 
-        VBox folioInner = new VBox(7, heroRow, amasyaVignetteCard, bodyPane, choicesScroll, toolsRow, attributionLabel);
-        folioInner.setFillWidth(true);
-        folioInner.setPadding(new Insets(0, 4, 2, 4));
-
-        folioScroll = new ScrollPane(folioInner);
-        folioScroll.setFitToWidth(true);
-        folioScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        folioScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        folioScroll.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
-        VBox.setVgrow(folioScroll, Priority.ALWAYS);
-
-        getChildren().add(folioScroll);
+        VBox footer = new VBox(2, toolsRow, attributionLabel);
+        footer.setPadding(new Insets(4, 0, 2, 4));
+        footer.setStyle("-fx-border-color: #b79c71 transparent transparent transparent; -fx-border-width: 1 0 0 0;");
+        setBottom(footer);
     }
 
     public void bindResponsiveDimensions(Region parentHud) {
-        prefWidthProperty().bind(Bindings.min(600, Bindings.max(390, parentHud.widthProperty().multiply(0.355))));
+        prefWidthProperty().bind(Bindings.min(580, Bindings.max(410, parentHud.widthProperty().multiply(0.365))));
         maxWidthProperty().bind(prefWidthProperty());
         minWidthProperty().bind(prefWidthProperty());
-        bodyPane.prefHeightProperty().bind(Bindings.min(185, Bindings.max(96, parentHud.heightProperty().multiply(0.155))));
-        choicesScroll.prefHeightProperty().bind(Bindings.min(285, Bindings.max(205, parentHud.heightProperty().multiply(0.31))));
         parentHud.heightProperty().addListener((obs, o, n) -> updateScaleForHeight(n.doubleValue()));
         if (parentHud.getHeight() > 0) {
             updateScaleForHeight(parentHud.getHeight());
@@ -233,26 +221,32 @@ public final class Ch1ReliefDecisionPanel extends VBox {
     }
 
     private void updateScaleForHeight(double h) {
-        boolean compact = h < 800;
-        double pw = compact ? 86 : 148;
-        double ph = compact ? 129 : 222;
+        compactMode = h < 840;
+        double pw = compactMode ? 68 : 112;
+        double ph = compactMode ? 102 : 168;
         portraitSlot.setMinWidth(pw);
         portraitSlot.setPrefWidth(pw);
         portraitSlot.setMaxWidth(pw);
         portraitImageView.setFitWidth(pw);
         portraitImageView.setFitHeight(ph);
-        amasyaVignetteView.setFitWidth(compact ? 156 : 288);
-        amasyaVignetteView.setFitHeight(compact ? 88 : 162);
-        setPadding(compact ? new Insets(5, 8, 5, 8) : new Insets(12, 14, 10, 14));
-        setSpacing(compact ? 4 : 8);
-        bodyPane.setFontSizePx(compact ? 11.5 : 13.5);
-        titleLabel.setStyle("-fx-text-fill: #23180f; -fx-font-family: Georgia, serif; -fx-font-size: "
-                + (compact ? "13.5px" : "18px") + "; -fx-font-weight: bold;");
+        setPadding(compactMode ? new Insets(5, 9, 5, 10) : new Insets(10, 12, 8, 12));
+        centerBox.setSpacing(compactMode ? 3 : 6);
+        choicesContainer.setSpacing(compactMode ? 3 : 5);
+        bodyPane.setFontSizePx(compactMode ? 11.5 : 13.0);
+        bodyPane.setPrefHeight(compactMode ? 88 : 138);
+        bodyPane.setMaxHeight(compactMode ? 118 : 185);
+        titleLabel.setStyle("-fx-text-fill: #1f150c; -fx-font-family: Georgia, serif; -fx-font-size: "
+                + (compactMode ? "13px" : "16px") + "; -fx-font-weight: bold;");
+        boolean showVig = !compactMode && hasAmasyaContext && loadAmasyaVignette() != null;
+        amasyaVignetteCard.setVisible(showVig);
+        amasyaVignetteCard.setManaged(showVig);
     }
 
     public ReadingPane bodyPane() { return bodyPane; }
     public VBox choicesContainer() { return choicesContainer; }
     public Button replayButton() { return replayBtn; }
+    public Button archiveButton() { return archiveBtn; }
+    public Button outcomeButton() { return outcomeBtn; }
     public boolean isAmasyaVignetteVisible() { return amasyaVignetteCard.isVisible(); }
     public boolean isLalaCaferPortraitVisible() { return portraitImageView.isVisible() && portraitImageView.getImage() != null; }
 
@@ -280,7 +274,13 @@ public final class Ch1ReliefDecisionPanel extends VBox {
                                EraTheme theme, double crisisLevel, CharacterPortraitCanvas.Mood mood, double progress) {
         speakerLabel.setText(speaker == null ? "" : speaker);
         titleLabel.setText(title == null ? "" : title);
-        metaLabel.setText(metaLine == null ? "" : metaLine);
+        // Never duplicate speaker name inside metaLine!
+        String cleanMeta = metaLine == null ? "" : metaLine;
+        if (speaker != null && !speaker.isBlank()) {
+            cleanMeta = cleanMeta.replace(speaker + " • ", "").replace(" • " + speaker, "").replace(speaker, "").trim();
+            if (cleanMeta.startsWith("•")) cleanMeta = cleanMeta.substring(1).trim();
+        }
+        metaLabel.setText(cleanMeta);
         if (trustValue != null) {
             trustPill.setText(UiI18n.t("Güven: ", "Trust: ") + UiI18n.trustTier(trustValue)
                     + " (" + (trustValue > 0 ? "+" : "") + trustValue + ")");
@@ -296,7 +296,7 @@ public final class Ch1ReliefDecisionPanel extends VBox {
         replayBtn.setText(UiI18n.t("Tekrar Dinle", "Replay Voice"));
 
         boolean isLala = isLalaCaferSpeaker(speaker, eventId);
-        boolean isAmasya = isAmasyaContext(eventId, locationHint, title);
+        hasAmasyaContext = isAmasyaContext(eventId, locationHint, title);
         if (isLala && loadLalaCaferPortrait() != null) {
             portraitImageView.setImage(loadLalaCaferPortrait());
             portraitImageView.setVisible(true);
@@ -306,7 +306,7 @@ public final class Ch1ReliefDecisionPanel extends VBox {
             fallbackPortraitCanvas.setVisible(true);
             fallbackPortraitCanvas.draw(speaker, "ch1", theme, crisisLevel, mood, progress);
         }
-        boolean showVig = isAmasya && loadAmasyaVignette() != null;
+        boolean showVig = !compactMode && hasAmasyaContext && loadAmasyaVignette() != null;
         amasyaVignetteCard.setVisible(showVig);
         amasyaVignetteCard.setManaged(showVig);
         boolean showCredit = (isLala && portraitImageView.isVisible()) || showVig;
@@ -348,11 +348,11 @@ public final class Ch1ReliefDecisionPanel extends VBox {
     }
 
     private static StackPane cornerClasp(Pos pos) {
-        Rectangle r = new Rectangle(20, 20, Color.TRANSPARENT);
+        Rectangle r = new Rectangle(18, 18, Color.TRANSPARENT);
         r.setStroke(Color.web("#b59254", 0.72));
         r.setStrokeWidth(2.0);
         StackPane p = new StackPane(r);
-        p.setMaxSize(24, 24);
+        p.setMaxSize(22, 22);
         p.setMouseTransparent(true);
         StackPane.setAlignment(p, pos);
         StackPane.setMargin(p, new Insets(9));
@@ -361,27 +361,36 @@ public final class Ch1ReliefDecisionPanel extends VBox {
 
     private void drawWaxSeal(boolean stamped) {
         GraphicsContext g = waxSealCanvas.getGraphicsContext2D();
-        g.clearRect(0, 0, 46, 46);
-        // Hanging ribbon tails
-        g.setFill(Color.web("#6b1b18"));
-        g.fillPolygon(new double[]{15, 21, 18, 12}, new double[]{32, 32, 45, 43}, 4);
-        g.fillPolygon(new double[]{25, 31, 34, 28}, new double[]{32, 32, 43, 45}, 4);
-        // Irregular wax edge
-        g.setFill(stamped ? Color.web("#5e1917") : Color.web("#88221e"));
-        g.fillOval(4, 3, 38, 36);
-        g.setStroke(Color.web("#4c1210", 0.8));
-        g.setLineWidth(1.2);
-        g.strokeOval(4, 3, 38, 36);
-        // Embossed antique brass inner ring & crest
-        Color rim = stamped ? Color.web("#c5a15a") : Color.web("#dfc080");
+        g.clearRect(0, 0, 44, 44);
+        // Draped silk ribbon tails with shadow edge
+        g.setFill(Color.web("#4c110f"));
+        g.fillPolygon(new double[]{13, 19, 16, 10}, new double[]{30, 30, 43, 41}, 4);
+        g.fillPolygon(new double[]{25, 31, 34, 28}, new double[]{30, 30, 41, 43}, 4);
+        g.setFill(Color.web("#741c19"));
+        g.fillPolygon(new double[]{14, 19, 17, 12}, new double[]{30, 30, 42, 40}, 4);
+        g.fillPolygon(new double[]{25, 30, 32, 27}, new double[]{30, 30, 40, 42}, 4);
+        // Layered irregular pouring wax rim with radial depth
+        g.setFill(Color.web("#440f0e", 0.65));
+        g.fillOval(5, 5, 36, 34);
+        RadialGradient wax = new RadialGradient(0, 0, 17, 13, 22, false, CycleMethod.NO_CYCLE,
+                new Stop(0.0, Color.web(stamped ? "#8b2a24" : "#b8352e")),
+                new Stop(0.6, Color.web(stamped ? "#631917" : "#84201c")),
+                new Stop(1.0, Color.web("#3f0e0d")));
+        g.setFill(wax);
+        g.fillOval(4, 3, 36, 34);
+        // Embossed antique inner depression
+        g.setStroke(Color.web("#3a0b09", 0.85));
+        g.setLineWidth(1.6);
+        g.strokeOval(8, 7, 28, 26);
+        Color rim = stamped ? Color.web("#d5b36d") : Color.web("#eed396");
         g.setStroke(rim);
-        g.setLineWidth(1.5);
-        g.strokeOval(9, 8, 28, 26);
+        g.setLineWidth(1.2);
+        g.strokeOval(10, 9, 24, 22);
         g.setFill(rim);
-        g.fillText(stamped ? "✓" : "☾", stamped ? 18 : 17, 25);
+        g.fillText(stamped ? "✓" : "☾", stamped ? 17 : 16, 24);
     }
 
-    private static synchronized Image loadLalaCaferPortrait() {
+    public static synchronized Image loadLalaCaferPortrait() {
         if (cachedLalaCafer == null) {
             cachedLalaCafer = loadResourceImage(LALA_CAFER_PORTRAIT_RES);
         }

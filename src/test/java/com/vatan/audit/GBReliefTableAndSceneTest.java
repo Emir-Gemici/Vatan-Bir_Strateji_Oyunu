@@ -61,4 +61,12 @@ class GBReliefTableAndSceneTest {
         assertTrue(notices.contains("amasya_valley_vignette.png"));
         assertTrue(notices.contains("OpenAI image_gen"));
     }
+
+    @Test
+    void reliefPanelHasZeroScrollPanesAndNeverDuplicatesSpeaker() throws Exception {
+        String src = Files.readString(Path.of("src/main/java/com/vatan/ui/fx/Ch1ReliefDecisionPanel.java"), StandardCharsets.UTF_8);
+        assertFalse(src.contains("new ScrollPane("), "Ch1ReliefDecisionPanel must be 100% scroll-free (zero ScrollPane)");
+        assertTrue(src.contains("extends BorderPane"), "Ch1ReliefDecisionPanel must use BorderPane pinned footer layout");
+        assertTrue(src.contains("cleanMeta.replace(speaker"), "Ch1ReliefDecisionPanel must strip duplicate speaker name from metaLine");
+    }
 }
