@@ -3566,14 +3566,16 @@
           "statChanges": {
             "diplomasiDengesi": 2,
             "istihbaratGucu": 1,
-            "icHuzursuzluk": -1
+            "icHuzursuzluk": -1,
+            "hazineDurumu": -3
           },
           "regionChanges": {
             "Istanbul": 1,
             "Selanik": 1
           },
           "setRoute": "DENGE_SIYASETI",
-          "primaryBenefitStat": "diplomasiDengesi"
+          "primaryBenefitStat": "diplomasiDengesi",
+          "primaryRiskStat": "hazineDurumu"
         },
         {
           "text": "Kardeş kanı dökme; Kanun-ı Esasi'yi ve meşrutî reformu kendi iradenle hazırlat (Meşrutiyet Reformu).",
@@ -3964,7 +3966,8 @@
       "condition": {
         "route": "MESRUTIYET_REFORMU",
         "minStats": {
-          "diplomasiDengesi": 20
+          "diplomasiDengesi": 20,
+          "hazineDurumu": 22
         },
         "maxStats": {
           "icHuzursuzluk": 11
@@ -3997,7 +4000,7 @@
         "route": "DENGE_SIYASETI",
         "minStats": {
           "diplomasiDengesi": 22,
-          "hazineDurumu": 10
+          "hazineDurumu": 7
         },
         "maxStats": {
           "icHuzursuzluk": 13

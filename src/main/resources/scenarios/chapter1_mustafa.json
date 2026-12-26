@@ -3680,7 +3680,8 @@
           "statChanges": {
             "kanuniGuveni": 3,
             "halkSevgisi": 2,
-            "fitneTehlikesi": -2
+            "fitneTehlikesi": -2,
+            "yeniceriDestegi": -3
           },
           "regionChanges": {
             "Konya": 2,
@@ -3693,7 +3694,8 @@
           },
           "setRoute": "SADAKAT",
           "memoryNote": "Tarihin dönüm noktası: Kılıçsız ve vakur şekilde otağa yürüme kararını aldınız.",
-          "primaryBenefitStat": "kanuniGuveni"
+          "primaryBenefitStat": "kanuniGuveni",
+          "primaryRiskStat": "yeniceriDestegi"
         },
         {
           "text": "Kardeş kanı dökülmeden Şeyhülislam ve Divan paşaları önünde açık muhakeme talep edeceğim.",

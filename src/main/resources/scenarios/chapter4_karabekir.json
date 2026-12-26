@@ -2829,7 +2829,7 @@
             "kolorduGucu": 3,
             "cepheIkmal": 2,
             "ankaraBirligi": 1,
-            "isgalTehdidi": -2
+            "isgalTehdidi": 2
           },
           "regionChanges": {
             "Kars": 3,
@@ -2839,7 +2839,8 @@
           "relationshipChanges": {
             "Albay Rüştü Bey": 12
           },
-          "primaryBenefitStat": "kolorduGucu"
+          "primaryBenefitStat": "kolorduGucu",
+          "primaryRiskStat": "isgalTehdidi"
         },
         {
           "text": "Tümenleri ve Kars cephaneliğini en kısa sürede Batı Cephesi'ne, Sakarya ve İnönü'ye sevk et!",

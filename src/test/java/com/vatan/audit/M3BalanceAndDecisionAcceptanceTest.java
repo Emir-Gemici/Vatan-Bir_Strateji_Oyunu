@@ -218,7 +218,16 @@ class M3BalanceAndDecisionAcceptanceTest {
             assertEquals(0, bv.invalidActions(), chId + " bv invalidActions");
             assertEquals(0, bv.undefinedEndings(), chId + " bv undefinedEndings");
             assertEquals(0, bv.softlocks(), chId + " bv softlocks");
-            assertTrue(bv.goodPct() >= 65.0, chId + " bv goodPct sanity failed: " + bv.goodPct());
+            assertTrue(bv.goodPct() <= 75.0, chId + " bv goodPct exceeded 75% cap: " + bv.goodPct());
+            assertTrue(bv.goodPct() >= 45.0, chId + " bv goodPct sanity failed: " + bv.goodPct());
+            ScenarioDefinition def = ScenarioRegistry.load(chId);
+            long maxSingleGood = bv.endingCounts().entrySet().stream()
+                    .filter(e -> def.getEndings().stream()
+                            .anyMatch(x -> x.getId().equals(e.getKey()) && "GOOD".equalsIgnoreCase(x.getTone())))
+                    .mapToLong(Map.Entry::getValue).max().orElse(0L);
+            assertTrue(100.0 * maxSingleGood / 400.0 <= 70.0, chId + " single GOOD ending exceeded 70% cap: " + maxSingleGood);
+            assertTrue(rnd.goodPct() >= 10.0 && rnd.goodPct() <= 35.0, chId + " random goodPct out of [10,35]: " + rnd.goodPct());
+            assertTrue(rnd.badPct() >= 15.0, chId + " random badPct below 15%: " + rnd.badPct());
             assertTrue(bv.missingSignalRatePct() < 5.0, chId + " bv missingSignal >= 5%");
             assertTrue(r.localeParity().allMatched(), chId + " locale parity failed");
 
