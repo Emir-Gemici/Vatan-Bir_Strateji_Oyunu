@@ -224,26 +224,30 @@ public final class Ch1ReliefDecisionPanel extends VBox {
         prefWidthProperty().bind(Bindings.min(600, Bindings.max(390, parentHud.widthProperty().multiply(0.355))));
         maxWidthProperty().bind(prefWidthProperty());
         minWidthProperty().bind(prefWidthProperty());
-        bodyPane.prefHeightProperty().bind(Bindings.min(185, Bindings.max(115, parentHud.heightProperty().multiply(0.165))));
-        choicesScroll.prefHeightProperty().bind(Bindings.min(255, Bindings.max(150, parentHud.heightProperty().multiply(0.24))));
+        bodyPane.prefHeightProperty().bind(Bindings.min(185, Bindings.max(96, parentHud.heightProperty().multiply(0.155))));
+        choicesScroll.prefHeightProperty().bind(Bindings.min(285, Bindings.max(205, parentHud.heightProperty().multiply(0.31))));
         parentHud.heightProperty().addListener((obs, o, n) -> updateScaleForHeight(n.doubleValue()));
+        if (parentHud.getHeight() > 0) {
+            updateScaleForHeight(parentHud.getHeight());
+        }
     }
 
     private void updateScaleForHeight(double h) {
         boolean compact = h < 800;
-        double pw = compact ? 104 : 148;
-        double ph = compact ? 156 : 222;
+        double pw = compact ? 86 : 148;
+        double ph = compact ? 129 : 222;
         portraitSlot.setMinWidth(pw);
         portraitSlot.setPrefWidth(pw);
         portraitSlot.setMaxWidth(pw);
         portraitImageView.setFitWidth(pw);
         portraitImageView.setFitHeight(ph);
-        amasyaVignetteView.setFitWidth(compact ? 196 : 288);
-        amasyaVignetteView.setFitHeight(compact ? 110 : 162);
-        setPadding(compact ? new Insets(6, 10, 6, 10) : new Insets(12, 14, 10, 14));
-        bodyPane.setFontSizePx(compact ? 12.0 : 13.5);
+        amasyaVignetteView.setFitWidth(compact ? 156 : 288);
+        amasyaVignetteView.setFitHeight(compact ? 88 : 162);
+        setPadding(compact ? new Insets(5, 8, 5, 8) : new Insets(12, 14, 10, 14));
+        setSpacing(compact ? 4 : 8);
+        bodyPane.setFontSizePx(compact ? 11.5 : 13.5);
         titleLabel.setStyle("-fx-text-fill: #23180f; -fx-font-family: Georgia, serif; -fx-font-size: "
-                + (compact ? "14.5px" : "18px") + "; -fx-font-weight: bold;");
+                + (compact ? "13.5px" : "18px") + "; -fx-font-weight: bold;");
     }
 
     public ReadingPane bodyPane() { return bodyPane; }

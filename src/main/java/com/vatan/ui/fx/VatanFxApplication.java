@@ -3538,8 +3538,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         VBox targetChoices = activeChoicesBox();
         targetChoices.getChildren().clear();
+        boolean stackBadgesAbove = isReliefActive();
         String choiceFontCss = "-fx-text-fill: #f5ebd7; -fx-font-size: "
-                + String.format(Locale.US, "%.1fpx", Math.max(12.0, 13.5 + profileManager.getFontSizeOffset())) + ";";
+                + String.format(Locale.US, "%.1fpx", Math.max(11.5, (stackBadgesAbove ? 12.5 : 13.5) + profileManager.getFontSizeOffset())) + ";";
         List<ChoiceSlot> slotsSnapshot = activeChoiceSlots;
         if (!slotsSnapshot.isEmpty()) {
             int availNum = 0;
@@ -3560,28 +3561,24 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 } else {
                     availNum++;
                     final int choiceNum = availNum;
-                    HBox row = new HBox(8);
-                    row.setAlignment(Pos.CENTER_LEFT);
-                    row.setMinHeight(44);
-                    row.getStyleClass().add(slot.critical() ? "choice-card-critical"
-                            : (slot.unlockedSpecial() ? "choice-card-unlocked" : "choice-card"));
-                    row.setMaxWidth(Double.MAX_VALUE);
-                    row.setFocusTraversable(true);
+                    javafx.scene.layout.Pane cardPane;
+                    HBox badgeStrip = new HBox(5);
+                    badgeStrip.setAlignment(Pos.CENTER_LEFT);
                     Label numLbl = new Label("[" + choiceNum + "]");
                     numLbl.setStyle("-fx-text-fill: #f6dc93; -fx-font-weight: bold;");
                     numLbl.setMinWidth(Region.USE_PREF_SIZE);
-                    row.getChildren().add(numLbl);
+                    badgeStrip.getChildren().add(numLbl);
                     if (slot.critical()) {
                         Label crit = new Label(UiI18n.t("KRİTİK KARAR", "CRITICAL"));
                         crit.setStyle("-fx-background-color: rgba(224,90,71,0.28); -fx-border-color: #f87171; -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #fecaca; -fx-font-size: 9.5px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
                         crit.setMinWidth(Region.USE_PREF_SIZE);
-                        row.getChildren().add(crit);
+                        badgeStrip.getChildren().add(crit);
                     }
                     if (slot.unlockedSpecial()) {
                         Label spec = new Label(UiI18n.t("🔓 ÖZEL YOL", "🔓 SPECIAL"));
                         spec.setStyle("-fx-background-color: rgba(110, 231, 183, 0.2); -fx-border-color: #6ee7b7; -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #a7f3d0; -fx-font-size: 9.5px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
                         spec.setMinWidth(Region.USE_PREF_SIZE);
-                        row.getChildren().add(spec);
+                        badgeStrip.getChildren().add(spec);
                     }
                     if (!slot.posture().isBlank() && !"OFF".equals(strategyHintMode)) {
                         String pillText = "ICON".equals(strategyHintMode)
@@ -3591,7 +3588,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         pill.getStyleClass().add("posture-pill");
                         pill.setTooltip(new Tooltip(localizePostureLabel(slot.posture())));
                         pill.setMinWidth(Region.USE_PREF_SIZE);
-                        row.getChildren().add(pill);
+                        badgeStrip.getChildren().add(pill);
                     }
                     if (!"OFF".equals(strategyHintMode)) {
                         if (slot.benefitBadge() != null && !slot.benefitBadge().isBlank()) {
@@ -3599,27 +3596,41 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                             ben.setStyle("-fx-background-color: rgba(16,185,129,0.18); -fx-border-color: rgba(110,231,183,0.65); -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #a7f3d0; -fx-font-size: 9.2px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
                             ben.setTooltip(new Tooltip(slot.signalTooltip()));
                             ben.setMinWidth(Region.USE_PREF_SIZE);
-                            row.getChildren().add(ben);
+                            badgeStrip.getChildren().add(ben);
                         }
                         if (slot.riskBadge() != null && !slot.riskBadge().isBlank()) {
                             Label rsk = new Label(slot.riskBadge());
                             rsk.setStyle("-fx-background-color: rgba(239,68,68,0.18); -fx-border-color: rgba(252,165,165,0.65); -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #fecaca; -fx-font-size: 9.2px; -fx-font-weight: bold; -fx-padding: 1 5 1 5;");
                             rsk.setTooltip(new Tooltip(slot.signalTooltip()));
                             rsk.setMinWidth(Region.USE_PREF_SIZE);
-                            row.getChildren().add(rsk);
+                            badgeStrip.getChildren().add(rsk);
                         }
                     }
                     Label txt = new Label(slot.text());
                     txt.setStyle(choiceFontCss);
                     txt.setWrapText(true);
                     txt.setMaxWidth(Double.MAX_VALUE);
-                    HBox.setHgrow(txt, Priority.ALWAYS);
-                    row.getChildren().add(txt);
-                    row.setOnMouseClicked(e -> submitChoice(choiceNum));
-                    row.setOnKeyPressed(e -> {
+                    if (stackBadgesAbove) {
+                        VBox vCard = new VBox(3, badgeStrip, txt);
+                        vCard.setFillWidth(true);
+                        vCard.setPadding(new Insets(5, 8, 5, 8));
+                        cardPane = vCard;
+                    } else {
+                        HBox hCard = new HBox(8, badgeStrip, txt);
+                        hCard.setAlignment(Pos.CENTER_LEFT);
+                        hCard.setMinHeight(44);
+                        HBox.setHgrow(txt, Priority.ALWAYS);
+                        cardPane = hCard;
+                    }
+                    cardPane.getStyleClass().add(slot.critical() ? "choice-card-critical"
+                            : (slot.unlockedSpecial() ? "choice-card-unlocked" : "choice-card"));
+                    cardPane.setMaxWidth(Double.MAX_VALUE);
+                    cardPane.setFocusTraversable(true);
+                    cardPane.setOnMouseClicked(e -> submitChoice(choiceNum));
+                    cardPane.setOnKeyPressed(e -> {
                         if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) submitChoice(choiceNum);
                     });
-                    targetChoices.getChildren().add(row);
+                    targetChoices.getChildren().add(cardPane);
                 }
             }
         } else {
