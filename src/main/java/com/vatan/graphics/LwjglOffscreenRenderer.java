@@ -33,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -77,6 +78,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private final GpuResourceRegistry eraRegistry = new GpuResourceRegistry();
     private final GpuResourceRegistry forestRegistry = new GpuResourceRegistry();
     private final GpuResourceRegistry arcRegistry = new GpuResourceRegistry();
+    private final GpuResourceRegistry reactiveRegistry = new GpuResourceRegistry();
+    private final PlanarReflectionPass planarReflection = new PlanarReflectionPass();
+    private final PostProcessHdrPass hdrPass = new PostProcessHdrPass();
+    private final CinematicApproachController approachController = new CinematicApproachController();
     private final ShaderProgramCache shaderCache = new ShaderProgramCache();
     private final FrustumCuller frustum = new FrustumCuller();
 
@@ -108,6 +113,55 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private float smoothYawDeg = 0f, smoothPitchDeg = -35f, smoothDist = 52f;
     private boolean camSnapped = false;
     private boolean pboAlreadyFlipped = false;
+    private volatile boolean directCameraLock = false;
+    private float prevWetness = 0f;
+    private float prevCamYaw = 0f, prevCamPitch = 0f, prevCamDist = 52f;
+    private boolean motionHistoryValid = false;
+
+    // RC2 visual state & dev-only inspection toggles
+    private volatile WorldDecisionVisualState decisionState = WorldDecisionVisualState.EMPTY;
+    private volatile String lastReactiveKey = "";
+    private volatile RenderDebugMode debugRenderMode = RenderDebugMode.FINAL;
+    private volatile boolean neutralClayMode = false;
+
+    public record CameraPoseSnapshot(
+            float pivotX, float pivotY, float pivotZ,
+            float yawDeg, float pitchDeg, float distance,
+            float eyeX, float eyeY, float eyeZ,
+            float[] viewProjection,
+            String seasonOverride, float timeOfDayNormalized, double crisisLevel,
+            boolean neutralClayMode
+    ) {}
+
+    public void setNeutralClayMode(boolean enabled) {
+        this.neutralClayMode = enabled;
+        this.debugRenderMode = enabled ? RenderDebugMode.CLAY : RenderDebugMode.FINAL;
+        this.motionHistoryValid = false;
+        wakeGl();
+    }
+
+    public CameraPoseSnapshot getCameraPoseSnapshot() {
+        float[] vp = lastVpMatrix == null ? identity() : lastVpMatrix.clone();
+        float[] eye = curCamEye == null ? new float[]{0f, 0f, 0f} : curCamEye.clone();
+        return new CameraPoseSnapshot(
+                smoothPivotX, smoothPivotY, smoothPivotZ,
+                smoothYawDeg, smoothPitchDeg, smoothDist,
+                eye[0], eye[1], eye[2], vp,
+                seasonOverride, timeOfDay, crisisLevel, neutralClayMode);
+    }
+    private volatile float debugSplitRatio = 0.5f;
+    private volatile int debugEffectStage = 8;
+    private volatile int debugCityStage = 8;
+    private volatile VisualEnvironmentState.WeatherMode debugWeatherOverride = VisualEnvironmentState.WeatherMode.DEFAULT;
+    private volatile float debugFixedTimeSec = -1f;
+    private volatile int lastBuiltCityStage = 8;
+    private final float[] reflView = new float[16];
+    private final float[] reflVp = new float[16];
+    private final float[] reflEye = new float[3];
+    private final float[] reflTarget = new float[3];
+    private final FloatBuffer reflVpBuf = BufferUtils.createFloatBuffer(16);
+    private final FloatBuffer reflInvVpBuf = BufferUtils.createFloatBuffer(16);
+    private final float[] reflInvVp = new float[16];
 
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicBoolean initialized = new AtomicBoolean(false);
@@ -133,16 +187,6 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private volatile float camYawDeg = 0f, camPitchDeg = -35f, camDist = 52f;
     private volatile float[] lastVpMatrix = identity();
     private volatile float[] lastEye = new float[]{0f, 32f, 48f};
-    private volatile boolean neutralClayMode = false;
-
-    public record CameraPoseSnapshot(
-            float pivotX, float pivotY, float pivotZ,
-            float yawDeg, float pitchDeg, float distance,
-            float eyeX, float eyeY, float eyeZ,
-            float[] viewProjection,
-            String seasonOverride, float timeOfDayNormalized, double crisisLevel,
-            boolean neutralClayMode
-    ) {}
 
     // Atmosphere & scenario state
     private volatile double crisisLevel = 0.2;
@@ -168,18 +212,26 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private int uSearchVp, uSearchModel;
 
     private record SkyLocs(int invVp, int camPos, int sunDir, int sunColor, int top, int mid, int hor,
-                           int time, int exposure, int cloudCov, int cloudDark, int starInt, int moonMode) {}
+                           int time, int exposure, int cloudCov, int cloudDark, int starInt, int moonMode,
+                           int hdrPipeline, int renderMode, int splitRatio, int viewportW) {}
     private record PbrLocs(int vp, int model, int lightSpace, int camPos, int sunDir, int sunColor,
                            int ambientSky, int ambientGround, int fogColor, int fogDensity, int fogHeightFalloff,
                            int exposure, int bloom, int shadowEnabled, int pointLightCount, int pointLightPos,
                            int pointLightCol, int useTex, int useNormalMap, int roughness, int metallic,
                            int albedoTex, int shadowMap, int normalMap, int roughMap, int heightMap,
-                           int time, int materialMode, int eraId, int neutralClay) {}
+                           int time, int materialMode, int eraId,
+                           int hdrPipeline, int renderMode, int splitRatio, int viewportW, int effectStage,
+                           int cloudCov, int windDir, int windSpeed, int wetness, int rainInt, int snowInt,
+                           int thinTrans, int clipEnabled, int clipPlane, int neutralClay) {}
     private record WaterLocs(int vp, int camPos, int sunDir, int sunColor, int deep, int shallow,
                              int fogColor, int skyHor, int fogDensity, int time, int exposure,
-                             int heightMap, int shipCount, int shipPos) {}
-    private record ParticleLocs(int vp, int camRight, int camUp, int time, int kind) {}
-    private record SmokeLocs(int vp, int camRight, int camUp, int origin, int time, int scale, int speed, int darkness) {}
+                             int heightMap, int planarReflTex, int hasPlanarRefl,
+                             int viewportW, int viewportH, int splitRatio, int effectStage,
+                             int cloudCov, int windDir, int windSpeed, int rainInt,
+                             int hdrPipeline, int renderMode, int waterMode,
+                             int shipCount, int shipPos) {}
+    private record ParticleLocs(int vp, int camRight, int camUp, int time, int windDir, int windSpeed, int kind) {}
+    private record SmokeLocs(int vp, int camRight, int camUp, int origin, int time, int windDir, int windSpeed, int scale, int speed, int darkness) {}
 
     private int shadowFbo, shadowTex, activeShadowSize = 0;
     private int colorFbo, colorTex, depthRbo;
@@ -196,6 +248,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private int terrainTex = 0, terrainNormalTex = 0, terrainRoughTex = 0, terrainHeightTex = 0;
     private int skyVao = 0, particleVao = 0, smokeVao = 0;
     private MeshGpu archMesh, roadMesh, distantSkirtMesh, waterMesh, shipMesh, bannerMesh, searchlightMesh, campaignArcMesh;
+    private MeshGpu amasyaRiverMesh, reactiveStaticMesh, reactiveCartMesh;
+    private SettlementLayerBuilder.AmasyaRiverPatch amasyaPatch = null;
+    private SettlementLayerBuilder.ReactiveProps reactiveProps = null;
     private final Map<Historical3DAssetBuilder.TreeSpecies, InstancedForestGpu> forestSpeciesMeshes =
             new EnumMap<>(Historical3DAssetBuilder.TreeSpecies.class);
     private List<LivingWorldSceneBuilder.ShipActor> ships = List.of();
@@ -307,6 +362,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
     @Override
     public void setCamera(float pivotX, float pivotY, float pivotZ, float yawDeg, float pitchDeg, float distance) {
+        if (approachController.isActive()) return;
+        this.directCameraLock = false;
         this.camPivotX = pivotX;
         this.camPivotY = pivotY;
         this.camPivotZ = pivotZ;
@@ -315,26 +372,77 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         this.camDist = distance;
     }
 
+    /** Zero-damping exact camera lock for deterministic RC1/RC2/split-screen captures. */
+    public void setCameraDirect(float pivotX, float pivotY, float pivotZ, float yawDeg, float pitchDeg, float distance) {
+        approachController.skip();
+        this.camPivotX = pivotX;
+        this.camPivotY = pivotY;
+        this.camPivotZ = pivotZ;
+        this.camYawDeg = yawDeg;
+        this.camPitchDeg = pitchDeg;
+        this.camDist = distance;
+        this.directCameraLock = true;
+        this.camSnapped = false;
+        this.motionHistoryValid = false;
+        wakeGl();
+    }
+
+    public float getCurrentCameraDistance() {
+        return smoothDist;
+    }
+
+    /** Read-only world decision reactivity state (FAZ 9). Idempotent & never mutates gameplay. */
+    public void setWorldVisualFlags(String chapterId, Set<String> flags, Map<String, Integer> stats, String route) {
+        WorldDecisionVisualState next = new WorldDecisionVisualState(chapterId, flags, stats, route);
+        this.decisionState = next;
+        this.lastReactiveKey = "";
+        wakeGl();
+    }
+
+    /** Dev-only diagnostic toggles for Ref #1/#2/#3/#4 inspection & deterministic comparison captures. */
+    public void setRenderDebugOptions(String mode, double splitRatio, int effectStage, int cityStage,
+                                      String weatherOverride, double fixedTimeSec) {
+        this.debugRenderMode = RenderDebugMode.fromString(mode);
+        this.debugSplitRatio = (float) Math.max(0.0, Math.min(1.0, splitRatio));
+        this.debugEffectStage = (effectStage <= 0 || effectStage > 8) ? 8 : effectStage;
+        this.debugCityStage = (cityStage <= 0 || cityStage > 8) ? 8 : cityStage;
+        this.debugWeatherOverride = VisualEnvironmentState.WeatherMode.fromString(weatherOverride);
+        this.debugFixedTimeSec = (float) fixedTimeSec;
+        this.motionHistoryValid = false;
+        wakeGl();
+    }
+
+    public boolean triggerApproachIfFirst(String eventId, String regionName, boolean reduceMotion) {
+        boolean started = approachController.triggerIfFirst(eventId, regionName, activeProfile, activeGrid, reduceMotion);
+        CinematicApproachController.CameraPose target = approachController.targetPose();
+        if (!started && reduceMotion && target != null) {
+            setCameraDirect(target.pivotX(), target.pivotY(), target.pivotZ(), target.yawDeg(), target.pitchDeg(), target.dist());
+        }
+        this.motionHistoryValid = false;
+        wakeGl();
+        return started;
+    }
+
+    public void skipApproach() {
+        CinematicApproachController.CameraPose target = approachController.skip();
+        if (target != null) {
+            setCameraDirect(target.pivotX(), target.pivotY(), target.pivotZ(), target.yawDeg(), target.pitchDeg(), target.dist());
+        }
+    }
+
+    public boolean isApproachActive() {
+        return approachController.isActive();
+    }
+
+    public void setApproachSkipListener(Runnable onSkipped) {
+        approachController.setOnSkipCallback(onSkipped);
+    }
+
     @Override
     public void setRegionStates(Map<String, HudSnapshot.RegionSnapshot> regions, String focusRegion) {
         this.regions = regions == null ? Map.of() : new LinkedHashMap<>(regions);
         this.focusRegion = focusRegion == null ? "" : focusRegion;
         this.activeRegionSnapshotKey = "";
-    }
-
-    public void setNeutralClayMode(boolean enabled) {
-        this.neutralClayMode = enabled;
-        wakeGl();
-    }
-
-    public CameraPoseSnapshot getCameraPoseSnapshot() {
-        float[] vp = lastVpMatrix == null ? identity() : lastVpMatrix.clone();
-        float[] eye = lastEye == null ? new float[]{0f, 0f, 0f} : lastEye.clone();
-        return new CameraPoseSnapshot(
-                smoothPivotX, smoothPivotY, smoothPivotZ,
-                smoothYawDeg, smoothPitchDeg, smoothDist,
-                eye[0], eye[1], eye[2], vp,
-                seasonOverride, timeOfDay, crisisLevel, neutralClayMode);
     }
 
     @Override
@@ -489,16 +597,17 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             idBuf.clear(); idBuf.put(identity()).flip();
 
             // Compile & cache shaders (SHA-256)
-            skyProg = shaderCache.getOrCompile("sky_v2", AtmosphericSkyPass.SKY_VS, AtmosphericSkyPass.SKY_FS, loadedRendererHint, globalRegistry);
-            shadowProg = shaderCache.getOrCompile("shadow_v2", LivingWorldShaders.SHADOW_VS, LivingWorldShaders.SHADOW_FS, loadedRendererHint, globalRegistry);
-            shadowInstProg = shaderCache.getOrCompile("shadow_inst_v2", LivingWorldShaders.SHADOW_INST_VS, LivingWorldShaders.SHADOW_FS, loadedRendererHint, globalRegistry);
-            pbrProg = shaderCache.getOrCompile("pbr_v2", LivingWorldShaders.PBR_VS, LivingWorldShaders.PBR_FS, loadedRendererHint, globalRegistry);
-            pbrInstProg = shaderCache.getOrCompile("pbr_inst_v2", LivingWorldShaders.PBR_INST_VS, LivingWorldShaders.PBR_FS, loadedRendererHint, globalRegistry);
-            bannerProg = shaderCache.getOrCompile("banner_v2", LivingWorldShaders.BANNER_VS, LivingWorldShaders.PBR_FS, loadedRendererHint, globalRegistry);
-            waterProg = shaderCache.getOrCompile("water_v2", LivingWorldShaders.WATER_VS, LivingWorldShaders.WATER_FS, loadedRendererHint, globalRegistry);
-            particleProg = shaderCache.getOrCompile("particle_v2", LivingWorldShaders.PARTICLE_VS, LivingWorldShaders.PARTICLE_FS, loadedRendererHint, globalRegistry);
-            smokeProg = shaderCache.getOrCompile("smoke_v2", LivingWorldShaders.SMOKE_VS, LivingWorldShaders.SMOKE_FS, loadedRendererHint, globalRegistry);
-            searchlightProg = shaderCache.getOrCompile("searchlight_v2", LivingWorldShaders.SEARCHLIGHT_VS, LivingWorldShaders.SEARCHLIGHT_FS, loadedRendererHint, globalRegistry);
+            skyProg = shaderCache.getOrCompile("sky_rc2", AtmosphericSkyPass.SKY_VS, AtmosphericSkyPass.SKY_FS, loadedRendererHint, globalRegistry);
+            shadowProg = shaderCache.getOrCompile("shadow_rc2", LivingWorldShaders.SHADOW_VS, LivingWorldShaders.SHADOW_FS, loadedRendererHint, globalRegistry);
+            shadowInstProg = shaderCache.getOrCompile("shadow_inst_rc2", LivingWorldShaders.SHADOW_INST_VS, LivingWorldShaders.SHADOW_FS, loadedRendererHint, globalRegistry);
+            pbrProg = shaderCache.getOrCompile("pbr_rc2", LivingWorldShaders.PBR_VS, LivingWorldShaders.PBR_FS, loadedRendererHint, globalRegistry);
+            pbrInstProg = shaderCache.getOrCompile("pbr_inst_rc2", LivingWorldShaders.PBR_INST_VS, LivingWorldShaders.PBR_FS, loadedRendererHint, globalRegistry);
+            bannerProg = shaderCache.getOrCompile("banner_rc2", LivingWorldShaders.BANNER_VS, LivingWorldShaders.PBR_FS, loadedRendererHint, globalRegistry);
+            waterProg = shaderCache.getOrCompile("water_rc2", LivingWorldShaders.WATER_VS, LivingWorldShaders.WATER_FS, loadedRendererHint, globalRegistry);
+            particleProg = shaderCache.getOrCompile("particle_rc2", LivingWorldShaders.PARTICLE_VS, LivingWorldShaders.PARTICLE_FS, loadedRendererHint, globalRegistry);
+            smokeProg = shaderCache.getOrCompile("smoke_rc2", LivingWorldShaders.SMOKE_VS, LivingWorldShaders.SMOKE_FS, loadedRendererHint, globalRegistry);
+            searchlightProg = shaderCache.getOrCompile("searchlight_rc2", LivingWorldShaders.SEARCHLIGHT_VS, LivingWorldShaders.SEARCHLIGHT_FS, loadedRendererHint, globalRegistry);
+            hdrPass.initShaders(shaderCache, loadedRendererHint);
 
             // Cache all uniform locations once
             skyLocs = new SkyLocs(
@@ -514,7 +623,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glGetUniformLocation(skyProg, "uCloudCov"),
                     glGetUniformLocation(skyProg, "uCloudDark"),
                     glGetUniformLocation(skyProg, "uStarInt"),
-                    glGetUniformLocation(skyProg, "uMoonMode"));
+                    glGetUniformLocation(skyProg, "uMoonMode"),
+                    glGetUniformLocation(skyProg, "uHdrPipeline"),
+                    glGetUniformLocation(skyProg, "uRenderMode"),
+                    glGetUniformLocation(skyProg, "uSplitRatio"),
+                    glGetUniformLocation(skyProg, "uViewportW"));
             uShadowLs = glGetUniformLocation(shadowProg, "uLightSpace");
             uShadowModel = glGetUniformLocation(shadowProg, "uModel");
             uShadowInstLs = glGetUniformLocation(shadowInstProg, "uLightSpace");
@@ -536,6 +649,19 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glGetUniformLocation(waterProg, "uTime"),
                     glGetUniformLocation(waterProg, "uExposure"),
                     glGetUniformLocation(waterProg, "uHeightMap"),
+                    glGetUniformLocation(waterProg, "uPlanarReflTex"),
+                    glGetUniformLocation(waterProg, "uHasPlanarRefl"),
+                    glGetUniformLocation(waterProg, "uViewportW"),
+                    glGetUniformLocation(waterProg, "uViewportH"),
+                    glGetUniformLocation(waterProg, "uSplitRatio"),
+                    glGetUniformLocation(waterProg, "uEffectStage"),
+                    glGetUniformLocation(waterProg, "uCloudCov"),
+                    glGetUniformLocation(waterProg, "uWindDir"),
+                    glGetUniformLocation(waterProg, "uWindSpeed"),
+                    glGetUniformLocation(waterProg, "uRainIntensity"),
+                    glGetUniformLocation(waterProg, "uHdrPipeline"),
+                    glGetUniformLocation(waterProg, "uRenderMode"),
+                    glGetUniformLocation(waterProg, "uWaterMode"),
                     glGetUniformLocation(waterProg, "uShipCount"),
                     glGetUniformLocation(waterProg, "uShipPos"));
             particleLocs = new ParticleLocs(
@@ -543,6 +669,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glGetUniformLocation(particleProg, "uCamRight"),
                     glGetUniformLocation(particleProg, "uCamUp"),
                     glGetUniformLocation(particleProg, "uTime"),
+                    glGetUniformLocation(particleProg, "uWindDir"),
+                    glGetUniformLocation(particleProg, "uWindSpeed"),
                     glGetUniformLocation(particleProg, "uKind"));
             smokeLocs = new SmokeLocs(
                     glGetUniformLocation(smokeProg, "uVP"),
@@ -550,6 +678,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glGetUniformLocation(smokeProg, "uCamUp"),
                     glGetUniformLocation(smokeProg, "uOrigin"),
                     glGetUniformLocation(smokeProg, "uTime"),
+                    glGetUniformLocation(smokeProg, "uWindDir"),
+                    glGetUniformLocation(smokeProg, "uWindSpeed"),
                     glGetUniformLocation(smokeProg, "uScale"),
                     glGetUniformLocation(smokeProg, "uSpeed"),
                     glGetUniformLocation(smokeProg, "uDarkness"));
@@ -639,7 +769,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 String wantedArcKey = activeChapterId + ":" + (focusRegion == null ? "" : focusRegion);
                 if (!atlasMode && !wantedArcKey.equals(lastBuiltArcKey) && activeGrid != null) {
                     lastBuiltArcKey = wantedArcKey;
-                    disposeRegistry(arcRegistry);
+                    disposeRegistry(reactiveRegistry);
+                planarReflection.dispose();
+                hdrPass.dispose();
+                disposeRegistry(arcRegistry);
                     campaignArcMesh = null;
                     String hq = WarMapLayout.primaryHqFor(activeChapterId);
                     EraWorldBuilder.MeshCpuData arcData = LivingWorldSceneBuilder.buildCampaignArcMesh(hq, focusRegion, activeProfile, activeGrid);
@@ -648,18 +781,56 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     }
                 }
 
-                float timeSec = (frameStartNs - animStartNs) / 1_000_000_000.0f;
+                // Rebuild city geometry cleanly when dev --rc2-city-stage changes
+                if (currentLoadedEra != null && debugCityStage != lastBuiltCityStage) {
+                    lastBuiltCityStage = debugCityStage;
+                    uploadEraResources(currentLoadedEra, gs);
+                }
+
+                // Rebuild reactive decision props cleanly when flags/stats/route change (FAZ 9)
+                String wantedReactKey = decisionState.visualKey();
+                if (!wantedReactKey.equals(lastReactiveKey) && activeGrid != null) {
+                    lastReactiveKey = wantedReactKey;
+                    rebuildReactiveProps();
+                }
+
+                float liveTimeSec = (frameStartNs - animStartNs) / 1_000_000_000.0f;
                 int eraId = eraIdFor(activeChapterId);
+                VisualEnvironmentState env = VisualEnvironmentState.compute(
+                        activeChapterId, crisisLevel, seasonOverride, timeOfDay,
+                        debugWeatherOverride, liveTimeSec, debugFixedTimeSec,
+                        prevWetness, (float) dtSec, debugRenderMode, debugSplitRatio,
+                        debugEffectStage, debugCityStage);
+                prevWetness = env.wetness();
+                float timeSec = env.effectiveTimeSec();
+
                 EraWorldBuilder.EraLighting lit = EraWorldBuilder.lightingFor(
-                        activeChapterId, activeTheme, crisisLevel, seasonOverride, timeOfDay);
+                        activeChapterId, activeTheme, crisisLevel, env.season(), env.timeOfDay());
                 AtmosphericSkyPass.SkyConfig skyCfg = AtmosphericSkyPass.configForChapter(
-                        activeChapterId, crisisLevel, seasonOverride);
+                        activeChapterId, crisisLevel, env.season());
+                if (env.rainIntensity() > 0.35f) {
+                    skyCfg = new AtmosphericSkyPass.SkyConfig(
+                            new float[]{0.14f, 0.19f, 0.26f},
+                            new float[]{0.28f, 0.34f, 0.42f},
+                            new float[]{0.44f, 0.50f, 0.58f},
+                            new float[]{0.68f, 0.74f, 0.82f},
+                            0.88f, 0.52f, 0.0f, 0.0f);
+                }
 
                 updatePointLights(timeSec);
                 int drawCalls = 0, tris = 0, culledChunks = 0;
 
-                // Smooth exponential camera damping
-                if (!camSnapped) {
+                // Cinematic Amasya first-approach spline (6-9s skippable; plays once per event!)
+                float approachBlurStrength = 0f;
+                CinematicApproachController.CameraPose appPose = approachController.update((float) dtSec);
+                if (appPose != null) {
+                    smoothPivotX = appPose.pivotX(); smoothPivotY = appPose.pivotY(); smoothPivotZ = appPose.pivotZ();
+                    smoothYawDeg = appPose.yawDeg(); smoothPitchDeg = appPose.pitchDeg(); smoothDist = appPose.dist();
+                    camPivotX = smoothPivotX; camPivotY = smoothPivotY; camPivotZ = smoothPivotZ;
+                    camYawDeg = smoothYawDeg; camPitchDeg = smoothPitchDeg; camDist = smoothDist;
+                    camSnapped = true;
+                    approachBlurStrength = appPose.blurStrength();
+                } else if (directCameraLock || !camSnapped) {
                     smoothPivotX = camPivotX; smoothPivotY = camPivotY; smoothPivotZ = camPivotZ;
                     smoothYawDeg = camYawDeg; smoothPitchDeg = camPitchDeg; smoothDist = camDist;
                     camSnapped = true;
@@ -672,6 +843,17 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     smoothPitchDeg += (camPitchDeg - smoothPitchDeg) * alpha;
                     smoothDist += (camDist - smoothDist) * alpha;
                 }
+
+                // Compute optional camera-velocity blur ONLY during cinematic approach (0 in pan/reading!)
+                float motionVelX = 0f, motionVelY = 0f;
+                if (motionHistoryValid && approachBlurStrength > 0.002f) {
+                    motionVelX = (smoothYawDeg - prevCamYaw) * 0.008f;
+                    motionVelY = (smoothPitchDeg - prevCamPitch) * 0.008f + (smoothDist - prevCamDist) * 0.003f;
+                } else {
+                    approachBlurStrength = 0f;
+                }
+                prevCamYaw = smoothYawDeg; prevCamPitch = smoothPitchDeg; prevCamDist = smoothDist;
+                motionHistoryValid = true;
 
                 // True 3D camera VP with asymmetric vertical frustum shift (lifts hero to screenY = 41%!)
                 double yawRad = Math.toRadians(smoothYawDeg);
@@ -691,16 +873,29 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 System.arraycopy(curCamEye, 0, lastEye, 0, 3);
                 frustum.extractFromColumnMajorVp(curVp);
 
+                // Texel-snapped directional shadow map matrix (eliminates pan shimmer!)
                 curLightPos[0] = lit.sunDir()[0] * 112f;
                 curLightPos[1] = lit.sunDir()[1] * 112f;
                 curLightPos[2] = lit.sunDir()[2] * 112f;
-                orthoInto(curLightProj, -82f, 82f, -66f, 66f, 15f, 230f);
+                float orthoHalfW = 82f, orthoHalfH = 66f;
+                orthoInto(curLightProj, -orthoHalfW, orthoHalfW, -orthoHalfH, orthoHalfH, 15f, 230f);
                 lookAtInto(curLightView, curLightPos, curLightTarget, curUpVec);
                 multiplyInto(curLightSpace, curLightProj, curLightView);
+                if (activeShadowSize > 0) {
+                    float texelWorld = (orthoHalfW * 2.0f) / activeShadowSize;
+                    float tx = (float) (Math.round(curLightSpace[12] / texelWorld) * texelWorld);
+                    float ty = (float) (Math.round(curLightSpace[13] / texelWorld) * texelWorld);
+                    curLightSpace[12] = tx;
+                    curLightSpace[13] = ty;
+                }
 
                 vpBuf.clear(); vpBuf.put(curVp).flip();
                 invVpBuf.clear(); invVpBuf.put(curInvVp).flip();
                 lsBuf.clear(); lsBuf.put(curLightSpace).flip();
+
+                boolean useHdr = gs.quality().ordinal() >= GraphicsQuality.LOW.ordinal()
+                        && hdrPass.isInitialized() && hdrPass.ensureTargets(pboWidth, pboHeight);
+                int hdrFlag = useHdr ? 1 : 0;
 
                 float camRightX = curView[0], camRightY = curView[4], camRightZ = curView[8];
                 float camUpX = curView[1], camUpY = curView[5], camUpZ = curView[9];
@@ -743,7 +938,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     if (shipMesh != null && activeShipCount > 0) {
                         for (int i = 0; i < activeShipCount; i++) {
                             modelTransformInto(curModel, shipPosUniform[i * 3], 0.08f, shipPosUniform[i * 3 + 2],
-                                    shipPosUniform[i * 3 + 1], 1.15f);
+                                    shipPosUniform[i * 3 + 1], 0.86f);
                             modelBuf.clear(); modelBuf.put(curModel).flip();
                             glUniformMatrix4fv(uShadowModel, false, modelBuf);
                             glBindVertexArray(shipMesh.vao);
@@ -763,8 +958,86 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glCullFace(GL_BACK);
                 }
 
-                // PASS 2: Main Offscreen HDR Scene
-                glBindFramebuffer(GL_FRAMEBUFFER, msaaFbo != 0 ? msaaFbo : colorFbo);
+                // PASS 1.5: Half-res Planar Reflection FBO (skipped in Ch5, LOW/POTATO, OFF, or Stage < 5!)
+                planarReflection.markInvalid();
+                boolean wantPlanar = eraId != 5
+                        && env.effectEnabled(5)
+                        && !env.renderMode().isClayCompare()
+                        && gs.quality().ordinal() >= GraphicsQuality.MEDIUM.ordinal()
+                        && !"OFF".equals(gs.reflectionQuality())
+                        && !"LOW".equals(gs.reflectionQuality())
+                        && !terrainChunks.isEmpty();
+                if (wantPlanar) {
+                    planarReflection.ensureSize(pboWidth, pboHeight);
+                    float planeY = (eraId == 1 && amasyaPatch != null && smoothDist < 42f)
+                            ? amasyaPatch.riverSurfaceY() : 0.08f;
+                    reflEye[0] = curCamEye[0]; reflEye[1] = 2f * planeY - curCamEye[1]; reflEye[2] = curCamEye[2];
+                    reflTarget[0] = curCamTarget[0]; reflTarget[1] = 2f * planeY - curCamTarget[1]; reflTarget[2] = curCamTarget[2];
+                    lookAtInto(reflView, reflEye, reflTarget, curUpVec);
+                    multiplyInto(reflVp, curProj, reflView);
+                    invertInto(reflInvVp, reflVp);
+                    reflVpBuf.clear(); reflVpBuf.put(reflVp).flip();
+                    reflInvVpBuf.clear(); reflInvVpBuf.put(reflInvVp).flip();
+
+                    glBindFramebuffer(GL_FRAMEBUFFER, planarReflection.framebuffer());
+                    glViewport(0, 0, planarReflection.width(), planarReflection.height());
+                    glClearColor(skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2], 1.0f);
+                    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+                    glDepthFunc(GL_LEQUAL);
+                    glDepthMask(false);
+                    glUseProgram(skyProg);
+                    glUniformMatrix4fv(skyLocs.invVp, false, reflInvVpBuf);
+                    glUniform3f(skyLocs.camPos, reflEye[0], reflEye[1], reflEye[2]);
+                    glUniform3f(skyLocs.sunDir, lit.sunDir()[0], lit.sunDir()[1], lit.sunDir()[2]);
+                    glUniform3f(skyLocs.sunColor, skyCfg.sunColor()[0], skyCfg.sunColor()[1], skyCfg.sunColor()[2]);
+                    glUniform3f(skyLocs.top, skyCfg.zenithColor()[0], skyCfg.zenithColor()[1], skyCfg.zenithColor()[2]);
+                    glUniform3f(skyLocs.mid, skyCfg.midColor()[0], skyCfg.midColor()[1], skyCfg.midColor()[2]);
+                    glUniform3f(skyLocs.hor, skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2]);
+                    glUniform1f(skyLocs.time, timeSec);
+                    glUniform1f(skyLocs.exposure, lit.exposure());
+                    glUniform1f(skyLocs.cloudCov, env.cloudCoverage());
+                    glUniform1f(skyLocs.cloudDark, skyCfg.cloudDarkness());
+                    glUniform1f(skyLocs.starInt, skyCfg.starIntensity());
+                    glUniform1f(skyLocs.moonMode, skyCfg.moonMode());
+                    glUniform1i(skyLocs.hdrPipeline, 1);
+                    glUniform1i(skyLocs.renderMode, 0);
+                    glUniform1f(skyLocs.splitRatio, env.splitRatio());
+                    glUniform1f(skyLocs.viewportW, planarReflection.width());
+                    glBindVertexArray(skyVao);
+                    glDrawArrays(GL_TRIANGLES, 0, 3);
+                    drawCalls++;
+                    glDepthMask(true);
+                    glDepthFunc(GL_LESS);
+
+                    glUseProgram(pbrProg);
+                    uploadCommonPbrUniforms(pbrLocs, reflVpBuf, idBuf, lsBuf, reflEye, lit, skyCfg, gs, env, eraId, 1, 0f,
+                            1, 0f, 1f, 0f, -planeY + 0.05f, planarReflection.width());
+                    glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, terrainTex); glUniform1i(pbrLocs.albedoTex, 0);
+                    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0); glUniform1i(pbrLocs.shadowMap, 1);
+                    glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, terrainNormalTex); glUniform1i(pbrLocs.normalMap, 2);
+                    glActiveTexture(GL_TEXTURE3); glBindTexture(GL_TEXTURE_2D, terrainRoughTex); glUniform1i(pbrLocs.roughMap, 3);
+                    glActiveTexture(GL_TEXTURE4); glBindTexture(GL_TEXTURE_2D, terrainHeightTex); glUniform1i(pbrLocs.heightMap, 4);
+                    glUniform1i(pbrLocs.materialMode, 1);
+                    glUniform1i(pbrLocs.useTex, terrainTex > 0 ? 1 : 0);
+                    glUniform1i(pbrLocs.useNormalMap, 0);
+                    for (TerrainChunkGpu ch : terrainChunks) {
+                        glBindVertexArray(ch.vao);
+                        glDrawElements(GL_TRIANGLES, ch.lodCounts[2], GL_UNSIGNED_INT, ch.lodOffsets[2] * 4L);
+                        drawCalls++;
+                    }
+                    if (archMesh != null) {
+                        glUniform1i(pbrLocs.materialMode, 0);
+                        glUniform1i(pbrLocs.useTex, 0);
+                        glBindVertexArray(archMesh.vao);
+                        glDrawElements(GL_TRIANGLES, archMesh.indexCount, GL_UNSIGNED_INT, 0);
+                        drawCalls++;
+                    }
+                    planarReflection.markValid();
+                }
+
+                // PASS 2: Main Offscreen Scene (linear HDR FBO when available, else fallback colorFbo)
+                glBindFramebuffer(GL_FRAMEBUFFER, useHdr ? hdrPass.hdrFramebuffer() : (msaaFbo != 0 ? msaaFbo : colorFbo));
                 glViewport(0, 0, pboWidth, pboHeight);
                 glClearColor(skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2], 1.0f);
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -782,10 +1055,14 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 glUniform3f(skyLocs.hor, skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2]);
                 glUniform1f(skyLocs.time, timeSec);
                 glUniform1f(skyLocs.exposure, lit.exposure());
-                glUniform1f(skyLocs.cloudCov, skyCfg.cloudCoverage());
+                glUniform1f(skyLocs.cloudCov, env.cloudCoverage());
                 glUniform1f(skyLocs.cloudDark, skyCfg.cloudDarkness());
                 glUniform1f(skyLocs.starInt, skyCfg.starIntensity());
                 glUniform1f(skyLocs.moonMode, skyCfg.moonMode());
+                glUniform1i(skyLocs.hdrPipeline, hdrFlag);
+                glUniform1i(skyLocs.renderMode, env.renderMode().shaderId());
+                glUniform1f(skyLocs.splitRatio, env.splitRatio());
+                glUniform1f(skyLocs.viewportW, pboWidth);
                 glBindVertexArray(skyVao);
                 glDrawArrays(GL_TRIANGLES, 0, 3);
                 drawCalls++;
@@ -794,7 +1071,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
                 // Bind common PBR textures
                 glUseProgram(pbrProg);
-                uploadCommonPbrUniforms(pbrLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, skyCfg, gs, timeSec, eraId);
+                uploadCommonPbrUniforms(pbrLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, skyCfg, gs, env, eraId, hdrFlag, 0f,
+                        0, 0f, 1f, 0f, 0f, pboWidth);
                 glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, terrainTex); glUniform1i(pbrLocs.albedoTex, 0);
                 glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0); glUniform1i(pbrLocs.shadowMap, 1);
                 glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, terrainNormalTex); glUniform1i(pbrLocs.normalMap, 2);
@@ -866,7 +1144,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     drawCalls++;
                 }
 
-                // Animated multi-part naval ships sailing gentle patrol loops (Ch1-Ch4 only!)
+                // Animated multi-part naval ships sailing gentle patrol loops (realistic scale, Ch1-Ch4 only!)
                 if (shipMesh != null && activeShipCount > 0) {
                     glUniform1i(pbrLocs.materialMode, 0);
                     glUniform1f(pbrLocs.roughness, eraId == 1 ? 0.62f : 0.38f);
@@ -874,9 +1152,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glBindVertexArray(shipMesh.vao);
                     for (int i = 0; i < activeShipCount; i++) {
                         LivingWorldSceneBuilder.ShipActor s = ships.get(i);
-                        float bob = (float) Math.sin(timeSec * 1.9 + s.phase()) * 0.07f;
+                        float bob = (float) Math.sin(timeSec * 1.9 + s.phase()) * 0.05f;
                         modelTransformInto(curModel, shipPosUniform[i * 3], 0.08f + bob, shipPosUniform[i * 3 + 2],
-                                shipPosUniform[i * 3 + 1], 1.48f);
+                                shipPosUniform[i * 3 + 1], 0.86f);
                         modelBuf.clear(); modelBuf.put(curModel).flip();
                         glUniformMatrix4fv(pbrLocs.model, false, modelBuf);
                         glDrawElements(GL_TRIANGLES, shipMesh.indexCount, GL_UNSIGNED_INT, 0);
@@ -886,11 +1164,40 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniformMatrix4fv(pbrLocs.model, false, idBuf);
                 }
 
-                // Shader-animated waving cloth war banners (two-sided!)
+                // FAZ 9: Read-only decision consequence props (Ch1 Route A moving supply cart / Route B stacked crates!)
+                if (reactiveStaticMesh != null) {
+                    glUniform1i(pbrLocs.materialMode, 0);
+                    glUniform1i(pbrLocs.useTex, 0);
+                    glUniform1i(pbrLocs.useNormalMap, 0);
+                    glUniform1f(pbrLocs.roughness, 0.80f);
+                    glUniform1f(pbrLocs.metallic, 0.0f);
+                    glUniformMatrix4fv(pbrLocs.model, false, idBuf);
+                    glBindVertexArray(reactiveStaticMesh.vao);
+                    glDrawElements(GL_TRIANGLES, reactiveStaticMesh.indexCount, GL_UNSIGNED_INT, 0);
+                    tris += reactiveStaticMesh.indexCount / 3;
+                    drawCalls++;
+                }
+                if (reactiveCartMesh != null && reactiveProps != null) {
+                    float tCart = debugFixedTimeSec >= 0f ? 0.5f : ((timeSec * 0.14f) % 1.0f);
+                    float cx = reactiveProps.cartStartX() + (reactiveProps.cartEndX() - reactiveProps.cartStartX()) * tCart;
+                    float cz = reactiveProps.cartStartZ() + (reactiveProps.cartEndZ() - reactiveProps.cartStartZ()) * tCart;
+                    float cy = reactiveProps.cartStartY() + (float) Math.abs(Math.sin(tCart * Math.PI)) * 0.10f;
+                    modelTransformInto(curModel, cx, cy, cz, reactiveProps.cartYawRad(), 1.18f);
+                    modelBuf.clear(); modelBuf.put(curModel).flip();
+                    glUniformMatrix4fv(pbrLocs.model, false, modelBuf);
+                    glBindVertexArray(reactiveCartMesh.vao);
+                    glDrawElements(GL_TRIANGLES, reactiveCartMesh.indexCount, GL_UNSIGNED_INT, 0);
+                    tris += reactiveCartMesh.indexCount / 3;
+                    drawCalls++;
+                    glUniformMatrix4fv(pbrLocs.model, false, idBuf);
+                }
+
+                // Shader-animated waving cloth war banners (two-sided + backlit thin translucency!)
                 if (bannerMesh != null && !banners.isEmpty()) {
                     glDisable(GL_CULL_FACE);
                     glUseProgram(bannerProg);
-                    uploadCommonPbrUniforms(bannerLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, skyCfg, gs, timeSec, eraId);
+                    uploadCommonPbrUniforms(bannerLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, skyCfg, gs, env, eraId, hdrFlag, 0.58f,
+                            0, 0f, 1f, 0f, 0f, pboWidth);
                     glUniform1i(bannerLocs.materialMode, 0);
                     glUniform1i(bannerLocs.useTex, 0);
                     glUniform1i(bannerLocs.useNormalMap, 0);
@@ -923,11 +1230,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     drawCalls++;
                 }
 
-                // Multi-species GPU-instanced forests (cypress, oak, pine, snow spruce — max 4 draw calls!)
+                // Multi-species GPU-instanced forests (upright wind sway + backlit foliage translucency!)
                 int activeTrees = 0;
                 if (!forestSpeciesMeshes.isEmpty()) {
                     glUseProgram(pbrInstProg);
-                    uploadCommonPbrUniforms(pbrInstLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, skyCfg, gs, timeSec, eraId);
+                    uploadCommonPbrUniforms(pbrInstLocs, vpBuf, idBuf, lsBuf, curCamEye, lit, skyCfg, gs, env, eraId, hdrFlag, 0.44f,
+                            0, 0f, 1f, 0f, 0f, pboWidth);
                     glUniform1i(pbrInstLocs.materialMode, 0);
                     glUniform1i(pbrInstLocs.useTex, 0);
                     glUniform1i(pbrInstLocs.useNormalMap, 0);
@@ -944,8 +1252,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     }
                 }
 
-                // Seamless extended DEM-driven Fresnel ocean (0 ocean in Ch5 Hakkari!)
-                if (eraId != 5 && waterMesh != null && !"OFF".equals(gs.reflectionQuality())) {
+                // Seamless extended DEM-driven Fresnel ocean + Amasya Yeşilırmak river (0 ocean in Ch5 Hakkari!)
+                if ((eraId != 5 && waterMesh != null && !"OFF".equals(gs.reflectionQuality()))
+                        || amasyaRiverMesh != null) {
                     glEnable(GL_BLEND);
                     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
                     glUseProgram(waterProg);
@@ -960,19 +1269,47 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniform1f(waterLocs.fogDensity, lit.fogDensity());
                     glUniform1f(waterLocs.time, timeSec);
                     glUniform1f(waterLocs.exposure, lit.exposure());
+                    glUniform1i(waterLocs.hasPlanarRefl, planarReflection.isValidThisFrame() ? 1 : 0);
+                    glUniform1f(waterLocs.viewportW, pboWidth);
+                    glUniform1f(waterLocs.viewportH, pboHeight);
+                    glUniform1f(waterLocs.splitRatio, env.splitRatio());
+                    glUniform1i(waterLocs.effectStage, env.effectStage());
+                    glUniform1f(waterLocs.cloudCov, env.cloudCoverage());
+                    glUniform2f(waterLocs.windDir, env.windDirX(), env.windDirZ());
+                    glUniform1f(waterLocs.windSpeed, env.windSpeed());
+                    glUniform1f(waterLocs.rainInt, env.rainIntensity());
+                    glUniform1i(waterLocs.hdrPipeline, hdrFlag);
+                    glUniform1i(waterLocs.renderMode, env.renderMode().shaderId());
                     glUniform1i(waterLocs.shipCount, activeShipCount);
                     if (activeShipCount > 0) glUniform3fv(waterLocs.shipPos, shipPosUniform);
                     glActiveTexture(GL_TEXTURE4); glBindTexture(GL_TEXTURE_2D, terrainHeightTex);
                     glUniform1i(waterLocs.heightMap, 4);
-                    glBindVertexArray(waterMesh.vao);
-                    glDrawElements(GL_TRIANGLES, waterMesh.indexCount, GL_UNSIGNED_INT, 0);
-                    tris += waterMesh.indexCount / 3;
-                    drawCalls++;
+                    glActiveTexture(GL_TEXTURE5); glBindTexture(GL_TEXTURE_2D, planarReflection.isValidThisFrame() ? planarReflection.colorTexture() : 0);
+                    glUniform1i(waterLocs.planarReflTex, 5);
+
+                    if (eraId != 5 && waterMesh != null && !"OFF".equals(gs.reflectionQuality())) {
+                        glUniform1i(waterLocs.waterMode, 0);
+                        glBindVertexArray(waterMesh.vao);
+                        glDrawElements(GL_TRIANGLES, waterMesh.indexCount, GL_UNSIGNED_INT, 0);
+                        tris += waterMesh.indexCount / 3;
+                        drawCalls++;
+                    }
+                    if (amasyaRiverMesh != null && eraId == 1) {
+                        glUniform1i(waterLocs.waterMode, 1);
+                        glUniform3f(waterLocs.deep, 0.04f, 0.23f, 0.27f);
+                        glUniform3f(waterLocs.shallow, 0.14f, 0.46f, 0.48f);
+                        glBindVertexArray(amasyaRiverMesh.vao);
+                        glDrawElements(GL_TRIANGLES, amasyaRiverMesh.indexCount, GL_UNSIGNED_INT, 0);
+                        tris += amasyaRiverMesh.indexCount / 3;
+                        drawCalls++;
+                    }
                     glDisable(GL_BLEND);
                 }
 
-                // Rising hearth, campfire & ironclad funnel smoke wisps
-                if (!smokeAnchors.isEmpty() || activeShipCount > 0) {
+                // Rising hearth, depot, campfire & ironclad funnel smoke wisps (unified wind!)
+                List<LivingWorldSceneBuilder.SmokeAnchor> extraSmoke =
+                        reactiveProps == null ? List.of() : reactiveProps.extraSmoke();
+                if (!smokeAnchors.isEmpty() || !extraSmoke.isEmpty() || activeShipCount > 0) {
                     glEnable(GL_BLEND);
                     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
                     glDepthMask(false);
@@ -981,8 +1318,19 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniform3f(smokeLocs.camRight, camRightX, camRightY, camRightZ);
                     glUniform3f(smokeLocs.camUp, camUpX, camUpY, camUpZ);
                     glUniform1f(smokeLocs.time, timeSec);
+                    glUniform2f(smokeLocs.windDir, env.windDirX(), env.windDirZ());
+                    glUniform1f(smokeLocs.windSpeed, env.windSpeed());
                     glBindVertexArray(smokeVao);
+                    float ch3SmokeMult = eraId == 3 ? decisionState.ch3FrontSmokeIntensity() : 1.0f;
                     for (LivingWorldSceneBuilder.SmokeAnchor sa : smokeAnchors) {
+                        glUniform3f(smokeLocs.origin, sa.x(), sa.y(), sa.z());
+                        glUniform1f(smokeLocs.scale, sa.scale() * (eraId == 3 ? (0.75f + ch3SmokeMult * 0.5f) : 1.0f));
+                        glUniform1f(smokeLocs.speed, sa.speed());
+                        glUniform1f(smokeLocs.darkness, sa.darkness());
+                        glDrawArraysInstanced(GL_TRIANGLES, 0, 6, 5);
+                        drawCalls++;
+                    }
+                    for (LivingWorldSceneBuilder.SmokeAnchor sa : extraSmoke) {
                         glUniform3f(smokeLocs.origin, sa.x(), sa.y(), sa.z());
                         glUniform1f(smokeLocs.scale, sa.scale());
                         glUniform1f(smokeLocs.speed, sa.speed());
@@ -990,12 +1338,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                         glDrawArraysInstanced(GL_TRIANGLES, 0, 6, 5);
                         drawCalls++;
                     }
-                    // Ironclad & supply steamer funnel smoke plumes!
                     for (int i = 0; i < activeShipCount; i++) {
                         LivingWorldSceneBuilder.ShipActor s = ships.get(i);
                         if (!s.hasSmoke()) continue;
-                        glUniform3f(smokeLocs.origin, shipPosUniform[i * 3], 2.0f, shipPosUniform[i * 3 + 2]);
-                        glUniform1f(smokeLocs.scale, 0.75f);
+                        glUniform3f(smokeLocs.origin, shipPosUniform[i * 3], 1.35f, shipPosUniform[i * 3 + 2]);
+                        glUniform1f(smokeLocs.scale, 0.52f);
                         glUniform1f(smokeLocs.speed, 1.15f);
                         glUniform1f(smokeLocs.darkness, 0.65f);
                         glDrawArraysInstanced(GL_TRIANGLES, 0, 6, 4);
@@ -1005,8 +1352,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glDisable(GL_BLEND);
                 }
 
-                // Ch5 Hakkari watchtower translucent sweeping searchlight cones!
-                if (eraId == 5 && searchlightMesh != null && !searchlights.isEmpty()) {
+                // Ch5 Hakkari watchtower translucent sweeping searchlight cones (speed reacts to IndikatorlerCh5 alert!)
+                if (eraId == 5 && searchlightMesh != null && !searchlights.isEmpty() && !env.renderMode().isClayCompare()) {
                     glEnable(GL_BLEND);
                     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE, GL_ZERO, GL_ONE);
                     glDisable(GL_CULL_FACE);
@@ -1014,8 +1361,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUseProgram(searchlightProg);
                     glUniformMatrix4fv(uSearchVp, false, vpBuf);
                     glBindVertexArray(searchlightMesh.vao);
+                    float alertSpeed = 0.75f + decisionState.ch5AlertLevel() * 0.9f;
                     for (LivingWorldSceneBuilder.SearchlightCone sl : searchlights) {
-                        float yaw = sl.baseYawRad() + (float) Math.sin(timeSec * sl.sweepSpeed() + sl.phase()) * sl.sweepAmpRad();
+                        float yaw = sl.baseYawRad() + (float) Math.sin(timeSec * sl.sweepSpeed() * alertSpeed + sl.phase()) * sl.sweepAmpRad();
                         modelTransformInto(curModel, sl.x(), sl.y(), sl.z(), yaw, 1.0f);
                         modelBuf.clear(); modelBuf.put(curModel).flip();
                         glUniformMatrix4fv(uSearchModel, false, modelBuf);
@@ -1027,9 +1375,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glDisable(GL_BLEND);
                 }
 
-                // Soft atmospheric billboard particles (gold dust / embers / snow)
-                int activeParticles = gs.effectiveParticleCount();
-                if (activeParticles > 0) {
+                // Soft atmospheric billboard particles (gold dust / embers / varied snow; unified wind!)
+                int activeParticles = env.renderMode().isClayCompare() ? 0 : gs.effectiveParticleCount();
+                if (activeParticles > 0 && env.rainIntensity() < 0.3f) {
                     glEnable(GL_BLEND);
                     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE, GL_ZERO, GL_ONE);
                     glDepthMask(false);
@@ -1038,7 +1386,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniform3f(particleLocs.camRight, camRightX, camRightY, camRightZ);
                     glUniform3f(particleLocs.camUp, camUpX, camUpY, camUpZ);
                     glUniform1f(particleLocs.time, timeSec);
-                    glUniform1i(particleLocs.kind, lit.particleKind());
+                    glUniform2f(particleLocs.windDir, env.windDirX(), env.windDirZ());
+                    glUniform1f(particleLocs.windSpeed, env.windSpeed());
+                    glUniform1i(particleLocs.kind, env.snowIntensity() > 0.4f ? 2 : lit.particleKind());
                     glBindVertexArray(particleVao);
                     glDrawArraysInstanced(GL_TRIANGLES, 0, 6, activeParticles);
                     glDepthMask(true);
@@ -1046,9 +1396,41 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     drawCalls++;
                 }
 
-                // Resolve MSAA -> colorFbo (hardware Y-flip for zero-cost upright PBO readback!)
+                // PASS 3: Single-pass HDR Post-Process (Bloom + Volumetric God-Rays + Cinematic Blur + ACES + Split Hairline!)
                 pboAlreadyFlipped = false;
-                if (msaaFbo != 0) {
+                if (useHdr) {
+                    float[] sunProj = new float[]{
+                            curCamEye[0] + lit.sunDir()[0] * 180f,
+                            curCamEye[1] + lit.sunDir()[1] * 180f,
+                            curCamEye[2] + lit.sunDir()[2] * 180f
+                    };
+                    double[] sunScr = computeProjectedPoint(curVp, sunProj[0], sunProj[1], sunProj[2], 1.0, 1.0);
+                    float sunU = sunScr == null ? 0.5f : (float) Math.max(0.0, Math.min(1.0, sunScr[0]));
+                    float sunV = sunScr == null ? 0.72f : (float) Math.max(0.0, Math.min(1.0, 1.0 - sunScr[1]));
+                    boolean allowVol = env.effectEnabled(7)
+                            && !env.renderMode().isClayCompare()
+                            && gs.quality().ordinal() >= GraphicsQuality.HIGH.ordinal()
+                            && eraId != 5
+                            && lit.sunDir()[1] > 0.08f;
+                    float sunVis = (allowVol && sunScr != null) ? 0.72f : (allowVol ? 0.25f : 0.0f);
+                    boolean allowBloom = env.effectEnabled(8)
+                            && !env.renderMode().isClayCompare()
+                            && (gs.quality().isBloomEnabled() || gs.quality() == GraphicsQuality.ULTRA || gs.quality() == GraphicsQuality.HIGH);
+                    float bloomStr = gs.quality().isBloomEnabled() ? 0.28f : 0.18f;
+
+                    hdrPass.renderComposite(
+                            colorFbo, pboWidth, pboHeight,
+                            lit.exposure(),
+                            allowBloom, 0.72f, bloomStr,
+                            allowVol, sunU, sunV, sunVis, skyCfg.sunColor(),
+                            approachBlurStrength, motionVelX, motionVelY,
+                            env.renderMode() == RenderDebugMode.CLAY_SPLIT, env.splitRatio(),
+                            env.renderMode().isClayCompare() ? 0f : env.rainIntensity(),
+                            timeSec, true
+                    );
+                    pboAlreadyFlipped = true;
+                    drawCalls += allowBloom ? 4 : 1;
+                } else if (msaaFbo != 0) {
                     glBindFramebuffer(GL_READ_FRAMEBUFFER, msaaFbo);
                     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, colorFbo);
                     glBlitFramebuffer(0, pboHeight, pboWidth, 0, 0, 0, pboWidth, pboHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
@@ -1103,7 +1485,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                             + shadowRegistry.activeResourceCount()
                             + eraRegistry.activeResourceCount()
                             + forestRegistry.activeResourceCount()
-                            + arcRegistry.activeResourceCount();
+                            + arcRegistry.activeResourceCount()
+                            + reactiveRegistry.activeResourceCount()
+                            + planarReflection.activeResourceCount()
+                            + hdrPass.activeResourceCount();
                     statsRef.set(new RenderStats(
                             name(), framesInWindow, fps, low1, avg, p95, p99, lastLoadTimeMs,
                             drawCalls, tris, culledChunks, activeTrees, activeParticles,
@@ -1119,6 +1504,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         } finally {
             com.vatan.ui.fx.GamepadBridge.setGlfwActive(false);
             try {
+                disposeRegistry(reactiveRegistry);
+                planarReflection.dispose();
+                hdrPass.dispose();
                 disposeRegistry(arcRegistry);
                 disposeRegistry(forestRegistry);
                 disposeRegistry(eraRegistry);
@@ -1182,12 +1570,29 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 glGetUniformLocation(prog, "uTime"),
                 glGetUniformLocation(prog, "uMaterialMode"),
                 glGetUniformLocation(prog, "uEraId"),
+                glGetUniformLocation(prog, "uHdrPipeline"),
+                glGetUniformLocation(prog, "uRenderMode"),
+                glGetUniformLocation(prog, "uSplitRatio"),
+                glGetUniformLocation(prog, "uViewportW"),
+                glGetUniformLocation(prog, "uEffectStage"),
+                glGetUniformLocation(prog, "uCloudCov"),
+                glGetUniformLocation(prog, "uWindDir"),
+                glGetUniformLocation(prog, "uWindSpeed"),
+                glGetUniformLocation(prog, "uWetness"),
+                glGetUniformLocation(prog, "uRainIntensity"),
+                glGetUniformLocation(prog, "uSnowIntensity"),
+                glGetUniformLocation(prog, "uThinTranslucency"),
+                glGetUniformLocation(prog, "uClipEnabled"),
+                glGetUniformLocation(prog, "uClipPlane"),
                 glGetUniformLocation(prog, "uNeutralClay"));
     }
 
     private void uploadCommonPbrUniforms(PbrLocs loc, FloatBuffer vpBuf, FloatBuffer modelBuf, FloatBuffer lsBuf,
                                          float[] eye, EraWorldBuilder.EraLighting lit, AtmosphericSkyPass.SkyConfig skyCfg,
-                                         GraphicsSettings gs, float timeSec, int eraId) {
+                                         GraphicsSettings gs, VisualEnvironmentState env, int eraId,
+                                         int hdrPipeline, float thinTranslucency,
+                                         int clipEnabled, float clipNx, float clipNy, float clipNz, float clipD,
+                                         float viewportW) {
         glUniformMatrix4fv(loc.vp, false, vpBuf);
         glUniformMatrix4fv(loc.model, false, modelBuf);
         glUniformMatrix4fv(loc.lightSpace, false, lsBuf);
@@ -1196,18 +1601,29 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glUniform3f(loc.sunColor, skyCfg.sunColor()[0], skyCfg.sunColor()[1], skyCfg.sunColor()[2]);
         glUniform3f(loc.ambientSky, lit.ambientSky()[0], lit.ambientSky()[1], lit.ambientSky()[2]);
         glUniform3f(loc.ambientGround, lit.ambientGround()[0], lit.ambientGround()[1], lit.ambientGround()[2]);
-        // Match aerial fog directly to sky dome horizon color so horizon blend is completely invisible!
         glUniform3f(loc.fogColor, skyCfg.horizonColor()[0], skyCfg.horizonColor()[1], skyCfg.horizonColor()[2]);
         glUniform1f(loc.fogDensity, lit.fogDensity());
         glUniform1f(loc.fogHeightFalloff, lit.fogHeightFalloff());
         glUniform1f(loc.exposure, lit.exposure());
         glUniform1i(loc.bloom, gs.quality().isBloomEnabled() ? 1 : 0);
         glUniform1i(loc.shadowEnabled, activeShadowSize > 0 ? 1 : 0);
-        glUniform1f(loc.time, timeSec);
+        glUniform1f(loc.time, env.effectiveTimeSec());
         glUniform1i(loc.eraId, eraId);
-        if (loc.neutralClay >= 0) {
-            glUniform1i(loc.neutralClay, neutralClayMode ? 1 : 0);
-        }
+        glUniform1i(loc.hdrPipeline, hdrPipeline);
+        glUniform1i(loc.renderMode, env.renderMode().shaderId());
+        glUniform1f(loc.splitRatio, env.splitRatio());
+        glUniform1f(loc.viewportW, viewportW);
+        glUniform1i(loc.effectStage, env.effectStage());
+        glUniform1f(loc.cloudCov, env.cloudCoverage());
+        glUniform2f(loc.windDir, env.windDirX(), env.windDirZ());
+        glUniform1f(loc.windSpeed, env.windSpeed());
+        glUniform1f(loc.wetness, env.wetness());
+        glUniform1f(loc.rainInt, env.rainIntensity());
+        glUniform1f(loc.snowInt, env.snowIntensity());
+        glUniform1f(loc.thinTrans, thinTranslucency);
+        glUniform1i(loc.clipEnabled, clipEnabled);
+        glUniform4f(loc.clipPlane, clipNx, clipNy, clipNz, clipD);
+        glUniform1i(loc.neutralClay, neutralClayMode ? 1 : 0);
         glUniform1i(loc.pointLightCount, activePointLightCount);
         if (activePointLightCount > 0) {
             glUniform3fv(loc.pointLightPos, pointLightsPos);
@@ -1227,7 +1643,20 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 count = 1;
             }
         }
-        // Flickering campfires, lighthouses & Ch5 Hakkari tactical beacons
+        // Flickering campfires, lighthouses, reactive depot lanterns & Ch5 Hakkari tactical beacons
+        List<LivingWorldSceneBuilder.CampfireGlow> extraLights =
+                reactiveProps == null ? List.of() : reactiveProps.extraLights();
+        for (LivingWorldSceneBuilder.CampfireGlow cg : extraLights) {
+            if (count >= MAX_POINT_LIGHTS) break;
+            float flicker = 0.88f + 0.22f * (float) Math.sin(timeSec * 6.0 + cg.phase());
+            pointLightsPos[count * 3] = cg.x();
+            pointLightsPos[count * 3 + 1] = cg.y();
+            pointLightsPos[count * 3 + 2] = cg.z();
+            pointLightsCol[count * 3] = cg.r() * flicker;
+            pointLightsCol[count * 3 + 1] = cg.g() * flicker;
+            pointLightsCol[count * 3 + 2] = cg.b() * flicker;
+            count++;
+        }
         for (LivingWorldSceneBuilder.CampfireGlow cg : campfires) {
             if (count >= MAX_POINT_LIGHTS) break;
             float flicker = cg.modernBeacon()
@@ -1442,6 +1871,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         terrainTex = 0; terrainNormalTex = 0; terrainRoughTex = 0; terrainHeightTex = 0;
         archMesh = null; roadMesh = null; distantSkirtMesh = null; shipMesh = null;
         searchlightMesh = null; campaignArcMesh = null;
+        amasyaRiverMesh = null; amasyaPatch = null;
         forestSpeciesMeshes.clear();
         terrainChunks.clear();
         activeGrid = era.grid;
@@ -1457,11 +1887,15 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         }
 
         LivingWorldSceneBuilder.SceneData scene = LivingWorldSceneBuilder.build(
-                era.chapterId, era.profile, era.grid, gs.effectiveTreeCount());
+                era.chapterId, era.profile, era.grid, gs.effectiveTreeCount(), debugCityStage);
+        lastBuiltCityStage = debugCityStage;
         archMesh = uploadMesh(scene.architectureMesh(), eraRegistry);
         roadMesh = scene.roadMesh().triangleCount() > 0 ? uploadMesh(scene.roadMesh(), eraRegistry) : null;
         distantSkirtMesh = uploadMesh(scene.distantSkirtMesh(), eraRegistry);
         searchlightMesh = scene.searchlightMesh().triangleCount() > 0 ? uploadMesh(scene.searchlightMesh(), eraRegistry) : null;
+        amasyaPatch = scene.amasyaRiverPatch();
+        amasyaRiverMesh = (amasyaPatch != null && amasyaPatch.riverWaterMesh().triangleCount() > 0)
+                ? uploadMesh(amasyaPatch.riverWaterMesh(), eraRegistry) : null;
         ships = scene.ships();
         banners = scene.banners();
         campfires = scene.campfires();
@@ -1472,6 +1906,24 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             shipMesh = uploadMesh(Historical3DAssetBuilder.buildShipMesh(ships.get(0).kind()), eraRegistry);
         }
         uploadForestSpecies(era, scene.forestInstancesBySpecies());
+        lastReactiveKey = "";
+        rebuildReactiveProps();
+    }
+
+    private void rebuildReactiveProps() {
+        disposeRegistry(reactiveRegistry);
+        reactiveStaticMesh = null;
+        reactiveCartMesh = null;
+        reactiveProps = null;
+        if (activeGrid == null) return;
+        reactiveProps = SettlementLayerBuilder.buildReactiveProps(
+                decisionState, amasyaPatch, activeProfile, activeGrid);
+        if (reactiveProps.staticPropsMesh().triangleCount() > 0) {
+            reactiveStaticMesh = uploadMesh(reactiveProps.staticPropsMesh(), reactiveRegistry);
+        }
+        if (reactiveProps.movingCartMesh().triangleCount() > 0) {
+            reactiveCartMesh = uploadMesh(reactiveProps.movingCartMesh(), reactiveRegistry);
+        }
     }
 
     private void rebuildForestOnly(PendingEra era, GraphicsSettings gs) {

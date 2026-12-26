@@ -60,6 +60,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public class WarMap3DView extends StackPane {
@@ -98,6 +99,17 @@ public class WarMap3DView extends StackPane {
     private double lastCrisisLevel = 0.2;
     private float currentTimeOfDay = 0.35f;
     private final Map<String, HudSnapshot.RegionSnapshot> lastRegionStates = new LinkedHashMap<>();
+    private volatile Set<String> lastWorldFlags = Set.of();
+    private volatile Map<String, Integer> lastWorldStats = Map.of();
+    private volatile String lastWorldRoute = "";
+    private volatile String debugMode = "final";
+    private volatile double debugSplitRatio = 0.5;
+    private volatile int debugEffectStage = 8;
+    private volatile int debugCityStage = 8;
+    private volatile String debugWeather = "default";
+    private volatile double debugFixedTimeSec = -1.0;
+    private volatile Runnable approachSkipListener;
+    private volatile boolean directCameraLock = false;
     private final Pane backdropPane = new Pane();
     private final Pane vignettePane = new Pane();
     private MeshView terrainView;
@@ -391,11 +403,108 @@ public class WarMap3DView extends StackPane {
         glBackend.loadEra(currentChapterId, currentProfile, currentTheme, currentGrid, tex);
         glBackend.setRegionStates(lastRegionStates, activeFocusRegion);
         glBackend.setAtmosphere(lastCrisisLevel, seasonOverride, currentTimeOfDay);
+        if (glBackend instanceof LwjglOffscreenRenderer lr) {
+            lr.setWorldVisualFlags(currentChapterId, lastWorldFlags, lastWorldStats, lastWorldRoute);
+            lr.setRenderDebugOptions(debugMode, debugSplitRatio, debugEffectStage, debugCityStage, debugWeather, debugFixedTimeSec);
+            if (approachSkipListener != null) lr.setApproachSkipListener(approachSkipListener);
+        }
         syncGlCamera();
+    }
+
+    /**
+     * Read-only world decision reactivity API (FAZ 9). Idempotent & never mutates gameplay/saves.
+     */
+    public void setWorldVisualFlags(String chapterId, Set<String> flags, Map<String, Integer> stats, String route) {
+        this.lastWorldFlags = flags == null ? Set.of() : Set.copyOf(flags);
+        this.lastWorldStats = stats == null ? Map.of() : Map.copyOf(stats);
+        this.lastWorldRoute = route == null ? "" : route;
+        if (glActive && glBackend instanceof LwjglOffscreenRenderer lr) {
+            lr.setWorldVisualFlags(chapterId == null ? currentChapterId : chapterId, lastWorldFlags, lastWorldStats, lastWorldRoute);
+        }
+    }
+
+    /** Dev-only diagnostic toggles for Ref #1/#2/#3/#4 & deterministic comparison captures. */
+    public void setRenderDebugOptions(String mode, double splitRatio, int effectStage, int cityStage,
+                                      String weatherOverride, double fixedTimeSec) {
+        this.debugMode = mode == null ? "final" : mode;
+        this.debugSplitRatio = Math.max(0.0, Math.min(1.0, splitRatio));
+        this.debugEffectStage = effectStage;
+        this.debugCityStage = cityStage;
+        this.debugWeather = weatherOverride == null ? "default" : weatherOverride;
+        this.debugFixedTimeSec = fixedTimeSec;
+        if (glActive && glBackend instanceof LwjglOffscreenRenderer lr) {
+            lr.setRenderDebugOptions(debugMode, debugSplitRatio, debugEffectStage, debugCityStage, debugWeather, debugFixedTimeSec);
+        }
+    }
+
+    /** 6–9s skippable first-approach spline for Amasya (plays once per eventId; honors reduceMotion). */
+    public boolean triggerApproachIfFirst(String eventId, String regionName, boolean reduceMotion) {
+        if (glActive && glBackend instanceof LwjglOffscreenRenderer lr) {
+            idleOrbit = false;
+            if (cameraFlight != null) cameraFlight.stop();
+            return lr.triggerApproachIfFirst(eventId, regionName, reduceMotion);
+        }
+        return false;
+    }
+
+    public void skipApproach() {
+        if (glActive && glBackend instanceof LwjglOffscreenRenderer lr) {
+            lr.skipApproach();
+        }
+    }
+
+    public boolean isApproachActive() {
+        return glActive && glBackend instanceof LwjglOffscreenRenderer lr && lr.isApproachActive();
+    }
+
+    public void setApproachSkipListener(Runnable onSkipped) {
+        this.approachSkipListener = onSkipped;
+        if (glBackend instanceof LwjglOffscreenRenderer lr) {
+            lr.setApproachSkipListener(onSkipped);
+        }
+    }
+
+    /** Zero-damping exact camera lock for deterministic RC1 vs RC2 & clay split-screen captures. */
+    public void setCameraDirect(double pivotX, double pivotY, double pivotZ, double yawDeg, double pitchDeg, double dist) {
+        idleOrbit = false;
+        if (cameraFlight != null) cameraFlight.stop();
+        directCameraLock = true;
+        camPivot.setX(pivotX);
+        camPivot.setY(pivotY);
+        camPivot.setZ(pivotZ);
+        camYaw.setAngle(yawDeg);
+        camPitch.setAngle(pitchDeg);
+        camDistance.setZ(dist);
+        if (glActive && glBackend instanceof LwjglOffscreenRenderer lr) {
+            float sx = EraWorldBuilder.MAP_W / (float) MAP_WIDTH;
+            float sz = EraWorldBuilder.MAP_D / (float) MAP_DEPTH;
+            float px = (float) pivotX * sx;
+            float py = (float) (-pivotY * 0.14);
+            float pz = (float) (-pivotZ * sz);
+            float glDist = (float) Math.max(18.0, Math.min(115.0, Math.abs(dist) * 0.072));
+            lr.setCameraDirect(px, Math.max(0f, py), pz, (float) yawDeg, (float) pitchDeg, glDist);
+        }
+        labelsDirty = true;
+    }
+
+    /** 0.0 = closest zoom, 1.0 = farthest map view (for distance-mixed ambient audio). */
+    public double getCameraDistanceNormalized() {
+        double d = Math.abs(camDistance.getZ());
+        return Math.max(0.0, Math.min(1.0, (d - 320.0) / (1600.0 - 320.0)));
+    }
+
+    /** 0.0 = zoomed out high map, 1.0 = zoomed close to valley/river. */
+    public double getCurrentCameraZoomNormalized() {
+        return 1.0 - getCameraDistanceNormalized();
+    }
+
+    public String getActiveChapterId() {
+        return currentChapterId;
     }
 
     private void syncGlCamera() {
         if (!glActive || glBackend == null) return;
+        if (directCameraLock || isApproachActive()) return;
         // Map JavaFX camera coordinates (1080×810) into LWJGL world coordinates (140×88)
         float sx = EraWorldBuilder.MAP_W / (float) MAP_WIDTH;
         float sz = EraWorldBuilder.MAP_D / (float) MAP_DEPTH;
@@ -793,6 +902,7 @@ public class WarMap3DView extends StackPane {
     }
 
     public void resetCamera() {
+        directCameraLock = false;
         if (cameraFlight != null) {
             cameraFlight.stop();
         }
@@ -811,6 +921,7 @@ public class WarMap3DView extends StackPane {
 
     public void playChapterIntroSwoop(String focusRegion) {
         idleOrbit = false;
+        directCameraLock = false;
         if (cameraFlight != null) {
             cameraFlight.stop();
         }
@@ -850,6 +961,7 @@ public class WarMap3DView extends StackPane {
     }
 
     public void flyToRegion(String regionName, double targetDist, double targetPitch) {
+        directCameraLock = false;
         WarMapLayout.RegionCoord coord = WarMapLayout.coordFor(currentProfile, regionName);
         if (coord == null || currentGrid == null) {
             return;
@@ -1827,7 +1939,9 @@ public class WarMap3DView extends StackPane {
                     && localPt.getY() > 62 && localPt.getY() < maxVisibleY;
             pin.label.setVisible(inside);
             if (inside) {
-                for (int attempt = 0; attempt < 12; attempt++) {
+                double baseStepY = Math.max(26.0, h + 6.0);
+                double origX = x;
+                for (int attempt = 0; attempt < 16; attempt++) {
                     boolean collides = false;
                     for (int j = 0; j < placedCount; j++) {
                         int off = j * 4;
@@ -1835,10 +1949,18 @@ public class WarMap3DView extends StackPane {
                         double by = labelBoxBuf[off + 1];
                         double bw = labelBoxBuf[off + 2];
                         double bh = labelBoxBuf[off + 3];
-                        if (x < bx + bw + 6 && x + w + 6 > bx && y < by + bh + 3 && y + h + 3 > by) {
+                        if (x < bx + bw + 8 && x + w + 8 > bx && y < by + bh + 5 && y + h + 5 > by) {
                             collides = true;
-                            double step = 22.0 * (1 + attempt / 2);
-                            y = (attempt % 2 == 0) ? (localPt.getY() - 10 - step) : (localPt.getY() - 10 + step);
+                            if (attempt < 10) {
+                                double step = baseStepY * (1 + attempt / 2);
+                                y = (attempt % 2 == 0) ? (localPt.getY() - 10 - step) : (localPt.getY() - 10 + step);
+                                y = Math.max(66.0, Math.min(maxVisibleY - h, y));
+                            } else {
+                                int hs = (attempt - 10) / 2 + 1;
+                                x = (attempt % 2 == 0) ? (origX - hs * (w * 0.72 + 10)) : (origX + hs * (w * 0.72 + 10));
+                                x = Math.max(12.0, Math.min(getWidth() - w - 12.0, x));
+                                y = Math.max(66.0, Math.min(maxVisibleY - h, localPt.getY() - 10));
+                            }
                             break;
                         }
                     }
@@ -1863,6 +1985,8 @@ public class WarMap3DView extends StackPane {
     private void installCameraControls() {
         setOnMousePressed(ev -> {
             idleOrbit = false;
+            directCameraLock = false;
+            if (isApproachActive()) skipApproach();
             if (cameraFlight != null) cameraFlight.stop();
             lastMouseX = ev.getSceneX();
             lastMouseY = ev.getSceneY();
@@ -1887,6 +2011,7 @@ public class WarMap3DView extends StackPane {
             }
         });
         addEventHandler(ScrollEvent.SCROLL, ev -> {
+            directCameraLock = false;
             double next = camDistance.getZ() + ev.getDeltaY() * 1.4;
             camDistance.setZ(Math.max(-1600, Math.min(-320, next)));
         });

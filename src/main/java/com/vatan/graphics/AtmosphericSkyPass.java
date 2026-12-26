@@ -2,10 +2,7 @@ package com.vatan.graphics;
 
 /**
  * True camera-ray Rayleigh/Mie atmospheric sky dome shader source and era-specific sky parameters.
- *
- * <p>Replaces the old static screen-space wallpaper gradient: as the player orbits, pitches,
- * or zooms the camera, the horizon, sun/moon disc, twinkling alpine stars (Ch5), and drifting
- * FBM cloud wisps move physically in 3D world space.</p>
+ * Updated for RC2 single-pass HDR ({@code uHdrPipeline}) and Ref #3 clay split-screen support.
  */
 public final class AtmosphericSkyPass {
 
@@ -41,23 +38,23 @@ public final class AtmosphericSkyPass {
                     new float[]{1.00f, 0.72f, 0.46f},
                     0.62f, 0.52f, 0.0f, 0.0f);
             case "ch4" -> new SkyConfig(
-                    new float[]{0.17f, 0.31f, 0.50f},
-                    new float[]{0.44f, 0.56f, 0.68f},
-                    new float[]{0.82f, 0.87f, 0.92f},
-                    new float[]{0.98f, 0.97f, 0.95f},
-                    0.58f, 0.24f, 0.0f, 0.0f);
+                    new float[]{0.22f, 0.31f, 0.44f},
+                    new float[]{0.46f, 0.54f, 0.64f},
+                    new float[]{0.74f, 0.80f, 0.86f},
+                    new float[]{0.98f, 0.96f, 0.92f},
+                    0.68f, 0.34f, 0.0f, 0.0f);
             case "ch5" -> new SkyConfig(
-                    new float[]{0.015f, 0.035f, 0.10f},
-                    new float[]{0.045f, 0.095f, 0.20f},
-                    new float[]{0.11f, 0.18f, 0.28f},
+                    new float[]{0.015f, 0.032f, 0.095f},
+                    new float[]{0.042f, 0.092f, 0.195f},
+                    new float[]{0.105f, 0.175f, 0.275f},
                     new float[]{0.78f, 0.88f, 1.00f},
-                    0.30f, 0.65f, 1.0f, 1.0f);
+                    0.32f, 0.65f, 1.0f, 1.0f);
             default -> new SkyConfig(
                     winter ? new float[]{0.18f, 0.30f, 0.44f} : new float[]{0.13f, 0.30f, 0.56f},
                     winter ? new float[]{0.45f, 0.52f, 0.58f} : new float[]{0.42f, 0.50f, 0.58f},
                     winter ? new float[]{0.78f, 0.80f, 0.82f} : new float[]{0.92f, 0.68f, 0.40f},
                     winter ? new float[]{0.95f, 0.94f, 0.92f} : new float[]{1.05f, 0.86f, 0.56f},
-                    winter ? 0.58f : 0.44f, winter ? 0.30f : 0.18f, 0.0f, 0.0f);
+                    winter ? 0.58f : 0.46f, winter ? 0.30f : 0.18f, 0.0f, 0.0f);
         };
     }
 
@@ -80,6 +77,8 @@ public final class AtmosphericSkyPass {
             uniform vec3 uCamPos, uSunDir, uSunColor;
             uniform vec3 uTop, uMid, uHor;
             uniform float uTime, uExposure, uCloudCov, uCloudDark, uStarInt, uMoonMode;
+            uniform int uHdrPipeline, uRenderMode;
+            uniform float uSplitRatio, uViewportW;
 
             float hash21(vec2 p) {
                 p = fract(p * vec2(123.34, 456.21));
@@ -108,7 +107,14 @@ public final class AtmosphericSkyPass {
             }
 
             void main() {
-                // Reconstruct true 3D camera view ray
+                bool isClay = (uRenderMode == 1) || (uRenderMode == 4 && (gl_FragCoord.x / max(1.0, uViewportW)) < uSplitRatio);
+                if (isClay) {
+                    vec3 studio = mix(vec3(0.42, 0.43, 0.45), vec3(0.28, 0.30, 0.33), clamp(vNdc.y * 0.5 + 0.5, 0.0, 1.0));
+                    vec3 linC = pow(studio, vec3(2.2));
+                    FragColor = vec4(uHdrPipeline == 1 ? linC : pow(aces(linC * uExposure), vec3(1.0 / 2.2)), 1.0);
+                    return;
+                }
+
                 vec4 worldFar = uInvVP * vec4(vNdc, 1.0, 1.0);
                 vec3 rd = normalize(worldFar.xyz / max(0.0001, worldFar.w) - uCamPos);
                 vec3 sunDir = normalize(uSunDir);
@@ -119,12 +125,10 @@ public final class AtmosphericSkyPass {
                 vec3 col = mix(uHor, uMid, horBand);
                 col = mix(col, uTop, topBand);
 
-                // Subtle Rayleigh/Mie horizon haze glow toward sun/moon
                 float sunDot = max(dot(rd, sunDir), 0.0);
                 float mieHalo = pow(sunDot, 5.0) * (1.0 - smoothstep(0.10, 0.65, abs(rd.y)));
                 col += uSunColor * mieHalo * (uMoonMode > 0.5 ? 0.28 : 0.45);
 
-                // Sun or crisp alpine moon disc
                 if (uMoonMode > 0.5) {
                     float disc = smoothstep(0.9982, 0.9991, sunDot);
                     float halo = pow(sunDot, 28.0) * 0.40;
@@ -132,10 +136,9 @@ public final class AtmosphericSkyPass {
                 } else {
                     float disc = smoothstep(0.9985, 0.9994, sunDot);
                     float halo = pow(sunDot, 42.0) * 0.85;
-                    col += uSunColor * (disc * 3.0 + halo);
+                    col += uSunColor * (disc * 2.8 + halo);
                 }
 
-                // Procedural twinkling starfield for nocturnal Hakkari sky (Ch5)
                 if (uStarInt > 0.01 && rd.y > 0.02) {
                     vec2 sUv = rd.xz / (rd.y + 0.16) * 26.0;
                     vec2 cell = floor(sUv);
@@ -149,7 +152,6 @@ public final class AtmosphericSkyPass {
                     }
                 }
 
-                // Drifting layered FBM clouds high above peaks
                 if (rd.y > 0.015) {
                     vec2 cloudUv = rd.xz / (rd.y + 0.22) * 1.35 + vec2(uTime * 0.012, uTime * 0.004);
                     float n = fbm(cloudUv);
@@ -161,14 +163,15 @@ public final class AtmosphericSkyPass {
                     float fade = smoothstep(0.015, 0.18, rd.y) * (1.0 - smoothstep(0.75, 0.98, rd.y) * 0.25);
                     col = mix(col, cloudCol, cov * fade * 0.72);
                 } else {
-                    // Below horizon mirrors warm/cool ocean mist seamlessly
                     col = mix(uHor * 0.88, uTop * 0.28, smoothstep(-0.02, -0.35, rd.y));
                 }
 
-                // Tone map in linear -> sRGB matching PBR terrain pass
-                vec3 lin = pow(max(col, 0.0001), vec3(2.2)) * uExposure;
-                col = pow(aces(lin), vec3(1.0 / 2.2));
-                FragColor = vec4(col, 1.0);
+                vec3 lin = pow(max(col, 0.0001), vec3(2.2));
+                if (uHdrPipeline == 1) {
+                    FragColor = vec4(lin, 1.0);
+                } else {
+                    FragColor = vec4(pow(aces(lin * uExposure), vec3(1.0 / 2.2)), 1.0);
+                }
             }
             """;
 }

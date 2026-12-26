@@ -73,7 +73,8 @@ public final class LivingWorldSceneBuilder {
             List<BannerActor> banners,
             List<CampfireGlow> campfires,
             List<SmokeAnchor> smokeAnchors,
-            List<SearchlightCone> searchlights
+            List<SearchlightCone> searchlights,
+            SettlementLayerBuilder.AmasyaRiverPatch amasyaRiverPatch
     ) {}
 
     private LivingWorldSceneBuilder() {
@@ -81,6 +82,12 @@ public final class LivingWorldSceneBuilder {
 
     public static SceneData build(String chapterId, WarMapLayout.MapProfile profile,
                                   TerrainGrid grid, int totalTreeBudget) {
+        return build(chapterId, profile, grid, totalTreeBudget, 8);
+    }
+
+    public static SceneData build(String chapterId, WarMapLayout.MapProfile profile,
+                                  TerrainGrid grid, int totalTreeBudget, int cityStage) {
+        int maxCityStage = (cityStage <= 0 || cityStage > 8) ? 8 : cityStage;
         String ch = chapterId == null ? "ch1" : chapterId.trim().toLowerCase(Locale.ROOT);
         Random rnd = new Random(ch.hashCode() * 97L + 1553L);
         Historical3DAssetBuilder.MeshBuilder arch = new Historical3DAssetBuilder.MeshBuilder();
@@ -104,6 +111,14 @@ public final class LivingWorldSceneBuilder {
             float wy = lowestCornerY(grid, profile, wx, wz, 2.2f, 2.2f);
             boolean isCapital = rc.capital() && !"ch5".equals(ch);
             boolean isHq = !isCapital && rc.commandHq() && WarMapLayout.isChapterHq(ch, place.key());
+
+            if (maxCityStage < 2 && !"ch1".equals(ch)) {
+                arch.box(wx, wy + 0.1f, wz, 3.2f, 0.55f, 3.2f, 0.55f, 0.50f, 0.43f);
+                continue;
+            }
+            if ("ch1".equals(ch) && "Amasya".equalsIgnoreCase(place.key())) {
+                continue;
+            }
 
             if ("ch5".equals(ch)) {
                 Historical3DAssetBuilder.buildHakkariOutpost(arch, wx, wy, wz, isHq, place.key(), rnd, grid, profile);
@@ -140,6 +155,12 @@ public final class LivingWorldSceneBuilder {
             }
         }
 
+        SettlementLayerBuilder.AmasyaRiverPatch amasyaPatch = null;
+        if ("ch1".equals(ch) && profile == WarMapLayout.MapProfile.OTTOMAN_GRAND) {
+            amasyaPatch = SettlementLayerBuilder.buildAmasyaValley(
+                    arch, roads, banners, campfires, smokeAnchors, grid, profile, maxCityStage);
+        }
+
         // 2) Draped 40-segment imperial road/rail network + arched inland stone bridges
         buildDrapedRoadsAndBridges(roads, arch, ch, profile, grid);
 
@@ -147,14 +168,15 @@ public final class LivingWorldSceneBuilder {
         buildMilitaryEncampments(arch, banners, campfires, smokeAnchors, ch, profile, grid, rnd);
 
         // 4) Animated naval fleet patrol tracks strictly on open water (0 ships in Ch5 Hakkari!)
-        List<ShipActor> ships = buildFleetTracks(ch, profile, grid, rnd);
+        List<ShipActor> ships = maxCityStage >= 2 ? buildFleetTracks(ch, profile, grid, rnd) : List.of();
 
         // 5) Distant horizon mountain/island silhouette ring so world NEVER ends in a black box edge
         EraWorldBuilder.MeshCpuData distantSkirt = buildDistantHorizonSkirt(ch, profile);
 
         // 6) Multi-species instanced forests (cypress, oak, pine, elevation-gated snow spruce)
-        Map<Historical3DAssetBuilder.TreeSpecies, float[]> forestMap =
-                buildMultiSpeciesForest(ch, profile, grid, totalTreeBudget);
+        Map<Historical3DAssetBuilder.TreeSpecies, float[]> forestMap = maxCityStage >= 3
+                ? buildMultiSpeciesForest(ch, profile, grid, totalTreeBudget)
+                : Map.of();
 
         // 7) Optional Ch5 watchtower searchlight volumetric cones mesh
         EraWorldBuilder.MeshCpuData searchlightMesh = buildSearchlightConeMesh();
@@ -169,7 +191,8 @@ public final class LivingWorldSceneBuilder {
                 banners,
                 campfires,
                 smokeAnchors,
-                searchlights
+                searchlights,
+                amasyaPatch
         );
     }
 
@@ -340,7 +363,7 @@ public final class LivingWorldSceneBuilder {
                                                  TerrainGrid grid, Random rnd) {
         String[][] camps = switch (ch) {
             case "ch1" -> new String[][]{
-                    {"Amasya", "4.8", "3.4", "OTAG"},
+                    {"Amasya", "7.6", "2.6", "OTAG"},
                     {"Konya", "-4.6", "2.8", "CAMP"},
                     {"Erzurum", "-4.2", "3.2", "CAMP"},
                     {"Edirne", "4.4", "2.9", "CAMP"}
@@ -421,43 +444,57 @@ public final class LivingWorldSceneBuilder {
         };
         boolean hasSmoke = primaryKind != Historical3DAssetBuilder.ShipKind.GALLEY;
 
-        // Verified open-water coordinates across Black Sea (prominently visible north of Istanbul/Amasya!), Aegean & Med
+        // Verified open-water coordinates across Black Sea, Aegean & Med with strict coastal clearance!
         double[][] fleetLonLat = {
-                {30.4, 42.3},  // Western Black Sea (clearly visible off Istanbul/Zonguldak!)
-                {34.6, 42.8},  // Central Black Sea (north of Sinop — visible Turn 1!)
-                {36.6, 42.1},  // Central-East Black Sea (off Samsun/Amasya — visible Turn 1!)
-                {39.2, 41.8},  // Off Trabzon!
-                {24.9, 38.0},  // Aegean (visible near Manisa/Çanakkale!)
-                {26.2, 36.8},  // Southern Aegean
-                {30.4, 35.4},  // Eastern Mediterranean off Antalya/Cyprus
-                {21.2, 36.2}   // Ionian / Central Med
+                {30.8, 42.6},  // Western Black Sea (deep open water)
+                {34.6, 43.1},  // Central Black Sea (well north of Sinop)
+                {38.0, 42.6},  // Eastern Black Sea (deep open water)
+                {40.3, 42.8},  // Far-East Black Sea
+                {25.2, 38.9},  // Central Aegean (clear of Euboea/Chios)
+                {27.6, 35.1},  // Deep Cretan/Levantine basin
+                {32.2, 34.4},  // Deep Eastern Mediterranean south of Cyprus
+                {19.4, 35.6}   // Deep Ionian Sea (far from Peloponnese coast!)
         };
+        float minPairDistSq = 8.0f * 8.0f;
         for (int i = 0; i < fleetLonLat.length; i++) {
             double lon = fleetLonLat[i][0], lat = fleetLonLat[i][1];
             double nx = ((lon - DigitalTwinTerrainLoader.OTTOMAN_MIN_LON)
                     / (DigitalTwinTerrainLoader.OTTOMAN_MAX_LON - DigitalTwinTerrainLoader.OTTOMAN_MIN_LON)) * 2.0 - 1.0;
             double nz = ((DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT - lat)
                     / (DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT - DigitalTwinTerrainLoader.OTTOMAN_MIN_LAT)) * 2.0 - 1.0;
-            if (grid != null && grid.sampleHeightNormalized(nx, nz) >= 0.015) {
+            if (grid != null && grid.sampleHeightNormalized(nx, nz) >= 0.008) {
                 continue;
             }
-            // Also verify patrol clearance so ships never clip ashore
             float wx = EraWorldBuilder.worldXFromNx(nx);
             float wz = EraWorldBuilder.worldZFromNz(nz);
-            float rx = 2.6f + (i % 2) * 1.1f;
-            float rz = 1.4f + (i % 3) * 0.6f;
-            if (grid != null) {
-                double pLeft = grid.sampleHeightNormalized(EraWorldBuilder.nxFromWorldX(wx - rx), nz);
-                double pRight = grid.sampleHeightNormalized(EraWorldBuilder.nxFromWorldX(wx + rx), nz);
-                if (pLeft >= 0.015 || pRight >= 0.015) {
-                    rx = 1.0f;
-                    rz = 0.6f;
-                }
+            boolean tooClose = false;
+            for (ShipActor other : list) {
+                float dx = wx - other.baseX(), dz = wz - other.baseZ();
+                if (dx * dx + dz * dz < minPairDistSq) { tooClose = true; break; }
             }
+            if (tooClose) continue;
+            // Enforce full 8-direction open-water hull clearance ring before placing ship!
+            if (grid != null && !isOpenWaterRing(grid, wx, wz, 2.2f)) {
+                continue;
+            }
+            float rx = isOpenWaterRing(grid, wx, wz, 4.2f) ? 1.8f : 0.85f;
+            float rz = isOpenWaterRing(grid, wx, wz, 3.6f) ? 1.0f : 0.50f;
             list.add(new ShipActor(primaryKind, wx, wz, rx, rz,
-                    0.18f + (i % 3) * 0.06f, rnd.nextFloat() * 6.283f, hasSmoke));
+                    0.15f + (i % 3) * 0.05f, rnd.nextFloat() * 6.283f, hasSmoke));
         }
         return list;
+    }
+
+    private static boolean isOpenWaterRing(TerrainGrid grid, float wx, float wz, float radius) {
+        if (grid == null) return true;
+        for (int k = 0; k < 8; k++) {
+            double ang = (k / 8.0) * Math.PI * 2.0;
+            double nx = EraWorldBuilder.nxFromWorldX(wx + (float) Math.cos(ang) * radius);
+            double nz = EraWorldBuilder.nzFromWorldZ(wz + (float) Math.sin(ang) * radius);
+            if (nx < -0.96 || nx > 0.96 || nz < -0.96 || nz > 0.96) return false;
+            if (grid.sampleHeightNormalized(nx, nz) >= 0.008) return false;
+        }
+        return true;
     }
 
     /**
@@ -534,11 +571,17 @@ public final class LivingWorldSceneBuilder {
         float maxH = EraWorldBuilder.maxHeightFor(profile);
 
         List<float[]> hubs = new ArrayList<>();
+        float[] amasyaBox = null;
         for (HistoricalGazetteer.GeoPlace place : HistoricalGazetteer.placesFor(profile).values()) {
             WarMapLayout.RegionCoord rc = WarMapLayout.coordFor(profile, place.key());
             if (rc == null) continue;
             float r = rc.capital() ? 6.6f : (rc.commandHq() ? 4.8f : 3.9f);
-            hubs.add(new float[]{EraWorldBuilder.worldXFromNx(rc.nx()), EraWorldBuilder.worldZFromNz(rc.nz()), r * r});
+            float hx = EraWorldBuilder.worldXFromNx(rc.nx());
+            float hz = EraWorldBuilder.worldZFromNz(rc.nz());
+            hubs.add(new float[]{hx, hz, r * r});
+            if ("ch1".equals(ch) && "Amasya".equalsIgnoreCase(place.key())) {
+                amasyaBox = new float[]{hx, hz};
+            }
         }
 
         List<Float> cypress = new ArrayList<>();
@@ -577,6 +620,10 @@ public final class LivingWorldSceneBuilder {
                 if (d2 < hub[2] * 2.6f) { nearCity = true; }
             }
             if (insideCity) continue;
+            // Clear elongated Amasya Yeşilırmak valley so ZERO trees ever spawn in river, bridge, or depot!
+            if (amasyaBox != null && Math.abs(wx - amasyaBox[0]) < 7.6f && Math.abs(wz - (amasyaBox[1] + 0.8f)) < 5.6f) {
+                continue;
+            }
 
             float wy = (float) (Math.pow(h, 0.90) * maxH) - 0.14f;
             float scale = ("ch5".equals(ch) ? 0.52f : 0.68f) + rnd.nextFloat() * 0.72f;

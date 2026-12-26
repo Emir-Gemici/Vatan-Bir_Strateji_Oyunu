@@ -623,9 +623,9 @@ public final class Historical3DAssetBuilder {
         float darkR = 0.26f, darkG = 0.29f, darkB = 0.28f;
         float sandR = 0.48f, sandG = 0.44f, sandB = 0.34f;
 
-        // Deep reinforced retaining foundation slab buried into steep Cilo/Zap mountainside
-        mb.box(x, y - 1.10f, z, 5.2f * s, 2.50f, 4.4f * s, 0.34f, 0.37f, 0.36f);
-        mb.box(x, y + 0.14f, z, 5.0f * s, 0.32f, 4.2f * s, 0.46f, 0.49f, 0.48f);
+        // Deep reinforced retaining foundation slab buried deep into steep Cilo/Zap mountainside (ZERO floating!)
+        mb.box(x, y - 1.75f, z, 5.4f * s, 3.85f, 4.6f * s, 0.30f, 0.33f, 0.33f);
+        mb.box(x, y + 0.14f, z, 5.1f * s, 0.32f, 4.3f * s, 0.46f, 0.49f, 0.48f);
 
         // Perimeter Hesco / sandbag defensive wall ring with corner bastions
         float hw = 2.25f * s, hd = 1.85f * s;
@@ -665,21 +665,33 @@ public final class Historical3DAssetBuilder {
         mb.box(mx, y + 0.25f + mh + 0.35f * s, mz, 0.14f * s, 0.75f * s, 0.14f * s, 0.96f, 0.26f, 0.20f);
         mb.ellipsoid(mx, y + 0.25f + mh + 0.76f * s, mz, 0.18f * s, 0.18f * s, 0.18f * s, 8, 4, 1.0f, 0.28f, 0.20f);
 
-        // Two corner elevated concrete watchtowers
+        // Two corner elevated concrete watchtowers (deeply anchored retaining bases!)
         for (float[] wt : new float[][]{{hw, hd}, {-hw, -hd}}) {
             float tx = x + wt[0], tz = z + wt[1];
-            mb.box(tx, y + 1.15f * s, tz, 0.52f * s, 2.0f * s, 0.52f * s, concR * 0.85f, concG * 0.85f, concB * 0.85f);
-            mb.box(tx, y + 2.25f * s, tz, 0.88f * s, 0.62f * s, 0.88f * s, concR, concG, concB);
-            mb.box(tx, y + 2.62f * s, tz, 0.98f * s, 0.14f * s, 0.98f * s, darkR, darkG, darkB);
+            float ty = Math.min(y, sampleY(grid, profile, tx, tz, y));
+            float towerTop = y + 2.25f * s;
+            float legBot = ty - 2.2f;
+            float legH = Math.max(2.0f, towerTop - legBot);
+            mb.box(tx, legBot + legH * 0.5f, tz, 0.56f * s, legH, 0.56f * s, concR * 0.85f, concG * 0.85f, concB * 0.85f);
+            mb.box(tx, towerTop, tz, 0.88f * s, 0.62f * s, 0.88f * s, concR, concG, concB);
+            mb.box(tx, towerTop + 0.37f * s, tz, 0.98f * s, 0.14f * s, 0.98f * s, darkR, darkG, darkB);
         }
 
-        // Distinct Helipad with REAL painted yellow "H" (2 vertical bars + crossbar) + 4 beacons!
-        float hpx = x - 3.05f * s, hpz = z + 0.55f * s;
-        float hpy = sampleY(grid, profile, hpx, hpz, y);
-        mb.box(hpx, hpy - 0.95f, hpz, 2.35f * s, 2.20f, 2.35f * s, 0.28f, 0.31f, 0.32f);
-        mb.cylinder(hpx, hpy + 0.08f, hpz, 1.15f * s, 1.15f * s, 0.22f, 16, 0.24f, 0.27f, 0.29f, true);
+        // Distinct Helipad grounded cleanly onto ridge plateau with deep retaining concrete plinth!
+        float hpx = x - 2.35f * s, hpz = z + 0.35f * s;
+        float hpyC = sampleY(grid, profile, hpx, hpz, y);
+        float hpy = Math.min(hpyC, Math.min(
+                Math.min(sampleY(grid, profile, hpx - 1.1f * s, hpz, hpyC),
+                         sampleY(grid, profile, hpx + 1.1f * s, hpz, hpyC)),
+                Math.min(sampleY(grid, profile, hpx, hpz - 1.1f * s, hpyC),
+                         sampleY(grid, profile, hpx, hpz + 1.1f * s, hpyC))));
+        float padTopY = Math.max(hpy + 0.25f, y - 0.12f);
+        float plinthBotY = hpy - 2.4f;
+        float plinthH = Math.max(1.2f, padTopY - plinthBotY);
+        mb.box(hpx, plinthBotY + plinthH * 0.5f, hpz, 2.35f * s, plinthH, 2.35f * s, 0.26f, 0.29f, 0.31f);
+        mb.cylinder(hpx, padTopY - 0.06f, hpz, 1.15f * s, 1.15f * s, 0.22f, 16, 0.24f, 0.27f, 0.29f, true);
         // Painted yellow H marking
-        float hyTop = hpy + 0.32f;
+        float hyTop = padTopY + 0.18f;
         mb.box(hpx - 0.34f * s, hyTop, hpz, 0.14f * s, 0.05f, 0.95f * s, 0.98f, 0.82f, 0.18f);
         mb.box(hpx + 0.34f * s, hyTop, hpz, 0.14f * s, 0.05f, 0.95f * s, 0.98f, 0.82f, 0.18f);
         mb.box(hpx, hyTop, hpz, 0.72f * s, 0.05f, 0.16f * s, 0.98f, 0.82f, 0.18f);
@@ -821,12 +833,12 @@ public final class Historical3DAssetBuilder {
                 mb.cone(0f, 1.42f, 0f, 0.19f, 0.44f, 6, tipCol[0] * 1.06f, tipCol[1] * 1.06f, tipCol[2] * 1.04f);
             }
             case SNOW_SPRUCE -> {
-                mb.cylinder(0f, -0.18f, 0f, 0.10f, 0.06f, 0.65f, 6, 0.24f, 0.18f, 0.14f, false);
-                mb.cone(0f, 0.32f, 0f, 0.56f, 0.68f, 7, 0.12f, 0.21f, 0.17f);
-                mb.cone(0f, 0.68f, 0f, 0.44f, 0.56f, 7, 0.16f, 0.26f, 0.22f);
-                mb.cone(0f, 0.96f, 0f, 0.38f, 0.26f, 7, 0.84f, 0.89f, 0.94f); // Natural upper snow shelf
-                mb.cone(0f, 1.12f, 0f, 0.28f, 0.54f, 7, 0.18f, 0.28f, 0.24f);
-                mb.cone(0f, 1.38f, 0f, 0.22f, 0.32f, 6, 0.88f, 0.93f, 0.97f);
+                mb.cylinder(0f, -0.30f, 0f, 0.10f, 0.06f, 0.75f, 6, 0.22f, 0.17f, 0.13f, false);
+                mb.cone(0f, 0.30f, 0f, 0.56f, 0.72f, 8, 0.09f, 0.17f, 0.15f);
+                mb.cone(0.02f, 0.62f, -0.02f, 0.45f, 0.62f, 8, 0.12f, 0.21f, 0.19f);
+                mb.cone(0f, 0.92f, 0f, 0.35f, 0.46f, 8, 0.72f, 0.78f, 0.86f);
+                mb.cone(-0.02f, 1.08f, 0.02f, 0.30f, 0.56f, 8, 0.14f, 0.24f, 0.22f);
+                mb.cone(0f, 1.38f, 0f, 0.20f, 0.38f, 7, 0.78f, 0.84f, 0.90f);
             }
         }
         return mb.build();
@@ -854,24 +866,26 @@ public final class Historical3DAssetBuilder {
             return;
         }
 
-        // Imperial Otağ-ı Hümayun pavilion (octagonal crimson/gold royal command tent!)
+        // Imperial Otağ-ı Hümayun pavilion (octagonal crimson/gold royal command tent, deeply grounded!)
         if (imperialOtag) {
-            mb.cylinder(x, y - 0.35f, z, 1.12f, 1.06f, 0.92f, 8, 0.76f, 0.16f, 0.15f, true);
-            mb.cone(x, y + 0.55f, z, 1.24f, 1.05f, 8, 0.82f, 0.19f, 0.17f);
-            mb.cylinder(x, y + 1.56f, z, 0.09f, 0.05f, 0.42f, 6, 0.98f, 0.80f, 0.28f, true);
+            mb.cylinder(x, y - 1.35f, z, 0.96f, 0.92f, 1.98f, 8, 0.76f, 0.16f, 0.15f, true);
+            mb.cone(x, y + 0.62f, z, 1.08f, 0.88f, 8, 0.82f, 0.19f, 0.17f);
+            mb.cylinder(x, y + 1.48f, z, 0.08f, 0.04f, 0.36f, 6, 0.98f, 0.80f, 0.28f, true);
         }
-        // Clustered conical cream/canvas soldier tents grounded individually
-        int tents = imperialOtag ? 7 : 5;
+        // Clustered conical cream/canvas soldier tents deeply grounded into slopes (zero floating!)
+        int tents = imperialOtag ? 6 : 4;
         for (int i = 0; i < tents; i++) {
             double ang = (i / (double) tents) * Math.PI * 2.0 + rnd.nextDouble() * 0.3;
-            float dist = (imperialOtag ? 1.85f : 1.15f) + rnd.nextFloat() * 0.95f;
+            float dist = (imperialOtag ? 1.65f : 1.05f) + rnd.nextFloat() * 0.65f;
             float tx = x + (float) Math.cos(ang) * dist;
             float tz = z + (float) Math.sin(ang) * dist;
             float ty = sampleY(grid, profile, tx, tz, y);
             if (ty < 0.08f) continue;
-            mb.cylinder(tx, ty - 0.25f, tz, 0.42f, 0.39f, 0.42f, 7, 0.90f, 0.85f, 0.72f, false);
-            mb.cone(tx, ty + 0.16f, tz, 0.46f, 0.62f, 7, 0.94f, 0.88f, 0.74f);
-            mb.cylinder(tx, ty + 0.75f, tz, 0.05f, 0.03f, 0.20f, 4, 0.92f, 0.74f, 0.28f, true);
+            float skirtLow = ty - 0.85f;
+            float wallTop = ty + 0.16f;
+            mb.cylinder(tx, skirtLow, tz, 0.36f, 0.33f, wallTop - skirtLow, 7, 0.90f, 0.85f, 0.72f, false);
+            mb.cone(tx, wallTop, tz, 0.39f, 0.46f, 7, 0.94f, 0.88f, 0.74f);
+            mb.cylinder(tx, wallTop + 0.44f, tz, 0.04f, 0.025f, 0.16f, 4, 0.92f, 0.74f, 0.28f, true);
         }
         // Stone campfire ring + warm ember core
         mb.cylinder(x + 0.95f, y - 0.05f, z + 0.85f, 0.34f, 0.30f, 0.16f, 8, 0.34f, 0.32f, 0.30f, true);
