@@ -21,7 +21,8 @@ public final class VatanProfileGuard {
             "--screenshot", "--screen-probe", "--perf-probe", "--perf-probe-v6",
             "--go-bench", "--soak-minutes", "--capture-meta", "--gpu-probe-out",
             "--post-screenshot", "--next-screenshot", "--auto-choice", "--gx-fx-mask",
-            "--gy-input-probe", "--bench-keep-hud"
+            "--gy-input-probe", "--bench-keep-hud",
+            "--gq1-matrix-out", "--gq1-special17-out", "--gq1-ch5-gui-witness"
     );
 
     private VatanProfileGuard() {

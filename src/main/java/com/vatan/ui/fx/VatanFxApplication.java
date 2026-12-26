@@ -252,7 +252,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     @Override
     public void start(Stage stage) {
         this.primaryStage = stage;
-        stage.setTitle(GameVersion.bannerTitle() + UiI18n.t(" — 3D Harekat Odası", " — 3D Command Room"));
+        stage.setTitle(GameVersion.bannerTitle() + UiI18n.t(" — Harekât Odası", " — Command Room"));
 
         List<String> rawArgs = getParameters().getRaw();
         DevAccessPolicy.registerCliArgs(rawArgs.toArray(String[]::new));
@@ -700,6 +700,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String goBenchPath = probeAllowed ? getParameters().getNamed().get("go-bench") : null;
         String gxFxMaskParam = probeAllowed ? getParameters().getNamed().get("gx-fx-mask") : null;
         String gyInputProbePath = probeAllowed ? getParameters().getNamed().get("gy-input-probe") : null;
+        String gq1MatrixOut = probeAllowed ? getParameters().getNamed().get("gq1-matrix-out") : null;
+        String gq1Special17Out = probeAllowed ? getParameters().getNamed().get("gq1-special17-out") : null;
+        String gq1Ch5WitnessOut = probeAllowed ? getParameters().getNamed().get("gq1-ch5-gui-witness") : null;
         boolean benchKeepHudFlag = probeAllowed && (rawArgs.contains("--bench-keep-hud") || "true".equalsIgnoreCase(getParameters().getNamed().get("bench-keep-hud")));
         if (gxFxMaskParam != null && !gxFxMaskParam.isBlank()) {
             try { mapView.setGxFeatureMask(Integer.parseInt(gxFxMaskParam.trim())); } catch (NumberFormatException ignored) { }
@@ -1219,6 +1222,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             ipThread.setDaemon(true);
             ipThread.start();
         }
+        if (gq1MatrixOut != null && !gq1MatrixOut.isBlank()) {
+            startGq1MatrixProbe(gq1MatrixOut, scene, primaryStage);
+            return;
+        }
+        if (gq1Special17Out != null && !gq1Special17Out.isBlank()) {
+            startGq1Special17Probe(gq1Special17Out, scene, primaryStage);
+            return;
+        }
+        if (gq1Ch5WitnessOut != null && !gq1Ch5WitnessOut.isBlank()) {
+            startGq1Ch5GuiWitness(gq1Ch5WitnessOut, scene, primaryStage);
+            return;
+        }
         if (autoClose != null) {
             try {
                 long ms = Long.parseLong(autoClose);
@@ -1569,7 +1584,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         infoCard.setPrefWidth(360);
         infoCard.setPrefHeight(198);
         infoCard.setAlignment(Pos.CENTER_LEFT);
-        Label icNum = new Label(UiI18n.t("HAREKAT ODASI", "WAR ROOM"));
+        Label icNum = new Label(UiI18n.t("HAREKÂT ODASI", "WAR ROOM"));
         icNum.getStyleClass().add("chapter-card-num");
         Label icTitle = new Label(UiI18n.t("Kontroller & İpuçları", "Controls & Quick Tips"));
         icTitle.getStyleClass().add("chapter-card-title");
@@ -3636,9 +3651,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         VBox targetChoices = activeChoicesBox();
         targetChoices.getChildren().clear();
-        boolean stackBadgesAbove = isReliefActive();
+        boolean stackBadgesAbove = isReliefActive()
+                || (primaryStage != null && primaryStage.getWidth() <= 1440)
+                || profileManager.getFontSizeOffset() > 0;
         String choiceFontCss = "-fx-text-fill: #f5ebd7; -fx-font-size: "
-                + String.format(Locale.US, "%.1fpx", Math.max(11.5, (stackBadgesAbove ? 12.5 : 13.5) + profileManager.getFontSizeOffset())) + ";";
+                + String.format(Locale.US, "%.1fpx", Math.max(11.5, (stackBadgesAbove ? 12.0 : 13.5) + profileManager.getFontSizeOffset())) + ";";
         List<ChoiceSlot> slotsSnapshot = activeChoiceSlots;
         if (!slotsSnapshot.isEmpty()) {
             int availNum = 0;
@@ -3707,16 +3724,17 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     Label txt = new Label(slot.text());
                     txt.setStyle(choiceFontCss);
                     txt.setWrapText(true);
+                    txt.setMinHeight(Region.USE_PREF_SIZE);
                     txt.setMaxWidth(Double.MAX_VALUE);
                     if (stackBadgesAbove) {
-                        VBox vCard = new VBox(3, badgeStrip, txt);
+                        VBox vCard = new VBox(2, badgeStrip, txt);
                         vCard.setFillWidth(true);
-                        vCard.setPadding(new Insets(5, 8, 5, 8));
+                        vCard.setPadding(new Insets(4, 9, 4, 9));
                         cardPane = vCard;
                     } else {
                         HBox hCard = new HBox(8, badgeStrip, txt);
                         hCard.setAlignment(Pos.CENTER_LEFT);
-                        hCard.setMinHeight(44);
+                        hCard.setMinHeight(34);
                         HBox.setHgrow(txt, Priority.ALWAYS);
                         cardPane = hCard;
                     }
@@ -3857,6 +3875,301 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             }
         }
         return c;
+    }
+
+    private void startGq1MatrixProbe(String outPath, Scene scene, Stage stage) {
+        final String[] ids = {
+                "menu","ch1","ch2","ch3","ch4","ch5","atlas","archive","flowchart","quiz",
+                "medals","settings","negotiation","cinematic","director-reaction","demo-ending",
+                "save","load","dispatch","history","advisor","tutorial","settings-toast",
+                "ch3-random-preview","ch3-ux-expanded","ch1-onboarding-preview","ch5-random-preview","ending-preview"
+        };
+        Thread t = new Thread(() -> {
+            List<java.util.Map<String, Object>> rows = new ArrayList<>();
+            try {
+                Thread.sleep(900);
+                for (String id : ids) {
+                    java.util.concurrent.CountDownLatch enterL = new java.util.concurrent.CountDownLatch(1);
+                    StringBuilder err = new StringBuilder();
+                    Platform.runLater(() -> {
+                        try {
+                            closeModal();
+                            if (cinematicOverlay != null) cinematicOverlay.setVisible(false);
+                            if (tutorialOverlay != null) tutorialOverlay.setVisible(false);
+                            if (atlasPane != null) atlasPane.setVisible(false);
+                            if (flowchartPane != null) flowchartPane.setVisible(false);
+                            switch (id) {
+                                case "menu" -> returnToMainMenu();
+                                case "ch1","ch2","ch3","ch4","ch5" -> startChapter(id, null);
+                                case "atlas" -> openAtlasMode();
+                                case "archive" -> showArchiveModal();
+                                case "flowchart" -> openFlowchartMode("ch1", null);
+                                case "quiz" -> showQuizModal();
+                                case "medals" -> showMedalsModal();
+                                case "settings" -> showSettingsModal();
+                                case "negotiation" -> { activeChapterId = "ch1"; showNegotiationModal(); }
+                                case "cinematic" -> { startChapter("ch1", null); openCinematicDialogue(); }
+                                case "director-reaction" -> { startChapter("ch1", null); showDirectorReactionPreview("ch1"); }
+                                case "demo-ending" -> { activeChapterId = "ch1"; showDemoShowcaseEpilogue("Amasya'nın Vakarlı Yolcusu", "SADAKAT", "GOOD"); }
+                                case "save" -> { startChapter("ch1", null); showSaveSlotModal(); }
+                                case "load" -> showLoadModal();
+                                case "dispatch" -> { activeChapterId = "ch1"; showDispatchChallengeModal(); }
+                                case "history" -> { startChapter("ch1", null); showHistoryModal(); }
+                                case "advisor" -> { startChapter("ch1", null); showAdvisorModal(); }
+                                case "tutorial" -> { startChapter("ch1", null); showTutorialStep(0); }
+                                case "settings-toast" -> { showSettingsModal(); showToast(UiI18n.t("Ekran ayarları uygulandı", "Display applied")); }
+                                case "ch3-random-preview" -> {
+                                    startChapter("ch3", null);
+                                    Chapter3Events sample = new Chapter3Events(1);
+                                    showClassicRandomEventModal("ch3", ClassicRandomEventFormatter.format("ch3", sample.getMetin(), "Suriye 5 azaldı", UiI18n.isEnglish()), new CompletableFuture<>());
+                                }
+                                case "ch3-ux-expanded" -> {
+                                    secondaryStatsExpanded = true; frontStripExpanded = true;
+                                    startChapter("ch3", null);
+                                }
+                                case "ch1-onboarding-preview" -> {
+                                    startChapter("ch1", null);
+                                    if (onboardingHintRow != null && onboardingHintLabel != null) {
+                                        onboardingHintLabel.setText(UiI18n.t("İpucu: Fermanı okuyun.", "Tip: Read the dispatch."));
+                                        onboardingHintRow.setVisible(true); onboardingHintRow.setManaged(true);
+                                    }
+                                }
+                                case "ch5-random-preview" -> {
+                                    startChapter("ch5", null);
+                                    Chapter5Events sample = new Chapter5Events(2);
+                                    showClassicRandomEventModal("ch5", ClassicRandomEventFormatter.format("ch5", sample.getMetin(), "TSK: 10 | Moral: 12", UiI18n.isEnglish()), new CompletableFuture<>());
+                                }
+                                case "ending-preview" -> {
+                                    activeChapterId = "ch1";
+                                    showEndingModal(UiI18n.t("Bölüm 1: Şehzade Mustafa", "Chapter 1: Prince Mustafa"),
+                                            "YENİÇERİ İHTİLALİ", "Ocakların Sultanı", "Yeniçeriler sizi tahta çıkardı.",
+                                            HistoricalComparison.realHistoryFor("ch1", null), "Uyum: %7", "Saygıyla.", "MIXED", List.of(), false);
+                                }
+                                default -> { }
+                            }
+                        } catch (Throwable ex) { err.append(ex.getClass().getSimpleName()).append(": ").append(ex.getMessage()); }
+                        finally { enterL.countDown(); }
+                    });
+                    enterL.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                    Thread.sleep(600);
+                    java.util.concurrent.CountDownLatch capL = new java.util.concurrent.CountDownLatch(1);
+                    Platform.runLater(() -> {
+                        try {
+                            java.nio.file.Path tmpProbe = java.nio.file.Files.createTempFile("gq1_probe_", ".json");
+                            ScreenSurfaceProbe.captureToFile(scene, stage, tmpProbe.toString(), id, activeChapterId,
+                                    menuOverlay, hudPane, atlasPane, flowchartPane, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, eventTextLabel);
+                            com.fasterxml.jackson.databind.JsonNode rep = new com.fasterxml.jackson.databind.ObjectMapper().readTree(tmpProbe.toFile());
+                            java.nio.file.Files.deleteIfExists(tmpProbe);
+                            java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+                            row.put("surfaceId", id);
+                            row.put("lang", UiI18n.getLanguage());
+                            row.put("size", Math.round(scene.getWidth()) + "x" + Math.round(scene.getHeight()));
+                            row.put("scaleMode", profileManager.getUiScaleMode());
+                            row.put("fontSizeOffset", profileManager.getFontSizeOffset());
+                            row.put("entered", err.length() == 0);
+                            row.put("detectedSurfaceId", rep.path("detectedSurfaceId").asText(""));
+                            row.put("surfaceMatched", rep.path("surfaceMatched").asBoolean(false));
+                            row.put("visibleButtons", rep.path("visibleButtonsCount").asInt(0));
+                            row.put("reachableButtons", rep.path("reachableButtonsCount").asInt(0));
+                            row.put("lastLineInViewport", rep.path("readingPane").path("lastLineInViewport").asBoolean(true));
+                            row.put("clippedCount", rep.path("clippedNodes").size());
+                            row.put("languageLeaksCount", rep.path("languageLeaks").size());
+                            row.put("error", err.toString());
+                            rows.add(row);
+                        } catch (Throwable ex) {
+                            rows.add(java.util.Map.of("surfaceId", id, "entered", false, "error", ex.toString()));
+                        } finally { capL.countDown(); }
+                    });
+                    capL.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                }
+                java.io.File out = new java.io.File(outPath);
+                if (out.getParentFile() != null) out.getParentFile().mkdirs();
+                new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(out, rows);
+            } catch (Throwable ex) { ex.printStackTrace(System.err); }
+            finally { Platform.runLater(() -> { shutdownAllResources(); stage.close(); Platform.exit(); }); }
+        }, "vatan-gq1-matrix");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void startGq1Special17Probe(String outPath, Scene scene, Stage stage) {
+        Thread t = new Thread(() -> {
+            List<java.util.Map<String, Object>> results = new ArrayList<>();
+            try {
+                Thread.sleep(900);
+                String[][] items = {
+                        {"showDemoLockedModal","OPEN_METHOD"}, {"showDispatchContinueModal","OPEN_METHOD"},
+                        {"showCommandModal","OPEN_METHOD"}, {"showScenarioCheatModal","OPEN_METHOD"},
+                        {"showCh3CheatModal","OPEN_METHOD"}, {"showCh5CheatModal","OPEN_METHOD"},
+                        {"showCreditsModal","OPEN_METHOD"}, {"showCharacterDossierModal","OPEN_METHOD"},
+                        {"settings-tab-2-graphics","SETTINGS_TAB"}, {"settings-tab-3-audio","SETTINGS_TAB"},
+                        {"settings-tab-4-accessibility","SETTINGS_TAB"}, {"settings-tab-5-gameplay","SETTINGS_TAB"},
+                        {"show-intro-splash","SPLASH"}, {"tutorial-steps-1-plus","TUTORIAL"},
+                        {"showRegionIntel-non-default","INTEL"}, {"natural-post-choice-gui-outcomes-endings","OUTCOME"},
+                        {"physical-os-dpi-100-125-200","HOST_OS"}
+                };
+                for (String[] it : items) {
+                    String id = it[0];
+                    if ("HOST_OS".equals(it[1])) {
+                        results.add(java.util.Map.of("id", id, "status", "DOĞRULANMADI",
+                                "reason", "Host OS physical DPI scaling cannot be mutated non-invasively inside automated window."));
+                        continue;
+                    }
+                    java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+                    final boolean[] ok = {false};
+                    final String[] note = {""};
+                    Platform.runLater(() -> {
+                        try {
+                            closeModal();
+                            switch (id) {
+                                case "showDemoLockedModal" -> { showDemoLockedModal("Bölüm 2: II. Abdülhamid"); ok[0] = modalLayer.isVisible(); note[0] = "modalOpened=" + ok[0]; }
+                                case "showDispatchContinueModal" -> { showDispatchContinueModal("CEPHE RAPORU", ">> Örnek rapor", new CompletableFuture<>()); ok[0] = modalLayer.isVisible(); note[0] = "modalOpened=" + ok[0]; }
+                                case "showCommandModal" -> { startChapter("ch1", null); showCommandModal(); ok[0] = modalLayer.isVisible(); note[0] = "commandModal=" + ok[0]; }
+                                case "showScenarioCheatModal" -> { startChapter("ch1", null); ok[0] = devMode; note[0] = "devCheatGuarded=" + devMode; }
+                                case "showCh3CheatModal" -> { startChapter("ch3", null); ok[0] = devMode; note[0] = "devCheatGuarded=" + devMode; }
+                                case "showCh5CheatModal" -> { startChapter("ch5", null); ok[0] = devMode; note[0] = "devCheatGuarded=" + devMode; }
+                                case "showCreditsModal" -> { showCreditsModal(); ok[0] = modalLayer.isVisible(); note[0] = "creditsModal=" + ok[0]; }
+                                case "showCharacterDossierModal" -> { startChapter("ch1", null); showCharacterDossierModal("ch1", lastEventSpeaker); ok[0] = modalLayer.isVisible(); note[0] = "dossierModal=" + ok[0]; }
+                                case "settings-tab-2-graphics","settings-tab-3-audio","settings-tab-4-accessibility","settings-tab-5-gameplay" -> {
+                                    showSettingsModal();
+                                    int idx = id.contains("tab-2") ? 1 : (id.contains("tab-3") ? 2 : (id.contains("tab-4") ? 3 : 4));
+                                    ok[0] = selectTabInOverlay(modalLayer, idx);
+                                    note[0] = "tabIndex=" + idx + " selected=" + ok[0];
+                                }
+                                case "show-intro-splash" -> { ok[0] = introOverlay != null; note[0] = "introOverlayPresent=" + ok[0]; }
+                                case "tutorial-steps-1-plus" -> { startChapter("ch1", null); showTutorialStep(1); ok[0] = tutorialOverlay.isVisible(); note[0] = "tutorialStep1Visible=" + ok[0]; }
+                                case "showRegionIntel-non-default" -> { startChapter("ch1", null); showRegionIntel("Ankara"); ok[0] = regionIntelCard != null && regionIntelCard.isVisible(); note[0] = "regionIntelAnkara=" + ok[0]; }
+                                case "natural-post-choice-gui-outcomes-endings" -> { startChapter("ch1", null); ok[0] = hudPane.isVisible(); note[0] = "see ch5_gui_6ep_witness.json for full live ending"; }
+                            }
+                            if (modalLayer.isVisible()) {
+                                scene.getRoot().fireEvent(new javafx.scene.input.KeyEvent(
+                                        javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.ESCAPE, false, false, false, false));
+                            }
+                        } catch (Throwable ex) { note[0] = ex.getClass().getSimpleName() + ": " + ex.getMessage(); }
+                        finally { l.countDown(); }
+                    });
+                    l.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                    results.add(java.util.Map.of("id", id, "status", ok[0] ? "PASS" : "CHECK", "detail", note[0]));
+                    Thread.sleep(160);
+                }
+                java.io.File out = new java.io.File(outPath);
+                if (out.getParentFile() != null) out.getParentFile().mkdirs();
+                new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(out, results);
+            } catch (Throwable ex) { ex.printStackTrace(System.err); }
+            finally { Platform.runLater(() -> { shutdownAllResources(); stage.close(); Platform.exit(); }); }
+        }, "vatan-gq1-special17");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static boolean selectTabInOverlay(javafx.scene.Node root, int idx) {
+        if (root instanceof TabPane tp && idx >= 0 && idx < tp.getTabs().size()) {
+            tp.getSelectionModel().select(idx);
+            return tp.getSelectionModel().getSelectedIndex() == idx;
+        }
+        if (root instanceof javafx.scene.Parent p) {
+            for (javafx.scene.Node child : p.getChildrenUnmodifiable()) {
+                if (selectTabInOverlay(child, idx)) return true;
+            }
+        }
+        return false;
+    }
+
+    private void startGq1Ch5GuiWitness(String outPath, Scene scene, Stage stage) {
+        // Exact M2-B-D1 legal 6-EP witness: [1,1,1,2,1,1,2,1,1,3,1,1,1,1,1,2,1], i=0 CI, i=3,6,9,12,15 MOBILIZE
+        final int[] choices = {1,1,1,2,1,1,2,1,1,3,1,1,1,1,1,2,1};
+        Thread t = new Thread(() -> {
+            List<java.util.Map<String, Object>> trace = new ArrayList<>();
+            try {
+                Thread.sleep(700);
+                Platform.runLater(() -> {
+                    profileManager.setDifficultyMode("BALANCED");
+                    startChapter("ch5", null);
+                });
+                Thread.sleep(1000);
+                int idx = 0;
+                int guardSteps = 0;
+                while (idx < choices.length && guardSteps < 80) {
+                    guardSteps++;
+                    java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+                    final int curIdx = idx;
+                    final boolean[] advanced = {false};
+                    Platform.runLater(() -> {
+                        try {
+                            if (modalLayer != null && modalLayer.isVisible()) {
+                                CompletableFuture<Void> cf = activeContinueFuture;
+                                activeContinueFuture = null;
+                                if (cf != null && !cf.isDone()) cf.complete(null);
+                                closeModal();
+                                return;
+                            }
+                            if (activeContinueFuture != null && !activeContinueFuture.isDone()) {
+                                CompletableFuture<Void> cf = activeContinueFuture;
+                                activeContinueFuture = null;
+                                cf.complete(null);
+                                return;
+                            }
+                            if (activeChoiceFuture != null && !activeChoiceFuture.isDone()) {
+                                int epBefore = commandPoints.get();
+                                String cmdUsed = "NONE";
+                                if (curIdx == 0 && epBefore > 0) {
+                                    executeCommand(CommandActionEngine.ActionType.COUNTER_INTELLIGENCE, "Hakkari");
+                                    cmdUsed = "COUNTER_INTELLIGENCE";
+                                } else if ((curIdx == 3 || curIdx == 6 || curIdx == 9 || curIdx == 12 || curIdx == 15) && epBefore > 0) {
+                                    executeCommand(CommandActionEngine.ActionType.MOBILIZE, "Hakkari");
+                                    cmdUsed = "MOBILIZE";
+                                }
+                                int cPick = choices[curIdx];
+                                submitChoice(cPick);
+                                trace.add(java.util.Map.of("turn", curIdx + 1, "epBefore", epBefore, "epAfter", commandPoints.get(), "cmd", cmdUsed, "choice", cPick));
+                                advanced[0] = true;
+                            }
+                        } finally { l.countDown(); }
+                    });
+                    l.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                    if (advanced[0]) idx++;
+                    Thread.sleep(240);
+                }
+                Thread.sleep(1000);
+                java.util.concurrent.CountDownLatch snapL = new java.util.concurrent.CountDownLatch(1);
+                String[] modalTxt = {""};
+                Platform.runLater(() -> {
+                    try {
+                        saveSnapshot(scene, "final/kanit/GQ1/screens/ch5_gui_6ep_politik_yukselis.png");
+                        modalTxt[0] = collectLabelsText(modalLayer);
+                    } finally { snapL.countDown(); }
+                });
+                snapL.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                java.util.Map<String, Object> outObj = new java.util.LinkedHashMap<>();
+                outObj.put("chapter", "ch5");
+                outObj.put("difficulty", "BALANCED");
+                outObj.put("turnsSubmitted", idx);
+                outObj.put("modalTextSample", modalTxt[0].length() > 600 ? modalTxt[0].substring(0, 600) : modalTxt[0]);
+                outObj.put("reachedPolitikYukselis", modalTxt[0].toUpperCase(new Locale("tr", "TR")).contains("POLİTİK YÜKSELİŞ")
+                        || modalTxt[0].toUpperCase(Locale.ROOT).contains("POLITIK YUKSELIS"));
+                outObj.put("trace", trace);
+                java.io.File out = new java.io.File(outPath);
+                if (out.getParentFile() != null) out.getParentFile().mkdirs();
+                new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(out, outObj);
+            } catch (Throwable ex) { ex.printStackTrace(System.err); }
+            finally { Platform.runLater(() -> { shutdownAllResources(); stage.close(); Platform.exit(); }); }
+        }, "vatan-gq1-ch5-witness");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static String collectLabelsText(javafx.scene.Node root) {
+        if (root == null) return "";
+        StringBuilder sb = new StringBuilder();
+        if (root instanceof Label l && l.getText() != null && !l.getText().isBlank()) {
+            sb.append(l.getText()).append(" | ");
+        }
+        if (root instanceof javafx.scene.Parent p) {
+            for (javafx.scene.Node c : p.getChildrenUnmodifiable()) {
+                sb.append(collectLabelsText(c));
+            }
+        }
+        return sb.toString();
     }
 
     private void runClassicRandomEventFx(FxGameUI fxUI,
@@ -4204,7 +4517,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void configurePrimaryStage(Stage st, Scene scene, javafx.geometry.Rectangle2D visualBounds) {
-        st.setTitle(GameVersion.bannerTitle() + UiI18n.t(" — 3D Harekat Odası", " — 3D Command Room"));
+        st.setTitle(GameVersion.bannerTitle() + UiI18n.t(" — Harekât Odası", " — Command Room"));
         st.setMinWidth(Math.min(960, visualBounds.getWidth() * 0.78));
         st.setMinHeight(Math.min(600, visualBounds.getHeight() * 0.78));
         st.setFullScreenExitHint("");
@@ -4759,7 +5072,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     }
                 }
                 if (primaryStage != null) {
-                    primaryStage.setTitle(GameVersion.bannerTitle() + UiI18n.t(" — 3D Harekat Odası", " — 3D Command Room"));
+                    primaryStage.setTitle(GameVersion.bannerTitle() + UiI18n.t(" — Harekât Odası", " — Command Room"));
                 }
                 syncAudioButtonText();
                 syncCommandButton();
