@@ -216,7 +216,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private final java.util.concurrent.atomic.AtomicBoolean resourcesShutDown = new java.util.concurrent.atomic.AtomicBoolean(false);
     private javafx.scene.shape.Rectangle overlayPulseNode;
     private javafx.animation.AnimationTimer overlayPresentTimer;
-    private final boolean overlayKeepAliveEnabled = Boolean.parseBoolean(System.getProperty("vatan.overlay.keepalive", "true"));
+    private volatile boolean overlayCompatActive = false;
     private javafx.stage.StageStyle activeStageStyle = javafx.stage.StageStyle.DECORATED;
     private javafx.geometry.Rectangle2D primaryVisualBounds;
     private Runnable applyMenuScaleCallback;
@@ -449,13 +449,22 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         reliefTableFrame = Ch1ReliefDecisionPanel.createReliefTableFrame();
         reliefTableFrame.visibleProperty().bind(hudPane.visibleProperty().and(reliefModeActiveProp));
         rootStack = new StackPane(mapView, reliefTableFrame, hudPane, atlasPane, flowchartPane, menuOverlay, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel, overlayPulseNode);
-        if (overlayKeepAliveEnabled) {
+        overlayCompatActive = rawArgs.contains("--rtss-compat")
+                || Boolean.parseBoolean(System.getProperty("vatan.overlay.compat", "false"))
+                || profileManager.isOverlayCompatMode()
+                || com.vatan.main.Vatan.isRtssProcessRunning();
+        com.vatan.main.Vatan.configureOverlayCompatibilityProperties(overlayCompatActive);
+        if (overlayCompatActive) {
             overlayPresentTimer = new javafx.animation.AnimationTimer() {
                 private boolean flip;
                 private long lastNs;
                 @Override
                 public void handle(long now) {
                     if (primaryStage == null || !primaryStage.isShowing() || primaryStage.isIconified()) {
+                        return;
+                    }
+                    // Active 3D map frames already present continuously; pulse only on paused/static screens.
+                    if (mapView != null && !mapView.isRenderingPaused()) {
                         return;
                     }
                     if (now - lastNs >= 16_000_000L) {
@@ -688,6 +697,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String postShotPath = probeAllowed ? getParameters().getNamed().get("post-screenshot") : null;
         String nextShotPath = probeAllowed ? getParameters().getNamed().get("next-screenshot") : null;
         String goBenchPath = probeAllowed ? getParameters().getNamed().get("go-bench") : null;
+        String gxFxMaskParam = probeAllowed ? getParameters().getNamed().get("gx-fx-mask") : null;
+        if (gxFxMaskParam != null && !gxFxMaskParam.isBlank()) {
+            try { mapView.setGxFeatureMask(Integer.parseInt(gxFxMaskParam.trim())); } catch (NumberFormatException ignored) { }
+        }
         if (neutralClayFlag) {
             mapView.setNeutralClayMode(true);
         }
@@ -1181,13 +1194,43 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         try { return Integer.parseInt(raw.trim()); } catch (NumberFormatException ignored) { return fallback; }
     }
 
+    private static String resolveRealGitSha() {
+        String prop = System.getProperty("vatan.git.sha");
+        if (prop != null && !prop.isBlank() && !"local".equalsIgnoreCase(prop.trim())) {
+            return prop.trim();
+        }
+        if (GameVersion.GIT_SHA != null && !GameVersion.GIT_SHA.isBlank() && !"local".equalsIgnoreCase(GameVersion.GIT_SHA)) {
+            return GameVersion.GIT_SHA;
+        }
+        try {
+            java.nio.file.Path head = java.nio.file.Paths.get(".git", "HEAD");
+            if (java.nio.file.Files.exists(head)) {
+                String content = java.nio.file.Files.readString(head, StandardCharsets.UTF_8).trim();
+                if (content.startsWith("ref: ")) {
+                    java.nio.file.Path ref = java.nio.file.Paths.get(".git").resolve(content.substring(5).trim());
+                    if (java.nio.file.Files.exists(ref)) {
+                        String sha = java.nio.file.Files.readString(ref, StandardCharsets.UTF_8).trim();
+                        return sha.length() >= 7 ? sha.substring(0, 7) : sha;
+                    }
+                } else if (content.length() >= 7) {
+                    return content.substring(0, 7);
+                }
+            }
+        } catch (Exception ignored) { }
+        return "unknown";
+    }
+
     private void writeCaptureMetadata(String metaPath, String captureId, String windowSize,
                                       boolean hudVisible, boolean neutralClay, double camDistMult) {
         try {
             java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
             m.put("captureId", captureId);
             m.put("version", GameVersion.displayTag());
-            m.put("gitSha", System.getProperty("vatan.git.sha", GameVersion.GIT_SHA));
+            m.put("gitSha", resolveRealGitSha());
+            m.put("capturedAt", java.time.Instant.now().toString());
+            m.put("presentationMode", reliefModeActiveProp.get() ? "B" : "A");
+            m.put("overlayCompatMode", overlayCompatActive);
+            m.put("quality", mapView.getGraphicsSettings().quality().name());
             m.put("chapterId", activeChapterId == null ? "" : activeChapterId);
             m.put("turn", lastSnapshot == null ? 0 : lastSnapshot.turn());
             m.put("eventId", activeEventId == null ? "" : activeEventId);
@@ -2104,9 +2147,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (outcomeBanner != null) outcomeBanner.fire();
         });
         reliefPanel.bindResponsiveDimensions(hud);
-        reliefPanel.heightProperty().addListener((obs, oldH, newH) -> {
+        reliefPanel.widthProperty().addListener((obs, oldW, newW) -> {
             if (reliefModeActiveProp.get()) {
-                mapView.setBottomOverlayInset(newH.doubleValue());
+                mapView.setLeftOverlayInset(newW.doubleValue());
             }
         });
         hud.setBottom(briefing);
@@ -3668,11 +3711,20 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 chapterId, presentationMode, !DevAccessPolicy.isReleaseProfile(), demoMode)
                 == com.vatan.ui.model.VisualPresentationMode.RELIEF_TABLE_B;
         reliefModeActiveProp.set(useB);
-        hudPane.setBottom(useB ? reliefPanel : classicBriefingPanel);
         if (useB) {
+            hudPane.setBottom(null);
+            hudPane.setLeft(reliefPanel);
             reliefPanel.layout();
-            Platform.runLater(() -> mapView.setBottomOverlayInset(reliefPanel.getHeight()));
+            mapView.setDeclutterNonFocusLabels(true);
+            Platform.runLater(() -> {
+                mapView.setBottomOverlayInset(0.0);
+                mapView.setLeftOverlayInset(reliefPanel.getWidth());
+            });
         } else {
+            hudPane.setLeft(null);
+            hudPane.setBottom(classicBriefingPanel);
+            mapView.setDeclutterNonFocusLabels(false);
+            mapView.setLeftOverlayInset(0.0);
             Platform.runLater(() -> mapView.setBottomOverlayInset(classicBriefingPanel.getHeight()));
         }
     }
@@ -4418,6 +4470,27 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         teleCb.setOnAction(e -> {
             if ((telemetryLabel != null && telemetryLabel.isVisible()) != teleCb.isSelected()) toggleTelemetryOverlay();
         });
+        CheckBox rtssCb = new CheckBox(UiI18n.t("RTSS / Afterburner OSD Uyum Modu (yeniden başlatmada)", "RTSS / Afterburner OSD Compatibility (on restart)"));
+        rtssCb.setSelected(profileManager.isOverlayCompatMode());
+        rtssCb.setStyle("-fx-text-fill: #f5ebd7;");
+        rtssCb.setOnAction(e -> {
+            profileManager.setOverlayCompatMode(rtssCb.isSelected());
+            showToast(UiI18n.t("RTSS uyum modu kaydedildi (yeniden başlatmada aktif olur).", "RTSS compatibility saved (applies on restart)."));
+        });
+        CheckBox devCompareBCb = new CheckBox(UiI18n.t("Geliştirici Kıyas: Bölüm 1 Kabartma Masa (B)", "Dev Comparison: Ch1 Relief Table (B)"));
+        boolean allowDevB = !DevAccessPolicy.isReleaseProfile() && !demoMode;
+        devCompareBCb.setSelected(presentationMode == com.vatan.ui.model.VisualPresentationMode.RELIEF_TABLE_B);
+        devCompareBCb.setStyle("-fx-text-fill: #f6dc93;");
+        devCompareBCb.setVisible(allowDevB);
+        devCompareBCb.setManaged(allowDevB);
+        devCompareBCb.setOnAction(e -> {
+            if (!allowDevB) return;
+            presentationMode = devCompareBCb.isSelected()
+                    ? com.vatan.ui.model.VisualPresentationMode.RELIEF_TABLE_B
+                    : com.vatan.ui.model.VisualPresentationMode.CLASSIC_3D_A;
+            if ("ch1".equalsIgnoreCase(activeChapterId)) applyPresentationModeForChapter("ch1");
+            showToast(UiI18n.t("Bölüm 1 görünüm: ", "Ch1 presentation: ") + presentationMode.code());
+        });
 
         qBox.setOnAction(e -> {
             if (qBox.getValue() == null) return;
@@ -4476,6 +4549,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 labeledRow(UiI18n.t("Bitki Yoğunluğu:", "Foliage Density:"), foliageSlider),
                 labeledRow(UiI18n.t("Parçacık Kalitesi:", "Particles:"), partBox),
                 labeledRow(UiI18n.t("Kenar Yumuşatma (MSAA):", "Anti-Aliasing:"), aaBox),
+                rtssCb, devCompareBCb,
                 labeledRow(UiI18n.t("FPS Sınırı (0=Sınırsız):", "FPS Limit (0=Uncap):"), fpsBox),
                 new HBox(16, vsyncCb, teleCb)
         );

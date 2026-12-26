@@ -245,9 +245,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private int msaaFbo, msaaColorRbo, msaaDepthRbo, activeMsaaSamples = 0;
     private int maxHardwareSamples = 0;
     private int pboWidth = 0, pboHeight = 0;
-    private int[] pboIds = new int[2];
+    private int[] pboIds = new int[3];
     private int pboIndex = 0;
-    private boolean pboPrimed = false;
+    private int pboFramesQueued = 0;
     private record FrameTarget(PixelBuffer<IntBuffer> pb, IntBuffer fxBuf, IntBuffer glBuf, int w, int h) {}
     private final AtomicReference<FrameTarget> frameTargetRef = new AtomicReference<>();
     private final Object pixelCopyLock = new Object();
@@ -1726,7 +1726,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         disposeRegistry(targetRegistry);
         colorFbo = 0; colorTex = 0; depthRbo = 0;
         msaaFbo = 0; msaaColorRbo = 0; msaaDepthRbo = 0;
-        pboIds[0] = 0; pboIds[1] = 0;
+        pboIds[0] = 0; pboIds[1] = 0; pboIds[2] = 0;
 
         colorTex = targetRegistry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, colorTex);
@@ -1769,14 +1769,13 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
         long byteSize = (long) pboWidth * pboHeight * 4L;
-        pboIds[0] = targetRegistry.trackBuffer(glGenBuffers());
-        pboIds[1] = targetRegistry.trackBuffer(glGenBuffers());
-        for (int pbo : pboIds) {
-            glBindBuffer(GL_PIXEL_PACK_BUFFER, pbo);
+        for (int i = 0; i < pboIds.length; i++) {
+            pboIds[i] = targetRegistry.trackBuffer(glGenBuffers());
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[i]);
             glBufferData(GL_PIXEL_PACK_BUFFER, byteSize, GL_STREAM_READ);
         }
         glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-        pboIndex = 0; pboPrimed = false;
+        pboIndex = 0; pboFramesQueued = 0;
 
         final IntBuffer fxBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
         final IntBuffer glBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
@@ -1822,16 +1821,19 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
     private void performAsyncPboReadback() {
         glBindFramebuffer(GL_FRAMEBUFFER, colorFbo);
+        int ring = pboIds.length;
         int writeIdx = pboIndex;
-        int readIdx = (pboIndex + 1) & 1;
+        int readIdx = (pboIndex + 1) % ring;
 
         glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[writeIdx]);
         glReadPixels(0, 0, pboWidth, pboHeight, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, 0L);
 
         final FrameTarget ft = frameTargetRef.get();
-        if (pboPrimed && ft != null && ft.w() == pboWidth && ft.h() == pboHeight && !uploadPending.get()) {
+        if (pboFramesQueued >= (ring - 1) && ft != null && ft.w() == pboWidth && ft.h() == pboHeight && !uploadPending.get()) {
             glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[readIdx]);
-            ByteBuffer mapped = glMapBuffer(GL_PIXEL_PACK_BUFFER, GL_READ_ONLY);
+            long byteLen = (long) pboWidth * pboHeight * 4L;
+            ByteBuffer mapped = org.lwjgl.opengl.GL30.glMapBufferRange(
+                    GL_PIXEL_PACK_BUFFER, 0L, byteLen, org.lwjgl.opengl.GL30.GL_MAP_READ_BIT);
             if (mapped != null) {
                 int w = ft.w(), h = ft.h();
                 int expected = w * h;
@@ -1839,7 +1841,6 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 try {
                     long srcAddr = MemoryUtil.memAddress(mapped);
                     long dstAddr = MemoryUtil.memAddress(ft.glBuf());
-                    long byteLen = (long) expected * 4L;
                     synchronized (pixelCopyLock) {
                         if (pboAlreadyFlipped) {
                             MemoryUtil.memCopy(srcAddr, dstAddr, byteLen);
@@ -1878,7 +1879,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         pboIndex = readIdx;
-        pboPrimed = true;
+        if (pboFramesQueued < ring) pboFramesQueued++;
     }
 
     private void uploadEraResources(PendingEra era, GraphicsSettings gs) {

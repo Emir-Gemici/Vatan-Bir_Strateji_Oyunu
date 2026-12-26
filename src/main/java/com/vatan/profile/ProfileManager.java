@@ -326,6 +326,9 @@ public class ProfileManager {
     public synchronized boolean isLocalMetricsOptIn() { return load().isLocalMetricsOptIn(); }
     public synchronized void setLocalMetricsOptIn(boolean optIn) { PlayerProfile p = load(); p.setLocalMetricsOptIn(optIn); save(p); }
 
+    public synchronized boolean isOverlayCompatMode() { return load().isOverlayCompatMode(); }
+    public synchronized void setOverlayCompatMode(boolean enabled) { PlayerProfile p = load(); p.setOverlayCompatMode(enabled); save(p); }
+
     public synchronized com.vatan.ui.model.GraphicsSettings getGraphicsSettings() {
         PlayerProfile p = load();
         GraphicsQuality q = GraphicsQuality.fromString(p.getGraphicsQuality());

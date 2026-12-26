@@ -166,7 +166,31 @@ public class WarMap3DView extends StackPane {
     private Timeline cameraFlight;
     private volatile double rightOverlayWidth = 0.0;
     private volatile double rightOverlayHeight = 0.0;
+    private volatile double leftOverlayInset = 0.0;
     private volatile double bottomOverlayInset = -1.0; // -1 = auto (0.30 * H gameplay, 0.0 atlas)
+    private volatile boolean declutterNonFocusLabels = false;
+    private final double[] lastProjVp = new double[16];
+    private boolean lastProjVpValid = false;
+
+    public boolean isRenderingPaused() {
+        return renderingPaused;
+    }
+
+    public void setLeftOverlayInset(double leftPx) {
+        this.leftOverlayInset = Math.max(0.0, leftPx);
+        this.labelsDirty = true;
+    }
+
+    public void setDeclutterNonFocusLabels(boolean declutter) {
+        this.declutterNonFocusLabels = declutter;
+        this.labelsDirty = true;
+    }
+
+    public void setGxFeatureMask(int mask) {
+        if (glBackend instanceof com.vatan.graphics.LwjglOffscreenRenderer lwjgl) {
+            lwjgl.setGxFeatureMask(mask);
+        }
+    }
 
     public void setRightOverlayInset(double width, double height) {
         this.rightOverlayWidth = Math.max(0.0, width);
@@ -298,12 +322,11 @@ public class WarMap3DView extends StackPane {
                             || Math.abs(curD - lastProjDist) > 0.5
                             || Math.abs(curW - lastProjW) > 0.5
                             || Math.abs(curH - lastProjH) > 0.5;
-                    boolean shouldProject = labelsDirty
-                            || (glActive && (++labelThrottleTick % 2 == 0))
-                            || (camChanged && (++labelThrottleTick % 3 == 0));
+                    boolean shouldProject = labelsDirty || camChanged || !lastProjVpValid;
                     if (shouldProject) {
                         updateFloatingLabels();
                         labelsDirty = false;
+                        lastProjVpValid = true;
                         lastProjYaw = curY; lastProjPitch = curP;
                         lastProjPx = curPx; lastProjPy = curPy; lastProjPz = curPz;
                         lastProjDist = curD; lastProjW = curW; lastProjH = curH;
@@ -1935,8 +1958,13 @@ public class WarMap3DView extends StackPane {
             double h = 20.0;
             double x = localPt.getX() - w * 0.5;
             double y = localPt.getY() - 10;
-            boolean inside = localPt.getX() > 18 && localPt.getX() < getWidth() - 18
+            double minX = leftOverlayInset > 0 ? (leftOverlayInset + 18.0) : 18.0;
+            boolean isFocused = activeFocusRegion != null && activeFocusRegion.equalsIgnoreCase(pin.name);
+            boolean inside = localPt.getX() > minX && localPt.getX() < getWidth() - 18
                     && localPt.getY() > 62 && localPt.getY() < maxVisibleY;
+            if (declutterNonFocusLabels && activeFocusRegion != null && !activeFocusRegion.isBlank() && !isFocused) {
+                inside = false;
+            }
             pin.label.setVisible(inside);
             if (inside) {
                 double baseStepY = Math.max(26.0, h + 6.0);

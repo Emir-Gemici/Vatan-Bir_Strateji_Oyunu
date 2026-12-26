@@ -113,10 +113,28 @@ public class Vatan {
         return chapter5;
     }
 
+    public static boolean isRtssProcessRunning() {
+        try {
+            return ProcessHandle.allProcesses()
+                    .map(ph -> ph.info().command().orElse(""))
+                    .anyMatch(cmd -> {
+                        String low = cmd.toLowerCase(java.util.Locale.ROOT);
+                        return low.endsWith("rtss.exe") || low.endsWith("rtsshooksloader64.exe")
+                                || low.endsWith("msiafterburner.exe");
+                    });
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public static void configureOverlayCompatibilityProperties() {
-        // Force full-frame D3D9Ex Present(NULL, NULL) instead of dirty-rect partial presents,
-        // allowing MSI Afterburner / RivaTuner Statistics Server (RTSS) OSD to hook reliably.
-        if (System.getProperty("prism.dirtyopts") == null) {
+        boolean requested = Boolean.parseBoolean(System.getProperty("vatan.overlay.compat", "false"));
+        configureOverlayCompatibilityProperties(requested || isRtssProcessRunning());
+    }
+
+    public static void configureOverlayCompatibilityProperties(boolean enableFullFramePresent) {
+        // Only disable partial dirty-rect presents when RTSS/Afterburner is running or user opts in.
+        if (enableFullFramePresent && System.getProperty("prism.dirtyopts") == null) {
             System.setProperty("prism.dirtyopts", "false");
         }
     }
@@ -124,9 +142,13 @@ public class Vatan {
     public static void main(String[] args) {
         DevAccessPolicy.registerCliArgs(args);
         boolean forceCli = false;
+        boolean rtssCompatArg = false;
         for (String arg : args) {
             if ("--cli".equalsIgnoreCase(arg) || "-cli".equalsIgnoreCase(arg)) {
                 forceCli = true;
+            } else if ("--rtss-compat".equalsIgnoreCase(arg) || "--rtss-compat=true".equalsIgnoreCase(arg)) {
+                rtssCompatArg = true;
+                System.setProperty("vatan.overlay.compat", "true");
             } else if (arg != null && (arg.startsWith("--lang=") || arg.startsWith("-lang="))) {
                 String lang = arg.substring(arg.indexOf('=') + 1).trim();
                 UiI18n.setLanguage(lang);
@@ -134,7 +156,9 @@ public class Vatan {
         }
         if (!forceCli && !java.awt.GraphicsEnvironment.isHeadless()) {
             try {
-                configureOverlayCompatibilityProperties();
+                configureOverlayCompatibilityProperties(rtssCompatArg
+                        || Boolean.parseBoolean(System.getProperty("vatan.overlay.compat", "false"))
+                        || isRtssProcessRunning());
                 com.vatan.ui.fx.VatanFxApplication.launchApp(args);
                 return;
             } catch (Throwable t) {

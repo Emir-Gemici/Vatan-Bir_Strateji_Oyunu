@@ -30,6 +30,7 @@ public class PlayerProfile {
     private boolean extendedStoryMode = true;
     private String difficultyMode = "BALANCED";
     private boolean localMetricsOptIn = false;
+    private boolean overlayCompatMode = false;
     private String rendererBackend = "AUTO";
     private String gpuPreference = "AUTO_DGPU";
     private String manualGpuId = "";
@@ -258,4 +259,7 @@ public class PlayerProfile {
 
     public int getCouncilConsultations() { return councilConsultations; }
     public void setCouncilConsultations(int councilConsultations) { this.councilConsultations = councilConsultations; }
+
+    public boolean isOverlayCompatMode() { return overlayCompatMode; }
+    public void setOverlayCompatMode(boolean overlayCompatMode) { this.overlayCompatMode = overlayCompatMode; }
 }
