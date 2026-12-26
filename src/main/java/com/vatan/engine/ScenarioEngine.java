@@ -72,7 +72,7 @@ public class ScenarioEngine implements RenkliYazici {
                 if (interactivePrompts && GameUI.getActive() == CliGameUI.INSTANCE) {
                     System.out.println("Sıradaki karar için Enter'a basın  |  [k] Kaydet  [g] Geçmiş  [m] Menü");
                     String cmd = input.satirOku().trim();
-                    if (cmd.equals("Osman")) {
+                    if (cmd.equals("Osman") && DevAccessPolicy.isCliCheatAllowed()) {
                         int jump = hileKonsolu.senaryoHileEkrani(def, state, i);
                         if (jump != i) {
                             i = Math.max(0, Math.min(jump, events.size() - 1)) - 1;

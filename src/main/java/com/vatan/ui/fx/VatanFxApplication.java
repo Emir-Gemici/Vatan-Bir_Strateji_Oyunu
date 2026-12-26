@@ -239,9 +239,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         UiI18n.setLanguage((langArg != null && !langArg.isBlank()) ? langArg : profileManager.getLanguage());
         platformBridge.initialize();
         List<String> rawArgs = getParameters().getRaw();
+        DevAccessPolicy.registerCliArgs(rawArgs.toArray(String[]::new));
         demoMode = rawArgs.contains("--demo") || "true".equalsIgnoreCase(getParameters().getNamed().get("demo"));
-        devMode = rawArgs.contains("--dev") || "true".equalsIgnoreCase(getParameters().getNamed().get("dev"));
-        skipIntroFlag = rawArgs.contains("--skip-intro") || getParameters().getNamed().containsKey("screenshot") || getParameters().getNamed().containsKey("screen-probe");
+        boolean devRequested = rawArgs.contains("--dev") || "true".equalsIgnoreCase(getParameters().getNamed().get("dev"));
+        boolean allowDevProbeCli = DevAccessPolicy.isDevProbeCliAllowed();
+        devMode = DevAccessPolicy.isDevToolsAllowed(DevAccessPolicy.isReleaseProfile(), devRequested);
+        skipIntroFlag = rawArgs.contains("--skip-intro")
+                || (allowDevProbeCli && (getParameters().getNamed().containsKey("screenshot")
+                || getParameters().getNamed().containsKey("screen-probe")));
 
         UiSoundEffects.setSfxEnabled(profileManager.isSfxEnabled());
         UiSoundEffects.setSfxVolume(profileManager.getSfxVolume());
@@ -602,17 +607,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             playBackgroundTrack(new MuzikKutusu(), "secim.mp3", -12.0f);
         }
 
-        String autoStart = getParameters().getNamed().get("auto-start");
-        String autoMode = getParameters().getNamed().get("auto-mode");
-        String screenshotPath = getParameters().getNamed().get("screenshot");
-        String screenProbePath = getParameters().getNamed().get("screen-probe");
-        String autoClose = getParameters().getNamed().get("auto-close-ms");
-        String perfProbePath = getParameters().getNamed().get("perf-probe");
-        String perfProbeV6Path = getParameters().getNamed().get("perf-probe-v6");
-        String soakMinutesParam = getParameters().getNamed().get("soak-minutes");
-        String soakOutPath = getParameters().getNamed().get("soak-out");
-        String fpsLimitParam = getParameters().getNamed().get("fps-limit");
-        String gpuProbeOut = getParameters().getNamed().get("gpu-probe-out");
+        boolean probeAllowed = DevAccessPolicy.isDevProbeCliAllowed();
+        String autoStart = probeAllowed ? getParameters().getNamed().get("auto-start") : null;
+        String autoMode = probeAllowed ? getParameters().getNamed().get("auto-mode") : null;
+        String screenshotPath = probeAllowed ? getParameters().getNamed().get("screenshot") : null;
+        String screenProbePath = probeAllowed ? getParameters().getNamed().get("screen-probe") : null;
+        String autoClose = probeAllowed ? getParameters().getNamed().get("auto-close-ms") : null;
+        String perfProbePath = probeAllowed ? getParameters().getNamed().get("perf-probe") : null;
+        String perfProbeV6Path = probeAllowed ? getParameters().getNamed().get("perf-probe-v6") : null;
+        String soakMinutesParam = probeAllowed ? getParameters().getNamed().get("soak-minutes") : null;
+        String soakOutPath = probeAllowed ? getParameters().getNamed().get("soak-out") : null;
+        String fpsLimitParam = probeAllowed ? getParameters().getNamed().get("fps-limit") : null;
+        String gpuProbeOut = probeAllowed ? getParameters().getNamed().get("gpu-probe-out") : null;
         int fpsLimitOverride = -1;
         if (fpsLimitParam != null && !fpsLimitParam.isBlank()) {
             try { fpsLimitOverride = Integer.parseInt(fpsLimitParam.trim()); } catch (NumberFormatException ignored) { }
@@ -2292,7 +2298,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
                 final int currentIdx = i;
                 activeSaveAction = () -> saveScenarioSlot(def, state, currentIdx);
-                activeCheatAction = () -> Platform.runLater(() -> showScenarioCheatModal(def, state, turnRef.get()));
+                activeCheatAction = devMode ? () -> Platform.runLater(() -> showScenarioCheatModal(def, state, turnRef.get())) : null;
 
                 activeEventId = ev.getId() == null ? "" : ev.getId();
                 if (profileManager.isExtendedStoryMode()) {
@@ -2525,7 +2531,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     ckpt.setCh3State(SaveData.Ch3State.from(ind));
                     saveManager.saveCheckpoint("ch3", "TURN:" + displayTurn, ckpt);
                 }
-                activeCheatAction = () -> Platform.runLater(() -> showCh3CheatModal(ind, turnRef.get(), storyTotal));
+                activeCheatAction = devMode ? () -> Platform.runLater(() -> showCh3CheatModal(ind, turnRef.get(), storyTotal)) : null;
                 activeCh3Track = updateCh3Music(sarki, ind, i, activeCh3Track);
 
                 Olay<IndikatorlerCh3> olay = events.get(i);
@@ -2669,7 +2675,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     ckpt.setCh5State(SaveData.Ch5State.from(ind));
                     saveManager.saveCheckpoint("ch5", "TURN:3", ckpt);
                 }
-                activeCheatAction = () -> Platform.runLater(() -> showCh5CheatModal(ind, turnRef.get(), storyTotal));
+                activeCheatAction = devMode ? () -> Platform.runLater(() -> showCh5CheatModal(ind, turnRef.get(), storyTotal)) : null;
 
                 Olay<IndikatorlerCh5> olay = events.get(i);
                 activeChoicePostures = List.of();
@@ -5340,6 +5346,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void showScenarioCheatModal(ScenarioDefinition def, ScenarioState state, int currentTurn) {
+        if (!devMode || DevAccessPolicy.isReleaseProfile()) return;
         VBox body = new VBox(8);
         Label h = new Label("Osman — " + def.getTitle() + " Konsolu");
         h.getStyleClass().add("event-title");
@@ -5404,6 +5411,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void showCh3CheatModal(IndikatorlerCh3 ind, int currentTurn, int storyTotal) {
+        if (!devMode || DevAccessPolicy.isReleaseProfile()) return;
         VBox body = new VBox(7);
         Label h = new Label("Osman — Chapter 3 Kader Konsolu (12 Stat + 10 Bölge)");
         h.getStyleClass().add("event-title");
@@ -5512,6 +5520,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void showCh5CheatModal(IndikatorlerCh5 ind, int currentTurn, int storyTotal) {
+        if (!devMode || DevAccessPolicy.isReleaseProfile()) return;
         VBox body = new VBox(9);
         Label h = new Label("Osman — Chapter 5 OHAL Konsolu (7 Stat)");
         h.getStyleClass().add("event-title");

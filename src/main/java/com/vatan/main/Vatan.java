@@ -111,6 +111,7 @@ public class Vatan {
     }
 
     public static void main(String[] args) {
+        DevAccessPolicy.registerCliArgs(args);
         boolean forceCli = false;
         for (String arg : args) {
             if ("--cli".equalsIgnoreCase(arg) || "-cli".equalsIgnoreCase(arg)) {
@@ -335,7 +336,7 @@ public class Vatan {
                 System.out.println("Sıradaki soru için Enter'a basın  |  [k] Kaydet  [g] Geçmiş  [m] Menü");
                 String giris = input.satirOku().trim();
 
-                if (giris.equals("Osman")) {
+                if (giris.equals("Osman") && DevAccessPolicy.isCliCheatAllowed()) {
                     int yeniIndex = hileKonsolu.ch3HileEkrani(yeniOyuncu, i);
                     if (yeniIndex != i) {
                         i = Math.max(0, Math.min(yeniIndex, chapter3.size() - 1)) - 1;
@@ -464,7 +465,7 @@ public class Vatan {
                 System.out.println("Sıradaki soru için Enter'a basın  |  [k] Kaydet  [g] Geçmiş  [m] Menü");
                 String giris = input.satirOku().trim();
 
-                if (giris.equals("Osman")) {
+                if (giris.equals("Osman") && DevAccessPolicy.isCliCheatAllowed()) {
                     int yeniIndex = hileKonsolu.ch5HileEkrani(yeniOyuncu, i);
                     if (yeniIndex != i) {
                         i = Math.max(0, Math.min(yeniIndex, chapter5.size() - 1)) - 1;
