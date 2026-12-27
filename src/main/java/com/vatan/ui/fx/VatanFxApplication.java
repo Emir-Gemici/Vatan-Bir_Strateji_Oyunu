@@ -2643,6 +2643,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         activeChapterId = chapterId;
         cheatUsedThisRun = false;
         activeHistory.clear();
+        activeFlags = Set.of();
+        activeRelationships = Map.of();
+        activeMemories = List.of();
+        lastSnapshot = null;
         turnDurationsSec.clear();
         activeTurnStartMs = 0L;
         activeTurnTracked = -1;
@@ -3334,8 +3338,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         String routeLbl = formatRouteBadge(state.getRoute());
         String snapTitle = ChapterMetadataCatalog.get(def.getId()).title();
+        Set<String> resolved;
+        synchronized (activeHistory) {
+            resolved = HudSnapshot.recordedChoices(def.getId(), turn, activeHistory);
+        }
         return new HudSnapshot(def.getId(), snapTitle, eraLbl, routeLbl, turn, total,
-                theme, profile, focus, crisis, stats, regions);
+                theme, profile, focus, crisis, stats, regions, state.getFlags(), resolved);
     }
 
     public static String localizeStatLabelPublic(String id, String fallback) {

@@ -33,7 +33,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -120,7 +119,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
     // RC2 visual state & dev-only inspection toggles
     private volatile WorldDecisionVisualState decisionState = WorldDecisionVisualState.EMPTY;
-    private volatile String lastReactiveKey = "";
+    // GL thread only. The producer publishes complete snapshots through decisionState.
+    private WorldDecisionVisualState uploadedDecision;
+    private String lastReactiveKey;
     private volatile RenderDebugMode debugRenderMode = RenderDebugMode.FINAL;
     private volatile boolean neutralClayMode = false;
     private volatile int gxFeatureMask = 15; // bit0=terrain micro, bit1=shadows, bit2=water refl/caustics, bit3=HDR bloom/vol
@@ -428,10 +429,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     }
 
     /** Read-only world decision reactivity state (FAZ 9). Idempotent & never mutates gameplay. */
-    public void setWorldVisualFlags(String chapterId, Set<String> flags, Map<String, Integer> stats, String route) {
-        WorldDecisionVisualState next = new WorldDecisionVisualState(chapterId, flags, stats, route);
+    public void setDecisionState(WorldDecisionVisualState next) {
+        if (next.equals(decisionState)) return;
         this.decisionState = next;
-        this.lastReactiveKey = "";
         wakeGl();
     }
 
@@ -827,11 +827,17 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     uploadEraResources(currentLoadedEra, gs);
                 }
 
-                // Rebuild reactive decision props cleanly when flags/stats/route change (FAZ 9)
-                String wantedReactKey = decisionState.visualKey();
-                if (!wantedReactKey.equals(lastReactiveKey) && activeGrid != null) {
-                    lastReactiveKey = wantedReactKey;
-                    rebuildReactiveProps();
+                WorldDecisionVisualState frameDecision = decisionState;
+                if (currentLoadedEra == null || !frameDecision.chapterId().equals(currentLoadedEra.chapterId)) {
+                    frameDecision = WorldDecisionVisualState.EMPTY;
+                }
+                if (frameDecision != uploadedDecision && currentLoadedEra != null && activeGrid != null) {
+                    String wantedReactKey = frameDecision.visualKey();
+                    if (!wantedReactKey.equals(lastReactiveKey)) {
+                        rebuildReactiveProps(frameDecision, currentLoadedEra.profile);
+                        lastReactiveKey = wantedReactKey;
+                    }
+                    uploadedDecision = frameDecision;
                 }
 
                 float liveTimeSec = (frameStartNs - animStartNs) / 1_000_000_000.0f;
@@ -1373,7 +1379,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniform2f(smokeLocs.windDir, env.windDirX(), env.windDirZ());
                     glUniform1f(smokeLocs.windSpeed, env.windSpeed());
                     glBindVertexArray(smokeVao);
-                    float ch3SmokeMult = eraId == 3 ? decisionState.ch3FrontSmokeIntensity() : 1.0f;
+                    float ch3SmokeMult = eraId == 3 ? frameDecision.ch3FrontSmokeIntensity() : 1.0f;
                     for (LivingWorldSceneBuilder.SmokeAnchor sa : smokeAnchors) {
                         glUniform3f(smokeLocs.origin, sa.x(), sa.y(), sa.z());
                         glUniform1f(smokeLocs.scale, sa.scale() * (eraId == 3 ? (0.75f + ch3SmokeMult * 0.5f) : 1.0f));
@@ -1413,7 +1419,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUseProgram(searchlightProg);
                     glUniformMatrix4fv(uSearchVp, false, vpBuf);
                     glBindVertexArray(searchlightMesh.vao);
-                    float alertSpeed = 0.75f + decisionState.ch5AlertLevel() * 0.9f;
+                    float alertSpeed = 0.75f + frameDecision.ch5AlertLevel() * 0.9f;
                     for (LivingWorldSceneBuilder.SearchlightCone sl : searchlights) {
                         float yaw = sl.baseYawRad() + (float) Math.sin(timeSec * sl.sweepSpeed() * alertSpeed + sl.phase()) * sl.sweepAmpRad();
                         modelTransformInto(curModel, sl.x(), sl.y(), sl.z(), yaw, 1.0f);
@@ -2037,18 +2043,18 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             shipMesh = uploadMesh(Historical3DAssetBuilder.buildShipMesh(ships.get(0).kind()), eraRegistry);
         }
         uploadForestSpecies(era, scene.forestInstancesBySpecies());
-        lastReactiveKey = "";
-        rebuildReactiveProps();
+        lastReactiveKey = null;
+        uploadedDecision = null;
     }
 
-    private void rebuildReactiveProps() {
+    private void rebuildReactiveProps(WorldDecisionVisualState frameDecision, WarMapLayout.MapProfile profile) {
         disposeRegistry(reactiveRegistry);
         reactiveStaticMesh = null;
         reactiveCartMesh = null;
         reactiveProps = null;
         if (activeGrid == null) return;
         reactiveProps = SettlementLayerBuilder.buildReactiveProps(
-                decisionState, amasyaPatch, activeProfile, activeGrid);
+                frameDecision, amasyaPatch, profile, activeGrid);
         if (reactiveProps.staticPropsMesh().triangleCount() > 0) {
             reactiveStaticMesh = uploadMesh(reactiveProps.staticPropsMesh(), reactiveRegistry);
         }

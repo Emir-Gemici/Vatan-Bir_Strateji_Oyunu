@@ -10,6 +10,7 @@ import com.vatan.graphics.LwjglOffscreenRenderer;
 import com.vatan.graphics.MapRendererBackend;
 import com.vatan.graphics.RenderStats;
 import com.vatan.graphics.RendererBackendType;
+import com.vatan.graphics.WorldDecisionVisualState;
 import com.vatan.ui.model.DigitalTwinTerrainLoader;
 import com.vatan.ui.model.EraTheme;
 import com.vatan.ui.model.GraphicsQuality;
@@ -60,7 +61,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.Consumer;
 
 public class WarMap3DView extends StackPane {
@@ -99,9 +99,7 @@ public class WarMap3DView extends StackPane {
     private double lastCrisisLevel = 0.2;
     private float currentTimeOfDay = 0.35f;
     private final Map<String, HudSnapshot.RegionSnapshot> lastRegionStates = new LinkedHashMap<>();
-    private volatile Set<String> lastWorldFlags = Set.of();
-    private volatile Map<String, Integer> lastWorldStats = Map.of();
-    private volatile String lastWorldRoute = "";
+    private WorldDecisionVisualState lastWorldState = WorldDecisionVisualState.EMPTY;
     private volatile String debugMode = "final";
     private volatile double debugSplitRatio = 0.5;
     private volatile int debugEffectStage = 8;
@@ -427,22 +425,17 @@ public class WarMap3DView extends StackPane {
         glBackend.setRegionStates(lastRegionStates, activeFocusRegion);
         glBackend.setAtmosphere(lastCrisisLevel, seasonOverride, currentTimeOfDay);
         if (glBackend instanceof LwjglOffscreenRenderer lr) {
-            lr.setWorldVisualFlags(currentChapterId, lastWorldFlags, lastWorldStats, lastWorldRoute);
+            lr.setDecisionState(lastWorldState);
             lr.setRenderDebugOptions(debugMode, debugSplitRatio, debugEffectStage, debugCityStage, debugWeather, debugFixedTimeSec);
             if (approachSkipListener != null) lr.setApproachSkipListener(approachSkipListener);
         }
         syncGlCamera();
     }
 
-    /**
-     * Read-only world decision reactivity API (FAZ 9). Idempotent & never mutates gameplay/saves.
-     */
-    public void setWorldVisualFlags(String chapterId, Set<String> flags, Map<String, Integer> stats, String route) {
-        this.lastWorldFlags = flags == null ? Set.of() : Set.copyOf(flags);
-        this.lastWorldStats = stats == null ? Map.of() : Map.copyOf(stats);
-        this.lastWorldRoute = route == null ? "" : route;
+    private void applyDecisionState(WorldDecisionVisualState state) {
+        lastWorldState = state;
         if (glActive && glBackend instanceof LwjglOffscreenRenderer lr) {
-            lr.setWorldVisualFlags(chapterId == null ? currentChapterId : chapterId, lastWorldFlags, lastWorldStats, lastWorldRoute);
+            lr.setDecisionState(state);
         }
     }
 
@@ -849,6 +842,7 @@ public class WarMap3DView extends StackPane {
 
     public void loadAtlasEra(String chapterId) {
         this.atlasMode = true;
+        applyDecisionState(WorldDecisionVisualState.EMPTY);
         EraTheme theme = EraTheme.forChapter(chapterId);
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(chapterId);
         rebuildTerrain(chapterId, profile, theme);
@@ -878,6 +872,7 @@ public class WarMap3DView extends StackPane {
 
     public void previewChapter(String chapterId, EraTheme theme) {
         this.atlasMode = false;
+        applyDecisionState(WorldDecisionVisualState.EMPTY);
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(chapterId);
         if (!chapterId.equalsIgnoreCase(currentChapterId) || profile != currentProfile || theme != currentTheme) {
             rebuildTerrain(chapterId, profile, theme);
@@ -912,6 +907,7 @@ public class WarMap3DView extends StackPane {
             return;
         }
         this.atlasMode = false;
+        applyDecisionState(WorldDecisionVisualState.fromHud(snapshot));
         if (!snapshot.chapterId().equalsIgnoreCase(currentChapterId)
                 || snapshot.mapProfile() != currentProfile
                 || snapshot.theme() != currentTheme) {

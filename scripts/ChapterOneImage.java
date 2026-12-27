@@ -240,7 +240,7 @@ public final class ChapterOneImage {
             if (type.equals("WorldDecisionVisualState")) {
                 if (name.matches("ch[24].*")) return drop(n);
                 if (name.equals("visualKey")) return replace(n.getBody(),
-                        "{return chapterId + \"|\" + amasyaSupplyVisual().name() + \"|\" + route;}");
+                        "{return chapterId + \"|\" + amasyaSupplyVisual().name();}");
             }
             if (type.equals("VatanFxApplication")) {
                 if (Set.of("showScenarioCheatModal","makeCheatSpinner","commitSpinner","trackBranch").contains(name)) return drop(n);
@@ -467,7 +467,7 @@ public final class ChapterOneImage {
                 return replace(n,"Map.ofEntries("+keep+")");
             }
             if ((method.endsWith(".equals") || method.endsWith(".equalsIgnoreCase")) && otherChapter(raw(n))) return replace(n,"false");
-            if (method.equals("decisionState.ch3FrontSmokeIntensity") || method.equals("decisionState.ch5AlertLevel"))
+            if (method.equals("frameDecision.ch3FrontSmokeIntensity") || method.equals("frameDecision.ch5AlertLevel"))
                 return replace(n,"0.0f");
             if (method.equals("List.of") && !n.getArguments().isEmpty()) {
                 List<String> args=n.getArguments().stream().map(this::raw).toList();

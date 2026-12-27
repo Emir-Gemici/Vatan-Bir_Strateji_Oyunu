@@ -20,7 +20,7 @@ import java.util.Random;
  * 5) Material / eave / window AO recess details
  * 6) Riverbank depot, pier & reed/grass props (wind-reactive)
  * 7) Landmarks & banner masts (Harşena sancak palace / bridge parapets)
- * 8) Decision-reactive props (Ch1 Route A supply carts crossing bridge / Route B held crates)</p>
+ * 8) Decision props for the grain caravan and open granary</p>
  */
 public final class SettlementLayerBuilder {
 
@@ -275,11 +275,7 @@ public final class SettlementLayerBuilder {
     }
 
     /**
-     * Builds read-only 3D world reactivity props reflecting player decisions (FAZ 9):
-     * - Ch1 Route A (`DISPATCHED`): 3D wooden supply carts crossing the Amasya arched stone bridge
-     *   + glowing warm-lit active riverfront depot lanterns & chimney smoke!
-     * - Ch1 Route B (`HELD`): stacked wooden supply crates & grain sacks waiting motionless on riverbank!
-     * - Ch2/Ch3/Ch4/Ch5: restrained period-authentic visual cues (telegraph lamps, winter depot, etc.)
+     * Rebuild the caravan or granary, palace lamps and winter depot only from resolved decisions.
      */
     public static ReactiveProps buildReactiveProps(
             WorldDecisionVisualState state,
@@ -300,7 +296,7 @@ public final class SettlementLayerBuilder {
 
         if ("ch1".equals(ch) && amasyaPatch != null) {
             WorldDecisionVisualState.AmasyaSupplyVisual vis = state.amasyaSupplyVisual();
-            if (vis == WorldDecisionVisualState.AmasyaSupplyVisual.DISPATCHED) {
+            if (vis == WorldDecisionVisualState.AmasyaSupplyVisual.CARAVAN) {
                 // Route A: Active warm-lit riverfront depot + 3-cart convoy crossing arched stone bridge!
                 float dx = amasyaPatch.depotX(), dy = amasyaPatch.depotY(), dz = amasyaPatch.depotZ();
                 lights.add(new LivingWorldSceneBuilder.CampfireGlow(dx + 0.45f, dy + 0.95f, dz + 0.75f,
@@ -329,39 +325,59 @@ public final class SettlementLayerBuilder {
                 ez = amasyaPatch.bridgeMidZ() + dirZ * half;
                 ey = sy;
                 yaw = cYaw;
-            } else if (vis == WorldDecisionVisualState.AmasyaSupplyVisual.HELD) {
-                // Route B: Bridge EMPTY of carts; prominent stacked crates & cream canvas tarps on riverbank + dim shuttered depot!
-                float bx = amasyaPatch.depotX() + 0.95f;
-                float bz = amasyaPatch.depotZ() + 0.85f;
-                float by = Math.max(amasyaPatch.riverSurfaceY() + 0.34f, amasyaPatch.depotY() - 0.02f);
-                addCrateStack(stat, bx, by, bz, 6, true);
-                addCrateStack(stat, bx + 1.18f, by, bz + 0.18f, 6, true);
-                addCrateStack(stat, bx - 0.95f, by, bz + 0.35f, 5, true);
-                // Secondary tarped reserve pile beside bridge approach (clearly contrasting with Route A!)
-                addCrateStack(stat, amasyaPatch.bridgeMidX() - 1.35f, by, amasyaPatch.bridgeMidZ() - 1.75f, 6, true);
-                // Dark timber shutters locked across depot doorway
-                stat.box(amasyaPatch.depotX(), amasyaPatch.depotY() + 0.28f, amasyaPatch.depotZ() + 0.62f, 0.62f, 0.48f, 0.10f, 0.22f, 0.16f, 0.12f);
+            } else if (vis == WorldDecisionVisualState.AmasyaSupplyVisual.OPEN_GRANARY) {
+                float x = amasyaPatch.depotX(), y = amasyaPatch.depotY(), z = amasyaPatch.depotZ();
+                // Lit, open doorway, outward shutters and grain sacks on a distribution platform.
+                stat.box(x, y + 0.24f, z + 0.64f, 0.42f, 0.44f, 0.04f, 1f, 0.67f, 0.22f);
+                for (int side : new int[]{-1, 1}) {
+                    stat.box(x + side * 0.32f, y + 0.24f, z + 0.64f,
+                            0.19f, 0.44f, 0.08f, 0.32f, 0.18f, 0.10f);
+                }
+                stat.box(x, y - 0.12f, z + 1.03f, 2.32f, 0.30f, 0.78f, 0.49f, 0.33f, 0.20f);
+                for (int i : new int[]{-2, -1, 1, 2}) {
+                    float sx0 = x + i * 0.44f;
+                    stat.ellipsoid(sx0, y + 0.24f, z + 1.04f, 0.21f, 0.27f, 0.23f,
+                            8, 5, 0.85f, 0.69f, 0.43f);
+                    stat.cylinder(sx0, y + 0.43f, z + 1.04f, 0.07f, 0.13f, 0.11f, 7,
+                            0.95f, 0.83f, 0.56f, true);
+                }
+                lights.add(new LivingWorldSceneBuilder.CampfireGlow(x, y + 0.5f, z + 0.82f,
+                        2.2f, 1.6f, 0.60f, 0.4f, false));
             }
-        } else if ("ch2".equals(ch) && state.ch2TelegraphActive()) {
+        } else if ("ch2".equals(ch)) {
             WarMapLayout.RegionCoord ist = WarMapLayout.coordFor(profile, "Istanbul");
-            WarMapLayout.RegionCoord ank = WarMapLayout.coordFor(profile, "Ankara");
-            for (WarMapLayout.RegionCoord node : new WarMapLayout.RegionCoord[]{ist, ank}) {
-                if (node == null) continue;
-                float wx = EraWorldBuilder.worldXFromNx(node.nx());
-                float wz = EraWorldBuilder.worldZFromNz(node.nz());
-                float wy = EraWorldBuilder.worldYAt(grid, profile, node.nx(), node.nz());
-                lights.add(new LivingWorldSceneBuilder.CampfireGlow(wx + 2.0f, wy + 1.2f, wz + 1.0f,
-                        2.05f, 1.50f, 0.62f, 0.8f, false));
+            if (ist != null && state.ch2PalaceLightLevel() > 0) {
+                float x = EraWorldBuilder.worldXFromNx(ist.nx());
+                float z = EraWorldBuilder.worldZFromNz(ist.nz());
+                float y = EraWorldBuilder.worldYAt(grid, profile, ist.nx(), ist.nz());
+                float funding = state.ch2PalaceLightLevel() / 30f;
+                lights.add(new LivingWorldSceneBuilder.CampfireGlow(x + 1.4f, y + 1.2f, z + 1.0f,
+                        1.35f + funding * 1.8f, 0.92f + funding, 0.62f, 0.8f, false));
+                if (state.ch2TelegraphActive()) {
+                    float base = sampleY(grid, profile, x - 1.5f, z + 1, y);
+                    stat.cylinder(x - 1.5f, base, z + 1, 0.09f, 0.07f, 2.2f, 8, 0.33f, 0.22f, 0.13f, true);
+                    stat.box(x - 1.5f, base + 1.9f, z + 1, 1.15f, 0.1f, 0.12f, 0.48f, 0.36f, 0.22f);
+                    lights.add(new LivingWorldSceneBuilder.CampfireGlow(x - 1.5f, base + 1.4f, z + 1,
+                            2.05f, 1.50f, 0.62f, 0.8f, false));
+                }
             }
-        } else if ("ch4".equals(ch) && state.ch4WinterConvoyActive()) {
+        } else if ("ch4".equals(ch)) {
             WarMapLayout.RegionCoord erz = WarMapLayout.coordFor(profile, "Erzurum");
             if (erz != null) {
-                float wx = EraWorldBuilder.worldXFromNx(erz.nx());
-                float wz = EraWorldBuilder.worldZFromNz(erz.nz());
-                float wy = EraWorldBuilder.worldYAt(grid, profile, erz.nx(), erz.nz());
-                addCrateStack(stat, wx + 2.3f, wy + 0.08f, wz + 1.4f, 4, false);
-                lights.add(new LivingWorldSceneBuilder.CampfireGlow(wx + 2.5f, wy + 0.8f, wz + 1.6f,
-                        2.20f, 1.35f, 0.55f, 2.0f, false));
+                float x = EraWorldBuilder.worldXFromNx(erz.nx()) + 2.3f;
+                float z = EraWorldBuilder.worldZFromNz(erz.nz()) + 1.4f;
+                float y = sampleY(grid, profile, x, z, 0.5f);
+                int stock = state.ch4DepotStock();
+                for (int i = 0; i < stock; i += 6) {
+                    float row = z + (i / 6) * 0.98f;
+                    float base = sampleY(grid, profile, x, row, y);
+                    stat.box(x, base - 0.12f, row + 0.21f, 1.32f, 0.34f, 0.91f, 0.38f, 0.27f, 0.17f);
+                    addCrateStack(stat, x, base + 0.05f, row, Math.min(stock - i, 6), stock - i >= 6);
+                }
+                if (state.ch4WinterConvoyActive()) {
+                    lights.add(new LivingWorldSceneBuilder.CampfireGlow(x + 0.2f, y + 0.8f, z + 0.2f,
+                            2.20f, 1.35f, 0.55f, 2.0f, false));
+                }
             }
         }
 
@@ -379,7 +395,7 @@ public final class SettlementLayerBuilder {
                     coverTarp ? 0.62f : 0.68f, coverTarp ? 0.48f : 0.52f, coverTarp ? 0.32f : 0.30f);
         }
         if (coverTarp) {
-            // Pale canvas rain-cover tarp tied over held grain reserves (high visual contrast!)
+            // Cover only a complete two-tier stack.
             mb.box(x, y + 0.74f, z + 0.20f, 1.28f, 0.11f, 0.92f, 0.88f, 0.83f, 0.70f);
         }
     }

@@ -1,95 +1,88 @@
 package com.vatan.graphics;
 
-import java.util.Collections;
+import com.vatan.ui.model.HudSnapshot;
+
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Immutable read-only snapshot of verified gameplay state fed to the 3D presentation layer.
- * Never mutates scenarios, saves, or simulation state (FAZ 9 strict separation).
- */
+/** One completed HUD update, shared read-only by the FX and GL threads. */
 public record WorldDecisionVisualState(
         String chapterId,
         Set<String> flags,
         Map<String, Integer> stats,
-        String route
+        Set<String> choiceIds
 ) {
-    public enum AmasyaSupplyVisual {
-        NONE,
-        DISPATCHED, // Route A: supply carts crossing stone bridge + warm-lit active riverfront depot
-        HELD        // Route B: stacked grain crates waiting motionless on riverbank
-    }
+    public enum AmasyaSupplyVisual { NONE, CARAVAN, OPEN_GRANARY }
 
     public static final WorldDecisionVisualState EMPTY =
-            new WorldDecisionVisualState("ch1", Set.of(), Map.of(), "");
+            new WorldDecisionVisualState("", Set.of(), Map.of(), Set.of());
 
     public WorldDecisionVisualState {
-        chapterId = chapterId == null ? "ch1" : chapterId.trim().toLowerCase(Locale.ROOT);
-        flags = flags == null ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(flags));
-        stats = stats == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(stats));
-        route = route == null ? "" : route.trim().toUpperCase(Locale.ROOT);
+        chapterId = chapterId == null ? "" : chapterId.trim().toLowerCase(Locale.ROOT);
+        flags = Set.copyOf(flags);
+        stats = Map.copyOf(stats);
+        choiceIds = Set.copyOf(choiceIds);
     }
 
-    public boolean hasAnyFlag(String... candidates) {
-        if (flags.isEmpty() || candidates == null) return false;
-        for (String c : candidates) {
-            if (c != null && flags.contains(c)) return true;
-            for (String f : flags) {
-                if (c != null && f.equalsIgnoreCase(c)) return true;
-            }
-        }
-        return false;
+    public static WorldDecisionVisualState fromHud(HudSnapshot snapshot) {
+        Map<String, Integer> values = new LinkedHashMap<>();
+        for (var stat : snapshot.stats()) values.put(stat.id(), stat.value());
+        return new WorldDecisionVisualState(snapshot.chapterId(), snapshot.flags(), values, snapshot.choiceIds());
     }
 
-    /** Ch1 Amasya decision reactivity (read-only visual reflection of verified choices). */
+    /** Both remedies feed the town. Only the first encourages inbound grain caravans. */
     public AmasyaSupplyVisual amasyaSupplyVisual() {
-        if (hasAnyFlag("supply_dispatched", "kitlik_sevkiyat", "amasya_sevkiyat", "amasya_ambar_acildi", "tahil_sevkiyat")) {
-            return AmasyaSupplyVisual.DISPATCHED;
-        }
-        if (hasAnyFlag("supply_held", "kitlik_stok", "amasya_stok", "amasya_narh_dengesi", "tahil_bekletildi")) {
-            return AmasyaSupplyVisual.HELD;
-        }
-        return AmasyaSupplyVisual.NONE;
+        if (!"ch1".equals(chapterId)) return AmasyaSupplyVisual.NONE;
+        boolean caravan = choiceIds.contains("ch1_04_amasya_kitlik#1");
+        boolean open = choiceIds.contains("ch1_04_amasya_kitlik#2");
+        if (caravan == open) return AmasyaSupplyVisual.NONE;
+        return caravan ? AmasyaSupplyVisual.CARAVAN : AmasyaSupplyVisual.OPEN_GRANARY;
     }
 
-    /** Ch2 rail/telegraph warm station lamps scale up with reform/diplomacy route or strong treasury/support. */
+    /** Treasury varies the palace lighting. New line lamps require the actual reform. */
+    public int ch2PalaceLightLevel() {
+        if (!"ch2".equals(chapterId)) return 0;
+        return Math.clamp(stats.getOrDefault("hazineDurumu", 0), 0, 30);
+    }
+
     public boolean ch2TelegraphActive() {
-        if (!"ch2".equals(chapterId)) return false;
-        return hasAnyFlag("hicaz_hatti", "telgraf_agi", "demiryolu_acildi")
-                || route.contains("ISLAHAT") || route.contains("DENGE") || stats.getOrDefault("hazine", 0) >= 12;
+        return "ch2".equals(chapterId) && flags.contains("modern_telgraf");
     }
 
-    /** Ch3 Great War front-line smoke intensity derived read-only from IndikatorlerCh3 stats. */
     public float ch3FrontSmokeIntensity() {
         if (!"ch3".equals(chapterId)) return 0.35f;
-        int savas = stats.getOrDefault("savasGucu", stats.getOrDefault("orduGucu", 15));
-        int cephe = stats.getOrDefault("cepheMorali", 15);
-        return Math.max(0.25f, Math.min(1.0f, 0.40f + (30 - Math.min(30, cephe)) * 0.015f + savas * 0.008f));
+        float risk = stats.getOrDefault("savas", 0) / 5f;
+        float morale = stats.getOrDefault("moral", 15) / 30f;
+        float army = stats.getOrDefault("ordu", 15) / 30f;
+        return Math.clamp(0.25f + risk * 0.45f + (1 - morale) * 0.20f + army * 0.10f, 0.25f, 1f);
     }
 
-    /** Ch4 Erzurum winter supply depot lantern & convoy readiness (read-only). */
+    public int ch4DepotStock() {
+        if (!"ch4".equals(chapterId)) return 0;
+        return Math.clamp(stats.getOrDefault("cepheIkmal", 0), 0, 30);
+    }
+
     public boolean ch4WinterConvoyActive() {
-        if (!"ch4".equals(chapterId)) return false;
-        return hasAnyFlag("kars_ikmal", "erzurum_konvoy", "sark_ikmal")
-                || stats.getOrDefault("ikmal", stats.getOrDefault("cepheIkmali", 14)) >= 13;
+        return "ch4".equals(chapterId) && (flags.contains("baku_ikmal_acildi")
+                || flags.contains("batiya_yardim_gitti"));
     }
 
-    /** Ch5 Hakkari outpost alert & searchlight sweep speed derived read-only from IndikatorlerCh5 stats. */
     public float ch5AlertLevel() {
         if (!"ch5".equals(chapterId)) return 0.5f;
-        int pkk = stats.getOrDefault("pkkGucu", 12);
-        int tsk = stats.getOrDefault("tskGucu", 12);
-        return Math.max(0.25f, Math.min(1.0f, 0.35f + pkk * 0.032f - (tsk - 12) * 0.012f));
+        int pkk = stats.getOrDefault("pkk", 12);
+        int tsk = stats.getOrDefault("tsk", 12);
+        return Math.clamp(0.35f + pkk * 0.032f - (tsk - 12) * 0.012f, 0.25f, 1f);
     }
 
-    /** Compact cache key so renderer only rebuilds reactive prop meshes when visual state actually changes. */
+    /** Only geometry and local light changes need new meshes. Smoke and sweeps use uniforms. */
     public String visualKey() {
-        return chapterId + "|" + amasyaSupplyVisual().name()
-                + "|" + ch2TelegraphActive()
-                + "|" + ch4WinterConvoyActive()
-                + "|" + route;
+        return switch (chapterId) {
+            case "ch1" -> chapterId + "|" + amasyaSupplyVisual();
+            case "ch2" -> chapterId + "|" + ch2PalaceLightLevel() + "|" + ch2TelegraphActive();
+            case "ch4" -> chapterId + "|" + ch4DepotStock() + "|" + ch4WinterConvoyActive();
+            default -> chapterId;
+        };
     }
 }
