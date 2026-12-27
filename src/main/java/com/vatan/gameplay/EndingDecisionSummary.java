@@ -93,29 +93,31 @@ public final class EndingDecisionSummary {
         }
         picked.sort(Comparator.comparingInt(KararKaydi::getTur));
         List<String> lines = new ArrayList<>(picked.size());
-        for (KararKaydi k : picked) {
-            String title = safe(k.getOlayOzeti());
-            String choice = safe(k.getSecilenCevap());
-            if (en && k.getEventId() != null && !k.getEventId().isBlank()) {
-                StoryLocalization.EventTranslation evTr = StoryLocalization.translateEventForced(ch, k.getEventId());
-                if (evTr != null) {
-                    if (evTr.title() != null && !evTr.title().isBlank()) {
-                        title = safe(evTr.title());
-                    }
-                    int rawIdx = parseRawChoiceZeroBased(k.getChoiceId());
-                    if (rawIdx >= 0 && rawIdx < evTr.choices().length && !evTr.choices()[rawIdx].isBlank()) {
-                        choice = safe(evTr.choices()[rawIdx]);
-                    }
+        for (KararKaydi item : picked) lines.add(decisionLine(ch, item, en));
+        return lines;
+    }
+
+    public static String decisionLine(String ch, KararKaydi k, boolean en) {
+        String title = safe(k.getOlayOzeti());
+        String choice = safe(k.getSecilenCevap());
+        if (en && k.getEventId() != null && !k.getEventId().isBlank()) {
+            StoryLocalization.EventTranslation evTr = StoryLocalization.translateEventForced(ch, k.getEventId());
+            if (evTr != null) {
+                if (evTr.title() != null && !evTr.title().isBlank()) {
+                    title = safe(evTr.title());
+                }
+                int rawIdx = parseRawChoiceZeroBased(k.getChoiceId());
+                if (rawIdx >= 0 && rawIdx < evTr.choices().length && !evTr.choices()[rawIdx].isBlank()) {
+                    choice = safe(evTr.choices()[rawIdx]);
                 }
             }
-            if (en && ("ch3".equals(ch) || "ch5".equals(ch))) {
-                choice = StoryLocalization.englishRecordedAnswer(ch, k.getSecilenCevap());
-                title = "";
-            }
-            String heading = title.isBlank() ? "" : title.replaceFirst("[:：]+$", "") + " — ";
-            lines.add((en ? "Turn " : "Tur ") + k.getTur() + "  •  " + heading + choice);
         }
-        return lines;
+        if (en && ("ch3".equals(ch) || "ch5".equals(ch))) {
+            choice = StoryLocalization.englishRecordedAnswer(ch, k.getSecilenCevap());
+            title = "";
+        }
+        String heading = title.isBlank() ? "" : title.replaceFirst("[:：]+$", "") + " — ";
+        return (en ? "Turn " : "Tur ") + k.getTur() + "  •  " + heading + choice;
     }
 
     private static int parseRawChoiceZeroBased(String choiceId) {

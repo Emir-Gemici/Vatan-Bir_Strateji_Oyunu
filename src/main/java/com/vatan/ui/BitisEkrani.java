@@ -11,6 +11,11 @@ public class BitisEkrani implements RenkliYazici {
         }
     }
     public void Chapter1Bitis() {
+        if (UiI18n.isEnglish()) {
+            senaryoBitis(com.vatan.core.ChapterMetadataCatalog.get("ch1").title(),
+                    "From Manisa to Amasya and the plain of Aköyük, you weighed justice, loyalty and the survival of the state. We remember Prince Mustafa, whose memory lives on in Taşlıcalı Yahya’s elegy.");
+            return;
+        }
         senaryoBitis(
                 "CHAPTER 1: ŞEHZADE MUSTAFA - TARİHİN ŞAHADETİ",
                 "Manisa'nın aydınlık bahçelerinden Amasya'nın ilim ve irfan ocağına, Aköyük Ovası'nın ağır imtihanından\n" +
@@ -21,6 +26,11 @@ public class BitisEkrani implements RenkliYazici {
     }
 
     public void Chapter2Bitis() {
+        if (UiI18n.isEnglish()) {
+            senaryoBitis(com.vatan.core.ChapterMetadataCatalog.get("ch2").title(),
+                    "You carried the burdens of government through years of change under Abdülhamid II. We remember the people whose lives were shaped by these decisions.");
+            return;
+        }
         senaryoBitis(
                 "CHAPTER 2: SULTAN II. ABDÜLHAMİD - YILDIZ'IN NÖBETİ",
                 "93 Harbi'nin ateşinden Hicaz Demiryolu'na, telgraf hatlarından Berlin ve Reval koridorlarına kadar\n" +
@@ -30,6 +40,11 @@ public class BitisEkrani implements RenkliYazici {
     }
 
     public void Chapter4Bitis() {
+        if (UiI18n.isEnglish()) {
+            senaryoBitis(com.vatan.core.ChapterMetadataCatalog.get("ch4").title(),
+                    "We remember Kâzım Karabekir Pasha, the children who found shelter after the war, and all who fell during the struggle for independence.");
+            return;
+        }
         senaryoBitis(
                 "CHAPTER 4: KAZIM KARABEKİR - ŞARK CEPHESİ'NİN ZAFERİ",
                 "15. Kolordu'nun sarsılmaz disiplini, Gürbüz Çocuklar Ordusu'nun umut dolu gözleri ve\n" +
@@ -40,10 +55,15 @@ public class BitisEkrani implements RenkliYazici {
 
     public void senaryoBitis(String baslik, String metin) {
         fenerYaz("\n=== " + baslik + " ===");
-        sariYaz(metin + "\n\nSaygılarımızla.");
+        sariYaz(metin + UiI18n.t("\n\nSaygılarımızla.", "\n\nThank you for playing."));
     }
 
     public void Chapter3Bitis() {
+        if (UiI18n.isEnglish()) {
+            senaryoBitis(com.vatan.core.ChapterMetadataCatalog.get("ch3").title(),
+                    "From Tripoli and the Balkans to the Caucasus and the Pamirs, you followed the choices of Enver Pasha. We remember those who lost their lives in these wars.");
+            return;
+        }
         fenerYaz("\n=== CHAPTER 3: ENVER PAŞA - TARİHİN ŞAHADETİ ===");
         sariYaz("Trablusgarp'ın kızgın çöllerinden Balkanlar'ın sisli geçitlerine, Çanakkale siperlerinden Kafkas dağlarına ve\n" +
                 "Pamir yaylalarındaki Çegan Tepesi'ne kadar uzanan çetin bir ömrün kararlarını omuzladınız.\n" +
@@ -54,6 +74,11 @@ public class BitisEkrani implements RenkliYazici {
                 "Saygılarımızla.");
     }
     public void Chapter5Bitis() {
+        if (UiI18n.isEnglish()) {
+            senaryoBitis(com.vatan.core.ChapterMetadataCatalog.get("ch5").title(),
+                    "We remember the soldiers and civilians who lost their lives in the mountains of Hakkari and the families who carried the cost of conflict.");
+            return;
+        }
         fenerYaz("Siz sevgili oyuncular bu oyunu oynarken neredeydiniz, zaman neydi, ne düşünüyordunuz ve oynarken sizi memnun edebildik mi bilmiyoruz fakat biz birkaç Türk genci bunu yaparken\n" +
                 "aziz vatanımız bölücü eşkıya PKK ve onun siyasi kuklalarının tehdidini hissediyor ve vatansever duyguları perçinleyici bir içerik üretmek istiyorduk.\n" +
                 "Bunun için de kararımızı memleketimizin üzerindeki terör gölgesinin en kesif olduğu dönemde Hakkari Dağ ve Komando Tugayı komutanı emekli General Osman Pamukoğlu'nun\n" +
@@ -74,6 +99,11 @@ public class BitisEkrani implements RenkliYazici {
                 "Saygılarımızla.");
     }
     public void EmegiGecenlerBitis(){
+        if (UiI18n.isEnglish()) {
+            var credits = com.vatan.ui.fx.ModalOverlayController.creditsContent(true);
+            senaryoBitis(credits.title(), credits.body());
+            return;
+        }
         System.out.println("\n\n");
         maviYaz("===================================");
         sariYaz("      VATAN - YAPIM EKİBİ          ");

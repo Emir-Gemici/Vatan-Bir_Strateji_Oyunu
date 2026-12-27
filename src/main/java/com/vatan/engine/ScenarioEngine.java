@@ -103,7 +103,7 @@ public class ScenarioEngine implements RenkliYazici {
                         i--;
                         continue;
                     } else if (cmd.equalsIgnoreCase("g") || cmd.equalsIgnoreCase("gecmis")) {
-                        printHistory(kararGecmisi);
+                        printHistory(def.getId(), kararGecmisi);
                         i--;
                         continue;
                     } else if (cmd.equalsIgnoreCase("m") || cmd.equalsIgnoreCase("menu")) {
@@ -111,7 +111,7 @@ public class ScenarioEngine implements RenkliYazici {
                         if (action == 2) {
                             saveScenario(def, state, i, kararGecmisi, saveManager, input);
                         } else if (action == 3) {
-                            printHistory(kararGecmisi);
+                            printHistory(def.getId(), kararGecmisi);
                         } else if (action == 5) {
                             saveScenario(def, state, i, kararGecmisi, saveManager, input);
                             return null;
@@ -451,14 +451,15 @@ public class ScenarioEngine implements RenkliYazici {
         return input.secimAl(1, 6);
     }
 
-    private void printHistory(List<KararKaydi> gecmis) {
+    private void printHistory(String chapter, List<KararKaydi> gecmis) {
         maviYaz(UiI18n.t("\n=== KARAR GEÇMİŞİ (VEKAYİNAME) ===", "\n=== DECISION HISTORY (CHRONICLE) ==="));
         if (gecmis == null || gecmis.isEmpty()) {
             sariYaz(UiI18n.t("Henüz kaydedilmiş bir karar yok.\n", "No decisions recorded yet.\n"));
             return;
         }
         for (KararKaydi k : gecmis) {
-            System.out.println("  • " + k.ozetSatiri());
+            System.out.println("  • " + com.vatan.gameplay.EndingDecisionSummary.decisionLine(
+                    chapter, k, UiI18n.isEnglish()));
         }
         maviYaz("==================================\n");
     }
