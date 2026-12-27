@@ -182,7 +182,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     // Runtime state
     private static final Object CONSOLE_LOCK = new Object();
     private final SaveManager saveManager = new SaveManager();
-    private final ProfileManager profileManager = new ProfileManager();
+    // Application.launch creates one application instance. Reuse its startup profile.
+    private static final class LaunchProfile {
+        private static final ProfileManager INSTANCE = new ProfileManager();
+    }
+    private final ProfileManager profileManager = LaunchProfile.INSTANCE;
     private final PlatformBridge platformBridge = new SteamPlatformBridge();
     private final KeyBindings keyBindings = new KeyBindings();
     private GamepadBridge gamepadBridge;
@@ -252,6 +256,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     ) {}
 
     public static void launchApp(String[] args) {
+        if (System.getProperty("prism.vsync") == null) {
+            boolean vsync = PresentationStartup.vsync(LaunchProfile.INSTANCE.getGraphicsSettings(), args,
+                    DevAccessPolicy.isDevProbeCliAllowed() && !GameVersion.isDemoBuild());
+            System.setProperty("prism.vsync", Boolean.toString(vsync));
+        }
         Application.launch(VatanFxApplication.class, args);
     }
 
@@ -5193,7 +5202,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         mapView.setGraphicsQuality(q);
         profileManager.setGraphicsQuality(q);
         if (menuQualityBtn != null) {
-            menuQualityBtn.setText("Grafik: " + q.getLabel());
+            menuQualityBtn.setText(UiI18n.t("Grafik ", "Graphics ") + q.getLabel(UiI18n.isEnglish()));
         }
     }
 
@@ -5494,7 +5503,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         partBox.setValue(curGs.particleQuality());
         Slider scaleSlider = makeVolumeSlider(curGs.renderScale() - 0.5, v -> { });
         Slider foliageSlider = makeVolumeSlider(curGs.foliageDensity() / 2.0, v -> { });
-        CheckBox vsyncCb = new CheckBox("VSync");
+        CheckBox vsyncCb = new CheckBox(UiI18n.t("VSync (yeniden başlatınca)", "VSync (after restart)"));
         vsyncCb.setSelected(curGs.vsync());
         vsyncCb.setStyle("-fx-text-fill: #f5ebd7;");
         CheckBox teleCb = new CheckBox(UiI18n.t("Canlı Telemetri Göstergesi (F3)", "Live Telemetry Overlay (F3)"));
@@ -5566,8 +5575,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             );
             profileManager.saveGraphicsSettings(next, null);
             mapView.configureGraphics(next);
-            if (menuQualityBtn != null) menuQualityBtn.setText("Grafik: " + q.getLabel(en));
-            showToast(UiI18n.t("Grafik ayarları uygulandı: ", "Graphics applied: ") + q.getLabel(en));
+            if (menuQualityBtn != null) menuQualityBtn.setText(UiI18n.t("Grafik ", "Graphics ") + q.getLabel(en));
+            boolean restart = next.vsync() != Boolean.parseBoolean(System.getProperty("prism.vsync", "true"));
+            showToast(restart ? UiI18n.t("VSync değişikliği sonraki açılışta uygulanacak.",
+                    "VSync will change on the next launch.")
+                    : UiI18n.t("Grafik ayarları uygulandı. ", "Graphics applied. ") + q.getLabel(en));
         });
 
         gfxPane.getChildren().addAll(

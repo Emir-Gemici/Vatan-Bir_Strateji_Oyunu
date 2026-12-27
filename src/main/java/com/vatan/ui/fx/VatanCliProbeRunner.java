@@ -337,6 +337,7 @@ public final class VatanCliProbeRunner {
                 String json = "{\n  \"task\": \"GO\",\n"
                         + "  \"version\": \"" + GameVersion.VERSION + "\",\n"
                         + "  \"measurementScope\": \"lwjgl_offscreen_render_loop\",\n"
+                        + "  \"prismVsyncRequested\": " + Boolean.parseBoolean(System.getProperty("prism.vsync", "true")) + ",\n"
                         + "  \"externalPresentMon\": \"DOĞRULANMADI\",\n"
                         + "  \"thermalCutoffC\": " + THERMAL_CUTOFF_CELSIUS + ",\n"
                         + "  \"thermalAborted\": " + thermalAborted + ",\n"
