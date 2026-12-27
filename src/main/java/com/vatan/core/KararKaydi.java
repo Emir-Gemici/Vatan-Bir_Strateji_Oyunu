@@ -8,6 +8,7 @@ public class KararKaydi {
     private String oyunYolu;
     private String eventId;
     private String choiceId;
+    private DecisionImpact impact;
 
     public KararKaydi() {
     }
@@ -80,6 +81,16 @@ public class KararKaydi {
 
     public void setChoiceId(String choiceId) {
         this.choiceId = choiceId == null ? "" : choiceId;
+    }
+
+    /** Older saves have no measured impact. Leave it unknown instead of replaying the choice. */
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    public DecisionImpact getImpact() {
+        return impact;
+    }
+
+    public void setImpact(DecisionImpact impact) {
+        this.impact = impact;
     }
 
     public String ozetSatiri() {

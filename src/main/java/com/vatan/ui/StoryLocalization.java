@@ -249,6 +249,14 @@ public final class StoryLocalization {
         return new ClassicPromptLocalization(title, speaker, text, localizedChoices);
     }
 
+    public static String recordedAnswer(String chapter, String answer) {
+        if (answer == null || answer.isBlank()) return "";
+        if (!UiI18n.isEnglish()) return answer;
+        if ("Onaylamak için enter a basın".equalsIgnoreCase(answer) ||
+                "Onaylamak için Enter'a basın".equalsIgnoreCase(answer)) return "Acknowledged";
+        return pack("en_" + chapter).path("choiceTexts").path(answer.trim()).asText(answer);
+    }
+
     public static String translateDisplayTerm(String trTerm) {
         return UiI18n.isEnglish() ? englishDisplayTerm(trTerm) : trTerm;
     }

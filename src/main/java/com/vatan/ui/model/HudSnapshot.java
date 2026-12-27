@@ -1,6 +1,7 @@
 package com.vatan.ui.model;
 
 import com.vatan.core.KararKaydi;
+import com.vatan.core.DecisionImpact;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -50,6 +51,26 @@ public record HudSnapshot(
                     && id.startsWith(event + "#")) ids.add(id);
         }
         return Set.copyOf(ids);
+    }
+
+    public DecisionImpact changesSince(HudSnapshot before) {
+        if (!chapterId.equals(before.chapterId) || turn != before.turn) {
+            throw new IllegalArgumentException("Cannot compare different decisions");
+        }
+        return DecisionImpact.between(focusRegion, before.statValues(), statValues(),
+                before.regionValues(), regionValues());
+    }
+
+    private Map<String, Integer> statValues() {
+        var values = new LinkedHashMap<String, Integer>();
+        for (var stat : stats) values.put(stat.id(), stat.value());
+        return values;
+    }
+
+    private Map<String, Integer> regionValues() {
+        var values = new LinkedHashMap<String, Integer>();
+        regions.forEach((key, value) -> values.put(key, value.value()));
+        return values;
     }
 
     public record StatSnapshot(

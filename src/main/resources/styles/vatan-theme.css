@@ -264,6 +264,22 @@
     -fx-text-fill: #fff2c6;
 }
 
+.map-decision-link {
+    -fx-background-color: linear-gradient(to right, #382d22, #241f19);
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-border-color: #695339;
+    -fx-text-fill: #f3e6c8;
+    -fx-padding: 4 7 4 5;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.map-decision-link:hover, .map-decision-link:focused {
+    -fx-border-color: #ffe0a0;
+    -fx-background-color: #483724;
+}
+
 .front-legend-text {
     -fx-text-fill: #d4c3a4;
     -fx-font-size: 11.5px;
