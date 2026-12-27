@@ -355,7 +355,8 @@ public class ScenarioEngine implements RenkliYazici {
             for (Map.Entry<String, Integer> e : state.getRegions().entrySet()) {
                 int v = e.getValue();
                 String rc = v <= 8 ? KIRMIZI : (v <= 16 ? SARI : YESIL);
-                reg.append(e.getKey()).append(": ").append(rc).append(v).append(RESET);
+                reg.append(StoryLocalization.translateDisplayTerm(e.getKey()))
+                        .append(": ").append(rc).append(v).append(RESET);
                 ri++;
                 if (ri < state.getRegions().size()) {
                     reg.append(ri % 4 == 0 ? "\n  " : "  |  ");

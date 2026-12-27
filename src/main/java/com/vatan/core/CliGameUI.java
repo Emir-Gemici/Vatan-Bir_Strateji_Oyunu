@@ -33,6 +33,9 @@ public final class CliGameUI implements GameUI, RenkliYazici {
 
     @Override
     public void awaitContinue(String prompt) {
+        if (com.vatan.ui.UiI18n.isEnglish() && prompt != null && prompt.contains("Planda olmayan bir durum")) {
+            prompt = "An unexpected report has arrived. Press Enter to read it.";
+        }
         InputHandler.getInstance().enterBekle(prompt);
     }
 

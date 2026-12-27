@@ -47,7 +47,7 @@ public final class ChapterOneImage {
                 boolean include = switch (section) {
                     case "displayTerms" -> Set.of("Yeniçeri Ocağı", "Bosnalı Ahmed Paşa", "Janissary Çorbacı",
                             "Padişah / Saray", "Amasya Sancağı", "Yeniçeri Çorbacısı", "Sadrazam Rüstem Paşa",
-                            "Şehzade Mustafa").contains(k);
+                            "Şehzade Mustafa", "Istanbul", "Anadolu", "Akdeniz", "Balkanlar", "Suriye").contains(k);
                     case "atlasNotes" -> Set.of("Manisa", "Amasya", "Konya", "Istanbul").contains(k);
                     default -> k.equals("ch1") || k.startsWith("ch1_");
                 };

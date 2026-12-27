@@ -60,6 +60,23 @@ class ClassicBriefingTest {
         assertEquals(243, count);
     }
 
+    @Test void terminalBriefingsAndRegionNamesRespectTheSelectedLanguage() {
+        var original = com.vatan.core.GameUI.getActive();
+        try {
+            com.vatan.core.GameUI.resetCli();
+            for (String type : List.of("Chapter3Events", "Chapter5Events")) {
+                var prompt = StoryLocalization.localizeClassicEventPrompt(type, "Yeni Olay!   :\n*** BIR KARISIKLILIK ***",
+                        new String[]{"Onaylamak için enter a basın"});
+                assertEquals("Press Enter to acknowledge", prompt.choices()[0]);
+            }
+            assertEquals("Anatolia", StoryLocalization.translateDisplayTerm("Anadolu"));
+            UiI18n.setLanguage("tr");
+            assertEquals("Anadolu", StoryLocalization.translateDisplayTerm("Anadolu"));
+        } finally {
+            com.vatan.core.GameUI.setActive(original);
+        }
+    }
+
     @Test void outcomeAndReminderUseTheActualResult() {
         var result = StoryLocalization.classicReport("ch3", "SONUÇ: İKİNCİ METE HAN DÖNEMİ", "TURAN");
         assertEquals("The Second Mete Khan", result.rank());

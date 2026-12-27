@@ -244,6 +244,13 @@ public final class StoryLocalization {
         if (!UiI18n.isEnglish() || classSimpleName == null) {
             return new ClassicPromptLocalization(null, null, rawText, rawChoices);
         }
+        if ((classSimpleName.equals("Chapter3Events") || classSimpleName.equals("Chapter5Events"))
+                && com.vatan.core.GameUI.getActive() == com.vatan.core.CliGameUI.INSTANCE) {
+            String chapter = classSimpleName.equals("Chapter5Events") ? "ch5" : "ch3";
+            var message = com.vatan.ui.model.ClassicRandomEventFormatter.format(chapter, rawText, "", true);
+            return new ClassicPromptLocalization(message.headline(), message.speaker(), message.body(),
+                    new String[]{"Press Enter to acknowledge"});
+        }
         if (classSimpleName.equals("Chapter5StatHesapla") && rawChoices != null && rawChoices.length == 1) {
             for (JsonNode report : pack("en_ch5").path("report")) {
                 if (report.path("originalAnswer").asText().equals(rawChoices[0])) {
