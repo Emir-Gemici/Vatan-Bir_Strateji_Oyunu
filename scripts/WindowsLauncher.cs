@@ -31,23 +31,21 @@ class WindowsLauncher {
             string folderKey = "v" + safeVer + "-" + zipSha12;
             string rawRoot = verify
                 ? Path.GetFullPath(args[1])
-                : Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "VATAN",
-                    folderKey);
+                : Path.Combine(Isolated() ? Path.Combine(ProfileDirectory(), "runtime")
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VATAN"), folderKey);
             string root = rawRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             string gameDiscrete = Path.Combine(root, "VATAN.exe");
             string gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
 
-            if (verify || !File.Exists(gameDiscrete)) {
-                if (Directory.Exists(root)) {
-                    if (verify) throw new IOException("Hedef klasör zaten var: " + root);
-                    try { Directory.Delete(root, true); } catch {
-                        root = root + ".r" + zipSha12.Substring(0, 6);
-                        gameDiscrete = Path.Combine(root, "VATAN.exe");
-                        gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
-                    }
-                }
+            // Never remove an existing directory, even after a failed first launch.
+            if (verify && Directory.Exists(root)) throw new IOException("Hedef klasör zaten var: " + root);
+            for (int i = 1; !verify && Directory.Exists(root) && !HasRuntime(root); i++) {
+                if (i > 32) throw new IOException("Eksik kurulumlar bulundu: " + rawRoot);
+                root = rawRoot + ".r" + i;
+                gameDiscrete = Path.Combine(root, "VATAN.exe");
+                gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
+            }
+            if (verify || !HasRuntime(root)) {
                 staging = root + "." + Guid.NewGuid().ToString("N");
                 Directory.CreateDirectory(staging);
 
@@ -77,7 +75,7 @@ class WindowsLauncher {
                             Directory.CreateDirectory(Path.GetDirectoryName(file));
                             if (entry.Name.Length > 0) {
                                 using (var src = entry.Open())
-                                using (var dst = new FileStream(file, FileMode.Create, FileAccess.Write, FileShare.None)) {
+                                using (var dst = new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.None)) {
                                     int nRead;
                                     while ((nRead = src.Read(copyBuf, 0, copyBuf.Length)) > 0) {
                                         totalExtracted += nRead;
@@ -93,6 +91,7 @@ class WindowsLauncher {
                     }
                 }
 
+                if (!HasRuntime(staging)) throw new InvalidDataException("Paket çalışma zamanı eksik.");
                 bool moved = false;
                 Exception lastErr = null;
                 for (int attempt = 0; attempt < 5; attempt++) {
@@ -103,7 +102,7 @@ class WindowsLauncher {
                         break;
                     } catch (Exception ex) {
                         if (!(ex is IOException || ex is UnauthorizedAccessException)) throw;
-                        if (File.Exists(gameDiscrete)) {
+                        if (!verify && HasRuntime(root)) {
                             moved = true;
                             break;
                         }
@@ -126,13 +125,52 @@ class WindowsLauncher {
             }
             return 0;
         } catch (Exception e) {
-            if (!verify) MessageBox.Show(e.Message, "VATAN başlatılamadı");
+            if (!verify && !Isolated()) MessageBox.Show(e.Message, "VATAN başlatılamadı");
+            else Console.Error.WriteLine(e.Message);
             return 1;
         } finally {
             if (!string.IsNullOrEmpty(staging) && Directory.Exists(staging)) {
                 try { Directory.Delete(staging, true); } catch { }
             }
         }
+    }
+
+    static bool HasRuntime(string root) {
+        return File.Exists(Path.Combine(root, "VATAN.exe")) &&
+               File.Exists(Path.Combine(root, "app", "vatan.jar")) &&
+               File.Exists(Path.Combine(root, "app", "VATAN.cfg")) &&
+               File.Exists(Path.Combine(root, "runtime", "bin", "server", "jvm.dll"));
+    }
+
+    static bool Isolated() {
+        return String.Equals(Environment.GetEnvironmentVariable("VATAN_REQUIRE_ISOLATED_PROFILE"),
+                             "true", StringComparison.OrdinalIgnoreCase);
+    }
+
+    static string ProfileDirectory() {
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string custom = Environment.GetEnvironmentVariable("VATAN_PROFILE_DIR");
+        if (!String.IsNullOrWhiteSpace(custom)) {
+            if (!Path.IsPathRooted(custom)) throw new IOException("Mutlak profil yolu gerekli.");
+            string dir = Path.GetFullPath(custom).TrimEnd(Path.DirectorySeparatorChar);
+            if (Isolated()) {
+                foreach (string name in new [] { ".vatan", ".vatan-demo" }) {
+                    string user = Path.Combine(home, name) + Path.DirectorySeparatorChar;
+                    if ((dir + Path.DirectorySeparatorChar).StartsWith(user, StringComparison.OrdinalIgnoreCase))
+                        throw new IOException("Yalıtılmış profil gerçek kayıt dizinini kullanamaz.");
+                }
+                for (var node = new DirectoryInfo(dir); node != null; node = node.Parent)
+                    if (node.Exists && (node.Attributes & FileAttributes.ReparsePoint) != 0)
+                        throw new IOException("Yalıtılmış profil bağlantı içeremez.");
+            }
+            return dir;
+        }
+        if (Isolated()) throw new IOException("VATAN_PROFILE_DIR gerekli.");
+#if DEMO
+        return Path.Combine(home, ".vatan-demo");
+#else
+        return Path.Combine(home, ".vatan");
+#endif
     }
 
     static string GetInformationalVersion(Assembly assembly) {
@@ -179,9 +217,7 @@ class WindowsLauncher {
             }
         }
         try {
-            string profilePath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                ".vatan", "profile.json");
+            string profilePath = Path.Combine(ProfileDirectory(), "profile.json");
             if (File.Exists(profilePath)) {
                 string json = File.ReadAllText(profilePath, Encoding.UTF8);
                 var mPref = Regex.Match(json, "\"gpuPreference\"\\s*:\\s*\"([^\"]+)\"");

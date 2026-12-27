@@ -3,6 +3,8 @@
     [string]$ExeName = "",
     [string]$Channel = "M4",
     [string]$GitSha = "",
+    [string]$BuildId = "",
+    [switch]$Offline,
     [switch]$CommercialClean,
     [switch]$DemoBuild,
     [switch]$SkipTests
@@ -21,24 +23,33 @@ if (!$GitSha) {
     try { $GitSha = (git rev-parse --short HEAD 2>$null).Trim() } catch { $GitSha = "local" }
     if (!$GitSha) { $GitSha = "local" }
 }
+if (!$BuildId) { $BuildId = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmssZ", [Globalization.CultureInfo]::InvariantCulture) }
+if ($Channel -notmatch '^[A-Za-z0-9_.-]{1,24}$' -or $GitSha -notmatch '^(local|[0-9a-fA-F]{7,40})$' -or
+    $BuildId -notmatch '^[A-Za-z0-9_-]{1,32}$') { throw "Invalid version metadata" }
 $profileName = if ($DemoBuild) { "Demo" } elseif ($CommercialClean) { "CommercialClean" } else { "Full" }
-$isDemoStr = if ($DemoBuild) { "true" } else { "false" }
+$baseProfile = if ($CommercialClean) { "CommercialClean" } else { "Full" }
 if (!$ExeName) {
     $chanPart = if ($Channel) { "-$Channel" } else { "" }
-    $ExeName = "VATAN-v$ver$chanPart-$profileName-Windows-x64.exe"
+    $ExeName = "VATAN-v$ver$chanPart-$profileName-$GitSha-$BuildId-Windows-x64.exe"
 }
+if ($ExeName -ne [IO.Path]::GetFileName($ExeName) -or !$ExeName.EndsWith(".exe")) { throw "Invalid EXE name" }
 
 $dest = if ($OutDir) { [IO.Path]::GetFullPath($OutDir) } else { Join-Path $PWD "target\windows-$([guid]::NewGuid().ToString('N').Substring(0,8))" }
 $inputDir = "$dest\input"
 $runtime = "$dest\runtime"
 $exe = "$dest\$ExeName"
+if ((Test-Path -LiteralPath $dest) -and (Get-ChildItem -LiteralPath $dest -Force | Select-Object -First 1)) {
+    throw "Use a fresh output folder: $dest"
+}
 
 $mvnProps = @(
     "-Dvatan.build.channel=$Channel",
-    "-Dvatan.build.profile=$profileName",
-    "-Dvatan.demo.build=$isDemoStr",
+    "-Dvatan.build.profile=$baseProfile",
+    "-Dvatan.build.id=$BuildId",
+    "-Dvatan.demo.build=false",
     "-Dvatan.git.sha=$GitSha"
 )
+if ($Offline) { $mvnProps += "-o" }
 if ($SkipTests) { $mvnProps += "-DskipTests" }
 
 if ($CommercialClean) {
@@ -65,7 +76,17 @@ if ($CommercialClean) {
         throw "CommercialClean violation: MP3_COUNT=$mp3Cnt LGPL_COUNT=$lgplCnt"
     }
 }
-Copy-Item -LiteralPath "target\$jar" -Destination "$inputDir\vatan.jar"
+$productJar = "$inputDir\vatan.jar"
+if ($DemoBuild) {
+    & "$bin\java.exe" "-Dfile.encoding=UTF-8" -cp "target\$jar" --source 21 scripts\ChapterOneImage.java "target\$jar" $productJar "$dest\chapter1-stage"
+    if ($LASTEXITCODE) { throw "Chapter 1 source compilation failed" }
+} else {
+    Copy-Item -LiteralPath "target\$jar" -Destination $productJar
+}
+& "$bin\java.exe" "-Dfile.encoding=UTF-8" "-Duser.home=$dest\package-test" "-Dvatan.profile.dir=$dest\package-test\.vatan" `
+    "-Dvatan.require.isolated.profile=true" -cp $productJar --source 21 scripts\VerifyWindowsImage.java `
+    $productJar $profileName $ver $Channel $GitSha $BuildId
+if ($LASTEXITCODE) { throw "Staged image verification failed" }
 
 & "$bin\jlink.exe" --add-modules java.se,jdk.unsupported,jdk.charsets,jdk.localedata,jdk.crypto.ec,jdk.zipfs,jdk.unsupported.desktop,jdk.accessibility,jdk.management --include-locales en,tr --strip-debug --no-header-files --no-man-pages --output $runtime
 if ($LASTEXITCODE) { throw "jlink failed" }
@@ -141,12 +162,33 @@ Add-Type -TypeDefinition $verifyCode
 [ExportCheck]::Verify($nativeExe, $powerSaveExe)
 
 $noticesSrc = "src\main\resources\META-INF\THIRD_PARTY_NOTICES.txt"
-if (Test-Path -LiteralPath $noticesSrc) {
-    Copy-Item -LiteralPath $noticesSrc -Destination "$dest\VATAN\THIRD_PARTY_NOTICES.txt" -Force
-    Copy-Item -LiteralPath $noticesSrc -Destination "$dest\THIRD_PARTY_NOTICES.txt" -Force
+Copy-Item -LiteralPath $noticesSrc -Destination "$dest\VATAN\THIRD_PARTY_NOTICES.txt"
+Copy-Item -LiteralPath $noticesSrc -Destination "$dest\THIRD_PARTY_NOTICES.txt"
+$licenseDir = "$dest\VATAN\licenses"
+New-Item -ItemType Directory -Path $licenseDir | Out-Null
+foreach ($name in @(
+    'Apache-2.0', 'CC-BY-4.0', 'GLFW-zlib', 'LWJGL-BSD-3-Clause',
+    'OpenJFX-GPL-2-with-classpath', 'OpenJFX-ASSEMBLY-EXCEPTION', 'OpenJFX-ADDITIONAL-LICENSE-INFO',
+    'OpenJFX-Mesa', 'OpenJFX-JPEG', 'Jackson-core-NOTICE', 'Jackson-databind-NOTICE',
+    'Jackson-core-FastDoubleParser-NOTICE', 'Jackson-core-thirdparty-LICENSE'
+)) {
+    $license = Join-Path $PSScriptRoot "licenses\$name.txt"
+    if ((Get-Item -LiteralPath $license).Length -lt 100) { throw "Invalid license notice: $name" }
+    Copy-Item -LiteralPath $license -Destination $licenseDir
 }
 
-$infoVer = "$ver-$Channel-$profileName+$GitSha"
+$infoVer = "$ver-$Channel-$profileName+$GitSha.$BuildId"
+$meta = [ordered]@{
+    version = "$ver"; channel = $Channel; profile = $profileName; gitSha = $GitSha; buildId = $BuildId
+    exeName = $ExeName; jarSha256 = (Get-FileHash -LiteralPath $productJar -Algorithm SHA256).Hash.ToLowerInvariant()
+    licenseFiles = @(Get-ChildItem -LiteralPath $licenseDir -File | Sort-Object Name | ForEach-Object {
+        [ordered]@{ name = $_.Name; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+    })
+    noticesSha256 = (Get-FileHash -LiteralPath $noticesSrc -Algorithm SHA256).Hash.ToLowerInvariant()
+    distribution = "local-qa"
+}
+$utf8 = New-Object Text.UTF8Encoding($false)
+[IO.File]::WriteAllText("$dest\VATAN\BUILD.json", ($meta | ConvertTo-Json), $utf8)
 $asmInfoPath = "$dest\AssemblyInfo.generated.cs"
 $asmInfo = @"
 using System.Reflection;
@@ -160,7 +202,8 @@ using System.Reflection;
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory("$dest\VATAN", "$dest\game.zip", [IO.Compression.CompressionLevel]::Fastest, $false)
-& $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /define:CUSTOM_ASSEMBLY_INFO /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/resource:$dest\game.zip,game.zip" "/out:$exe" scripts\WindowsLauncher.cs $asmInfoPath
+$symbols = if ($DemoBuild) { "CUSTOM_ASSEMBLY_INFO,DEMO" } else { "CUSTOM_ASSEMBLY_INFO" }
+& $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 "/define:$symbols" /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/resource:$dest\game.zip,game.zip" "/out:$exe" scripts\WindowsLauncher.cs $asmInfoPath
 if ($LASTEXITCODE) { throw "Windows launcher build failed" }
 
 $check = Start-Process -FilePath $exe -ArgumentList "--extract `"$dest\check`"" -WindowStyle Hidden -Wait -PassThru
@@ -172,9 +215,13 @@ $srcFiles | ForEach-Object {
     $copy = "$dest\check" + $_.FullName.Substring("$dest\VATAN".Length)
     if ((Get-FileHash -LiteralPath $_.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw "Mismatch: $copy" }
 }
-Remove-Item -LiteralPath "$dest\check" -Recurse -Force -ErrorAction SilentlyContinue
+Write-Output "EXTRACTED_OK files=$($chkFiles.Count)"
 
 $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
+$meta['exeSha256'] = $sha
+$meta['zipSha256'] = (Get-FileHash -LiteralPath "$dest\game.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+$meta['extractedFilesVerified'] = $chkFiles.Count
+[IO.File]::WriteAllText("$exe.json", ($meta | ConvertTo-Json), $utf8)
 $shaFile = "$exe.sha256"
 [IO.File]::WriteAllText($shaFile, "$sha  $ExeName`n", (New-Object Text.UTF8Encoding($false)))
 Write-Output "EXE_PATH=$exe"
