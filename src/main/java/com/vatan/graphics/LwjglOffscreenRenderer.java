@@ -760,6 +760,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             GraphicsQuality lastForestQuality = null;
             double lastForestDensity = -1.0;
 
+            java.util.function.LongToIntFunction waitForReadback = this::waitForOldestReadback;
             while (running.get()) {
                 com.vatan.ui.fx.GamepadBridge.pollOnGlThread();
 
@@ -775,6 +776,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     continue;
                 }
 
+                if (!readbackAvailable(pboFences, pboIndex, waitForReadback)) continue;
                 long frameStartNs = System.nanoTime();
                 double dtSec = Math.min(0.1, Math.max(0.0005, (frameStartNs - lastFrameNs) / 1_000_000_000.0));
                 if (resetStatsFlag) {
@@ -1916,6 +1918,25 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             throw new IllegalStateException("Shadow FBO eksik!");
         }
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    }
+
+    // A full ring has no destination for another draw. Wait only on the GL
+    // thread and return to the outer loop on timeout so pause/stop still work.
+    // Every read is flushed at the end of performAsyncPboReadback.
+    static boolean readbackAvailable(long[] fences, int oldest, java.util.function.LongToIntFunction wait) {
+        for (long fence : fences) if (fence == 0L) return true;
+        return switch (wait.applyAsInt(fences[oldest])) {
+            case GL_ALREADY_SIGNALED, GL_CONDITION_SATISFIED -> true;
+            case GL_TIMEOUT_EXPIRED -> false;
+            default -> throw new IllegalStateException("OpenGL readback fence failed");
+        };
+    }
+
+    private int waitForOldestReadback(long fence) {
+        long start = System.nanoTime();
+        int result = glClientWaitSync(fence, 0, 2_000_000L);
+        maxFenceStallNs = Math.max(maxFenceStallNs, System.nanoTime() - start);
+        return result;
     }
 
     private void performAsyncPboReadback() {
