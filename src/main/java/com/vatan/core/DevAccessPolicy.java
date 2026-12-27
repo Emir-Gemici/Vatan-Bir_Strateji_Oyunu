@@ -37,7 +37,7 @@ public final class DevAccessPolicy {
 
     public static boolean isReleaseProfile() {
         return isReleaseProfile(
-                MuzikKutusu.isCommercialCleanBuild(),
+                MuzikKutusu.isCommercialCleanBuild() || GameVersion.isDemoBuild(),
                 Boolean.parseBoolean(System.getProperty(RELEASE_PROPERTY, "false")),
                 cliReleaseArg
         );

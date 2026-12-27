@@ -238,13 +238,15 @@ public class Vatan {
                 : "              BÖLÜM SEÇİMİ (CHAPTERS)            ") + RenkliYazici.RESET);
         System.out.println(RenkliYazici.MAVI + "=================================================" + RenkliYazici.RESET);
         System.out.println(ChapterMetadataCatalog.cliChapterLine("ch1", 1, en));
-        System.out.println(ChapterMetadataCatalog.cliChapterLine("ch2", 2, en));
-        System.out.println(ChapterMetadataCatalog.cliChapterLine("ch3", 3, en));
-        System.out.println(ChapterMetadataCatalog.cliChapterLine("ch4", 4, en));
-        System.out.println(ChapterMetadataCatalog.cliChapterLine("ch5", 5, en));
+        if (!GameVersion.isDemoBuild()) {
+            System.out.println(ChapterMetadataCatalog.cliChapterLine("ch2", 2, en));
+            System.out.println(ChapterMetadataCatalog.cliChapterLine("ch3", 3, en));
+            System.out.println(ChapterMetadataCatalog.cliChapterLine("ch4", 4, en));
+            System.out.println(ChapterMetadataCatalog.cliChapterLine("ch5", 5, en));
+        }
         System.out.println(UiI18n.t("[0] Ana Menüye Dön", "[0] Return to Main Menu"));
 
-        int chapterSecimi = input.secimAl(0, 5);
+        int chapterSecimi = input.secimAl(0, GameVersion.isDemoBuild() ? 1 : 5);
         switch (chapterSecimi) {
             case 0:
                 return;

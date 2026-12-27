@@ -34,6 +34,19 @@ public final class ChapterMetadataCatalog {
             return UiI18n.t(titleTr, titleEn);
         }
 
+        public String cardTitle() {
+            String name = title();
+            return name.substring(name.indexOf(':') + 1).strip();
+        }
+
+        public String menuBadge() {
+            String total = eventCount + UiI18n.t(" olay", " events");
+            // Keep the canonical count for audits. The last chapter still has
+            // an unproven path, so the player-facing badge makes no promise.
+            if ("ch5".equals(id)) return total + UiI18n.t(" • Dağ harekâtı", " • Mountain operations");
+            return total + " • " + canonicalEndingCount + UiI18n.t(" son", " endings");
+        }
+
         public String period() {
             return UiI18n.t(periodTr, periodEn);
         }

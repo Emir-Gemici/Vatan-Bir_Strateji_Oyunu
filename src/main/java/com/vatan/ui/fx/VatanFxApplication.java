@@ -90,6 +90,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private javafx.animation.ScaleTransition introZoom;
     private javafx.scene.image.ImageView introBannerView;
     private java.util.concurrent.atomic.AtomicBoolean introFinished = new java.util.concurrent.atomic.AtomicBoolean(true);
+    private Runnable finishIntro;
+    private FadeTransition introFade;
     private javafx.geometry.Rectangle2D vb;
     private VBox menuContentBox;
     private StackPane cinematicOverlay;
@@ -263,7 +265,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String langArg = getParameters().getNamed().get("lang");
         UiI18n.setLanguage((langArg != null && !langArg.isBlank()) ? langArg : profileManager.getLanguage());
         platformBridge.initialize();
-        demoMode = rawArgs.contains("--demo") || "true".equalsIgnoreCase(getParameters().getNamed().get("demo"));
+        demoMode = GameVersion.isDemoBuild() || rawArgs.contains("--demo")
+                || "true".equalsIgnoreCase(getParameters().getNamed().get("demo"));
         boolean devRequested = rawArgs.contains("--dev") || "true".equalsIgnoreCase(getParameters().getNamed().get("dev"));
         boolean allowDevProbeCli = DevAccessPolicy.isDevProbeCliAllowed() && !demoMode;
         devMode = DevAccessPolicy.isDevToolsAllowed(DevAccessPolicy.isReleaseProfile(), devRequested) && !demoMode;
@@ -489,6 +492,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             scene.getStylesheets().add(cssUrl.toExternalForm());
         }
 
+        scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, ev -> {
+            // A decision must never reach the board underneath the opening illustration.
+            if (introOverlay == null || !introOverlay.isVisible() || modalLayer.isVisible()) return;
+            if (ev.getCode() == KeyCode.ENTER || ev.getCode() == KeyCode.SPACE || ev.getCode() == KeyCode.ESCAPE) {
+                if (finishIntro != null) finishIntro.run();
+            }
+            if (ev.getCode() != KeyCode.F11 && !ev.isAltDown()) ev.consume();
+        });
         scene.setOnKeyPressed(ev -> {
             if (keyBindings.matches(KeyBindings.Action.TELEMETRY, ev.getCode()) || ev.getCode() == KeyCode.F3) {
                 toggleTelemetryOverlay();
@@ -1521,8 +1532,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         brand.setStyle("-fx-font-size: 54px; -fx-text-fill: #f6dc93;");
         menuSubtitleLbl = new Label(UiI18n.tagline());
         menuSubtitleLbl.getStyleClass().add("menu-brand-subtitle");
-        Label editionLine = new Label(UiI18n.t("Tarihsel Strateji Simülasyonu  •  Beş Dönem, Yüz Yirmi Yedi Kader Kararı",
-                "Historical Strategy Simulation  •  Five Eras, 277 Fateful Decisions") + "  •  v" + GameVersion.VERSION);
+        int eventCount = demoMode ? ChapterMetadataCatalog.get("ch1").eventCount() : ChapterMetadataCatalog.TOTAL_EVENTS;
+        Label editionLine = new Label(UiI18n.t("Tarihsel Strateji Simülasyonu", "Historical Strategy Simulation")
+                + "  •  " + eventCount + UiI18n.t(" olay", " events") + "  •  " + GameVersion.displayTag());
+        editionLine.setWrapText(true);
         editionLine.setStyle("-fx-text-fill: #cbb793; -fx-font-size: 11.5px;");
         brandCol.getChildren().addAll(brand, menuSubtitleLbl, editionLine);
 
@@ -1571,26 +1584,26 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cards.setVgap(14);
         cards.setAlignment(Pos.CENTER);
 
-        cards.add(createChapterCard("ch1", UiI18n.t("BÖLÜM 1", "CHAPTER 1") + "  •  " + ChapterMetadataCatalog.get("ch1").period(), UiI18n.t("Şehzade Mustafa", "Prince Mustafa"),
+        cards.add(createChapterCard("ch1",
                 UiI18n.t("Manisa ve Amasya Sancağı, Yeniçeri Ocağı ve tahtın gölgesi. Sadakat ile kader.",
                         "Manisa & Amasya Sanjaks, the Janissary Corps, and the shadow of the throne."),
-                UiI18n.t("65 Olay • 6 Son", "65 Events • 6 Endings"), EraTheme.OTTOMAN_GOLDEN), 0, 0);
-        cards.add(createChapterCard("ch2", UiI18n.t("BÖLÜM 2", "CHAPTER 2") + "  •  " + ChapterMetadataCatalog.get("ch2").period(), "Sultan II. Abdülhamid",
+                EraTheme.OTTOMAN_GOLDEN), 0, 0);
+        cards.add(createChapterCard("ch2",
                 UiI18n.t("Yıldız Sarayı, Hicaz ve Bağdat Demiryolları. 32 yıllık ince denge siyaseti.",
                         "Yıldız Palace, Hejaz & Baghdad railways. 32 years of delicate balance."),
-                UiI18n.t("65 Olay • 6 Son", "65 Events • 6 Endings"), EraTheme.YILDIZ_PALACE), 1, 0);
-        cards.add(createChapterCard("ch3", UiI18n.t("BÖLÜM 3", "CHAPTER 3") + "  •  " + ChapterMetadataCatalog.get("ch3").period(), UiI18n.t("Enver Paşa", "Enver Pasha"),
+                EraTheme.YILDIZ_PALACE), 1, 0);
+        cards.add(createChapterCard("ch3",
                 UiI18n.t("Balkan Harbi, Cihan Harbi ve 6 farklı rota. Pamir'den İstanbul'a kader kararları.",
                         "Balkan War, Great War, and 6 distinct routes from Istanbul to the Pamirs."),
-                UiI18n.t("65 Olay • 6 Rota", "65 Events • 6 Routes"), EraTheme.ENVER_WAR), 2, 0);
-        cards.add(createChapterCard("ch4", UiI18n.t("BÖLÜM 4", "CHAPTER 4") + "  •  " + ChapterMetadataCatalog.get("ch4").period(), "Kazım Karabekir",
+                EraTheme.ENVER_WAR), 2, 0);
+        cards.add(createChapterCard("ch4",
                 UiI18n.t("Erzincan, 15. Kolordu, Yetim Babası, Sarıkamış, Kars Kalesi ve Doğu'da kurtuluş.",
                         "Erzincan, 15th Corps, Father of Orphans, Sarıkamış, Kars Fortress, and eastern liberation."),
-                UiI18n.t("65 Olay • 6 Son", "65 Events • 6 Endings"), EraTheme.INDEPENDENCE_EAST), 0, 1);
-        cards.add(createChapterCard("ch5", UiI18n.t("BÖLÜM 5", "CHAPTER 5") + "  •  " + ChapterMetadataCatalog.get("ch5").period(), "Osman Pamukoğlu",
+                EraTheme.INDEPENDENCE_EAST), 0, 1);
+        cards.add(createChapterCard("ch5",
                 UiI18n.t("Hakkari Dağ ve Komando Tugayı; Cilo, İkiyaka ve Balkaya'da zorlu gece.",
                         "Hakkari Mountain Commando Brigade across Cilo, İkiyaka, and Balkaya peaks."),
-                UiI18n.t("17 Olay • 7 Son", "17 Events • 7 Endings"), EraTheme.HAKKARI_NIGHT), 1, 1);
+                EraTheme.HAKKARI_NIGHT), 1, 1);
 
         VBox infoCard = new VBox(8);
         infoCard.getStyleClass().add("chapter-card");
@@ -1614,8 +1627,28 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 "• Flowchart: Replay directly from checkpoints"));
         icDesc.getStyleClass().add("chapter-card-desc");
         icDesc.setStyle("-fx-line-spacing: 3px;");
-        infoCard.getChildren().addAll(icNum, icTitle, icDesc);
-        cards.add(infoCard, 2, 1);
+        if (GameVersion.isDemoBuild()) {
+            infoCard.setPrefSize(362, 342);
+            infoCard.setSpacing(12);
+            infoCard.getStyleClass().setAll("demo-brief");
+            icNum.setText(UiI18n.t("MANİSA   /   1533", "MANISA   /   1533"));
+            icTitle.setText(UiI18n.t("İlk fermanın", "Your first decree"));
+            icDesc.setText(UiI18n.t(
+                    "Saray bir şenlik bekliyor. Vergi yüküyle ezilen çiftçilerse kapında. İlk gününde kime kulak vereceksin?",
+                    "The court expects a feast. Farmers burdened by taxes are at your door. Who will you listen to on your first day?"));
+            icDesc.setWrapText(true);
+            icDesc.setPrefWidth(304);
+            icDesc.setStyle("-fx-font-size: 16px; -fx-line-spacing: 3px;");
+            Label keys = new Label(UiI18n.t(
+                    "Tab   Odak değiştir     Enter   Aç\n1–9   Karar ver            F   Haritada bul\nPage Up / Down   Sayfa değiştir",
+                    "Tab   Change focus     Enter   Open\n1–9   Choose                F   Locate on map\nPage Up / Down   Turn the page"));
+            keys.setStyle("-fx-text-fill: #e4ce9e; -fx-font-size: 13px; -fx-line-spacing: 5px;");
+            infoCard.getChildren().addAll(icNum, icTitle, icDesc, new Separator(), keys);
+            cards.add(infoCard, 1, 0);
+        } else {
+            infoCard.getChildren().addAll(icNum, icTitle, icDesc);
+            cards.add(infoCard, 2, 1);
+        }
 
         // Calm Secondary Action Bar (6 crisp controls)
         HBox actionRow = new HBox(10);
@@ -1639,7 +1672,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             VBox box = new VBox(12);
             Label h = new Label(UiI18n.t("Müze & Başarımlar", "Archive & Achievements"));
             h.getStyleClass().add("event-title");
-            Button qb = new Button(UiI18n.t("Tarihî Bilgi Sınavı (25 Soru)", "Historical Quiz (25 Questions)"));
+            Button qb = new Button(UiI18n.t("Tarihî Bilgi Sınavı (", "Historical Quiz (")
+                    + HistoricalQuizBank.allQuestions().size() + UiI18n.t(" Soru)", " Questions)"));
             qb.getStyleClass().add("choice-card");
             qb.setMaxWidth(Double.MAX_VALUE);
             qb.setOnAction(ev -> { closeModal(); showQuizModal(); });
@@ -1675,6 +1709,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         });
 
         actionRow.getChildren().addAll(loadBtn, flowBtn, atlasBtn, quizMedalsBtn, settingsBtn, exitBtn);
+        if (GameVersion.isDemoBuild()) {
+            for (javafx.scene.Node button : actionRow.getChildren()) button.setStyle("-fx-font-size: 14px; -fx-padding: 9px 14px;");
+            editionLine.setStyle("-fx-text-fill: #ebd4ab; -fx-font-size: 13px;");
+        }
         content.getChildren().addAll(heroRow, cards, actionRow);
         this.menuContentBox = content;
         javafx.scene.Group scaledGroup = new javafx.scene.Group(content);
@@ -1685,8 +1723,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (ow > 20 && oh > 20) {
                 double sc = DisplayPreset.resolveUiScale(profileManager.getUiScaleMode(), ow, oh);
                 // Güvenli sığdırma: hiçbir çözünürlükte (1280×720, 1280×800, 2560×1600, 3840×2160) taşma olmaz
-                double maxFit = Math.min(ow / 1260.0, oh / 740.0);
-                double finalScale = Math.max(0.76, Math.min(sc, maxFit * 0.96));
+                double maxFit = Math.min(ow / 1220.0, oh / 662.0);
+                double finalScale = Math.max(0.76, Math.min(sc, maxFit));
+                if (ow >= 1280 && oh >= 720 && sc >= 0.90) finalScale = Math.max(1.0, finalScale);
+                if (GameVersion.isDemoBuild()) {
+                    double available = Math.min(ow / 1050.0, (oh - 40.0) / 605.0);
+                    finalScale = Math.min(Math.max(1.0, sc), Math.max(0.76, available));
+                }
                 content.setScaleX(finalScale);
                 content.setScaleY(finalScale);
             }
@@ -1701,25 +1744,50 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private String findLatestSaveSlot() {
-        for (String slot : List.of("autosave", "slot1", "slot2", "slot3")) {
-            if (java.nio.file.Files.exists(saveManager.slotPath(slot))) {
-                return slot;
-            }
-        }
-        return null;
+        return saveManager.latestDefaultSlot().orElse(null);
     }
 
-    private VBox createChapterCard(String chapterId, String era, String title, String desc, String badge, EraTheme theme) {
-        VBox card = new VBox(0);
+    private VBox createChapterCard(String chapterId, String desc, EraTheme theme) {
+        var chapter = ChapterMetadataCatalog.get(chapterId);
+        String title = chapter.cardTitle();
+        String era = UiI18n.t("BÖLÜM ", "CHAPTER ") + chapter.id().substring(2) + "  •  " + chapter.period();
+        String badge = chapter.menuBadge();
+        boolean featured = GameVersion.isDemoBuild() && "ch1".equals(chapterId);
+        Runnable open = () -> {
+            if (modalLayer != null && modalLayer.isVisible()) return;
+            UiSoundEffects.playSealClick();
+            if (demoMode && !"ch1".equals(chapterId)) {
+                showDemoLockedModal(title);
+                return;
+            }
+            startChapter(chapterId, null);
+        };
+        VBox card = new VBox(0) {
+            @Override public void executeAccessibleAction(javafx.scene.AccessibleAction action, Object... params) {
+                if (action == javafx.scene.AccessibleAction.FIRE) open.run();
+                else super.executeAccessibleAction(action, params);
+            }
+        };
         card.getStyleClass().add("chapter-card-v5");
-        card.setPrefWidth(360);
-        card.setPrefHeight(198);
+        card.setFocusTraversable(true);
+        card.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
+        card.setAccessibleText(era + " · " + title + " · " + badge);
+        card.setAccessibleHelp(UiI18n.t("Enter ile aç", "Press Enter to open"));
+        card.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) {
+                e.consume();
+                open.run();
+            }
+        });
+        double cardWidth = featured ? 558 : 360;
+        double bannerHeight = featured ? 200 : 96;
+        card.setPrefSize(cardWidth, featured ? 342 : 207);
 
         StackPane bannerPane = new StackPane();
-        bannerPane.setPrefHeight(96);
-        bannerPane.setMinHeight(96);
-        bannerPane.setMaxHeight(96);
-        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(358, 96);
+        bannerPane.setPrefHeight(bannerHeight);
+        bannerPane.setMinHeight(bannerHeight);
+        bannerPane.setMaxHeight(bannerHeight);
+        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(cardWidth - 2, bannerHeight);
         clip.setArcWidth(14);
         clip.setArcHeight(14);
         bannerPane.setClip(clip);
@@ -1727,8 +1795,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         javafx.scene.image.Image banner = PortraitLibrary.loadChapterBanner(chapterId);
         if (banner != null) {
             javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(banner);
-            iv.setFitWidth(360);
-            iv.setFitHeight(98);
+            double[] crop = DisplayPreset.computeCoverViewport(banner.getWidth(), banner.getHeight(), cardWidth, bannerHeight);
+            iv.setViewport(new javafx.geometry.Rectangle2D(crop[0], crop[1], crop[2], crop[3]));
+            iv.setFitWidth(cardWidth);
+            iv.setFitHeight(bannerHeight);
             iv.setPreserveRatio(false);
             bannerPane.getChildren().add(iv);
         }
@@ -1764,15 +1834,27 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         boolean done = profileManager.load().getCompletedChapters().contains(chapterId);
         Label badgeLbl = new Label(done ? badge + "  ✓" : badge);
         badgeLbl.getStyleClass().add("era-badge");
-        badgeLbl.setStyle("-fx-font-size: 10px; -fx-padding: 2 7 2 7;");
+        badgeLbl.setStyle("-fx-font-size: 11.5px; -fx-padding: 2 7 2 7;");
         chapterBadgeLabels.put(chapterId, badgeLbl);
         chapterBadgeDefaults.put(chapterId, badge);
 
         Label discLbl = new Label(discoveryBadgeText(chapterId));
-        discLbl.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 10px; -fx-font-weight: bold;");
+        discLbl.setStyle("-fx-text-fill: #a4dcfa; -fx-font-size: 11.5px; -fx-font-weight: bold;");
         chapterDiscoveryLabels.put(chapterId, discLbl);
         HBox badgeRow = new HBox(8, badgeLbl, discLbl);
         badgeRow.setAlignment(Pos.CENTER_LEFT);
+        if (featured) {
+            body.setPadding(new Insets(10, 18, 12, 18));
+            titleLbl.setStyle("-fx-font-size: 23px;");
+            descLbl.setStyle("-fx-font-size: 14px;");
+            eraLbl.setStyle("-fx-font-size: 14px; -fx-text-fill: #fff2c7;");
+            badgeLbl.setStyle("-fx-font-size: 12px; -fx-padding: 3 8;");
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            Label play = new Label(UiI18n.t("Yeni oyun   ›", "New game   ›"));
+            play.getStyleClass().add("demo-play");
+            badgeRow.getChildren().addAll(spacer, play);
+        }
         body.getChildren().addAll(titleLbl, descLbl, badgeRow);
 
         card.getChildren().addAll(bannerPane, body);
@@ -1781,12 +1863,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             mapView.previewChapter(chapterId, theme);
         });
         card.setOnMouseClicked(e -> {
-            UiSoundEffects.playSealClick();
-            if (demoMode && !"ch1".equals(chapterId)) {
-                showDemoLockedModal(title);
-                return;
-            }
-            startChapter(chapterId, null);
+            if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY) open.run();
         });
         return card;
     }
@@ -2380,16 +2457,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 introBannerView.fitHeightProperty().unbind();
                 introBannerView = null;
             }
-            FadeTransition fade = new FadeTransition(Duration.millis(420), introOverlay);
-            fade.setToValue(0.0);
-            fade.setOnFinished(ev -> {
+            finishIntro = null;
+            introFade = new FadeTransition(Duration.millis(300), introOverlay);
+            introFade.setToValue(0.0);
+            introFade.setOnFinished(ev -> {
+                introFade = null;
                 introOverlay.setVisible(false);
                 introOverlay.getChildren().clear();
+                onDone.run();
             });
-            fade.play();
+            introFade.play();
             mapView.playChapterIntroSwoop(WarMapLayout.primaryHqFor(chapterId));
-            onDone.run();
         };
+        finishIntro = finish;
         skip.setOnAction(e -> finish.run());
         introOverlay.setOnMouseClicked(e -> finish.run());
         introTimeline = new javafx.animation.Timeline(new javafx.animation.KeyFrame(Duration.millis(3600), e -> finish.run()));
@@ -4741,7 +4821,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
     private void showDispatchContinueModal(String titleText, String dispatchBody, CompletableFuture<Void> future) {
         VBox card = new VBox(12);
-        Label badge = new Label(UiI18n.t("⚡ HARBİYE TELGRAFI", "⚡ WAR MINISTRY DISPATCH"));
+        Label badge = new Label("ch1".equals(activeChapterId)
+                ? UiI18n.t("DİVAN YAZISI", "COUNCIL DISPATCH")
+                : UiI18n.t("⚡ HARBİYE TELGRAFI", "⚡ WAR MINISTRY DISPATCH"));
         badge.getStyleClass().add("era-badge");
         Label title = new Label(titleText);
         title.getStyleClass().add("event-title");
@@ -5657,7 +5739,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 java.nio.file.Path out = FeedbackReporter.writeReport(
                         mapView.getPipelineName(), mapView.getGraphicsQuality().name(),
                         activeChapterId, lastSnapshot == null ? 0 : lastSnapshot.turn(),
-                        snapHist, "v6.0.0 Ayarlar ekranı üzerinden oluşturuldu.", snapPacing);
+                        snapHist, GameVersion.displayTag() + UiI18n.t(" ayarlarından oluşturuldu.", " settings report."), snapPacing);
                 showToast("Rapor kaydedildi: " + out.getFileName());
             } catch (Exception ex) {
                 onError("Rapor yazılamadı: " + ex.getMessage());
@@ -6276,7 +6358,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Label h = new Label(UiI18n.t("Nişan & Madalyalar (", "Medals & Achievements (")
                 + p.getUnlockedAchievements().size() + "/" + Achievement.values().length + ")");
         h.getStyleClass().add("event-title");
-        Label stats = new Label(UiI18n.t("Tamamlanan Bölüm: ", "Completed Chapters: ") + p.getCompletedChapters().size() + "/5"
+        Label stats = new Label(UiI18n.t("Tamamlanan Bölüm: ", "Completed Chapters: ") + p.getCompletedChapters().size()
+                + "/" + (demoMode ? 1 : ChapterMetadataCatalog.all().size())
                 + UiI18n.t("   •   En İyi Sınav: ", "   •   Best Quiz: ") + p.getBestQuizScore() + "/" + HistoricalQuizBank.allQuestions().size()
                 + UiI18n.t("   •   Harekât Emri: ", "   •   Field Orders: ") + p.getCommandActionsUsed()
                 + UiI18n.t("   •   Divan İstişaresi: ", "   •   Council Briefings: ") + p.getCouncilConsultations());
@@ -6435,17 +6518,37 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         for (String slot : SaveManager.DEFAULT_SLOTS) {
             SaveManager.SlotOzeti oz = existing.get(slot);
-            String label = oz == null
-                    ? (slot + "  —  " + UiI18n.t("Boş", "Empty"))
-                    : oz.displayLine();
+            boolean unreadable = oz == null && java.nio.file.Files.exists(saveManager.slotPath(slot));
+            String label = oz != null ? oz.displayLine() : slot + "  —  " + (unreadable
+                    ? UiI18n.t("Uyumsuz kayıt korundu", "Incompatible save protected") : UiI18n.t("Boş", "Empty"));
             Button b = new Button(label);
+            b.setDisable(unreadable);
             b.getStyleClass().add("choice-card");
             b.setMaxWidth(Double.MAX_VALUE);
             b.setWrapText(true);
-            b.setOnAction(e -> {
+            Runnable save = () -> {
                 activeSaveSlot = slot;
                 if (activeSaveAction != null) activeSaveAction.run();
                 closeModal();
+            };
+            b.setOnAction(e -> {
+                if (oz == null) {
+                    save.run();
+                    return;
+                }
+                Label title = new Label(UiI18n.t("Bu kaydın üzerine yazılsın mı?", "Replace this save?"));
+                title.getStyleClass().add("event-title");
+                Label detail = new Label(oz.displayLine());
+                detail.getStyleClass().add("event-text");
+                detail.setWrapText(true);
+                Button back = new Button(UiI18n.t("Geri dön", "Back"));
+                back.getStyleClass().add("toolbar-btn");
+                back.setOnAction(a -> showSaveSlotModal());
+                Button replace = new Button(UiI18n.t("Üzerine yaz", "Replace save"));
+                replace.getStyleClass().add("continue-btn");
+                replace.setOnAction(a -> save.run());
+                showModal(new VBox(14, title, detail, new HBox(12, back, replace)), 490, 260);
+                back.requestFocus();
             });
             card.getChildren().add(b);
         }
@@ -6517,22 +6620,27 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void submitSaveAsync(String slot, SaveData data) {
-        if (saveExecutor.isShutdown()) {
-            saveManager.kaydet(slot, data);
-            Platform.runLater(() -> onOutcome("Kayıt Başarılı", "Oyun '" + slot + "' slotuna kaydedildi."));
-            return;
-        }
+        Runnable write = () -> {
+            try {
+                saveManager.kaydet(slot, data);
+                Platform.runLater(() -> {
+                    latestSaveSlot = slot;
+                    if (continueSaveBtn != null) {
+                        continueSaveBtn.setManaged(true);
+                        continueSaveBtn.setVisible(true);
+                    }
+                    showToast(UiI18n.t("Oyun kaydedildi · ", "Game saved · ") + slot);
+                });
+            } catch (RuntimeException ex) {
+                System.err.println("SAVE_FAILED " + slot + " " + ex.getClass().getSimpleName());
+                showToast(UiI18n.t("Oyun kaydedilemedi. Başka bir kayıt yeri deneyin.",
+                        "Could not save the game. Try another slot."));
+            }
+        };
         try {
-            saveExecutor.submit(() -> {
-                try {
-                    saveManager.kaydet(slot, data);
-                    Platform.runLater(() -> onOutcome("Kayıt Başarılı", "Oyun '" + slot + "' slotuna kaydedildi."));
-                } catch (Exception ex) {
-                    Platform.runLater(() -> onOutcome("Kayıt Hatası", "Kayıt tamamlanamadı: " + ex.getMessage()));
-                }
-            });
+            saveExecutor.execute(write);
         } catch (java.util.concurrent.RejectedExecutionException ex) {
-            Platform.runLater(() -> onOutcome("Kayıt Hatası", "Kayıt kuyruğu kapalı."));
+            showToast(UiI18n.t("Kayıt kuyruğu kapalı. Oyun kaydedilemedi.", "Save queue closed. Game not saved."));
         }
     }
 
@@ -7701,6 +7809,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         stopTensionTimer();
         if (eventTextLabel != null) eventTextLabel.stopAnimations();
         introFinished.set(true);
+        finishIntro = null;
+        if (introFade != null) { introFade.stop(); introFade = null; }
         if (introTimeline != null) { introTimeline.stop(); introTimeline = null; }
         if (introZoom != null) { introZoom.stop(); introZoom = null; }
         if (introBannerView != null) {

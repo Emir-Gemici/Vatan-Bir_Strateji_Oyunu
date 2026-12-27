@@ -14,7 +14,9 @@ public final class GameVersion {
     public static final String CHANNEL = loadProp("build.channel", "M4");
     public static final String PROFILE = loadProp("build.profile", "Full");
     public static final String GIT_SHA = loadProp("build.git.sha", "local");
-    public static final boolean DEMO_BUILD = Boolean.parseBoolean(loadProp("demo.build", "false"));
+    public static final String BUILD_ID = loadProp("build.id", "dev");
+    public static final boolean DEMO_BUILD = "Demo".equalsIgnoreCase(PROFILE)
+            || Boolean.parseBoolean(loadProp("demo.build", "false"));
     public static final String STAGE = CHANNEL.isBlank() ? "M4" : CHANNEL;
 
     private static Properties cachedProps;
@@ -57,16 +59,18 @@ public final class GameVersion {
         return DEMO_BUILD;
     }
 
+    public static boolean allowsChapter(String chapterId) {
+        return !DEMO_BUILD || (chapterId != null && "ch1".equalsIgnoreCase(chapterId.trim()));
+    }
+
     public static String displayTag() {
         StringBuilder sb = new StringBuilder("v").append(VERSION);
         if (!CHANNEL.isBlank()) {
             sb.append('-').append(CHANNEL);
         }
-        if (DEMO_BUILD) {
-            sb.append(" • Demo");
-        } else if ("CommercialClean".equalsIgnoreCase(PROFILE)) {
-            sb.append(" • Commercial-Clean");
-        }
+        sb.append(" • ").append(PROFILE);
+        if (!"local".equals(GIT_SHA)) sb.append(" • ").append(GIT_SHA);
+        if (!"dev".equals(BUILD_ID)) sb.append(" • ").append(BUILD_ID);
         return sb.toString();
     }
 

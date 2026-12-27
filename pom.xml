@@ -29,6 +29,7 @@
         <vatan.build.channel>M4</vatan.build.channel>
         <vatan.build.profile>Full</vatan.build.profile>
         <vatan.git.sha>local</vatan.git.sha>
+        <vatan.build.id>dev</vatan.build.id>
         <vatan.audio.exclude.root>__none__</vatan.audio.exclude.root>
         <vatan.audio.exclude.nested>__none__</vatan.audio.exclude.nested>
         <argLine></argLine>

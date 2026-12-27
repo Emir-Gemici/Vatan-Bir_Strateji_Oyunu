@@ -9,8 +9,10 @@ public final class ScenarioRegistry {
 
     static {
         RESOURCES.put("ch1", "scenarios/chapter1_mustafa.json");
-        RESOURCES.put("ch2", "scenarios/chapter2_abdulhamid.json");
-        RESOURCES.put("ch4", "scenarios/chapter4_karabekir.json");
+        if (!com.vatan.core.GameVersion.isDemoBuild()) {
+            RESOURCES.put("ch2", "scenarios/chapter2_abdulhamid.json");
+            RESOURCES.put("ch4", "scenarios/chapter4_karabekir.json");
+        }
     }
 
     private ScenarioRegistry() {

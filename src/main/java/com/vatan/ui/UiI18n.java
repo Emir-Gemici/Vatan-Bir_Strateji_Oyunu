@@ -38,8 +38,8 @@ public final class UiI18n {
 
     public static String demoRibbon() {
         int total = com.vatan.core.ChapterMetadataCatalog.TOTAL_EVENTS;
-        return t("DEMO SÜRÜMÜ  •  Chapter 1: Şehzade Mustafa tam oynanabilir  •  Tam sürüm 5 bölüm / " + total + " olay",
-                "DEMO EDITION  •  Chapter 1: Prince Mustafa fully playable  •  Full game: 5 chapters / " + total + " events");
+        return t("DEMO   •   Şehzade Mustafa bölümünün tamamı   |   Tam oyun 5 bölüm ve " + total + " olay",
+                "DEMO   •   Prince Mustafa’s complete chapter   |   Full game includes 5 chapters and " + total + " events");
     }
 
     public static String trustTier(int trust) {

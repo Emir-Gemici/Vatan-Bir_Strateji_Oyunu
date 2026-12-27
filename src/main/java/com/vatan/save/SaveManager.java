@@ -3,6 +3,10 @@ package com.vatan.save;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.vatan.core.GameVersion;
+import com.vatan.core.ChapterMetadataCatalog;
+import com.vatan.core.RouteLabelCatalog;
+import com.vatan.ui.UiI18n;
 
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -21,13 +25,19 @@ public class SaveManager {
 
     private final Path saveDir;
     private final ObjectMapper mapper;
+    private final boolean chapterOneOnly;
 
     public SaveManager() {
         this(com.vatan.profile.VatanProfileGuard.resolveVatanDir().resolve("saves"));
     }
 
     public SaveManager(Path saveDir) {
+        this(saveDir, false);
+    }
+
+    SaveManager(Path saveDir, boolean restrictToChapterOne) {
         this.saveDir = saveDir;
+        this.chapterOneOnly = GameVersion.isDemoBuild() || restrictToChapterOne;
         this.mapper = new ObjectMapper()
                 .enable(SerializationFeature.INDENT_OUTPUT)
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
@@ -35,6 +45,30 @@ public class SaveManager {
 
     public Path getSaveDir() {
         return saveDir;
+    }
+
+    /** A broken or foreign autosave must not shadow a usable manual save. */
+    public Optional<String> latestDefaultSlot() {
+        String best = null;
+        long newest = Long.MIN_VALUE;
+        for (String slot : DEFAULT_SLOTS) {
+            Path path = slotPath(slot);
+            if (!Files.isRegularFile(path)) continue;
+            try {
+                long stamp = Files.getLastModifiedTime(path).toMillis();
+                if (stamp >= newest && yukle(slot).isPresent()) {
+                    newest = stamp;
+                    best = slot;
+                }
+            } catch (IOException ignored) {
+                // A slot may have been removed while the title screen was being refreshed.
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    private boolean allows(String chapterId) {
+        return !chapterOneOnly || (chapterId != null && "ch1".equalsIgnoreCase(chapterId.trim()));
     }
 
     public Path slotPath(String slotAdi) {
@@ -46,8 +80,13 @@ public class SaveManager {
         if (veri == null) {
             throw new IllegalArgumentException("Kayıt verisi null olamaz.");
         }
+        if (!allows(veri.getChapterId())) throw new IllegalArgumentException("Chapter 1 only");
         String safeName = sanitizeSlotName(slotAdi);
         Path hedef = saveDir.resolve(safeName + ".json");
+        if (chapterOneOnly && Files.exists(hedef) && yukle(safeName).isEmpty()) {
+            throw new IllegalArgumentException(UiI18n.t("Bu kayıt demo sürümünde değiştirilemez.",
+                    "The demo cannot replace this save."));
+        }
         Path gecici = null;
         try {
             Files.createDirectories(saveDir);
@@ -90,7 +129,8 @@ public class SaveManager {
     }
 
     private boolean isValidSaveData(SaveData veri) {
-        if (veri == null || veri.getChapterId() == null || veri.getChapterId().isBlank()) {
+        if (veri == null || veri.getChapterId() == null || veri.getChapterId().isBlank()
+                || !allows(veri.getChapterId())) {
             return false;
         }
         int idx = veri.getCurrentQuestionIndex();
@@ -111,6 +151,7 @@ public class SaveManager {
     }
 
     public boolean sil(String slotAdi) {
+        if (chapterOneOnly && yukle(slotAdi).isEmpty()) return false;
         try {
             return Files.deleteIfExists(slotPath(slotAdi));
         } catch (IOException e) {
@@ -119,6 +160,7 @@ public class SaveManager {
     }
 
     public Path checkpointPath(String chapterId, String nodeId) {
+        if (!allows(chapterId)) throw new IllegalArgumentException("Chapter 1 only");
         Path normSave = saveDir.toAbsolutePath().normalize();
         Path parent = normSave.getParent();
         Path base = (parent == null ? normSave.resolve("checkpoints") : parent.resolve("checkpoints")).normalize();
@@ -159,6 +201,9 @@ public class SaveManager {
 
     public void saveCheckpoint(String chapterId, String nodeId, SaveData veri) {
         if (veri == null) return;
+        if (!allows(chapterId) || !allows(veri.getChapterId())) {
+            throw new IllegalArgumentException("Chapter 1 only");
+        }
         Path gecici = null;
         try {
             Path hedef = checkpointPath(chapterId, nodeId);
@@ -187,7 +232,8 @@ public class SaveManager {
             Path dosya = checkpointPath(chapterId, nodeId);
             if (!Files.exists(dosya)) return Optional.empty();
             SaveData veri = mapper.readValue(dosya.toFile(), SaveData.class);
-            if (veri == null || veri.getChapterId() == null || veri.getChapterId().isBlank()) {
+            if (veri == null || veri.getChapterId() == null || !chapterId.equalsIgnoreCase(veri.getChapterId())
+                    || !allows(veri.getChapterId())) {
                 return Optional.empty();
             }
             return Optional.of(veri);
@@ -242,8 +288,11 @@ public class SaveManager {
             String oyunYolu
     ) {
         public String displayLine() {
-            String yol = (oyunYolu == null || oyunYolu.isBlank()) ? "" : " | Yol: " + oyunYolu;
-            return String.format(Locale.ROOT, "[%s] %s - Tur %d%s (%s)", slotAdi, chapterTitle, turNo, yol, savedAt);
+            String title = ChapterMetadataCatalog.all().stream().filter(c -> c.id().equalsIgnoreCase(chapterId))
+                    .map(ChapterMetadataCatalog.ChapterMeta::title).findFirst().orElse(chapterTitle);
+            String route = oyunYolu == null || oyunYolu.isBlank() ? "" : " · " + RouteLabelCatalog.format(oyunYolu);
+            String stamp = savedAt == null || savedAt.isBlank() ? "" : "  (" + savedAt + ")";
+            return "[" + slotAdi + "] " + title + UiI18n.t(" · Tur ", " · Turn ") + turNo + route + stamp;
         }
     }
 }

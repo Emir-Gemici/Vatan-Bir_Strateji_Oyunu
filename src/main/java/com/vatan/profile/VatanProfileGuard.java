@@ -21,9 +21,7 @@ public final class VatanProfileGuard {
             "--screenshot", "--screen-probe", "--perf-probe", "--perf-probe-v6",
             "--go-bench", "--soak-minutes", "--capture-meta", "--gpu-probe-out",
             "--post-screenshot", "--next-screenshot", "--auto-choice", "--gx-fx-mask",
-            "--gy-input-probe", "--bench-keep-hud",
-            "--gq1-matrix-out", "--gq1-special17-out", "--gq1-ch5-gui-witness",
-            "--gq2-saveload-out", "--gq2-ch5-png", "--gq2-extra-res-out", "--gq2-toast-png"
+            "--gy-input-probe", "--bench-keep-hud"
     );
 
     private VatanProfileGuard() {
@@ -47,7 +45,8 @@ public final class VatanProfileGuard {
             return Paths.get(env.trim()).toAbsolutePath().normalize();
         }
         String home = System.getProperty("user.home", ".");
-        return Paths.get(home, ".vatan").toAbsolutePath().normalize();
+        return Paths.get(home, com.vatan.core.GameVersion.isDemoBuild() ? ".vatan-demo" : ".vatan")
+                .toAbsolutePath().normalize();
     }
 
     public static Path realOsVatanDir() {
@@ -105,6 +104,8 @@ public final class VatanProfileGuard {
         for (String arg : rawArgs) {
             if (arg == null) continue;
             String low = arg.trim().toLowerCase(Locale.ROOT);
+            // Keep future QA surfaces isolated even before they have individual entries.
+            if (low.startsWith("--gq1-") || low.startsWith("--gq2-")) return true;
             for (String flag : PROBE_ARGS) {
                 if (low.equals(flag) || low.startsWith(flag + "=")) {
                     return true;
@@ -120,7 +121,8 @@ public final class VatanProfileGuard {
         Path realVatan = realOsVatanDir();
         if (realVatan != null) {
             Path canonReal = resolveCanonicalPath(realVatan);
-            if (canonTarget.equals(canonReal) || canonTarget.startsWith(canonReal)
+            Path canonDemo = resolveCanonicalPath(realVatan.resolveSibling(".vatan-demo"));
+            if (canonTarget.startsWith(canonDemo) || canonTarget.startsWith(canonReal)
                     || rawTarget.equals(realVatan) || rawTarget.startsWith(realVatan)) {
                 throw new IllegalStateException(
                         "Isolated profile required; refusing to access real user .vatan directory (canonical): " + canonTarget);
