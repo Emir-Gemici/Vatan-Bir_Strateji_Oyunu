@@ -159,6 +159,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private ReadingPane eventTextLabel;
     private Ch1ReliefDecisionPanel reliefPanel;
     private javafx.scene.image.ImageView classicLalaPortraitView;
+    private AmasyaPlate amasyaPlate;
     private Pane reliefTableFrame;
     private VBox classicBriefingPanel;
     private final javafx.beans.property.BooleanProperty reliefModeActiveProp = new javafx.beans.property.SimpleBooleanProperty(false);
@@ -2162,6 +2163,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         topWrap.getChildren().addAll(topRow, statsFlow, secondaryStatsDrawer, tickerBox);
         hudTopBar = topWrap;
         hud.setTop(topWrap);
+        topWrap.heightProperty().addListener((obs, oldH, newH) ->
+                mapView.setTopOverlayInset(hud.isVisible() ? newH.doubleValue() : 0));
+        hud.visibleProperty().addListener((obs, oldValue, visible) ->
+                mapView.setTopOverlayInset(visible ? topWrap.getHeight() : 0));
 
         // Right floating front strip (collapsible by default for 60/30/10 viewport budget) + Region Intelligence Card
         frontStripBox = new VBox(4);
@@ -2195,7 +2200,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         HBox intelBtns = new HBox(6, fortifyIntelBtn, closeIntel);
         regionIntelCard.getChildren().addAll(regionIntelTitle, regionIntelCoords, regionIntelNote, intelBtns);
 
-        VBox rightCol = new VBox(10, frontStripBox, regionIntelCard);
+        VBox rightCol = new VBox(10, frontStripBox, regionIntelCard) {
+            @Override protected void layoutChildren() {
+                super.layoutChildren();
+                if (!hud.isVisible() || mapView == null) return;
+                Region last = regionIntelCard.isManaged() ? regionIntelCard : frontStripBox;
+                double bottom = getLayoutY() + last.getLayoutY() + last.getHeight() + 6;
+                mapView.setRightOverlayInset(getWidth(), bottom);
+            }
+        };
         rightCol.setAlignment(Pos.TOP_RIGHT);
         rightCol.setPadding(new Insets(10, 14, 10, 12));
         rightCol.setPickOnBounds(false);
@@ -2244,14 +2257,21 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         classicLalaPortraitView = new javafx.scene.image.ImageView(Ch1ReliefDecisionPanel.loadLalaCaferPortrait());
         classicLalaPortraitView.setPreserveRatio(true);
         classicLalaPortraitView.setSmooth(true);
-        classicLalaPortraitView.setFitWidth(76);
+        if (classicLalaPortraitView.getImage() != null) {
+            double side = classicLalaPortraitView.getImage().getWidth();
+            classicLalaPortraitView.setViewport(new javafx.geometry.Rectangle2D(0, 0, side, side));
+        }
+        classicLalaPortraitView.setFitWidth(112);
         classicLalaPortraitView.setFitHeight(112);
         classicLalaPortraitView.setVisible(false);
         StackPane portraitFrame = new StackPane(portraitCanvas, classicLalaPortraitView);
         portraitFrame.getStyleClass().add("portrait-frame");
         portraitFrame.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         portraitFrame.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        VBox titleMetaBox = new VBox(3);
+        VBox titleMetaBox = new VBox(7);
+        titleMetaBox.setMinWidth(0);
+        titleMetaBox.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(titleMetaBox, Priority.ALWAYS);
         HBox titleLine = new HBox(10);
         titleLine.setAlignment(Pos.BASELINE_LEFT);
         eventTitleLabel = new Label(UiI18n.t("Hazırlanıyor...", "Loading..."));
@@ -2262,26 +2282,28 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         speakerTrustPill.getStyleClass().add("trust-pill");
         speakerTrustPill.setVisible(false);
         speakerTrustPill.setManaged(false);
-        titleLine.getChildren().addAll(eventTitleLabel, eventSpeakerLabel, speakerTrustPill);
+        eventTitleLabel.setWrapText(true);
+        eventTitleLabel.setMinWidth(0);
+        eventSpeakerLabel.setWrapText(true);
+        eventSpeakerLabel.setMinWidth(0);
+        titleLine.getChildren().addAll(eventSpeakerLabel, speakerTrustPill);
 
         HBox metaLine = new HBox(8);
         metaLine.setAlignment(Pos.CENTER_LEFT);
         eventDateBadge = new Label("");
         eventDateBadge.getStyleClass().add("era-badge");
-        eventDateBadge.setStyle("-fx-padding: 2 7 2 7; -fx-font-size: 10px;");
+        eventDateBadge.setStyle("-fx-padding: 2 7 2 7; -fx-font-size: 11.5px;");
         eventDateBadge.setVisible(false);
         eventDateBadge.setManaged(false);
         eventGeoBadge = new Label("");
-        eventGeoBadge.setStyle("-fx-text-fill: #9ecae1; -fx-font-size: 11px;");
+        eventGeoBadge.setStyle("-fx-text-fill: #b7d4e0; -fx-font-size: 12px;");
         metaLine.getChildren().addAll(eventDateBadge, eventGeoBadge);
 
         subtitleStrip = new Label("");
         subtitleStrip.getStyleClass().add("subtitle-strip");
         subtitleStrip.setVisible(false);
         subtitleStrip.setManaged(false);
-        titleMetaBox.getChildren().addAll(titleLine, metaLine, subtitleStrip);
-        Region hdrSpacer = new Region();
-        HBox.setHgrow(hdrSpacer, Priority.ALWAYS);
+        titleMetaBox.getChildren().addAll(eventTitleLabel, titleLine, metaLine, subtitleStrip);
         replayVoiceBtn = new Button(UiI18n.t("Tekrar Dinle", "Replay Voice"));
         replayVoiceBtn.getStyleClass().add("toolbar-btn");
         replayVoiceBtn.setVisible(false);
@@ -2293,7 +2315,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 vp.oynatTekSeferAsync(path, 0.0f);
             }
         });
-        headerRow.getChildren().addAll(portraitFrame, heraldryCanvas, titleMetaBox, hdrSpacer, outcomeBanner, replayVoiceBtn);
+        amasyaPlate = new AmasyaPlate(briefing, () -> {
+            Scene scene = primaryStage.getScene();
+            showModal(amasyaPlate.detail(classicLalaPortraitView.isVisible(), scene.getWidth(), scene.getHeight(),
+                    this::dismissModal), 1110, 700);
+        });
+        VBox actions = new VBox(8, outcomeBanner, replayVoiceBtn);
+        actions.setAlignment(Pos.CENTER_RIGHT);
+        actions.setMinWidth(Region.USE_PREF_SIZE);
+        actions.managedProperty().bind(outcomeBanner.visibleProperty().or(replayVoiceBtn.visibleProperty()));
+        headerRow.getChildren().addAll(portraitFrame, heraldryCanvas, titleMetaBox, amasyaPlate, actions);
 
         tensionTimerBar = new ProgressBar(1.0);
         tensionTimerBar.setMaxWidth(Double.MAX_VALUE);
@@ -2647,6 +2678,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         activeChapterId = chapterId;
         cheatUsedThisRun = false;
         activeHistory.clear();
+        activeEventId = "";
+        frontStripExpanded = false;
+        amasyaPlate.display(false, 0);
         journalDefinition = null;
         activeFlags = Set.of();
         activeRelationships = Map.of();
@@ -3656,7 +3690,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         toggleHdr.setOnAction(e -> {
             frontStripExpanded = !frontStripExpanded;
             renderFrontStrip(snapshot);
-            mapView.setRightOverlayInset(252, 0);
         });
         frontStripBox.getChildren().add(toggleHdr);
 
@@ -3673,7 +3706,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 lastDecision.managedProperty().bind(lastDecision.visibleProperty());
                 frontStripBox.getChildren().add(lastDecision);
             }
-            mapView.setRightOverlayInset(252, 0);
             return;
         }
         frontStripBox.setMaxWidth(234);
@@ -3780,6 +3812,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     && Ch1ReliefDecisionPanel.isLalaCaferSpeaker(resolvedSpeaker, activeEventId)
                     && classicLalaPortraitView != null && classicLalaPortraitView.getImage() != null;
             if (classicLalaPortraitView != null) {
+                amasyaPlate.display(!isReliefActive() && "ch1".equals(lastSnapshot.chapterId())
+                                && "Amasya".equalsIgnoreCase(lastSnapshot.focusRegion()),
+                        classicBriefingPanel.getWidth());
                 classicLalaPortraitView.setVisible(showClassicLala);
                 portraitCanvas.setVisible(!showClassicLala);
             }
@@ -4892,7 +4927,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         lastOutcomeTitle = title == null ? "" : title;
         outcomeTitle.setText(title == null || title.isBlank() ? UiI18n.t("Sonuç", "Outcome") : title);
         outcomeText.setText(text == null ? "" : text);
-        outcomeBanner.setText(outcomeTitle.getText() + " ›");
+        outcomeBanner.setText(UiI18n.t("Son raporu oku  ›", "Read last report  ›"));
+        outcomeBanner.setAccessibleText(outcomeBanner.getText() + " " + outcomeTitle.getText());
+        outcomeBanner.setTooltip(new Tooltip(outcomeTitle.getText()));
         outcomeBanner.setVisible(true);
         outcomeBanner.setManaged(true);
         if (reliefPanel != null) reliefPanel.setOutcomeBadge(outcomeTitle.getText() + " ›", true);
@@ -7280,7 +7317,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private void updateReplayVoiceButton() {
         Platform.runLater(() -> {
             if (replayVoiceBtn != null) {
-                boolean hasVoice = activeVoiceAudio != null && !activeVoiceAudio.isBlank() && MuzikKutusu.kaynakVarMi(activeVoiceAudio);
+                boolean hasVoice = !UiI18n.isEnglish() && !MuzikKutusu.isCommercialCleanBuild()
+                        && activeVoiceAudio != null && !activeVoiceAudio.isBlank() && MuzikKutusu.kaynakVarMi(activeVoiceAudio);
+                if (reliefPanel != null) {
+                    reliefPanel.replayButton().setVisible(hasVoice);
+                    reliefPanel.replayButton().setManaged(hasVoice);
+                }
                 replayVoiceBtn.setVisible(hasVoice);
                 replayVoiceBtn.setManaged(hasVoice);
             }

@@ -397,7 +397,7 @@ public final class Ch1ReliefDecisionPanel extends BorderPane {
         return cachedLalaCafer;
     }
 
-    private static synchronized Image loadAmasyaVignette() {
+    static synchronized Image loadAmasyaVignette() {
         if (cachedAmasyaVignette == null) {
             cachedAmasyaVignette = loadResourceImage(AMASYA_VIGNETTE_RES);
         }

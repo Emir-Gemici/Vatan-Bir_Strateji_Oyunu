@@ -164,6 +164,7 @@ public class WarMap3DView extends StackPane {
     private Timeline cameraFlight;
     private volatile double rightOverlayWidth = 0.0;
     private volatile double rightOverlayHeight = 0.0;
+    private double topOverlayHeight;
     private volatile double leftOverlayInset = 0.0;
     private volatile double bottomOverlayInset = -1.0; // -1 = auto (0.30 * H gameplay, 0.0 atlas)
     private volatile boolean declutterNonFocusLabels = false;
@@ -191,9 +192,15 @@ public class WarMap3DView extends StackPane {
     }
 
     public void setRightOverlayInset(double width, double height) {
+        if (rightOverlayWidth == width && rightOverlayHeight == height) return;
         this.rightOverlayWidth = Math.max(0.0, width);
         this.rightOverlayHeight = Math.max(0.0, height);
         this.labelsDirty = true;
+    }
+
+    public void setTopOverlayInset(double height) {
+        topOverlayHeight = Math.max(0.0, height);
+        labelsDirty = true;
     }
 
     public void setBottomOverlayInset(double bottomPx) {
@@ -1931,6 +1938,7 @@ public class WarMap3DView extends StackPane {
                 ? bottomOverlayInset
                 : (atlasMode ? 0.0 : Math.min(340.0, getHeight() * 0.29));
         double maxVisibleY = Math.max(40.0, getHeight() - effectiveBottomInset - 14.0);
+        double top = atlasMode ? 62 : Math.max(62, topOverlayHeight + 5);
         for (int idx = 0; idx < orderedPins.size(); idx++) {
             RegionPin3D pin = orderedPins.get(idx);
             Point2D localPt = null;
@@ -1958,13 +1966,13 @@ public class WarMap3DView extends StackPane {
             pin.rawScreenY = localPt.getY();
             pin.rawValid = true;
             double w = pin.label.getWidth() > 10 ? pin.label.getWidth() : Math.max(72, pin.label.getText().length() * 6.3);
-            double h = 20.0;
+            double h = Math.max(20.0, pin.label.getHeight());
             double x = localPt.getX() - w * 0.5;
             double y = localPt.getY() - 10;
             double minX = leftOverlayInset > 0 ? (leftOverlayInset + 18.0) : 18.0;
             boolean isFocused = activeFocusRegion != null && activeFocusRegion.equalsIgnoreCase(pin.name);
             boolean inside = localPt.getX() > minX && localPt.getX() < getWidth() - 18
-                    && localPt.getY() > 62 && localPt.getY() < maxVisibleY;
+                    && localPt.getY() > (isFocused ? 62 : top) && localPt.getY() < maxVisibleY;
             if (declutterNonFocusLabels && activeFocusRegion != null && !activeFocusRegion.isBlank() && !isFocused) {
                 inside = false;
             }
@@ -1972,7 +1980,13 @@ public class WarMap3DView extends StackPane {
             if (inside) {
                 double baseStepY = Math.max(26.0, h + 6.0);
                 double origX = x;
+                boolean placed = false;
                 for (int attempt = 0; attempt < 16; attempt++) {
+                    // Reserve the visible HUD before testing collisions, including after a retry.
+                    y = Math.max(top, Math.min(maxVisibleY - h, y));
+                    x = clampLabelXForRightOverlay(x, w, getWidth(), y, rightOverlayWidth, rightOverlayHeight);
+                    if (!isFocused && (Math.abs(x - origX) > Math.max(72, w)
+                            || Math.abs(y - localPt.getY()) > 94)) break;
                     boolean collides = false;
                     for (int j = 0; j < placedCount; j++) {
                         int off = j * 4;
@@ -1995,10 +2009,15 @@ public class WarMap3DView extends StackPane {
                             break;
                         }
                     }
-                    if (!collides) break;
+                    if (!collides) {
+                        placed = true;
+                        break;
+                    }
                 }
-                y = clampLabelYForBottomOverlay(y, getHeight(), effectiveBottomInset);
-                x = clampLabelXForRightOverlay(x, w, getWidth(), y, rightOverlayWidth, rightOverlayHeight);
+                if (!placed || y + h > maxVisibleY || x < leftOverlayInset) {
+                    pin.label.setVisible(false);
+                    continue;
+                }
                 pin.label.setLayoutX(x);
                 pin.label.setLayoutY(y);
                 if (placedCount < maxBuf) {

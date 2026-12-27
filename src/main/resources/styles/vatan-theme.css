@@ -127,6 +127,32 @@
     -fx-font-weight: bold;
 }
 
+.briefing-panel .event-title {
+    -fx-text-fill: #f8e7c7;
+    -fx-font-size: 19px;
+}
+.briefing-panel .event-speaker {
+    -fx-text-fill: #f1c079;
+    -fx-font-size: 15px;
+    -fx-font-style: normal;
+    -fx-font-weight: bold;
+}
+.amasya-plate {
+    -fx-padding: 2;
+    -fx-background-color: #725534;
+    -fx-cursor: hand;
+}
+.amasya-plate:hover, .amasya-plate:focused {
+    -fx-background-color: #f3da9c;
+}
+.plate-caption {
+    -fx-padding: 4 10;
+    -fx-background-color: rgba(22,17,12,.92);
+    -fx-text-fill: #ffeace;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
 .event-speaker {
     -fx-text-fill: #d9a05b;
     -fx-font-size: 12px;
