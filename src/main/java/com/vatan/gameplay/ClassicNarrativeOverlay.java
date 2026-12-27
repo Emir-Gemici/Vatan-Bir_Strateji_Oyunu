@@ -86,6 +86,14 @@ public final class ClassicNarrativeOverlay {
         };
     }
 
+    public static MilestoneEcho localized(String chapter, MilestoneEcho source) {
+        if (!com.vatan.ui.UiI18n.isEnglish()) return source;
+        var entry = com.vatan.ui.StoryLocalization.classicEcho(chapter, source.title());
+        if (!entry.isObject()) return source;
+        return new MilestoneEcho(source.turn(), entry.path("speaker").asText(), entry.path("title").asText(),
+                entry.path("text").asText(), entry.path("memoryNote").asText());
+    }
+
     public static Optional<MilestoneEcho> echoForTurn(String chapterId, int turn) {
         return echoForTurn(chapterId, turn, "TARIHSEL");
     }

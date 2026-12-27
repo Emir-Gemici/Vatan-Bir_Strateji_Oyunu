@@ -3166,12 +3166,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 }
                 if (profileManager.isExtendedStoryMode() && ind.isOyunDevamEdiyor() && i < storyTotal
                         && shownClassicEchoTurns.add(displayTurn)) {
-                    ClassicNarrativeOverlay.echoForTurn("ch3", displayTurn, ind.getOyunYolu()).ifPresent(echo -> {
+                    ClassicNarrativeOverlay.echoForTurn("ch3", displayTurn, ind.getOyunYolu())
+                            .map(e -> ClassicNarrativeOverlay.localized("ch3", e)).ifPresent(echo -> {
                         List<String> mems = new ArrayList<>(activeMemories);
                         if (!mems.contains(echo.memoryNote())) mems.add(echo.memoryNote());
                         activeMemories = mems;
-                        causalityLedger.add(new CausalityEntry(displayTurn, echo.title(), "Harbiye Nezareti",
-                                echo.speaker(), "Karakter Yankısı", echo.memoryNote()));
+                        causalityLedger.add(new CausalityEntry(displayTurn, echo.title(), UiI18n.t("Harbiye Nezareti", "Ministry of War"),
+                                echo.speaker(), UiI18n.t("Karakter Yankısı", "Character memory"), echo.memoryNote()));
                         showEchoToast(echo.speaker() + ": " + echo.title());
                         fxUI.showOutcome(UiI18n.t("Geçmişin Yankısı — ", "Echo of the past — ") + echo.speaker(), echo.text());
                     });
@@ -3205,9 +3206,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                             : List.of();
                     String realHist = StoryLocalization.translateOverlayText("historicalSummaries", "ch3", HistoricalComparison.realHistoryFor("ch3", null));
                     String finalBody = endOutput.isBlank() ? output : endOutput;
-                    Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", endTitle,
-                            formatCh3Route(ind), finalBody, realHist, "Rota: " + formatCh3Route(ind),
-                            "Balkan, Cihan Harbi ve Türkistan şehitlerimize rahmetle.", endType, unlocked));
+                    var report = StoryLocalization.classicReport("ch3", endTitle, endingKey);
+                    String route = formatCh3Route(ind);
+                    Platform.runLater(() -> showEndingModal(ChapterMetadataCatalog.get("ch3").title(),
+                            report == null ? endTitle : report.title(), report == null ? route : report.rank(),
+                            report == null ? finalBody : StoryLocalization.withClassicScore(report.text(), finalBody),
+                            realHist, UiI18n.t("Rota • ", "Route • ") + route,
+                            UiI18n.t("Balkan, Cihan Harbi ve Türkistan şehitlerimize rahmetle.",
+                                    "In memory of the fallen in the Balkans, the Great War and Turkestan."), endType, unlocked));
                     return;
                 }
 
@@ -3221,10 +3227,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (fxUI.isAborted()) return;
             String endType = parseCh3Tone(ind, storyTotal, "");
             List<Achievement> unlocked = profileManager.recordChapterCompletion("ch3", endType, -1);
-            Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", "Kaderin Terazisi Tamamlandı", formatCh3Route(ind),
-                    "Enver Paşa'nın 65 olaylık tarihî yolculuğunu tamamladınız.",
-                    HistoricalComparison.realHistoryFor("ch3", null), "Rota: " + formatCh3Route(ind),
-                    "Tüm şehitlerimizin ruhu şad olsun.", endType, unlocked));
+            Platform.runLater(() -> showEndingModal(ChapterMetadataCatalog.get("ch3").title(),
+                    UiI18n.t("Kaderin Terazisi Tamamlandı", "The Scales of Fate"), formatCh3Route(ind),
+                    UiI18n.t("Enver Paşa'nın yolculuğunu tamamladınız.", "You have reached the end of Enver Pasha’s journey."),
+                    StoryLocalization.translateOverlayText("historicalSummaries", "ch3", HistoricalComparison.realHistoryFor("ch3", null)),
+                    UiI18n.t("Rota • ", "Route • ") + formatCh3Route(ind),
+                    UiI18n.t("Tüm şehitlerimizin ruhu şad olsun.", "In memory of the fallen."), endType, unlocked));
         } finally {
             sarki.durdur();
         }
@@ -3317,12 +3325,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 if (profileManager.isExtendedStoryMode() && i < storyTotal
                         && !(save != null && displayTurn == startIndex + 1)
                         && shownClassicEchoTurns.add(displayTurn)) {
-                    ClassicNarrativeOverlay.echoForTurn("ch5", displayTurn, "HAKKARI").ifPresent(echo -> {
+                    ClassicNarrativeOverlay.echoForTurn("ch5", displayTurn, "HAKKARI")
+                            .map(e -> ClassicNarrativeOverlay.localized("ch5", e)).ifPresent(echo -> {
                         List<String> mems = new ArrayList<>(activeMemories);
                         if (!mems.contains(echo.memoryNote())) mems.add(echo.memoryNote());
                         activeMemories = mems;
-                        causalityLedger.add(new CausalityEntry(displayTurn, echo.title(), "Hakkari Tugay Merkezi",
-                                echo.speaker(), "Karakter Yankısı", echo.memoryNote()));
+                        causalityLedger.add(new CausalityEntry(displayTurn, echo.title(), UiI18n.t("Hakkari Tugay Merkezi", "Hakkari brigade headquarters"),
+                                echo.speaker(), UiI18n.t("Karakter Yankısı", "Character memory"), echo.memoryNote()));
                         showEchoToast(echo.speaker() + ": " + echo.title());
                         fxUI.showOutcome(UiI18n.t("Geçmişin Yankısı — ", "Echo of the past — ") + echo.speaker(), echo.text());
                     });
@@ -3342,13 +3351,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             String endType = parseCh5Tone(ind, lastOutput);
             String endTitle = parseEndingTitle(lastOutput, "Hakkari Operasyonu Tamamlandı");
             List<Achievement> unlocked = profileManager.recordChapterCompletion("ch5", endType, -1);
-            String finalText = lastOutput;
-            Platform.runLater(() -> showEndingModal("Chapter 5: Osman Pamukoğlu", endTitle,
-                    "Hakkari Dağ ve Komando Tugayı",
-                    finalText.isBlank() ? "Tüm harekât kararlarınız tamamlandı." : finalText,
+            var report = StoryLocalization.classicReport("ch5", endTitle, null);
+            String finalText = report != null ? report.text() : lastOutput;
+            Platform.runLater(() -> showEndingModal(ChapterMetadataCatalog.get("ch5").title(),
+                    report != null ? report.title() : endTitle,
+                    report != null ? report.rank() : "Hakkari Dağ ve Komando Tugayı",
+                    finalText.isBlank() ? UiI18n.t("Tüm harekât kararlarınız tamamlandı.", "Your campaign is complete.") : finalText,
                     StoryLocalization.translateOverlayText("historicalSummaries", "ch5", HistoricalComparison.realHistoryFor("ch5", null)),
-                    UiI18n.t("Bölge Hakimiyeti: ", "Regional Control: ") + ind.getBolgeHakimiyeti() + "/50",
-                    "Vatan için canını feda eden tüm şehitlerimizin ruhu şad, mekanı cennet olsun.", endType, unlocked));
+                    UiI18n.t("Bölge Hâkimiyeti • ", "Regional Control • ") + ind.getBolgeHakimiyeti() + "/50",
+                    UiI18n.t("Vatan için canını feda eden tüm şehitlerimizin ruhu şad, mekânı cennet olsun.",
+                            "In memory of those who gave their lives for their country."), endType, unlocked));
         } finally {
             sarki.durdur();
         }
@@ -3485,8 +3497,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         for (Map.Entry<String, Integer> e : ind.getBolgeler().entrySet()) {
             regions.put(e.getKey(), new HudSnapshot.RegionSnapshot(e.getKey(), e.getValue(), 25));
         }
-        return new HudSnapshot("ch3", en ? "Chapter 3: Enver Pasha" : "Bölüm 3: Enver Paşa",
-                en ? "1912 – 1922 • Ministry of War" : "1912 – 1922 • Harbiye Nezareti",
+        boolean alternate = turn >= 23 && ind.getOyunYolu() != null
+                && !Set.of("", "TARIHSEL", "UNLEYEN").contains(ind.getOyunYolu());
+        String era = alternate ? UiI18n.t("Alternatif tarih", "Alternate history") : "1912 – 1922";
+        return new HudSnapshot("ch3", ChapterMetadataCatalog.get("ch3").title(),
+                era + UiI18n.t(" • Harbiye Nezareti", " • Ministry of War"),
                 formatCh3Route(ind), turn, total, EraTheme.ENVER_WAR, WarMapLayout.MapProfile.OTTOMAN_GRAND,
                 focus, Math.max(ind.getSavasTehlikesi() / 5.0, ind.getBalkanGucu() / 40.0), stats, regions);
     }
@@ -3505,7 +3520,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String r = ind.getOyunYolu();
         String base = (r == null || r.isBlank() || "UNLEYEN".equalsIgnoreCase(r))
                 ? (en ? "HISTORICAL PATH" : "TARİHSEL AKIŞ") : formatRouteBadge(r);
-        if (ind.isTuran() && !base.contains("TURAN")) base += " • TURAN";
+        if (ind.isTuran() && !base.toUpperCase(Locale.ROOT).contains("TURAN")) base += " • Turan";
         if (ind.isMuhbirBasarisi()) base += en ? " • INFORMANT" : " • MUHBİR";
         return base;
     }
@@ -3568,7 +3583,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (eventGeoBadge != null) {
             String regKey = snapshot.focusRegion() != null ? snapshot.focusRegion() : WarMapLayout.primaryHqFor(snapshot.chapterId());
             HistoricalGazetteer.GeoPlace p = HistoricalGazetteer.find(snapshot.mapProfile(), regKey);
-            eventGeoBadge.setText(p != null ? StoryLocalization.translateDisplayTerm(p.displayName()) + "  •  " + p.formattedCoords() : "");
+            boolean classic = "ch3".equals(snapshot.chapterId()) || "ch5".equals(snapshot.chapterId());
+            String prefix = classic ? UiI18n.t("Harita • ", "Map • ") : "";
+            eventGeoBadge.setText(p != null ? prefix + StoryLocalization.translateDisplayTerm(p.displayName())
+                    + (classic ? "" : "  •  " + p.formattedCoords()) : "");
         }
         if (eventDateBadge != null) {
             boolean hasDate = activeHistoricalDate != null && !activeHistoricalDate.isBlank();
@@ -3763,17 +3781,15 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         // Eski terminal sınıflarındaki "Cevap 1 için 1'e..." satırlarını kaynak kodu değiştirmeden temizle
         resolvedText = resolvedText.replaceAll("(?im)^\\s*Cevap\\s+\\d+\\s+i[çc]in[^\\r\\n]*\\R?", "").strip();
-        // v6.0.0: Ch3 & Ch5 klasik bölümlerde İngilizce dil aktifken edebi EN brifingi uygula (legacy sınıflara dokunmadan)
-        if (UiI18n.isEnglish() && ("ch3".equalsIgnoreCase(activeChapterId) || "ch5".equalsIgnoreCase(activeChapterId))) {
-            int turnIdx = lastSnapshot != null ? lastSnapshot.turn() : Math.max(1, activeTurnTracked);
-            StoryLocalization.EventTranslation enEv = StoryLocalization.translateClassicEvent(activeChapterId, turnIdx);
-            if (enEv != null) {
-                if (!enEv.title().isBlank()) resolvedTitle = enEv.title();
-                if (!enEv.speaker().isBlank()) resolvedSpeaker = enEv.speaker();
-                if (!enEv.historicalDate().isBlank()) activeHistoricalDate = enEv.historicalDate();
-                if (!enEv.text().isBlank()) {
-                    resolvedText = enEv.text();
-                }
+        // The classic event already supplied its route-specific briefing. Replacing
+        // it by turn number would silently restore another route's date and story.
+        if (UiI18n.isEnglish() && ("ch3".equals(activeChapterId) || "ch5".equals(activeChapterId))) {
+            int turn = lastSnapshot != null ? lastSnapshot.turn() : Math.max(1, activeTurnTracked);
+            activeHistoricalDate = StoryLocalization.classicDate(activeChapterId, turn, resolvedTitle);
+            if (eventDateBadge != null) {
+                eventDateBadge.setText(activeHistoricalDate);
+                eventDateBadge.setVisible(!activeHistoricalDate.isBlank());
+                eventDateBadge.setManaged(!activeHistoricalDate.isBlank());
             }
         }
         lastEventTitle = resolvedTitle;
@@ -7147,7 +7163,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         yTxt.setMaxWidth(Double.MAX_VALUE);
         yours.getChildren().addAll(yHdr, yTxt);
         if (activeChapterId != null) {
-            EndingEpilogueCatalog.EpilogueEntry epi = EndingEpilogueCatalog.forEnding(activeChapterId, rank + " " + endingTitle);
+            String epilogueKey = rank + " " + endingTitle;
+            if ("ch3".equals(activeChapterId) && lastSnapshot != null) epilogueKey += " " + lastSnapshot.route();
+            EndingEpilogueCatalog.EpilogueEntry epi = EndingEpilogueCatalog.forEnding(activeChapterId, epilogueKey);
             Label epiLbl = new Label(UiI18n.t("Kişisel Son: ", "Personal Fate: ") + epi.personalFate()
                     + "\n" + UiI18n.t("Toplumsal Etki: ", "Societal Impact: ") + epi.societalImpact()
                     + "\n[" + epi.historicalDistinction() + "]");

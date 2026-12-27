@@ -108,12 +108,12 @@ public final class EndingDecisionSummary {
                     }
                 }
             }
-            if (choice.length() > 96) {
-                choice = choice.substring(0, 93).trim() + "...";
+            if (en && ("ch3".equals(ch) || "ch5".equals(ch))) {
+                choice = StoryLocalization.englishRecordedAnswer(ch, k.getSecilenCevap());
+                title = "";
             }
-            lines.add(en
-                    ? ("Turn " + k.getTur() + " — " + title + ": \"" + choice + "\"")
-                    : ("Tur " + k.getTur() + " — " + title + ": \"" + choice + "\""));
+            String heading = title.isBlank() ? "" : title.replaceFirst("[:：]+$", "") + " — ";
+            lines.add((en ? "Turn " : "Tur ") + k.getTur() + "  •  " + heading + choice);
         }
         return lines;
     }

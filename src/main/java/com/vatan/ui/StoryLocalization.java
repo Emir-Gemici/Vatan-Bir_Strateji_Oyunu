@@ -197,6 +197,41 @@ public final class StoryLocalization {
         return sb.toString();
     }
 
+    // Classic chapters reuse a turn number across routes. The original first option is
+    // available before input and uniquely identifies the briefing within that turn.
+    private static JsonNode dispatch(String chapter, String eventId, String[] choices) {
+        String key = choices == null || choices.length == 0 || choices[0] == null ? "" : choices[0].trim();
+        return pack("en_" + chapter).path("dispatches").path(eventId).path(key);
+    }
+
+    public static String classicDate(String chapter, int turn, String title) {
+        String eventId = chapter + "_" + String.format(Locale.ROOT, "%02d", turn);
+        JsonNode pack = pack("en_" + chapter);
+        for (JsonNode item : pack.path("dispatches").path(eventId)) {
+            if (item.path("title").asText().equals(title)) return item.path("historicalDate").asText("");
+        }
+        JsonNode event = pack.path("events").path(eventId);
+        return event.path("title").asText().equals(title) ? event.path("historicalDate").asText("") : "";
+    }
+
+    public static EndingTranslation classicReport(String chapter, String result, String endingKey) {
+        if (!UiI18n.isEnglish()) return null;
+        String key = result == null ? "" : result.replaceFirst("^SONUÇ:\\s*", "").trim();
+        JsonNode entry = pack("en_" + chapter).path("report").path(key);
+        if (!entry.isObject()) return endingKey == null ? null : translateEnding(chapter, endingKey);
+        return new EndingTranslation(entry.path("title").asText(), entry.path("rank").asText(),
+                entry.path("text").asText());
+    }
+
+    public static String withClassicScore(String body, String output) {
+        var score = java.util.regex.Pattern.compile("Skor(?:unuz|u):\\s*(-?\\d+)").matcher(output);
+        return score.find() ? body + "\n\nScore • " + score.group(1) : body;
+    }
+
+    public static JsonNode classicEcho(String chapter, String title) {
+        return pack("en_" + chapter).path("echoes").path(title);
+    }
+
     public record ClassicPromptLocalization(
             String title,
             String speaker,
@@ -208,6 +243,14 @@ public final class StoryLocalization {
             String classSimpleName, String rawText, String[] rawChoices) {
         if (!UiI18n.isEnglish() || classSimpleName == null) {
             return new ClassicPromptLocalization(null, null, rawText, rawChoices);
+        }
+        if (classSimpleName.equals("Chapter5StatHesapla") && rawChoices != null && rawChoices.length == 1) {
+            for (JsonNode report : pack("en_ch5").path("report")) {
+                if (report.path("originalAnswer").asText().equals(rawChoices[0])) {
+                    return new ClassicPromptLocalization(report.path("title").asText(), "Brigade report",
+                            report.path("text").asText(), new String[]{report.path("answer").asText()});
+                }
+            }
         }
         String chId = null;
         String eventId = null;
@@ -232,6 +275,14 @@ public final class StoryLocalization {
         String speaker = (ev != null && !ev.speaker().isBlank()) ? ev.speaker() : null;
         String text = (ev != null && !ev.text().isBlank()) ? ev.text() : rawText;
 
+        if (eventId != null) {
+            JsonNode alternative = dispatch(chId, eventId, rawChoices);
+            if (alternative.isObject()) {
+                title = alternative.path("title").asText(title);
+                speaker = alternative.path("speaker").asText(speaker);
+                text = alternative.path("text").asText(text);
+            }
+        }
         String[] localizedChoices = new String[rawChoices == null ? 0 : rawChoices.length];
         JsonNode choiceMap = pack("en_" + chId).path("choiceTexts");
         for (int i = 0; i < localizedChoices.length; i++) {
@@ -252,6 +303,11 @@ public final class StoryLocalization {
     public static String recordedAnswer(String chapter, String answer) {
         if (answer == null || answer.isBlank()) return "";
         if (!UiI18n.isEnglish()) return answer;
+        return englishRecordedAnswer(chapter, answer);
+    }
+
+    public static String englishRecordedAnswer(String chapter, String answer) {
+        if (answer == null || answer.isBlank()) return "";
         if ("Onaylamak için enter a basın".equalsIgnoreCase(answer) ||
                 "Onaylamak için Enter'a basın".equalsIgnoreCase(answer)) return "Acknowledged";
         return pack("en_" + chapter).path("choiceTexts").path(answer.trim()).asText(answer);
