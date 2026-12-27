@@ -1,59 +1,53 @@
-VATAN: Tarihsel Strateji Simülasyonu (v6.0.0 — Definitive Edition RC)
-Third-Party Software, Data, and Asset Notices
-================================================================
+VATAN — Third-party software, data and asset notices
+The build identity, edition and JAR digest are in BUILD.json in the Windows image.
+The Windows package includes licenses/ and the runtime/legal/ module notices.
 
-1. LWJGL 3.3.4 (Core, OpenGL, GLFW, Vulkan bindings) — BSD 3-Clause License
-   Copyright (c) Lightweight Java Game Library All rights reserved.
-   https://www.lwjgl.org/  |  https://github.com/LWJGL/lwjgl3/blob/master/LICENSE.md
-   - Bundled native binaries: Windows x64, Linux x64 (lwjgl, lwjgl-glfw, lwjgl-opengl)
-   - GLFW — zlib/libpng License (Copyright (c) Camilla Löwy / GLFW contributors)
-     https://www.glfw.org/license.html
-   - Vulkan Headers — Apache License 2.0 (Khronos Group)
-     https://www.khronos.org/vulkan/
+1. LWJGL 3.3.4, BSD-3-Clause
+   Copyright (c) 2012-present Lightweight Java Game Library. All rights reserved.
+   https://github.com/LWJGL/lwjgl3/blob/3.3.4/LICENSE.md
+   Core, OpenGL, GLFW and Vulkan bindings. The Windows runtime uses the x64 natives.
+   GLFW, zlib/libpng license, Marcus Geelnard and Camilla Löwy.
+   https://www.glfw.org/license.html
+   Vulkan Headers, Khronos Group, Apache License 2.0.
 
-2. JavaFX (OpenJFX) 21.0.5 — GPLv2 with Classpath Exception
-   Copyright (c) Oracle and/or its affiliates / OpenJFX contributors.
-   https://openjfx.io/  |  https://github.com/openjdk/jfx/blob/master/LICENSE
+2. JavaFX 21.0.5+1, GPLv2 with Classpath Exception
+   Copyright (c) Oracle and/or its affiliates and contributors.
+   https://github.com/openjdk/jfx21u/blob/21.0.5+1/LICENSE
+   See the OpenJFX license, Mesa and JPEG notices in licenses/.
+   The Microsoft Build of OpenJDK 21 runtime has additional notices under runtime/legal/.
+   Native Microsoft C/C++ runtime components require a separate redistribution check.
 
-3. Jackson Databind / Core / Annotations 2.18.2 — Apache License 2.0
-   Copyright (c) FasterXML, LLC.
-   https://github.com/FasterXML/jackson/blob/2.18/LICENSE
+3. Jackson annotations, core and databind 2.18.2, Apache License 2.0
+   FasterXML, LLC and contributors. https://github.com/FasterXML/jackson
+   See licenses/Jackson-* and the FastDoubleParser and third-party notices in META-INF/.
 
-4. Jansi 2.4.1 — Apache License 2.0
-   Copyright (c) FuseSource Corp. / Jansi contributors.
-   https://github.com/fusesource/jansi/blob/master/license.txt
+4. Jansi 2.4.1, Apache License 2.0
+   FuseSource Corp. and Jansi contributors.
+   https://github.com/fusesource/jansi/blob/jansi-2.4.1/license.txt
 
-5. MP3SPI 1.9.5.4 / JLayer 1.0.1.4 / Tritonus-Share 0.3.7.4 — LGPL-2.1
-   - INCLUDED ONLY in development/heritage builds.
-   - EXCLUDED from -Pcommercial-clean and -DemoBuild JAR/EXE artifacts via
-     maven-shade-plugin <artifactSet><excludes>com.googlecode.soundlibs:*</excludes>.
-   - Commercial-clean runtime audio relies SOLELY on OriginalAmbientAudio.java
-     and UiSoundEffects.java (100% original procedural Java PCM synthesis).
+5. MP3SPI 1.9.5.4, JLayer 1.0.1.4 and Tritonus-Share 0.3.7.4, LGPL-2.1
+   Development builds only. The CommercialClean and Demo JARs exclude these
+   libraries, MP3 files and voice resources. Ambient sound and UI effects in
+   these two profiles use in-process PCM synthesis without recorded samples.
 
-6. Geographic Elevation & Coastline Data — Public Domain
-   - NASA SRTM / GEBCO elevation tiles (via Mapzen Terrarium)
-   - Natural Earth 1:50m & 1:10m physical vectors
-   Note: Modern satellite elevation differs from historical shorelines/dams.
+6. Geographical source credits
+   Mapzen Terrarium elevation tiles via AWS (project records cite NASA SRTM and GEBCO).
+   https://registry.opendata.aws/terrain-tiles/
+   Natural Earth vectors (1:50m and 1:10m). https://www.naturalearthdata.com/
+   Project derivatives include cropped terrain, elevations, surface shading and
+   illustrative maps. These are modern datasets, not historic surveys.
 
-7. Original Visual Illustrations & AI-Assisted Art Disclosure
-   - Standalone oil-style art assets under src/main/resources/art/** and
-     docs/store/capsules/** were generated specifically for VATAN v5.x–v6.x.
-   - Commercial Steam store listings MUST include the required Valve
-     AI-generated content disclosure.
+7. AI-generated content disclosure (draft for review)
+   Pre-generated illustrations for the key art, chapter banners and character
+   portraits are recorded as AI-assisted in the project. The illustrations
+   are representative. There is no live generative image service in the game.
+   Specific credits and terms for two new images are given in section 9.
 
-8. Legacy v3.0 Audio & Synthesized Voiceover Notice
-   - Default (non-commercial-clean) development builds retain:
-     (a) Original Beta V3.0 (orijinal-v3) MP3 audio files whose commercial
-         license documentation is NOT verified in-repo.
-     (b) 45 chapter voiceover clips under voice/ch1, ch2, ch4 (*.mp3)
-         generated with edge-tts + ffmpeg mastering; commercial usage rights
-         require legal review or human re-recording before sale.
-   - Always ship commercial and demo builds with:
-       mvn -B -Pcommercial-clean clean package
-     or scripts/package-windows.ps1 -CommercialClean (forced automatically for -DemoBuild).
-   - Zero MP3 & zero LGPL entries alone do NOT replace full legal review of
-     bundled fonts, AI-disclosure compliance, EV/OV code signing, full license
-     text appendices, or trademark checks.
+8. Audio and rights review
+   The development tree contains legacy audio and 195 generated voice clips.
+   Neither group is licensed for redistribution by this notice. Neither group
+   is included in CommercialClean or Demo. This local QA build confers no public
+   release approval. Rights review, including depictions of people, is pending.
 
 9. Chapter 1 Relief-Table Illustrations (CC BY 4.0) — Derivative Assets
    - "Lala Cafer Paşa" and "Amasya Vadisi" — VATAN project, 2026.

@@ -1,18 +1,39 @@
-# VATAN `v6.0.0 — Definitive Edition` — Varlık Envanteri ve Lisans Kayıt Defteri
+# VATAN · Yerel adayların varlık ve hak kaydı
 
-Ticari dağıtım (Steam / itch.io / GitHub Releases) şeffaflığı için projedeki tüm veri, görsel, ses ve kod bağımlılıklarının kaynak ve lisans durumu aşağıdadır.
+Bu kayıt, paketlerin içerdiği dosyaları ve henüz doğrulanmamış izinleri ayırır. `CommercialClean` bir derleme profilidir. Yayıma uygunluk kararı ayrıdır. E3 ve E4 kapsamında her iki paket de yerel deneme içindir.
 
-| Kategori | Varlık / Yol | Kaynak | Lisans / Durum | Ticari Kullanım Notu |
-|---|---|---|---|---|
-| **Arazi / DEM** | `src/main/resources/geo/*.bin` | NASA SRTM / GEBCO / Natural Earth 1:50m & 1:10m | Kamu Malı (Public Domain) | ✅ Güvenli (atıf önerilir). |
-| **V5 Özgün Görseller** | `src/main/resources/art/vatan_keyart.jpg`, `docs/store/steam_capsule_main.png`, `art/chapters/ch1_banner.jpg`, `ch2_banner.jpg`, `ch3_banner.jpg`, `ch4_banner.jpg`, `ch5_banner.jpg`, `art/portraits/portrait_*.jpg` (9 özgün portre: `ottoman_statesman`, `ottoman_poet`, `janissary_officer`, `yildiz_statesman`, `ottoman_general`, `east_commander`, `anatolian_civilian`, `western_envoy`, `commando_officer`) | Stüdyo içi özgün üretim (`v5-cinematic`) | Proje içi özgün varlık (**15/15 müstakil illüstrasyon**) | ✅ Tamamı bağımsız, metinsiz, logosuz ve telif çakışmasızdır. Steam mağaza sayfasında yapay zekâ destekli görsel beyanı yapılmalıdır. |
-| **Telifsiz Prosedürel Atmosfer** | `OriginalAmbientAudio.java` | Saf Java 16-bit 22.05 kHz mono PCM sentezi (8 sn döngü) | %100 özgün kod | ✅ Harici örnek yoktur; YouTube/Twitch/Steam için güvenlidir (`--clean-audio` veya F10 Ayarlar). |
-| **Yeni Bölüm Seslendirmeleri** | `src/main/resources/voice/ch1/*.mp3`, `ch2/*.mp3`, `ch4/*.mp3` (45 klip) | `tools/generate_chapter_voices.py` (`edge-tts` + `ffmpeg` mastering) | Üretilmiş seslendirme | ⚠️ **Kontrol gerekli:** Ticari Steam satışı öncesi `edge-tts` kullanım şartları değerlendirilmeli veya profesyonel insan seslendirmesiyle değiştirilmelidir. |
-| **Arayüz Ses Efektleri** | `UiSoundEffects.java` | Matematiksel prosedürel PCM sentezi | %100 özgün kod | ✅ Güvenli. |
-| **Orijinal `v3.0` Müzik & Sesleri** | `src/main/resources/*.mp3`, `1/`..`6/**/*.mp3` (`secim.mp3`, `music3*.mp3`, `music5.mp3`, `catisma.mp3`, `yenilgi.mp3`, `Chapter3_*.mp3`, `Chapter5_*.mp3`) *(not: `hangisi.mp3` ve `geldikGidiyoruz.mp3` `main`'den kaldırıldı, yalnız dokunulmaz `orijinal-v3` dalında korunur)* | Orijinal `Beta V3.0` (`orijinal-v3`) mirası | **BELİRSİZ / DOĞRULANMADI** | ⛔ **KRİTİK TİCARİ UYARI:** `v5.1` ile eklenen **`-Pcommercial-clean`** Maven profili tüm `.mp3` ve `voice/**` dosyalarını otomatik olarak derlemeden çıkarır (`META-INF/vatan-build.properties` → `commercial.clean=true`) ve `OriginalAmbientAudio` telifsiz modunu zorlar. Standart yapıda korunan eski MP3'ler Steam öncesi lisanslanmalı veya çıkarılmalıdır. |
-| **Java Bağımlılıkları** | **LWJGL `3.3.4`** (`lwjgl`, `glfw`, `opengl`, `vulkan` — BSD-3-Clause / GLFW zlib / Vulkan Apache-2.0), JavaFX `21.0.5` (GPLv2+Classpath), Jackson `2.18.2` (Apache-2.0), Jansi `2.4.1` (Apache-2.0), MP3SPI/JLayer/Tritonus (LGPL-2.1) | Maven Central | Açık kaynak | ✅ Lisans metinleri `THIRD_PARTY_NOTICES.txt` ile dağıtıma eklenir. |
-| **Steam Mağaza Kapsülleri** | `docs/store/capsules/` (`header_capsule_460x215.png`, `main_capsule_616x353.png`, `small_capsule_231x87.png`, `library_hero_1920x620.png`) | `src/main/resources/art/vatan_keyart.jpg` türevleri | Proje içi özgün varlık | ✅ Tam boyut doğrulandı; Steam sayfasında yapay zekâ destekli görsel beyanı gerekir. |
+## Görsel, veri ve ses kökeni
 
-| **Üçüncü Taraf Bildirimi** | `src/main/resources/META-INF/THIRD_PARTY_NOTICES.txt` | JavaFX GPLv2+CP, Jackson/Jansi Apache-2.0, MP3SPI/JLayer/Tritonus LGPL-2.1, SRTM/Natural Earth Public Domain | Standart + `-Pcommercial-clean` JAR içi | ✅ Ticari dağıtım şeffaflık dosyası eklendi. |
+| Kaynak | Depo kaydı | Kullanım ve kalan inceleme |
+|---|---|---|
+| `art/vatan_keyart.jpg`, `art/chapters/*.jpg`, `art/portraits/*.jpg` | V5 üretimi, `3c327d9`, Ch3 bandı `8037ab1` | 1 ana görsel, 5 bölüm bandı, 9 temsili portre. Ön üretimli yapay zekâ desteği kayıtlı. Demo yalnızca ana görsel, ilk bant ve ilk bölüme uygun altı portreyi alır. Kaynak sözleşme, marka ve gerçek kişi incelemesi açık. |
+| `art/ch1_b/lala_cafer_portrait.png`, `art/ch1_b/amasya_valley_vignette.png` | VATAN projesi, 2026, `a2dfbac`, OpenAI image_gen | Kullanıcı, sahip olduğu haklar ölçüsünde iki çalışmanın [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) ile projeye eklenmesini kabul etti. Atıf “Lala Cafer Paşa” ve “Amasya Vadisi”, VATAN projesi, 2026. PNG türevleri yeniden boyutlandırılmıştır. Kaynak ve türev özetleri [bildirim §9](../src/main/resources/META-INF/THIRD_PARTY_NOTICES.txt) içinde. Dış yayın ayrıca onaya bağlı. |
+| `geo/*.bin.gz`, `geo/*.png` | `64800af`, `dbc17c1` ve [üretim betiği](../tools/bake_digital_twin_maps.py) | [Mapzen Terrarium](https://registry.opendata.aws/terrain-tiles/) üzerinden yükselti, proje kaydında NASA SRTM ve GEBCO. [Natural Earth](https://www.naturalearthdata.com/) 1:50m ve 1:10m vektörleri. İşlenmiş modern topoğrafya. Katman bazında haklar ve dönem sınırları yayımdan önce incelenecek. |
+| `OriginalAmbientAudio`, `UiSoundEffects` | Projede Java ile üretilen PCM | Yerel temiz profillerde atmosfer ve arayüz sesleri. Ses hattı, duyulabilirlik ve insan kayıtları ayrı kabul kalemleridir. |
+| `voice/` ve eski MP3’ler | Üç bölümde 65’er üretilmiş klip, toplam 195. Diğer 313 MP3, eski müzik ve insan sesleri dahil | Üretim aracı ve kaynak ses hakları, seslendirenlerin izinleri açık. İki temiz pakette de MP3 ve ilgili ses sağlayıcıları dışarıda. Özgün kayıtlar korunur. |
+| `docs/store/` içindeki kapsüller | Ana görselin önceki türevleri | Windows girdisine dahil edilmez. Mağaza beyanı ve yayın izni açık. |
 
-> **Önemli İlke ve Hukuki Sınır:** Lisansı belirsiz hiçbir ses/müzik varlığı ticari olarak temizlenmiş gibi gösterilmez. **`-Pcommercial-clean` ile `0` MP3 bulunması tek başına tüm ticari lisans sorunlarını çözmez:** Steam yapay zekâ destekli görsel beyanı, yazı tipi/marka incelemesi, GPL/LGPL uyum metinleri ve EV/OV kod imzalama sertifikası ayrıca tamamlanmalıdır.
+## Paketle birlikte verilen metinler
+
+`scripts/licenses/` içindeki belgeler Windows görüntüsünde `licenses/` dizinine kopyalanır. Yerel `BUILD.json` bu kopyaların dosya özetlerini taşır. Tablodaki özetler kaynak Git blob kimlikleridir. Satır sonları ve satır sonu boşlukları depoya uyarlanmıştır.
+
+| Metin ve alınan kaynak | Kaynak Git nesnesi |
+|---|---|
+| [LWJGL-BSD-3-Clause.txt](https://github.com/LWJGL/lwjgl3/blob/3.3.4/LICENSE.md) | `a17ad0af9bd1978feb0b8d18be49b8c5ea4c1b26` |
+| [GLFW-zlib.txt](https://github.com/glfw/glfw/blob/3.4/LICENSE.md) | `7494a3f689caf46e268f7ac0b28a07f5416f8c65` |
+| [OpenJFX-GPL-2-with-classpath.txt](https://github.com/openjdk/jfx21u/blob/21.0.5+1/LICENSE) | `8b400c7ab81b7b18baff3f81d597f5e511883134` |
+| [OpenJFX-ASSEMBLY-EXCEPTION.txt](https://github.com/openjdk/jfx21u/blob/21.0.5+1/ASSEMBLY_EXCEPTION) | `065b8d90239f30b7de3eba350f6446a932d4d131` |
+| [OpenJFX-ADDITIONAL-LICENSE-INFO.txt](https://github.com/openjdk/jfx21u/blob/21.0.5+1/ADDITIONAL_LICENSE_INFO) | `ff700cd09f6ea0cc497f68169fd5c210bdaa7c2b` |
+| [Apache-2.0.txt](https://github.com/fusesource/jansi/blob/jansi-2.4.1/license.txt) | `d645695673349e3947e8e5ae42332d0ac3164cd7` |
+| [OpenJFX-Mesa.txt](https://github.com/openjdk/jfx21u/blob/21.0.5+1/modules/javafx.graphics/src/main/legal/mesa3d.md) | `cdaa1acb2930bff36dce3622b207ed8d9dc40290` |
+| [OpenJFX-JPEG.txt](https://github.com/openjdk/jfx21u/blob/21.0.5+1/modules/javafx.graphics/src/main/legal/jpeg_fx.md) | `87b2c8466772be1ed12244a09dce8d57e3c44354` |
+| [CC-BY-4.0.txt](https://github.com/spdx/license-list-data/blob/main/text/CC-BY-4.0.txt) | `13ca539f377dc705af32b8d2ce89262298ea2f06` |
+
+- OpenJFX 21.0.5+1 sürümü, temel bileşenler ve kontroller, grafik ve yerel JavaFX kitaplıklarıyla kullanılır. Microsoft Build of OpenJDK 21.0.11 kaynaklı çalışma ortamının modül bildirimleri `runtime/legal/` altındadır. Kaynak kodunu sağlama yükümlülükleri ile Microsoft C/C++ çalışma zamanı bileşenlerinin yeniden dağıtımı yayın incelemesinde kalır.
+- LWJGL 3.3.4, GLFW, OpenGL ve Vulkan bağlayıcılarını içerir. GLFW Windows ikilisinin iç sürümü 3.5.0. 3.4 ve güncel ana dal lisans metinleri aynı. Vulkan başlıkları için Khronos Group, Apache-2.0.
+- Jansi 2.4.1 ve Jackson 2.18.2 Apache-2.0 metnini paylaşır. `Jackson-*.txt` dosyaları bu sürümün `jackson-core` ve `jackson-databind` JAR’larındaki `META-INF/NOTICE`, `FastDoubleParser-NOTICE`, `thirdparty-LICENSE` girdilerinden alınmıştır. Annotations ve databind bildirimi aynı özete sahiptir. Böylece birleştirilmiş JAR’da aynı adlı bildirimlerin gölgelenmesine karşı iki özgün içerik de saklanır.
+- MP3SPI, JLayer ve Tritonus-Share yalnızca eski sesleri koruyan geliştirme derlemesindedir. Temiz profil bunları dışlar. Yayın öncesinde yerel ikililer ve üçüncü taraf hakları ayrıca teyit edilir.
+
+## Yapay zekâ beyan taslağı
+
+Oyundaki ana çizim, bölüm görselleri, temsili portreler ve Amasya sahnesinin iki çiziminde ön üretim sırasında yapay zekâ araçlarından yararlandık. Oyun bu görselleri çalışırken üretmez. Portre ve manzara çizimleri sanatsal yorumdur. Temiz paketlerde yapay seslendirme dosyası bulunmaz. Senaryo, çeviri ve yazılım üretiminde yapay zekâ destekli düzenleme ve denetim kullanıldı. Nihai beyan için hak sahibi, editör ve tarihçi değerlendirmesi bekleniyor.
