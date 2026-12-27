@@ -176,7 +176,6 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private final AtomicBoolean initialized = new AtomicBoolean(false);
     private final AtomicBoolean disposed = new AtomicBoolean(false);
     private final AtomicBoolean paused = new AtomicBoolean(false);
-    private final AtomicBoolean uploadPending = new AtomicBoolean(false);
     private final Object pauseLock = new Object();
 
     private final AtomicReference<ActiveGpuContextReport> gpuReportRef = new AtomicReference<>(ActiveGpuContextReport.empty());
@@ -251,7 +250,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private int[] pboIds = new int[4];
     private final long[] pboFences = new long[4];
     private int pboIndex = 0;
-    private int pboFramesQueued = 0;
+    private final boolean[] pboFlipped = new boolean[pboIds.length];
     private long readbackTotalNs = 0L, readbackCount = 0L, maxFenceStallNs = 0L;
     private volatile long staleSkippedFrames = 0L;
     private final double[] fxFrameTimes = new double[MAX_SAMPLES];
@@ -291,7 +290,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         return trial == null ? null : trial.finish();
     }
 
-    private record FrameTarget(PixelBuffer<IntBuffer> pb, IntBuffer fxBuf, IntBuffer glBuf, int w, int h) {}
+    private record FrameTarget(PixelBuffer<IntBuffer> pb, IntBuffer fxBuf, FrameMailbox<IntBuffer> mailbox, int w, int h) {}
     private final AtomicReference<FrameTarget> frameTargetRef = new AtomicReference<>();
     private final Object pixelCopyLock = new Object();
 
@@ -1873,17 +1872,18 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             glBufferData(GL_PIXEL_PACK_BUFFER, byteSize, GL_STREAM_READ);
         }
         glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-        pboIndex = 0; pboFramesQueued = 0;
+        pboIndex = 0;
 
         final IntBuffer fxBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
-        final IntBuffer glBuf = BufferUtils.createIntBuffer(pboWidth * pboHeight);
+        final FrameMailbox<IntBuffer> buffers = new FrameMailbox<>(BufferUtils.createIntBuffer(pboWidth * pboHeight),
+                BufferUtils.createIntBuffer(pboWidth * pboHeight));
         final int rw = pboWidth, rh = pboHeight;
         frameTargetRef.set(null);
         Platform.runLater(() -> {
             if (disposed.get()) return;
             PixelBuffer<IntBuffer> pb = new PixelBuffer<>(rw, rh, fxBuf, PixelFormat.getIntArgbPreInstance());
             outputView.setImage(new WritableImage(pb));
-            frameTargetRef.set(new FrameTarget(pb, fxBuf, glBuf, rw, rh));
+            frameTargetRef.set(new FrameTarget(pb, fxBuf, buffers, rw, rh));
         });
     }
 
@@ -1919,106 +1919,119 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     }
 
     private void performAsyncPboReadback() {
-        glBindFramebuffer(GL_FRAMEBUFFER, colorFbo);
+        // Poll from newest to oldest. A later signalled fence on this GL stream
+        // also completes all earlier reads. Never overwrite a busy PBO.
         int ring = pboIds.length;
-        int writeIdx = pboIndex;
-        int readIdx = (pboIndex + 1) % ring;
-
-        glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[writeIdx]);
-        glReadPixels(0, 0, pboWidth, pboHeight, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, 0L);
-        if (pboFences[writeIdx] != 0L) {
-            org.lwjgl.opengl.GL32.glDeleteSync(pboFences[writeIdx]);
+        int ready = -1;
+        int free = -1;
+        boolean waiting = false;
+        for (int age = 1; age <= ring; age++) {
+            int index = (pboIndex + ring - age) % ring;
+            long fence = pboFences[index];
+            if (fence == 0L) {
+                free = index;
+                continue;
+            }
+            if (ready < 0) {
+                long start = System.nanoTime();
+                int status = org.lwjgl.opengl.GL32.glClientWaitSync(fence, 0, 0L);
+                maxFenceStallNs = Math.max(maxFenceStallNs, System.nanoTime() - start);
+                if (status == org.lwjgl.opengl.GL32.GL_TIMEOUT_EXPIRED) {
+                    waiting = true;
+                    continue;
+                }
+                if (status == org.lwjgl.opengl.GL32.GL_WAIT_FAILED)
+                    throw new IllegalStateException("OpenGL readback fence failed");
+                ready = index;
+            } else {
+                free = index;
+            }
+            org.lwjgl.opengl.GL32.glDeleteSync(fence);
+            pboFences[index] = 0L;
         }
-        pboFences[writeIdx] = org.lwjgl.opengl.GL32.glFenceSync(org.lwjgl.opengl.GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+        if (ready < 0 && waiting) staleSkippedFrames++;
+        if (free < 0 && ready >= 0) {
+            copyPbo(ready);
+            free = ready;
+            ready = -1;
+        }
+        if (free >= 0) {
+            glBindFramebuffer(GL_FRAMEBUFFER, colorFbo);
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[free]);
+            glReadPixels(0, 0, pboWidth, pboHeight, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, 0L);
+            pboFlipped[free] = pboAlreadyFlipped;
+            pboFences[free] = org.lwjgl.opengl.GL32.glFenceSync(org.lwjgl.opengl.GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+            pboIndex = (free + 1) % ring;
+        }
         trialTimer.end();
         glFlush();
-
-        final FrameTarget ft = frameTargetRef.get();
-        if (pboFramesQueued >= (ring - 1) && ft != null && ft.w() == pboWidth && ft.h() == pboHeight && !uploadPending.get()) {
-            long fence = pboFences[readIdx];
-            long tPoll0 = System.nanoTime();
-            boolean ready = (fence == 0L);
-            if (fence != 0L) {
-                int waitRes = org.lwjgl.opengl.GL32.glClientWaitSync(fence, 0, 0L);
-                long pollElapsed = System.nanoTime() - tPoll0;
-                if (pollElapsed > maxFenceStallNs) maxFenceStallNs = pollElapsed;
-                if (waitRes == org.lwjgl.opengl.GL32.GL_ALREADY_SIGNALED
-                        || waitRes == org.lwjgl.opengl.GL32.GL_CONDITION_SATISFIED) {
-                    ready = true;
-                } else {
-                    // Never block GL thread or count stale pixels as a presented frame!
-                    staleSkippedFrames++;
-                }
-            }
-            if (ready) {
-                long tRb0 = System.nanoTime();
-                glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[readIdx]);
-                long byteLen = (long) pboWidth * pboHeight * 4L;
-                ByteBuffer mapped = org.lwjgl.opengl.GL30.glMapBufferRange(
-                        GL_PIXEL_PACK_BUFFER, 0L, byteLen, org.lwjgl.opengl.GL30.GL_MAP_READ_BIT);
-                if (mapped != null) {
-                    int w = ft.w(), h = ft.h();
-                    int expected = w * h;
-                    boolean copied = false;
-                    try {
-                        long srcAddr = MemoryUtil.memAddress(mapped);
-                        long dstAddr = MemoryUtil.memAddress(ft.glBuf());
-                        if (pboAlreadyFlipped) {
-                            MemoryUtil.memCopy(srcAddr, dstAddr, byteLen);
-                        } else {
-                            long rowBytes = (long) w * 4L;
-                            for (int y = 0; y < h; y++) {
-                                MemoryUtil.memCopy(srcAddr + (long) (h - 1 - y) * rowBytes, dstAddr + (long) y * rowBytes, rowBytes);
-                            }
-                        }
-                        ft.glBuf().position(0).limit(expected);
-                        copied = true;
-                    } finally {
-                        glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
-                    }
-                    readbackTotalNs += (System.nanoTime() - tRb0);
-                    readbackCount++;
-                    if (fence != 0L) {
-                        org.lwjgl.opengl.GL32.glDeleteSync(fence);
-                        pboFences[readIdx] = 0L;
-                    }
-                    if (copied && uploadPending.compareAndSet(false, true)) {
-                        Platform.runLater(() -> {
-                            try {
-                                if (!disposed.get() && frameTargetRef.get() == ft) {
-                                    ft.pb().updateBuffer(b -> {
-                                        MemoryUtil.memCopy(MemoryUtil.memAddress(ft.glBuf()), MemoryUtil.memAddress(ft.fxBuf()), (long) expected * 4L);
-                                        ft.fxBuf().position(0).limit(expected);
-                                        ft.glBuf().position(0).limit(expected);
-                                        return null;
-                                    });
-                                    long nowNs = System.nanoTime();
-                                    FrameTrial shown = currentTrial;
-                                    if (shown != null) shown.uploaded(nowNs);
-                                    synchronized (fxStatsLock) {
-                                        if (fxWindowStartNs == 0L) fxWindowStartNs = nowNs;
-                                        if (lastFxPresentNs > 0L) {
-                                            double fxDtMs = (nowNs - lastFxPresentNs) / 1_000_000.0;
-                                            fxFrameTimes[fxSampleIdx] = fxDtMs;
-                                            fxSampleIdx = (fxSampleIdx + 1) % MAX_SAMPLES;
-                                            if (fxSampleCount < MAX_SAMPLES) fxSampleCount++;
-                                        }
-                                        lastFxPresentNs = nowNs;
-                                        fxPresentedFrames++;
-                                    }
-                                }
-                            } finally {
-                                uploadPending.set(false);
-                            }
-                        });
-                    }
-                }
-            }
-        }
+        if (ready >= 0) copyPbo(ready);
         glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        pboIndex = readIdx;
-        if (pboFramesQueued < ring) pboFramesQueued++;
+    }
+
+    private void copyPbo(int index) {
+        FrameTarget ft = frameTargetRef.get();
+        if (ft == null || ft.w() != pboWidth || ft.h() != pboHeight) return;
+        IntBuffer target = ft.mailbox().acquire();
+        if (target == null) return;
+        long start = System.nanoTime();
+        glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[index]);
+        long rowBytes = ft.w() * 4L;
+        long byteLen = rowBytes * ft.h();
+        ByteBuffer mapped = org.lwjgl.opengl.GL30.glMapBufferRange(
+                GL_PIXEL_PACK_BUFFER, 0L, byteLen, org.lwjgl.opengl.GL30.GL_MAP_READ_BIT);
+        if (mapped == null) {
+            ft.mailbox().release(target);
+            return;
+        }
+        boolean valid;
+        try {
+            long src = MemoryUtil.memAddress(mapped);
+            long dst = MemoryUtil.memAddress(target);
+            if (pboFlipped[index]) {
+                MemoryUtil.memCopy(src, dst, byteLen);
+            } else {
+                for (int y = 0; y < ft.h(); y++) {
+                    MemoryUtil.memCopy(src + (ft.h() - 1 - y) * rowBytes, dst + y * rowBytes, rowBytes);
+                }
+            }
+        } finally {
+            valid = glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
+        }
+        readbackTotalNs += System.nanoTime() - start;
+        readbackCount++;
+        if (!valid) ft.mailbox().release(target);
+        else if (ft.mailbox().publish(target)) Platform.runLater(() -> presentFrame(ft));
+    }
+
+    private void presentFrame(FrameTarget ft) {
+        IntBuffer source = ft.mailbox().take();
+        try {
+            if (disposed.get() || frameTargetRef.get() != ft) return;
+            ft.pb().updateBuffer(buffer -> {
+                ft.fxBuf().clear();
+                MemoryUtil.memCopy(MemoryUtil.memAddress(source), MemoryUtil.memAddress(ft.fxBuf()),
+                        (long) ft.w() * ft.h() * 4L);
+                return null;
+            });
+            long nowNs = System.nanoTime();
+            FrameTrial shown = currentTrial;
+            if (shown != null) shown.uploaded(nowNs);
+            synchronized (fxStatsLock) {
+                if (fxWindowStartNs == 0L) fxWindowStartNs = nowNs;
+                if (lastFxPresentNs > 0L) {
+                    fxFrameTimes[fxSampleIdx] = (nowNs - lastFxPresentNs) / 1_000_000.0;
+                    fxSampleIdx = (fxSampleIdx + 1) % MAX_SAMPLES;
+                    if (fxSampleCount < MAX_SAMPLES) fxSampleCount++;
+                }
+                lastFxPresentNs = nowNs;
+                fxPresentedFrames++;
+            }
+        } finally {
+            if (ft.mailbox().consumed(source) && !disposed.get() && frameTargetRef.get() == ft)
+                Platform.runLater(() -> presentFrame(ft));
+        }
     }
 
     private void uploadEraResources(PendingEra era, GraphicsSettings gs) {
