@@ -21,9 +21,7 @@ import com.vatan.engine.ScenarioState;
 import com.vatan.main.Vatan;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.PrintStream;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,7 +33,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Properties;
 import java.util.Random;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -685,38 +682,14 @@ public final class M2BEndingPathFinder {
             }
         }
 
-        // The legacy RNG is unseeded. If exploration missed a rare route, try its recorded
-        // choices in the real engine. A fixture alone never makes an ending reachable.
-        if (bestWitness.size() < CH3_SPECS.size()) {
-            Properties inputs = new Properties();
-            try (var in = M2BEndingPathFinder.class.getResourceAsStream("/fixtures/endings/ch3-choices.properties")) {
-                if (in == null) throw new IllegalStateException("Missing Ch3 legal choice fixtures");
-                inputs.load(in);
-            } catch (IOException ex) {
-                throw new UncheckedIOException(ex);
-            }
-            for (Ch3Spec spec : CH3_SPECS) {
-                if (bestWitness.containsKey(spec.id())) continue;
-                String sequence = inputs.getProperty(spec.id(), "");
-                int turns = "PARCALANMA".equals(spec.route()) ? 60 : 65;
-                if (sequence.length() != turns || !sequence.matches("[1-3]+")) {
-                    throw new IllegalStateException("Invalid Ch3 choice fixture for " + spec.id());
-                }
-                int[] script = Arrays.copyOf(sequence.chars().map(c -> c - '0').toArray(), 65);
-                for (int replay = 0; replay < 120; replay++) {
-                    Ch3RunResult actual = runCh3Once(script, rng, true);
-                    if (matchesCh3Spec(actual, spec)) {
-                        recordCh3Witness(bestWitness, actual);
-                        break;
-                    }
-                }
-            }
-        }
-
         // Phase 2: Replay every discovered witness live for empirical pass rate (hits / trials)
         List<EndingEntry> entries = new ArrayList<>(CH3_SPECS.size());
         for (Ch3Spec spec : CH3_SPECS) {
             Ch3RunResult w = bestWitness.get(spec.id());
+            if (w == null) {
+                w = Ch3ReplayFixtures.findLiveMatch(spec.id(), "PARCALANMA".equals(spec.route()) ? 60 : 65,
+                        script -> runCh3Once(script, rng, true), actual -> matchesCh3Spec(actual, spec));
+            }
             if (w == null) {
                 entries.add(new EndingEntry(
                         spec.id(), "ch3", spec.route(), spec.title(), spec.expectedClass(),
