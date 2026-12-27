@@ -717,6 +717,14 @@ public class WarMap3DView extends StackPane {
         updateLighting(currentTheme, 0.25);
     }
 
+    public void beginFrameTrial() {
+        if (glActive && glBackend instanceof LwjglOffscreenRenderer lr) lr.beginFrameTrial();
+    }
+
+    public com.vatan.graphics.FrameTrial.Result endFrameTrial() {
+        return glBackend instanceof LwjglOffscreenRenderer lr ? lr.endFrameTrial() : null;
+    }
+
     public void resetPerfStats() {
         renderedFrames = 0;
         frameDeltasMs.clear();

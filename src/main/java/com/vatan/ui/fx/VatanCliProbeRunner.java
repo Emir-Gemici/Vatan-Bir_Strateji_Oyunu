@@ -271,8 +271,13 @@ public final class VatanCliProbeRunner {
                         for (int t = 1; t <= safeTrials; t++) {
                             CompletableFuture<Void> rst = new CompletableFuture<>();
                             Platform.runLater(() -> {
-                                host.mapView().resetPerfStats();
-                                rst.complete(null);
+                                try {
+                                    host.mapView().resetPerfStats();
+                                    host.mapView().beginFrameTrial();
+                                    rst.complete(null);
+                                } catch (RuntimeException e) {
+                                    rst.completeExceptionally(e);
+                                }
                             });
                             rst.get();
                             for (int sec = 0; sec < safeTrialSec; sec += Math.min(5, safeTrialSec - sec)) {
@@ -293,15 +298,23 @@ public final class VatanCliProbeRunner {
                                 ActiveGpuContextReport gpu = host.mapView().getActiveGpuContextReport();
                                 Runtime rt = Runtime.getRuntime();
                                 double heapMb = (rt.totalMemory() - rt.freeMemory()) / (1024.0 * 1024.0);
+                                String fullWindow;
+                                try {
+                                    fullWindow = new com.fasterxml.jackson.databind.ObjectMapper()
+                                            .writeValueAsString(host.mapView().endFrameTrial());
+                                } catch (Exception e) {
+                                    snap.completeExceptionally(e);
+                                    return;
+                                }
                                 trialFps.add(rs.fps());
                                 snap.complete(String.format(Locale.US,
-                                        "{\"trial\":%d,\"frames\":%d,\"fps\":%.2f,\"low1Fps\":%.2f,\"avgMs\":%.2f,\"p95Ms\":%.2f,\"p99Ms\":%.2f,\"fxPresentedFrames\":%d,\"fxPresentedFps\":%.2f,\"fxPresentedP95Ms\":%.2f,\"fxPresentedP99Ms\":%.2f,\"staleSkippedFrames\":%d,\"avgReadbackMs\":%.2f,\"maxFenceStallMs\":%.2f,\"bottleneckDiagnosis\":\"%s\",\"drawCalls\":%d,\"tris\":%d,\"trees\":%d,\"heapMb\":%.2f,\"vramUsedMb\":%d,\"gpuUtilPct\":%d,\"powerW\":%.2f,\"tempC\":%d,\"actualRenderer\":\"%s\",\"driverVersion\":\"%s\",\"actualMatchesRequested\":%s}",
+                                        "{\"trial\":%d,\"frames\":%d,\"fps\":%.2f,\"low1Fps\":%.2f,\"avgMs\":%.2f,\"p95Ms\":%.2f,\"p99Ms\":%.2f,\"fxPresentedFrames\":%d,\"fxPresentedFps\":%.2f,\"fxPresentedP95Ms\":%.2f,\"fxPresentedP99Ms\":%.2f,\"staleSkippedFrames\":%d,\"avgReadbackMs\":%.2f,\"maxFenceStallMs\":%.2f,\"bottleneckDiagnosis\":\"%s\",\"drawCalls\":%d,\"tris\":%d,\"trees\":%d,\"heapMb\":%.2f,\"vramUsedMb\":%d,\"gpuUtilPct\":%d,\"powerW\":%.2f,\"tempC\":%d,\"actualRenderer\":\"%s\",\"driverVersion\":\"%s\",\"actualMatchesRequested\":%s,\"fullWindow\":%s}",
                                         tNum, rs.frames(), rs.fps(), rs.onePercentLowFps(), rs.avgFrameMs(), rs.p95FrameMs(), rs.p99FrameMs(),
                                         fx.fxPresentedFrames(), fx.fxPresentedFps(), fx.fxPresentedP95Ms(), fx.fxPresentedP99Ms(),
                                         fx.staleSkippedFrames(), fx.avgReadbackMs(), fx.maxFenceStallMs(), esc(fx.bottleneckDiagnosis()),
                                         rs.drawCalls(), rs.triangles(), rs.activeTrees(), heapMb, gpu.vramUsedMb(), gpu.gpuUtilPct(),
                                         gpu.powerWatts(), gpu.tempCelsius(), esc(gpu.actualRenderer()), esc(gpu.driverVersion()),
-                                        gpu.actualMatchesRequested()));
+                                        gpu.actualMatchesRequested(), fullWindow));
                             });
                             trialJsons.add(snap.get());
                             System.err.println("GO_BENCH_" + ch + "_" + motion + "_t" + t + ":" + trialJsons.get(trialJsons.size() - 1));

@@ -278,6 +278,19 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private final AtomicReference<FxPresentationStats> fxStatsRef = new AtomicReference<>(FxPresentationStats.empty());
     public FxPresentationStats getFxPresentationStats() { return fxStatsRef.get(); }
 
+    private volatile FrameTrial currentTrial;
+    private final FrameTrial.Timer trialTimer = new FrameTrial.Timer();
+
+    public void beginFrameTrial() {
+        currentTrial = new FrameTrial();
+    }
+
+    public FrameTrial.Result endFrameTrial() {
+        FrameTrial trial = currentTrial;
+        currentTrial = null;
+        return trial == null ? null : trial.finish();
+    }
+
     private record FrameTarget(PixelBuffer<IntBuffer> pb, IntBuffer fxBuf, IntBuffer glBuf, int w, int h) {}
     private final AtomicReference<FrameTarget> frameTargetRef = new AtomicReference<>();
     private final Object pixelCopyLock = new Object();
@@ -777,6 +790,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     camSnapped = false;
                 }
 
+                FrameTrial trial = currentTrial;
+                long cpuStart = trial == null ? -1 : trial.cpuNow();
+                long gpuNs = trialTimer.begin(trial);
                 GraphicsSettings gs = settingsRef.get();
                 int wantedMsaa = clampMsaa(gs.antiAliasing());
                 if (resizeRequested || wantedMsaa != activeMsaaSamples) {
@@ -1502,6 +1518,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 performAsyncPboReadback();
 
                 long frameEndNs = System.nanoTime();
+                if (trial != null) trial.rendered(frameEndNs, cpuStart, gpuNs, gs, pboWidth, pboHeight,
+                        useHdr ? 0 : activeMsaaSamples, activeShadowSize, useHdr);
                 double frameMs = (frameEndNs - lastFrameNs) / 1_000_000.0;
                 lastFrameNs = frameEndNs;
 
@@ -1571,9 +1589,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                             fxP99 = sortedFxBuf[Math.min(fxSampleCount - 1, (int) Math.floor(fxSampleCount * 0.99))];
                         }
                     }
-                    String diag = (p95 <= 25.0 && fps >= 59.0) ? "FPS_CAPPED_OK"
-                            : (staleSkippedFrames > framesInWindow / 10 || maxStallMs > 18.0) ? "READBACK_FENCE_STALL"
-                            : (avgRbMs > 4.0 || fxP95 > p95 + 4.0) ? "FX_COMPOSITE_OR_PRESENT"
+                    String diag = (staleSkippedFrames > framesInWindow / 10 || maxStallMs > 18.0) ? "READBACK_FENCE_STALL"
+                            : (avgRbMs > 4.0 || fxP95 > p95 + 4.0 || fxFps < fps * 0.90) ? "FX_COMPOSITE_OR_PRESENT"
+                            : (limit > 0 && fps >= limit - 1.0 && p95 <= 1500.0 / limit) ? "FPS_CAPPED_OK"
                             : (avg > 17.5) ? "GPU_BOUND" : "FX_READBACK_TAIL_SPIKE";
                     fxStatsRef.set(new FxPresentationStats(fxFrames, fxFps, fxP95, fxP99,
                             staleSkippedFrames, avgRbMs, maxStallMs, diag));
@@ -1587,6 +1605,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         } finally {
             com.vatan.ui.fx.GamepadBridge.setGlfwActive(false);
             try {
+                trialTimer.dispose();
                 deletePboFences();
                 disposeRegistry(reactiveRegistry);
                 planarReflection.dispose();
@@ -1911,6 +1930,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             org.lwjgl.opengl.GL32.glDeleteSync(pboFences[writeIdx]);
         }
         pboFences[writeIdx] = org.lwjgl.opengl.GL32.glFenceSync(org.lwjgl.opengl.GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+        trialTimer.end();
         glFlush();
 
         final FrameTarget ft = frameTargetRef.get();
@@ -1973,6 +1993,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                                         return null;
                                     });
                                     long nowNs = System.nanoTime();
+                                    FrameTrial shown = currentTrial;
+                                    if (shown != null) shown.uploaded(nowNs);
                                     synchronized (fxStatsLock) {
                                         if (fxWindowStartNs == 0L) fxWindowStartNs = nowNs;
                                         if (lastFxPresentNs > 0L) {
