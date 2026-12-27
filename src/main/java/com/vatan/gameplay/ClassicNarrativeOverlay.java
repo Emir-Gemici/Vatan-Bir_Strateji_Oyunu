@@ -126,16 +126,20 @@ public final class ClassicNarrativeOverlay {
         if ("ch3".equals(ch)) {
             int ordu = derivedTrust == null ? 0 : derivedTrust.getOrDefault("Ordu & Subaylar", 0);
             int halk = derivedTrust == null ? 0 : derivedTrust.getOrDefault("Halk Desteği", 0);
-            return ordu >= 20 && halk >= 10
+            boolean high = ordu >= 20 && halk >= 10;
+            String tr = high
                     ? "Karakter Epilogu: Subay heyeti ve cephe hatıraları kararlarınızdaki cesareti övgüyle anıyor; ancak Cihan Harbi'nin ağır insani bedeli hafızalardan silinmiyor."
                     : "Karakter Epilogu: Payitahtta ve cephede derin görüş ayrılıkları kaldı; tarihçiler bu dönemi büyük umutlarla ağır trajedilerin kesiştiği bir sınav olarak yazıyor.";
+            return com.vatan.ui.StoryLocalization.translateOverlayText("classicEpilogues", high ? "ch3_high" : "ch3_low", tr);
         }
         if ("ch5".equals(ch)) {
             int halk = derivedTrust == null ? 0 : derivedTrust.getOrDefault("Bölge Halkı", 0);
             int kurmay = derivedTrust == null ? 0 : derivedTrust.getOrDefault("Kurmay Heyeti", 0);
-            return halk >= 10 && kurmay >= 10
+            boolean high = halk >= 10 && kurmay >= 10;
+            String tr = high
                     ? "Karakter Epilogu: Tugay subayları ve sınır köyleri zorlu kış gecelerini saygıyla hatırlıyor; her kazanımın arkasındaki sabır ve fedakârlık unutulmuyor."
                     : "Karakter Epilogu: Sarp dağlardaki mücadele yalnızca haritadaki çizgileri değil, görev yapan her insanın ve sivilin kaderini derinden etkiledi.";
+            return com.vatan.ui.StoryLocalization.translateOverlayText("classicEpilogues", high ? "ch5_high" : "ch5_low", tr);
         }
         return "";
     }

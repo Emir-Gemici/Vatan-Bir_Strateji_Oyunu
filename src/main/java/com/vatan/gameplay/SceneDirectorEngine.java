@@ -170,26 +170,34 @@ public final class SceneDirectorEngine {
         if (turn == 1 || ("ch3".equals(ch) && (turn == 11 || turn == 22)) || ("ch5".equals(ch) && turn == 3)
                 || ("ch4".equals(ch) && eventId != null && (eventId.contains("sarikamis") || eventId.contains("kars_kalesi")))
                 || ("ch2".equals(ch) && eventId != null && (eventId.contains("berlin") || eventId.contains("yildiz_suikasti")))) {
+            boolean en = com.vatan.ui.UiI18n.isEnglish();
             String second = switch (ch) {
-                case "ch2" -> turn == 1 ? "Mehmed Said Paşa" : (turn >= 10 ? "Serasker Mehmed Rıza Paşa" : "Başkâtip Tahsin Paşa");
-                case "ch3" -> turn == 1 ? "Mustafa Kemal Bey (Trablusgarp)" : "Talat Paşa";
+                case "ch2" -> turn == 1 ? "Mehmed Said Pasha" : (turn >= 10 ? "Serasker Mehmed Riza Pasha" : "Chief Scribe Tahsin Pasha");
+                case "ch3" -> turn == 1 ? (en ? "Mustafa Kemal Bey (Tripoli)" : "Mustafa Kemal Bey (Trablusgarp)") : (en ? "Talat Pasha" : "Talat Paşa");
                 case "ch4" -> (eventId != null && (eventId.contains("sarikamis") || eventId.contains("kars_kalesi")))
-                        ? "Kurmay Albay" : "Yetimhane Başöğretmeni";
-                case "ch5" -> "Komando Bölük Komutanı";
-                default -> "Lala Cafer Paşa";
+                        ? (en ? "Staff Colonel" : "Kurmay Albay") : (en ? "Orphanage Headmaster" : "Yetimhane Başöğretmeni");
+                case "ch5" -> en ? "Commando Company Commander" : "Komando Bölük Komutanı";
+                default -> en ? "Lala Cafer Pasha" : "Lala Cafer Paşa";
             };
-            String lead = (speaker == null || speaker.isBlank()) ? "Baş Müşavir" : speaker;
+            String lead = (speaker == null || speaker.isBlank()) ? (en ? "Chief Advisor" : "Baş Müşavir") : speaker;
             String sceneIntro = switch (ch) {
                 case "ch2" -> turn == 1
-                        ? "Kanun-ı Esasi'nin ilanı öncesi Yıldız'da soğuk Aralık gecesi; kâtipler son maddeyi gözden geçiriyor."
-                        : "Yıldız Köşkü'nün camlarında yağmur izleri; telgraf odasında şerit durmadan tıklıyor.";
+                        ? (en ? "A cold December night at Yıldız before the Constitution; scribes review the final clause."
+                              : "Kanun-ı Esasi'nin ilanı öncesi Yıldız'da soğuk Aralık gecesi; kâtipler son maddeyi gözden geçiriyor.")
+                        : (en ? "Rain streaks the windows of Yıldız Pavilion; telegraph ribbons clatter without pause."
+                              : "Yıldız Köşkü'nün camlarında yağmur izleri; telgraf odasında şerit durmadan tıklıyor.");
                 case "ch3" -> turn == 1
-                        ? "Derne ve Tobruk arasındaki çöl çadırında rüzgâr dinmiyor; İstanbul'dan gelen acil çağrı Balkan harbini bildiriyor."
-                        : "Harbiye Nezareti harita masasında gaz lambası titriyor; cephelerden gelen raporlar ağır.";
+                        ? (en ? "Wind sweeps the desert tent between Derna and Tobruk; an urgent cable from Istanbul announces war."
+                              : "Derne ve Tobruk arasındaki çöl çadırında rüzgâr dinmiyor; İstanbul'dan gelen acil çağrı Balkan harbini bildiriyor.")
+                        : (en ? "Oil lamps flicker over the War Ministry map table; dispatches from the fronts weigh heavy."
+                              : "Harbiye Nezareti harita masasında gaz lambası titriyor; cephelerden gelen raporlar ağır.");
                 case "ch4" -> (eventId != null && (eventId.contains("sarikamis") || eventId.contains("kars_kalesi")))
-                        ? "Güz sisinin örttüğü çamlık sırtlarda dürbünler ileri hatta kilitlenmiş; taarruz emri bekleniyor."
-                        : "Erzurum'da ilk güz ayazı çökerken 15. Kolordu karargâhında sobanın başında sessiz bir istişare var.";
-                case "ch5" -> "Hakkari'nin karanlık zirvelerinde telsiz cızırtısı; fırtına arasında harekât saati yaklaşıyor.";
+                        ? (en ? "Autumn mist blankets the pine ridges; binoculars lock onto the forward line awaiting the order."
+                              : "Güz sisinin örttüğü çamlık sırtlarda dürbünler ileri hatta kilitlenmiş; taarruz emri bekleniyor.")
+                        : (en ? "Early frost settles over Erzurum; inside 15th Corps HQ a quiet counsel gathers by the stove."
+                              : "Erzurum'da ilk güz ayazı çökerken 15. Kolordu karargâhında sobanın başında sessiz bir istişare var.");
+                case "ch5" -> en ? "Radio static crackles across the dark ridges of Hakkari; zero hour nears through the storm."
+                                 : "Hakkari'nin karanlık zirvelerinde telsiz cızırtısı; fırtına arasında harekât saati yaklaşıyor.";
                 default -> eventTitle == null ? "" : eventTitle;
             };
             return new DirectedScene(eventId == null ? (ch + "_t" + turn) : eventId, ch, phase, backdrop,
@@ -200,14 +208,17 @@ public final class SceneDirectorEngine {
                                     phase.getLabel() + " • " + (eventTitle == null ? "" : eventTitle), 3400),
                             new SceneBeat(second, lead, CameraPreset.COUNTER_SHOT,
                                     CharacterPortraitCanvas.Mood.TENSE,
-                                    "\"" + (callback.isBlank() ? "Bu kararın ağırlığı yıllarca hatırlanacak; her ayrıntıyı tartalım." : callback) + "\"",
-                                    second + " sahadaki ve vicdani riski hatırlatıyor.", 3300),
+                                    "\"" + (callback.isBlank()
+                                            ? (en ? "The weight of this decision will be remembered for years; weigh every detail."
+                                                  : "Bu kararın ağırlığı yıllarca hatırlanacak; her ayrıntıyı tartalım.")
+                                            : callback) + "\"",
+                                    second + (en ? " reminds you of the field and human risk." : " sahadaki ve vicdani riski hatırlatıyor."), 3300),
                             new SceneBeat(lead, second, CameraPreset.DRAMATIC_PUSH_IN,
                                     crisisLevel >= 0.60 ? CharacterPortraitCanvas.Mood.CRISIS : CharacterPortraitCanvas.Mood.TENSE,
                                     resolvedText,
-                                    "Kararınız bekleniyor.", 4200)
+                                    en ? "Awaiting your decision." : "Kararınız bekleniyor.", 4200)
                     ),
-                    callback.isBlank() ? (ch.toUpperCase(Locale.ROOT) + " • Kritik Dönüm Noktası") : callback);
+                    callback.isBlank() ? (ch.toUpperCase(Locale.ROOT) + (en ? " • Critical Turning Point" : " • Kritik Dönüm Noktası")) : callback);
         }
 
         // Diğer olaylar için dinamik 2-beat sahne koreografisi

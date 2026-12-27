@@ -297,7 +297,8 @@ public final class M2CScreenAndLocaleRunner {
                 r.focusOwnerClass(),
                 r.readingPane(),
                 r.clippedNodes(),
-                r.languageLeaks()
+                r.languageLeaks(),
+                r.unreachableButtons()
         );
     }
 

@@ -197,7 +197,88 @@ public final class StoryLocalization {
         return sb.toString();
     }
 
+    public record ClassicPromptLocalization(
+            String title,
+            String speaker,
+            String text,
+            String[] choices
+    ) {}
+
+    public static ClassicPromptLocalization localizeClassicEventPrompt(
+            String classSimpleName, String rawText, String[] rawChoices) {
+        if (!UiI18n.isEnglish() || classSimpleName == null) {
+            return new ClassicPromptLocalization(null, null, rawText, rawChoices);
+        }
+        String chId = null;
+        String eventId = null;
+        if (classSimpleName.startsWith("Chapter3_")) {
+            chId = "ch3";
+            String num = classSimpleName.substring("Chapter3_".length());
+            if (num.matches("\\d+")) {
+                eventId = "ch3_" + (num.length() == 1 ? "0" + num : num);
+            }
+        } else if (classSimpleName.startsWith("Chapter5_")) {
+            chId = "ch5";
+            String num = classSimpleName.substring("Chapter5_".length());
+            if (num.matches("\\d+")) {
+                eventId = "ch5_" + (num.length() == 1 ? "0" + num : num);
+            }
+        }
+        if (chId == null) {
+            return new ClassicPromptLocalization(null, null, rawText, rawChoices);
+        }
+        EventTranslation ev = eventId != null ? translateEventForced(chId, eventId) : null;
+        String title = (ev != null && !ev.title().isBlank()) ? ev.title() : null;
+        String speaker = (ev != null && !ev.speaker().isBlank()) ? ev.speaker() : null;
+        String text = (ev != null && !ev.text().isBlank()) ? ev.text() : rawText;
+
+        String[] localizedChoices = new String[rawChoices == null ? 0 : rawChoices.length];
+        JsonNode choiceMap = pack("en_" + chId).path("choiceTexts");
+        for (int i = 0; i < localizedChoices.length; i++) {
+            String src = rawChoices[i] == null ? "" : rawChoices[i].trim();
+            if ("Onaylamak için enter a basın".equalsIgnoreCase(src) || "Onaylamak için Enter'a basın".equalsIgnoreCase(src)) {
+                localizedChoices[i] = "Press Enter to acknowledge";
+                continue;
+            }
+            String mapped = choiceMap.path(src).asText("");
+            if (mapped.isBlank() && ev != null && i < ev.choices().length && !ev.choices()[i].isBlank()) {
+                mapped = ev.choices()[i];
+            }
+            localizedChoices[i] = mapped.isBlank() ? src : mapped;
+        }
+        return new ClassicPromptLocalization(title, speaker, text, localizedChoices);
+    }
+
+    public static String translateDisplayTerm(String trTerm) {
+        return UiI18n.isEnglish() ? englishDisplayTerm(trTerm) : trTerm;
+    }
+
+    public static String englishDisplayTerm(String trTerm) {
+        if (trTerm == null || trTerm.isBlank()) return trTerm;
+        JsonNode map = pack("en_overlays").path("displayTerms");
+        String trimmed = trTerm.trim();
+        String exact = map.path(trimmed).asText("");
+        if (!exact.isBlank()) return exact;
+        String out = trTerm;
+        java.util.Iterator<java.util.Map.Entry<String, JsonNode>> it = map.fields();
+        while (it.hasNext()) {
+            java.util.Map.Entry<String, JsonNode> e = it.next();
+            if (e.getKey().length() >= 4 && out.contains(e.getKey())) {
+                out = out.replace(e.getKey(), e.getValue().asText(e.getKey()));
+            }
+        }
+        return out;
+    }
+
+    public static String englishClassicDispatch(String rawTr) {
+        if (rawTr == null || rawTr.isBlank()) return rawTr;
+        JsonNode map = pack("en_overlays").path("classicRandom");
+        String trimmed = rawTr.trim();
+        String exact = map.path(trimmed).asText("");
+        return exact.isBlank() ? rawTr : exact;
+    }
+
     public static String classicEnglishBannerNote() {
-        return UiI18n.t("", "Full English briefing & summary active (original Turkish v3.0 choice text kept verbatim to preserve heritage mechanics).");
+        return UiI18n.t("", "Full English briefing, choices & summary active (original v3.0 logic preserved).");
     }
 }

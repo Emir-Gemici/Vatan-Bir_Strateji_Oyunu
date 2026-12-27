@@ -14,6 +14,12 @@ public abstract class Olay<T> implements RenkliYazici {
     }
 
     public void soruSor() {
+        if (com.vatan.ui.UiI18n.isEnglish()) {
+            com.vatan.ui.StoryLocalization.ClassicPromptLocalization loc =
+                    com.vatan.ui.StoryLocalization.localizeClassicEventPrompt(getClass().getSimpleName(), metin, cevaplar);
+            GameUI.getActive().showEvent(loc.title(), loc.speaker(), loc.text(), loc.choices());
+            return;
+        }
         GameUI.getActive().showEvent(null, null, metin, cevaplar);
     }
 

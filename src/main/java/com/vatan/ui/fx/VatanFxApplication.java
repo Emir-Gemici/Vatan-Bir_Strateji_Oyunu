@@ -450,7 +450,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         reliefTableFrame = Ch1ReliefDecisionPanel.createReliefTableFrame();
         reliefTableFrame.visibleProperty().bind(hudPane.visibleProperty().and(reliefModeActiveProp));
-        rootStack = new StackPane(mapView, reliefTableFrame, hudPane, atlasPane, flowchartPane, menuOverlay, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, pulseStack, toastLayer, telemetryLabel, overlayPulseNode);
+        rootStack = new StackPane(mapView, reliefTableFrame, hudPane, atlasPane, flowchartPane, pulseStack, toastLayer, menuOverlay, introOverlay, cinematicOverlay, tutorialOverlay, modalLayer, telemetryLabel, overlayPulseNode);
         overlayCompatActive = rawArgs.contains("--rtss-compat")
                 || Boolean.parseBoolean(System.getProperty("vatan.overlay.compat", "false"))
                 || profileManager.isOverlayCompatMode()
@@ -968,7 +968,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                                     "KILIÇLA GELEN TAHT — YENİÇERİ İHTİLALİ",
                                     "Ocakların Sultanı",
                                     "Yeniçeriler kılıç çekip Otağ-ı Hümayun'u kuşattı ve sizi tahta çıkardı. Kanlı bir iç savaş engellendi ancak devletin dengesi kökünden değişti.",
-                                    HistoricalComparison.realHistoryFor("ch1", null),
+                                    StoryLocalization.translateOverlayText("historicalSummaries", "ch1", HistoricalComparison.realHistoryFor("ch1", null)),
                                     "Tarihî Uyum: %7 (Cesur Alternatif Tarih!)",
                                     "Şehzade Mustafa ve Osmanlı irfan geleneğinin aziz hatırasına saygıyla.",
                                     "MIXED",
@@ -3060,7 +3060,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     List<Achievement> unlocked = idx >= 5
                             ? profileManager.recordChapterCompletion("ch3", endType, -1)
                             : List.of();
-                    String realHist = HistoricalComparison.realHistoryFor("ch3", null);
+                    String realHist = StoryLocalization.translateOverlayText("historicalSummaries", "ch3", HistoricalComparison.realHistoryFor("ch3", null));
                     String finalBody = endOutput.isBlank() ? output : endOutput;
                     Platform.runLater(() -> showEndingModal("Chapter 3: Enver Paşa", endTitle,
                             formatCh3Route(ind), finalBody, realHist, "Rota: " + formatCh3Route(ind),
@@ -3197,7 +3197,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             Platform.runLater(() -> showEndingModal("Chapter 5: Osman Pamukoğlu", endTitle,
                     "Hakkari Dağ ve Komando Tugayı",
                     finalText.isBlank() ? "Tüm harekât kararlarınız tamamlandı." : finalText,
-                    HistoricalComparison.realHistoryFor("ch5", null), "Bölge Hakimiyeti: " + ind.getBolgeHakimiyeti() + "/50",
+                    StoryLocalization.translateOverlayText("historicalSummaries", "ch5", HistoricalComparison.realHistoryFor("ch5", null)),
+                    UiI18n.t("Bölge Hakimiyeti: ", "Regional Control: ") + ind.getBolgeHakimiyeti() + "/50",
                     "Vatan için canını feda eden tüm şehitlerimizin ruhu şad, mekanı cennet olsun.", endType, unlocked));
         } finally {
             sarki.durdur();
@@ -3414,7 +3415,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (eventGeoBadge != null) {
             String regKey = snapshot.focusRegion() != null ? snapshot.focusRegion() : WarMapLayout.primaryHqFor(snapshot.chapterId());
             HistoricalGazetteer.GeoPlace p = HistoricalGazetteer.find(snapshot.mapProfile(), regKey);
-            eventGeoBadge.setText(p != null ? p.displayName() + "  •  " + p.formattedCoords() : "");
+            eventGeoBadge.setText(p != null ? StoryLocalization.translateDisplayTerm(p.displayName()) + "  •  " + p.formattedCoords() : "");
         }
         if (eventDateBadge != null) {
             boolean hasDate = activeHistoricalDate != null && !activeHistoricalDate.isBlank();
@@ -3533,7 +3534,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         String focusSummary = "";
         if (focusSnap != null) {
             HistoricalGazetteer.GeoPlace fgp = HistoricalGazetteer.find(snapshot.mapProfile(), focusSnap.name());
-            String fname = fgp != null ? fgp.displayName() : focusSnap.name();
+            String fname = StoryLocalization.translateDisplayTerm(fgp != null ? fgp.displayName() : focusSnap.name());
             focusSummary = " • " + fname + " " + focusSnap.value() + "/" + focusSnap.max();
         }
         String headerText = UiI18n.t("Bölgeler", "Regions") + " (" + snapshot.regions().size() + ") "
@@ -3558,7 +3559,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             HBox row = new HBox(8);
             row.setAlignment(Pos.CENTER_LEFT);
             HistoricalGazetteer.GeoPlace gp = HistoricalGazetteer.find(snapshot.mapProfile(), r.name());
-            Label rn = new Label(gp != null ? gp.displayName() : r.name());
+            Label rn = new Label(StoryLocalization.translateDisplayTerm(gp != null ? gp.displayName() : r.name()));
             rn.setStyle("-fx-text-fill: #e7dcc4; -fx-font-size: 11px;");
             Region sp = new Region();
             HBox.setHgrow(sp, Priority.ALWAYS);
@@ -3970,7 +3971,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                                 case "ch5-random-preview" -> {
                                     startChapter("ch5", null);
                                     Chapter5Events sample = new Chapter5Events(2);
-                                    showClassicRandomEventModal("ch5", ClassicRandomEventFormatter.format("ch5", sample.getMetin(), "TSK: 10 | Moral: 12", UiI18n.isEnglish()), new CompletableFuture<>());
+                                    showClassicRandomEventModal("ch5", ClassicRandomEventFormatter.format("ch5", sample.getMetin(),
+                                            UiI18n.t("TSK: 10 | Moral: 12", "TAF: 10 | Morale: 12"), UiI18n.isEnglish()), new CompletableFuture<>());
                                 }
                                 case "ending-preview" -> {
                                     activeChapterId = "ch1";
@@ -3978,7 +3980,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                                             UiI18n.t("YENİÇERİ İHTİLALİ", "JANISSARY REVOLT"),
                                             UiI18n.t("Ocakların Sultanı", "Sultan of the Corps"),
                                             UiI18n.t("Yeniçeriler sizi tahta çıkardı.", "The Janissaries placed you upon the throne."),
-                                            HistoricalComparison.realHistoryFor("ch1", null),
+                                            StoryLocalization.translateOverlayText("historicalSummaries", "ch1", HistoricalComparison.realHistoryFor("ch1", null)),
                                             UiI18n.t("Uyum: %7", "Alignment: 7%"),
                                             UiI18n.t("Saygıyla.", "With respect."), "MIXED", List.of(), false);
                                 }
@@ -4041,6 +4043,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                                         "sceneH", cn.path("sceneH").asDouble(0)));
                             }
                             row.put("clippedDetails", clipDetails);
+                            List<java.util.Map<String, Object>> unreach = new ArrayList<>();
+                            for (com.fasterxml.jackson.databind.JsonNode un : rep.path("unreachableButtons")) {
+                                unreach.add(java.util.Map.of(
+                                        "text", un.path("textSnippet").asText(""),
+                                        "disabled", un.path("disabled").asBoolean(false),
+                                        "inBounds", un.path("inBounds").asBoolean(true)));
+                            }
+                            row.put("unreachableButtons", unreach);
                             row.put("languageLeaksCount", rep.path("languageLeaks").size());
                             List<java.util.Map<String, String>> leakSamples = new ArrayList<>();
                             int lsIdx = 0;
@@ -6041,7 +6051,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             FlowPane relRow = new FlowPane(8, 6);
             for (Map.Entry<String, Integer> e : activeRelationships.entrySet()) {
                 int v = e.getValue();
-                Label pill = new Label(e.getKey() + ": " + UiI18n.trustTier(v) + " (" + (v > 0 ? "+" : "") + v + ")");
+                Label pill = new Label(StoryLocalization.translateDisplayTerm(e.getKey()) + ": " + UiI18n.trustTier(v) + " (" + (v > 0 ? "+" : "") + v + ")");
                 pill.getStyleClass().add("trust-pill");
                 relRow.getChildren().add(pill);
             }
@@ -6350,7 +6360,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     distTxt = String.format(Locale.ROOT, "  •  %s'den ≈%.0f km (%s)",
                             hq.displayName(), km, HistoricalGazetteer.formatPeriodTravelTime(activeChapterId, km));
                 }
-                Label geoLbl = new Label(place.displayName() + " • " + place.formattedCoords() + distTxt);
+                Label geoLbl = new Label(StoryLocalization.translateDisplayTerm(place.displayName()) + " • " + place.formattedCoords() + distTxt);
                 geoLbl.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 10.5px;");
                 geoLbl.setWrapText(true);
                 currentBox.getChildren().add(geoLbl);
@@ -7042,7 +7052,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             fates.setAlignment(Pos.CENTER);
             for (Map.Entry<String, Integer> e : activeRelationships.entrySet()) {
                 int v = e.getValue();
-                Label f = new Label(e.getKey() + ": " + UiI18n.trustTier(v) + " (" + (v > 0 ? "+" : "") + v + ")");
+                Label f = new Label(StoryLocalization.translateDisplayTerm(e.getKey()) + ": " + UiI18n.trustTier(v) + " (" + (v > 0 ? "+" : "") + v + ")");
                 f.getStyleClass().add("trust-pill");
                 fates.getChildren().add(f);
             }

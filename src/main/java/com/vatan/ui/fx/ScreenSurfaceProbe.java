@@ -86,6 +86,12 @@ public final class ScreenSurfaceProbe {
             String matchedIndicator
     ) {}
 
+    public record UnreachableButtonDetail(
+            String textSnippet,
+            boolean disabled,
+            boolean inBounds
+    ) {}
+
     public record ScreenProbeReport(
             String requestedSurfaceId,
             String detectedSurfaceId,
@@ -102,7 +108,8 @@ public final class ScreenSurfaceProbe {
             String focusOwnerClass,
             ReadingPaneProbe readingPane,
             List<ClippedNode> clippedNodes,
-            List<LeakSample> languageLeaks
+            List<LeakSample> languageLeaks,
+            List<UnreachableButtonDetail> unreachableButtons
     ) {}
 
     private ScreenSurfaceProbe() {
@@ -285,10 +292,11 @@ public final class ScreenSurfaceProbe {
             List<String> headings = new ArrayList<>();
             List<String> visibleTexts = new ArrayList<>();
             List<ClippedNode> clipped = new ArrayList<>();
+            List<UnreachableButtonDetail> unreachableButtons = new ArrayList<>();
             int[] btnCounts = {0, 0};
 
             if (scene != null && scene.getRoot() != null) {
-                walkNode(scene.getRoot(), sceneW, sceneH, false, headings, visibleTexts, clipped, btnCounts);
+                walkNode(scene.getRoot(), sceneW, sceneH, false, headings, visibleTexts, clipped, unreachableButtons, btnCounts);
             }
             if (!stageTitle.isBlank()) {
                 visibleTexts.add(0, stageTitle);
@@ -315,7 +323,8 @@ public final class ScreenSurfaceProbe {
                     focusOwnerClass,
                     rpProbe,
                     clipped,
-                    leaks
+                    leaks,
+                    unreachableButtons
             );
 
             File out = new File(outputPath);
@@ -364,6 +373,7 @@ public final class ScreenSurfaceProbe {
             List<String> headings,
             List<String> visibleTexts,
             List<ClippedNode> clipped,
+            List<UnreachableButtonDetail> unreachableButtons,
             int[] btnCounts
     ) {
         if (node == null || !node.isVisible() || !node.isManaged()) return;
@@ -386,25 +396,33 @@ public final class ScreenSurfaceProbe {
 
         if (node instanceof ButtonBase btn) {
             btnCounts[0]++;
-            boolean reachable = !btn.isDisabled();
+            boolean disabled = btn.isDisabled();
+            boolean fits = true;
             Bounds b = btn.localToScene(btn.getBoundsInLocal());
             if (b != null && sceneW > 0 && sceneH > 0) {
-                boolean fits = insideScroll
+                fits = insideScroll
                         ? (b.getWidth() > 0 && b.getHeight() > 0)
                         : (b.getMinX() >= -BOUND_TOLERANCE_PX && b.getMinY() >= -BOUND_TOLERANCE_PX
                         && b.getMaxX() <= sceneW + BOUND_TOLERANCE_PX && b.getMaxY() <= sceneH + BOUND_TOLERANCE_PX);
-                reachable = reachable && fits;
             }
-            if (reachable) btnCounts[1]++;
+            if (!disabled && fits) {
+                btnCounts[1]++;
+            } else if (unreachableButtons.size() < 20) {
+                unreachableButtons.add(new UnreachableButtonDetail(
+                        sanitizeText(snippet(btn.getText() == null ? "" : btn.getText().trim(), 48)),
+                        disabled,
+                        fits
+                ));
+            }
         }
 
         if (node instanceof ScrollPane sp) {
-            walkNode(sp.getContent(), sceneW, sceneH, true, headings, visibleTexts, clipped, btnCounts);
+            walkNode(sp.getContent(), sceneW, sceneH, true, headings, visibleTexts, clipped, unreachableButtons, btnCounts);
             return;
         }
         if (node instanceof Parent parent) {
             for (Node child : parent.getChildrenUnmodifiable()) {
-                walkNode(child, sceneW, sceneH, insideScroll, headings, visibleTexts, clipped, btnCounts);
+                walkNode(child, sceneW, sceneH, insideScroll, headings, visibleTexts, clipped, unreachableButtons, btnCounts);
             }
         }
     }

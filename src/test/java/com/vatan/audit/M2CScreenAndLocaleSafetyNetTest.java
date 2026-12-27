@@ -120,7 +120,7 @@ class M2CScreenAndLocaleSafetyNetTest {
                 "menu", "menu", true, "VATAN", 1280, 720, "tr", "tr-TR", "UTF-8",
                 List.of("VATAN"), 6, 6, "Button",
                 new ScreenSurfaceProbe.ReadingPaneProbe(false, 0, 0, 0, "", "", true, true),
-                List.of(), List.of());
+                List.of(), List.of(), List.of());
 
         assertTrue(ScreenSurfaceProbe.verifyExpectation(goodMenu, "menu", "tr").isEmpty());
         assertFalse(ScreenSurfaceProbe.verifyExpectation(goodMenu, "atlas", "tr").isEmpty(),
@@ -130,7 +130,9 @@ class M2CScreenAndLocaleSafetyNetTest {
 
         ScreenSurfaceProbe.ScreenProbeReport zeroBtn = new ScreenSurfaceProbe.ScreenProbeReport(
                 "menu", "menu", true, "VATAN", 1280, 720, "en", "en-US", "UTF-8",
-                List.of("VATAN"), 2, 0, "none", goodRp, List.of(), List.of());
+                List.of("VATAN"), 2, 0, "none", goodRp, List.of(), List.of(),
+                List.of(new ScreenSurfaceProbe.UnreachableButtonDetail("Locked", true, true),
+                        new ScreenSurfaceProbe.UnreachableButtonDetail("Outside", false, false)));
         assertTrue(ScreenSurfaceProbe.verifyExpectation(zeroBtn, "menu", "en").stream()
                 .anyMatch(s -> s.contains("0 reachable buttons")));
 
@@ -138,7 +140,7 @@ class M2CScreenAndLocaleSafetyNetTest {
                 "ch1", "hud_ch1", true, "VATAN", 1280, 720, "en", "en-US", "UTF-8",
                 List.of("Event"), 3, 3, "Button",
                 new ScreenSurfaceProbe.ReadingPaneProbe(true, 500, 2, 0, "Start", "Cut", false, false),
-                List.of(), List.of());
+                List.of(), List.of(), List.of());
         List<String> rpFailures = ScreenSurfaceProbe.verifyExpectation(droppedRp, "hud_ch1", "en");
         assertTrue(rpFailures.stream().anyMatch(s -> s.contains("lastLine")));
         assertTrue(rpFailures.stream().anyMatch(s -> s.contains("not preserved")));

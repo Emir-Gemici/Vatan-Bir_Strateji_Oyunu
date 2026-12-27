@@ -1,5 +1,7 @@
 package com.vatan.ui.model;
 
+import com.vatan.ui.StoryLocalization;
+
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -104,7 +106,7 @@ public final class ClassicRandomEventFormatter {
 
             Matcher hm = STAR_HEADLINE.matcher(t);
             if (hm.matches() && headline.isEmpty()) {
-                headline = prettifyHeadline(hm.group(1), english);
+                headline = hm.group(1);
                 continue;
             }
             if (speaker.isEmpty() && bodyLines.isEmpty() && t.endsWith(":") && t.length() <= 48) {
@@ -135,7 +137,7 @@ public final class ClassicRandomEventFormatter {
             Matcher hm = STAR_HEADLINE.matcher(t);
             if (hm.matches()) {
                 if (headline.isEmpty()) {
-                    headline = prettifyHeadline(hm.group(1), english);
+                    headline = hm.group(1);
                 }
                 continue;
             }
@@ -148,14 +150,34 @@ public final class ClassicRandomEventFormatter {
             }
         }
 
+        // Keep event sentiment invariant across display languages.
+        boolean positive = inferPositiveTone(prettifyHeadline(headline, false), String.join("\n", bodyLines), effects);
+        if (english) {
+            speaker = StoryLocalization.englishDisplayTerm(speaker);
+            bodyLines.replaceAll(StoryLocalization::englishClassicDispatch);
+            effects.replaceAll(ClassicRandomEventFormatter::localizeEffectLine);
+        }
         if (headline.isEmpty()) {
             headline = isCh5
                     ? (english ? "Urgent Field Dispatch" : "Bölgeden Acil Rapor")
                     : (english ? "War Ministry Telegraph" : "Harbiye Telgrafı");
+        } else {
+            headline = prettifyHeadline(headline, english);
         }
         String body = String.join("\n", bodyLines).trim();
-        boolean positive = inferPositiveTone(headline, body, effects);
         return new FormattedRandomEvent(badge, headline, speaker, body, List.copyOf(effects), positive);
+    }
+
+    private static String localizeEffectLine(String t) {
+        String out = StoryLocalization.englishDisplayTerm(t);
+        out = out.replace("arttı", "increased").replace("artti", "increased")
+                .replace("azaldı", "decreased").replace("azaldi", "decreased")
+                .replace("düştü", "dropped").replace("dustu", "dropped")
+                .replace("yükseldi", "rose").replace("yukseldi", "rose")
+                .replace("iyileşti", "improved").replace("iyilesti", "improved")
+                .replace("kötüleşti", "worsened").replace("kotulesti", "worsened")
+                .replace("güncellendi", "updated").replace("guncellendi", "updated");
+        return out.replaceFirst("(\\d+) (increased|dropped|improved|worsened|decreased|rose)\\b", "$2 by $1");
     }
 
     private static boolean isTerminalPromptLine(String trimmed) {
