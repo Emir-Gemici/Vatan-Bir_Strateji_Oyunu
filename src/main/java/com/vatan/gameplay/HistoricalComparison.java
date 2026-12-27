@@ -1,5 +1,6 @@
 package com.vatan.gameplay;
 
+import com.vatan.ui.UiI18n;
 import java.util.Locale;
 
 /**
@@ -28,9 +29,13 @@ public final class HistoricalComparison {
 
     public static String alignmentLabel(int historicalCount, int totalCount) {
         if (totalCount <= 0) {
-            return "Tarihî Uyum: —";
+            return UiI18n.t("Tarihî Uyum: —", "Historical alignment: —");
         }
         int pct = (int) Math.round(100.0 * historicalCount / totalCount);
+        if (UiI18n.isEnglish()) {
+            String path = pct >= 75 ? "Following history" : pct >= 45 ? "Balanced path" : "Bold alternate history";
+            return "Historical alignment: " + pct + "% (" + path + ")";
+        }
         if (pct >= 75) return "Tarihî Uyum: %" + pct + " (Tarihin İzinde)";
         if (pct >= 45) return "Tarihî Uyum: %" + pct + " (Dengeli Yol)";
         return "Tarihî Uyum: %" + pct + " (Cesur Alternatif Tarih!)";

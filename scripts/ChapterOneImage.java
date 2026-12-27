@@ -40,7 +40,7 @@ public final class ChapterOneImage {
     private static byte[] chapterOneOverlays(byte[] input) throws IOException {
         ObjectNode all = (ObjectNode) JSON.readTree(input);
         ObjectNode copy = JSON.createObjectNode();
-        for (String section : List.of("historicalSummaries", "negotiation", "atlasNotes", "displayTerms")) {
+        for (String section : List.of("historicalSummaries", "closingTributes", "negotiation", "atlasNotes", "displayTerms")) {
             ObjectNode node = copy.putObject(section);
             all.path(section).fields().forEachRemaining(entry -> {
                 String k = entry.getKey();

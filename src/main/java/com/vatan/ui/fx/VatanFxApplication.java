@@ -15,6 +15,7 @@ import com.vatan.quiz.HistoricalQuizBank;
 import com.vatan.quiz.QuizQuestion;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
+import com.vatan.ui.ScenarioFinale;
 import com.vatan.ui.StoryLocalization;
 import com.vatan.ui.UiI18n;
 import com.vatan.gpu.ActiveGpuContextReport;
@@ -3029,10 +3030,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (fxUI.isAborted()) return;
 
             ScenarioEnding ending = engine.resolveEnding(def, state);
-            StoryLocalization.EndingTranslation endTr = StoryLocalization.translateEnding(chapterId, ending.getId());
-            String endTitleDisp = (endTr != null && !endTr.title().isBlank()) ? endTr.title() : ending.getTitle();
-            String endRankDisp = (endTr != null && !endTr.rank().isBlank()) ? endTr.rank() : ending.getRank();
-            String endTextDisp = (endTr != null && !endTr.text().isBlank()) ? endTr.text() : ending.getText();
+            ScenarioFinale finale = ScenarioFinale.from(def, ending, historicalChoiceCount, historicalDecisionTotal);
             runNodes.add("END:" + ending.getId());
             profileManager.recordEndingReached(chapterId, ending.getId());
             if (profileManager.isLocalMetricsOptIn()) {
@@ -3051,21 +3049,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             List<Achievement> unlocked = cheatUsedThisRun
                     ? List.of()
                     : profileManager.recordChapterCompletion(chapterId, ending.getTone(), histPct);
-            String realHist = UiI18n.isEnglish()
-                    ? StoryLocalization.translateOverlayText("historicalSummaries", chapterId, HistoricalComparison.realHistoryFor(chapterId, def.getRealHistorySummary()))
-                    : HistoricalComparison.realHistoryFor(chapterId, def.getRealHistorySummary());
-            String align = HistoricalComparison.alignmentLabel(historicalChoiceCount, historicalDecisionTotal);
             final ScenarioState finalStateCopy = state.copy();
             final List<KararKaydi> finalHistoryCopy;
             synchronized (activeHistory) {
                 finalHistoryCopy = new ArrayList<>(activeHistory);
             }
-            if (demoMode && "ch1".equalsIgnoreCase(chapterId)) {
-                Platform.runLater(() -> showDemoShowcaseEpilogue(endTitleDisp, endRankDisp, ending.getTone()));
-            } else {
-                Platform.runLater(() -> showEndingModal(def.getTitle(), endTitleDisp, endRankDisp,
-                        endTextDisp, realHist, align, def.getClosingTribute(), ending.getTone(), unlocked, true, finalStateCopy, finalHistoryCopy));
-            }
+            Platform.runLater(() -> showEndingModal(finale.chapterTitle(), finale.title(), finale.rank(),
+                    finale.text(), finale.history(), finale.alignment(), finale.tribute(), ending.getTone(),
+                    unlocked, true, finalStateCopy, finalHistoryCopy, finale.epilogue()));
         } finally {
             activeScenarioStateRef.set(null);
             activeScenarioDefRef.set(null);
@@ -3213,7 +3204,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                             report == null ? finalBody : StoryLocalization.withClassicScore(report.text(), finalBody),
                             realHist, UiI18n.t("Rota • ", "Route • ") + route,
                             UiI18n.t("Balkan, Cihan Harbi ve Türkistan şehitlerimize rahmetle.",
-                                    "In memory of the fallen in the Balkans, the Great War and Turkestan."), endType, unlocked));
+                                    "In memory of the fallen in the Balkans, the Great War and Turkestan."), endType, unlocked, true, null, null,
+                            EndingEpilogueCatalog.forEnding("ch3", endingKey)));
                     return;
                 }
 
@@ -7080,19 +7072,21 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private void showEndingModal(String chapterTitle, String endingTitle, String rank, String body,
                                  String realHistory, String alignmentText, String tribute, String tone,
                                  List<Achievement> unlocked) {
-        showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, true, null, null);
+        showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, true, null, null, null);
     }
 
     private void showEndingModal(String chapterTitle, String endingTitle, String rank, String body,
                                  String realHistory, String alignmentText, String tribute, String tone,
                                  List<Achievement> unlocked, boolean playSound) {
-        showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, playSound, null, null);
+        showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, playSound, null, null,
+                EndingEpilogueCatalog.forEnding("ch1", "yeniceri_ihtilali"));
     }
 
     private void showEndingModal(String chapterTitle, String endingTitle, String rank, String body,
                                  String realHistory, String alignmentText, String tribute, String tone,
                                  List<Achievement> unlocked, boolean playSound,
-                                 ScenarioState endingScenarioState, List<KararKaydi> endingHistory) {
+                                 ScenarioState endingScenarioState, List<KararKaydi> endingHistory,
+                                 EndingEpilogueCatalog.EpilogueEntry resolvedEpilogue) {
         if (playSound) {
             UiSoundEffects.playEndingChord(!"BAD".equalsIgnoreCase(tone));
         }
@@ -7124,6 +7118,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 : UiI18n.t("FİNAL RAPORU", "FINAL REPORT"));
         Label ch = new Label(chapterTitle + "  •  " + historyBadge + "  •  " + alignmentText);
         ch.getStyleClass().add("era-badge");
+        ch.setWrapText(true);
+        ch.setMaxWidth(bannerW);
+        ch.setTextAlignment(TextAlignment.CENTER);
         Label title = new Label(endingTitle);
         title.getStyleClass().add("event-title");
         title.setWrapText(true);
@@ -7163,9 +7160,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         yTxt.setMaxWidth(Double.MAX_VALUE);
         yours.getChildren().addAll(yHdr, yTxt);
         if (activeChapterId != null) {
-            String epilogueKey = rank + " " + endingTitle;
-            if ("ch3".equals(activeChapterId) && lastSnapshot != null) epilogueKey += " " + lastSnapshot.route();
-            EndingEpilogueCatalog.EpilogueEntry epi = EndingEpilogueCatalog.forEnding(activeChapterId, epilogueKey);
+            EndingEpilogueCatalog.EpilogueEntry epi = resolvedEpilogue != null ? resolvedEpilogue
+                    : EndingEpilogueCatalog.forEnding(activeChapterId, rank + " " + endingTitle);
             Label epiLbl = new Label(UiI18n.t("Kişisel Son: ", "Personal Fate: ") + epi.personalFate()
                     + "\n" + UiI18n.t("Toplumsal Etki: ", "Societal Impact: ") + epi.societalImpact()
                     + "\n[" + epi.historicalDistinction() + "]");
@@ -7255,7 +7251,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         modalController.setPendingReturn(() -> {
             modalController.clearPendingReturn();
-            showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, false, endingScenarioState, endingHistory);
+            showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, false, endingScenarioState, endingHistory, resolvedEpilogue);
         });
         Button menuBtn = new Button(UiI18n.t("Ana Menüye Dön", "Return to Menu"));
         menuBtn.getStyleClass().add("continue-btn");
@@ -7269,8 +7265,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Button flowEndBtn = new Button(UiI18n.t("Akış Şemasını Gör", "View Flowchart"));
         flowEndBtn.getStyleClass().add("toolbar-btn");
         flowEndBtn.setOnAction(e -> openFlowchartMode(activeChapterId == null ? "ch1" : activeChapterId,
-                () -> showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, false, endingScenarioState, endingHistory)));
+                () -> showEndingModal(chapterTitle, endingTitle, rank, body, realHistory, alignmentText, tribute, tone, unlocked, false, endingScenarioState, endingHistory, resolvedEpilogue)));
         HBox endBtns = new HBox(10, menuBtn, flowEndBtn, histBtn, medalBtn);
+        if (demoMode && "ch1".equals(activeChapterId)) {
+            Button replay = new Button(UiI18n.t("Yeniden Oyna", "Replay Chapter 1"));
+            replay.getStyleClass().add("action-btn");
+            replay.setOnAction(e -> {
+                modalController.clearPendingReturn();
+                closeModal();
+                startChapter("ch1", null);
+            });
+            endBtns.getChildren().add(1, replay);
+        }
         endBtns.setAlignment(Pos.CENTER);
         card.getChildren().addAll(tribLbl, endBtns);
         showModal(card, 880, 680, false);
