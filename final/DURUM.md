@@ -1,9 +1,11 @@
 # VATAN • 28 Aralık 2026 • main
 
 **Yerel karar DÜZELT** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
-Ölçülen son ürün `14a5e037dcfc585b62327ccfe357997347ee2d61`, 7.0.0-M4, yapı `20261228T005744Z`. 10 GEÇTİ, 8 KALDI, 23 DOĞRULANMADI. Rapor commit’i üründen sonradır. Dağıtım onayı yok.
+Önceki aday `14a5e03`, 7.0.0-M4, yapı `20261228T005744Z`. V1 kabulü sonrası 11 GEÇTİ, 8 KALDI, 22 DOĞRULANMADI. Dağıtım onayı yok.
 
 ## Tamamlananlar
+
+- 5 · Amasya O/A/B koşulları eşleşti, A onaylandı. Ch1/2/4 iki dilde 195 olay kimliği eşleşti. Ch5 çadır köşeleri için yükseklik farkı ölçüldü. Windows başlatıcılarında isteğe bağlı üçlü imza ve hata tanısı eklendi. Yalıtılmış 312 test geçti, bulunamayan sertifika paketlemeyi durdurdu. Bu makinede geçerli özel anahtarlı imza sertifikası yok.
 
 - 4 · [T1](raporlar/T1-28.md) iki kısa pil denemesi. Intel FX 45,53 → 40,08. RTX FX 82,07 → 86,73. İkisi de ürüne alınmadı. Önceki priz karşılaştırmasında bütçe karşılanmıyor.
 
@@ -27,4 +29,4 @@
 - Dil ve erişim · Klasik terminalde Türkçe kalan yanıtlar, iki fiziksel Windows yereli, odak sırası, DPI, gamepad ve temiz Windows standart hesabı açık. TR/EN editörleri ve tarihçi onayı bekleniyor. [Oyuncu formu](OYUNCU_TESTI.md) hazır. Dış oyuncularla temas kurulmadı.
 - Haklar · İki eski EXE imzasız ve MP3 içermiyor. Ses kategorileri ve Ch5 tercihleri kaydedildi. Dosya eşlemesi, gerçek çıkış ve dış dağıtım ayrı doğrulanır.
 - Koruma · [GO](raporlar/GO.md) gerçek `.vatan/profile.json` ve üç kontrol noktasını değiştirdi. Geri alınmadı. Sonraki testler yalıtıldı. Gerçek profile erişme. Ch3/5 özgün sınıfları, insan sesleri ve v3 aynı. Önceden var olan ayrı RC2 çalışma ağacına dokunma.
-- AGY · 16.00 sonrası Helium xhigh bağlantısı varsa görev dağılımı [28 Aralık kararlarına](SORULAR.md) göre Codex’te. Eşzamanlı yazım yok. Kanıt, ZIP ve EXE Git dışında. Yeni dal, etiket, birleştirme ve dış yayın yok.
+- AGY · 16.50 sonrası kullanıcı köprüyü açarsa Codex koordine eder. Bu turda yalnız yeni tam Windows EXE’si ve özeti yerel commit’e alınır. Demo ile deneyler Git dışında. Push ve yayın yok.

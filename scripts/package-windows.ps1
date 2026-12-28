@@ -4,6 +4,7 @@
     [string]$Channel = "M4",
     [string]$GitSha = "",
     [string]$BuildId = "",
+    [string]$SigningThumbprint = "",
     [switch]$Offline,
     [switch]$CommercialClean,
     [switch]$DemoBuild,
@@ -12,6 +13,29 @@
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 if ($DemoBuild) { $CommercialClean = $true }
+
+# Sign the two VATAN launchers after GPU export patching and before embedding.
+# A requested signing run must never silently produce an unsigned candidate.
+$certificate = $null
+if ($SigningThumbprint) {
+    if ($SigningThumbprint -notmatch '^[0-9a-fA-F]{40}$') { throw 'Invalid signing certificate thumbprint' }
+    $matchesFound = @(Get-ChildItem -Path Cert:\CurrentUser\My,Cert:\LocalMachine\My -CodeSigningCert |
+        Where-Object { $_.Thumbprint -eq $SigningThumbprint -and $_.HasPrivateKey -and
+            $_.NotBefore -le (Get-Date) -and $_.NotAfter -gt (Get-Date) })
+    if (!$matchesFound.Count) { throw 'No usable code signing certificate with this thumbprint' }
+    $certificate = $matchesFound[0]
+} else {
+    Write-Warning 'Unsigned local QA package. Windows App Control may block execution.'
+}
+
+function Set-VatanExecutableSignature([string]$FilePath) {
+    if (!$certificate) { return }
+    $null = Set-AuthenticodeSignature -LiteralPath $FilePath -Certificate $certificate -HashAlgorithm SHA256
+    $signature = Get-AuthenticodeSignature -LiteralPath $FilePath
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $SigningThumbprint) {
+        throw "Authenticode verification failed for $FilePath ($($signature.Status))"
+    }
+}
 if (!$env:JAVA_HOME) { $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11" }
 $bin = "$env:JAVA_HOME\bin"
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
@@ -159,6 +183,8 @@ public static class ExportCheck {
 }
 "@
 Add-Type -TypeDefinition $verifyCode
+Set-VatanExecutableSignature $nativeExe
+Set-VatanExecutableSignature $powerSaveExe
 [ExportCheck]::Verify($nativeExe, $powerSaveExe)
 
 $noticesSrc = "src\main\resources\META-INF\THIRD_PARTY_NOTICES.txt"
@@ -186,6 +212,7 @@ $meta = [ordered]@{
     })
     noticesSha256 = (Get-FileHash -LiteralPath $noticesSrc -Algorithm SHA256).Hash.ToLowerInvariant()
     distribution = "local-qa"
+    launcherSigning = $(if ($certificate) { $certificate.Thumbprint } else { 'unsigned' })
 }
 $utf8 = New-Object Text.UTF8Encoding($false)
 [IO.File]::WriteAllText("$dest\VATAN\BUILD.json", ($meta | ConvertTo-Json), $utf8)
@@ -205,6 +232,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $symbols = if ($DemoBuild) { "CUSTOM_ASSEMBLY_INFO,DEMO" } else { "CUSTOM_ASSEMBLY_INFO" }
 & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 "/define:$symbols" /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/resource:$dest\game.zip,game.zip" "/out:$exe" scripts\WindowsLauncher.cs $asmInfoPath
 if ($LASTEXITCODE) { throw "Windows launcher build failed" }
+Set-VatanExecutableSignature $exe
 
 $check = Start-Process -FilePath $exe -ArgumentList "--extract `"$dest\check`"" -WindowStyle Hidden -Wait -PassThru
 if ($check.ExitCode) { throw "Extraction failed" }

@@ -18,7 +18,8 @@ Seçenek 1, 3A, V7c ve K25 sürdürüldü. G2 hedefi ve denge değişmez. 28 Ara
 - A1/A4 · Osman gerçek ve küfürsüz insan sesleri, yapay zekâ TTS ve benzeri sentezler ile telifsiz sesler için izin alındığını bildirdi. Kalanlara izin yok ve alınmayacak. Dosya ile izin kapsamı eşleşmeyen kayıt pakete girmez. Ticari profilde prosedürel ses ve MP3 yasağı sürer. Kategori beyanı dinleme veya dönüştürme kanıtı sayılmaz.
 - C2 · Osman Pamukoğlu adı ve alternatif tarih kesinlikle korunur. Yetki devriyle mevcut portre ve benzerlik yerel adayda korunur. Ses için yukarıdaki kapsam geçerlidir. Mağaza ve tanıtımda kişinin adı, benzerliği ve sesi kullanılmaz. Dış dağıtım ve gereken incelemeler ayrı kalır.
 - V1 · Osman bu sürüm için A sanat yönünü kabul etti. A varsayılan, B yalnız yerel kıyas. Yeni grafik geliştirmeleri sonraki sürüme kalır.
-- Bu görevde push yok. Plan veya tıkanma olduğunda Astra 6.3 Max için Osman’a haber ver. Türkiye saati 16.00 sonrası `agy-start` ile Helium xhigh bağlanırsa koordinasyon Codex’te kalır. High düzeyindeki işleri AGY’ye devret, Max gerektiren tanı ve kararları Codex üstlenir. Aynı anda tek yazar, ayrı alt ajan yok.
+- Bu görevde push yok. Plan veya tıkanma olduğunda Astra 6.3 Max için Osman’a haber ver. Türkiye saati 16.50 sonrası `agy-start` ile Helium xhigh bağlanırsa koordinasyon Codex’te kalır. High düzeyindeki işleri AGY’ye devret, Max gerektiren tanı ve kararları Codex üstlenir. Aynı anda tek yazar, ayrı alt ajan yok.
+- 28 Aralık güncellemesi · Osman 16.50’de `agy-start` yazmayı planlıyor. Öncesinde AGY çağırma. Bağlandığında Codex koordinasyonuyla inceleme yaptır. Yalnız bu görev için yeni tam CommercialClean Windows EXE’sini ve SHA-256 dosyasını yerel commit’e ekle. Demo ve diğer ikili çıktılar Git dışında. Push veya yayın yok.
 
 ## Klasik bölümler için karşılaştırma
 

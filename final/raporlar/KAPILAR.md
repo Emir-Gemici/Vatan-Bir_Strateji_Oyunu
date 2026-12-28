@@ -20,10 +20,10 @@
 | N5 | DOĞRULANMADI | Sözlük, unvan ve yazım için iki dilde editör incelemesi bekleniyor. |
 | N6 | DOĞRULANMADI | 18 son kimliği iki dilde geçti. Kanlı Saltanat karşı örneği düzeltildi. Her klasik son ve göstergesi bu adayda tek tek sınanmadı. |
 | N7 | DOĞRULANMADI | Bağımsız tarihçi ile TR ve EN editörlerinin sonuçları gerekli. |
-| V1 | DOĞRULANMADI | [O/A/B](../kanit/index.html) koşulları kayıtlı. Intel ölçümüne göre A varsayılan, B yerel. İnsan tercihi ve sanat kabulü yok. |
+| V1 | GEÇTİ | [O/A/B](../kanit/index.html) aynı Amasya olayı, tohum 20261226, tur 12, TR, 1920×1080, kamera 1,0, Intel HIGH. Osman 28 Aralık’ta A yönünü onayladı. B yerel kıyas. |
 | V2 | DOĞRULANMADI | [336/336](../kanit/GL/r3/audit.json) yüzey eşleşti. Dış sınır ihlali yok. Katmanların örtüşmesi her durumda ayrı denetlenmedi. |
 | V3 | DOĞRULANMADI | [17 ek durum](../kanit/GQ2/special_17.json) içinde 13 etkileşim, üç kilit denemesi. Fiziksel Windows DPI açık. |
-| V4 | DOĞRULANMADI | [GY](GY.md) kıyı, Kıbrıs, kar, pist ve beş bölüm. Cilo yakınındaki iki çadırın zemine oturuşu tekrar incelenmeli. |
+| V4 | DOĞRULANMADI | [GY](GY.md) kıyı, Kıbrıs, kar, pist ve beş bölüm. [Ch5 arazi ölçümü](../kanit/RC/fob28.txt) üç kampta dokuz çadırın tabanı ile en alçak köşe arasındaki farkı 0,030–0,786 dünya birimi olarak doğruladı. Görsel düzeltme sonraki sürümde. |
 | V5 | DOĞRULANMADI | 720p uzun seçim düzeltildi. İki ölçekte her turdaki odak ve sayfa geçişlerinin tamamı denenmedi. |
 | V6 | DOĞRULANMADI | Klavye ve fareyle otomatik tam oynama var. Fiziksel gamepad ile kaydetme, yükleme ve bitirme açık. |
 | V7 | DOĞRULANMADI | Risk simgeleri, odak iadesi ve duraklama kısmen sınandı. Her ekranda klavye odağı ve sayaç için elle kontrol gerekli. |

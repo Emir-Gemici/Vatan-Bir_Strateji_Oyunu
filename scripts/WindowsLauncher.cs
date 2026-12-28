@@ -121,7 +121,15 @@ class WindowsLauncher {
                     WorkingDirectory = root,
                     Arguments = string.Join(" ", args.Select(QuoteArg))
                 };
-                using (Process.Start(psi)) { }
+                try {
+                    using (Process.Start(psi)) { }
+                } catch (System.ComponentModel.Win32Exception error) {
+                    string detail = Path.GetFileName(targetExe) + " (Windows " + error.NativeErrorCode + ")\n"
+                        + error.Message + "\n\nUygulama Denetimi engeli varsa cihaz yöneticisine "
+                        + "bu dosya adını ve hata kodunu iletin. Windows günlükleri: "
+                        + "Microsoft-Windows-CodeIntegrity/Operational (3077).";
+                    throw new InvalidOperationException(detail, error);
+                }
             }
             return 0;
         } catch (Exception e) {

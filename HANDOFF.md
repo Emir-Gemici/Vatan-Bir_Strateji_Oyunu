@@ -2,6 +2,8 @@
 
 ## 28 Aralık 2026 · Önce bu kayıt
 
+- 28 Aralık güncellemesi · Osman 16.50’de `agy-start` yazmayı planlıyor. Öncesinde AGY çağırma. Bağlandığında Codex koordinasyonuyla inceleme yaptır. Yalnız bu görev için yeni tam CommercialClean Windows EXE’sini ve SHA-256 dosyasını yerel commit’e ekle. Demo ve diğer ikili çıktılar Git dışında. Push veya yayın yok.
+
 Güncel bitirme görevi için [Osman’ın kararları](final/SORULAR.md) önceki izinlerin önüne geçer. Bu görevde push ve yayın yok. Ayar değişimi gerektiğinde Osman’a kısa gerekçeyle haber ver.
 
 - Model seçimi · Ayarı Osman değiştirir. Geçiş gerektiğinde hangi ayarı neden önerdiğini o anda söyle. Salt metin, rutin düzeltme, derleme ve testler için High, yeni plan, tıkanma, karmaşık neden analizi veya çelişkili ölçümler için Astra 6.3 Max iste. Zor kısım bittiğinde High’a dönüşü de bildir.
