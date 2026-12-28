@@ -2,6 +2,15 @@
 
 ## 28 Aralık 2026 · Önce bu kayıt
 
+**Yerel Windows adayı** · `c64c902` · `20261228T143905Z`
+
+Çanakkale düzeltmesini içeren bu iki imzasız test paketi yalnız yerelde bulunur. [CI](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52314598469) ve iki dildeki testler geçti. Ön sürüm indirmeleri önceki yapıya aittir.
+
+- `CommercialClean` · SHA-256 `c889bb9d53964b9de16c069e98d0228bd98f0e15953a994151c9a02a129f18e3`
+- `Demo` · SHA-256 `356c92b0c3f50356524089c3037b49da5019c7b2a1ed9eca004b56c607a97a26`
+
+[İki aday](final/kanit/RC/packages/c64c902/SHA256SUMS.txt) Java içerir. `windows/` altındaki dosya daha önceki `9c1294a` sürümündendir. Tek seferlik EXE istisnası o sürümle kullanıldı. 28 Aralık’ta eşzamanlı başka bir çalışmada ön sürüm oluşturulmuş. Bu oturumda dış değişiklik yapılmaz.
+
 - Yerel [tam oyun](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) ve [SHA-256](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe.sha256) kaynak `9c1294a` ile üretildi. İki iç başlatıcı ve dış EXE imzasız. Arkadaşın cihazında ilke engelinin kalktığı doğrulanmadı. Cihaz yöneticisi CodeIntegrity/Operational 3077 olayındaki dosya ve ilkeyi kontrol etmeli. Güvenlik ayarını değiştirme. İzinli imza sertifikası sağlandığında temiz kaynakta `scripts/package-windows.ps1 -CommercialClean -SigningThumbprint <parmak-izi>` kullan, son imzadan sonra yeni özeti doğrula.
 
 - 28 Aralık’ta `agy-start` ile Helium xhigh bağlandı. Codex tek yazar. AGY salt okunur incelemede imza sırasını ve tam EXE özetini doğruladı. Tam oyun ile SHA-256 dosyası `aa88285` yerel commit’inde. Demo ve diğer ikili çıktılar Git dışında. Push ve yayın yok.

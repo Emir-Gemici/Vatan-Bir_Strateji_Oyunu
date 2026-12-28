@@ -1,5 +1,12 @@
 # VATAN • Değişiklikler
 
+**Yerel Windows adayı** · `c64c902` · `20261228T143905Z`
+
+Çanakkale düzeltmesini içeren bu iki imzasız test paketi yalnız yerelde bulunur. [CI](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52314598469) ve iki dildeki testler geçti. Ön sürüm indirmeleri önceki yapıya aittir.
+
+- `CommercialClean` · SHA-256 `c889bb9d53964b9de16c069e98d0228bd98f0e15953a994151c9a02a129f18e3`
+- `Demo` · SHA-256 `356c92b0c3f50356524089c3037b49da5019c7b2a1ed9eca004b56c607a97a26`
+
 ## 7.0.0-M4 · Yerel Windows x64 denemesi · 28 Aralık 2026
 
 Kaynak `9c1294a` (`CommercialClean` / `Demo`, yapı `20261228T132002Z`) ve `c81889c` (`Full`, yapı `20261228T140807Z` — `9c1294a` ile kod/kaynak farkı `0`). Üç paket de Google Drive arşivine ve GitHub Releases `v7.0.0-M4` ön-sürümüne yüklendi.

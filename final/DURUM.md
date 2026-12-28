@@ -1,9 +1,11 @@
 # VATAN • 28 Aralık 2026 • main
 
 **Yerel karar DÜZELT** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
-Önceki aday `14a5e03`, son ürün `9c1294a`. V1 kabulü ve N2 kısmi yeniden sınaması sonrası 11 GEÇTİ, 7 KALDI, 23 DOĞRULANMADI. Dağıtım onayı yok.
+Son yerel ürün `c64c902` · 12 GEÇTİ, 6 KALDI, 23 DOĞRULANMADI. Önceki `9c1294a` paketinden ayrı. Bu çalışma için dağıtım onayı yok.
 
 ## Tamamlananlar
+
+- 6 · `c64c902` kaynaklı `20261228T143905Z` [tam ve demo](kanit/RC/packages/c64c902/SHA256SUMS.txt). Her birinde 243 dosya ve 13 lisans, MP3 ve LGPL sıfır. Java 21 TR ve EN 312/312, iki ticari derlemede 307 + 5 koşullu atlama. Ch3 İngilizce [80 durum satırı](kanit/RC/cli_candidate28B/en3.txt) düzeldi. Windows ve Ubuntu [CI](kanit/RC/ci-c64c902.json) geçti. Tek EXE istisnası `aa88285` için kullanıldı. [508 sesin dökümü](kanit/RC/packages/c64c902/audio-source-index.csv) eski Full ile yerel girdileri eşler. İki rota aynı Ch5 sesini kullanıyor.
 
 - 5 · Helium xhigh ile N3 karşılaştırması. [Denetim betiği](kanit/RC/compareCandidateCatalogs28.py) sekiz dosyayı tam oyun JAR’ıyla karşılaştırdı. 493 konumsal seçim ve 588 klasik seçim anahtarı var. 239 alternatif metinde tarih yok. `StoryLocalization.classicDate` boş dönerse tarih rozeti gizleniyor. Dallar arasında tarih kopyalanmadı.
 
@@ -27,7 +29,7 @@
 
 ## GL kalan maddeler
 
-- Codex · [28 Aralık kararları](SORULAR.md) geçerli. Önceki gönderim izni bu görevde geçersiz. CI 52222068498 incelemesi ilk adım.
+- Codex · [28 Aralık kararları](SORULAR.md) geçerli. Başka bir çalışmada gönderilen `c64c902` kaynaklı [CI](kanit/RC/ci-c64c902.json) sonucu Ubuntu ve Windows’ta yeşil. Bu görevde push, yayın ve silme yapılmaz.
 - Grafik ve JVM denetimi · Intel HIGH 60 eşiği ve RTX ULTRA %10 bütçesi karşılanmadı. T3 süreç özel belleği, ayrılan yığın ve GPU belleği sınırları aşıldı. Yerel bellek kaynağını ayrı profille, yeni adayda iki saati yeniden ölç. Eski gözlemleri silme.
 - Tasarım · [GQ](raporlar/GQ.md) bağımsız tohumla dengeli politika Ch1/2/4 %68,96 / %62,70 / %69,38. Seçenekler için yeni karar olmadan dengeyi değiştirme. Yalnız Kurt için kurmay en az 10, koşul ≤8. GUI 41/42 ve CLI 40/42 kural yolu. Klasik koşul, olay veya puan değişikliği için Osman kararı gerekiyor.
 - Dil ve erişim · Klasik terminalde Türkçe kalan yanıtlar, iki fiziksel Windows yereli, odak sırası, DPI, gamepad ve temiz Windows standart hesabı açık. TR/EN editörleri ve tarihçi onayı bekleniyor. [Oyuncu formu](OYUNCU_TESTI.md) hazır. Dış oyuncularla temas kurulmadı.

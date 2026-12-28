@@ -6,6 +6,13 @@
 
 **Windows x64 için v7.0.0-M4 indir (Ön-Sürüm)** · [Full — Sesli (184,82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64,40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Bölüm 1 (55,08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
+**Yerel Windows adayı** · `c64c902` · `20261228T143905Z`
+
+Çanakkale düzeltmesini içeren bu iki imzasız test paketi yalnız yerelde bulunur. [CI](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52314598469) ve iki dildeki testler geçti. Ön sürüm indirmeleri önceki yapıya aittir.
+
+- `CommercialClean` · SHA-256 `c889bb9d53964b9de16c069e98d0228bd98f0e15953a994151c9a02a129f18e3`
+- `Demo` · SHA-256 `356c92b0c3f50356524089c3037b49da5019c7b2a1ed9eca004b56c607a97a26`
+
 **28 Aralık 2026 · Ön-sürüm** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c81889c` (`Full`, `9c1294a` ile kod farkı `0`)
 
 Üç imzasız paket gömülü Java çalışma zamanını içerir. `CommercialClean` beş bölümü, `Demo` yalnız ilk bölümü içerir (`MP3=0`, `LGPL=0`). `Full` beş bölümü ve `508` MP3 + `LGPL-2.1` bileşenlerini içerir (dosya bazlı ses yeniden dağıtım doğrulaması yapılmadı). Ayrıntılar: [CHANGELOG.md](CHANGELOG.md). Kararlı `Latest` sürüm [v6.0.0](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) olarak korunur.

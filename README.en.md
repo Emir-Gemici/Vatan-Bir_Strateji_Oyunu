@@ -6,6 +6,13 @@
 
 **Download v7.0.0-M4 for Windows x64 (Pre-release)** · [Full — With Audio (184.82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64.40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Chapter 1 (55.08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
+**Local Windows candidate** · `c64c902` · `20261228T143905Z`
+
+Both unsigned local builds include the Gallipoli label fix. [CI](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52314598469) and local tests in both languages passed. The pre-release links point to the earlier builds.
+
+- `CommercialClean` · SHA-256 `c889bb9d53964b9de16c069e98d0228bd98f0e15953a994151c9a02a129f18e3`
+- `Demo` · SHA-256 `356c92b0c3f50356524089c3037b49da5019c7b2a1ed9eca004b56c607a97a26`
+
 **Pre-release · 28 December 2026** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c81889c` (`Full`, zero code/resource diff vs `9c1294a`)
 
 All three unsigned Windows builds bundle Java. `CommercialClean` includes all five chapters and `Demo` includes Chapter 1 (`MP3=0`, `LGPL=0`). `Full` includes all five chapters plus `508` MP3s and `LGPL-2.1` libraries (file-by-file audio redistribution audit pending). See [build notes](CHANGELOG.md). [v6.0.0](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) remains marked `Latest`.

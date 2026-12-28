@@ -1,6 +1,6 @@
 # Yerel kabul denetimi • 28 Aralık 2026
 
-**DÜZELT** · [KABUL](../KABUL.md) esas alındı. Önceki sürüm 7.0.0-M4 `14a5e03`, yapı `20261228T005744Z`. 28 Aralık ek denetimi `9c1294a` ürününe aittir. Başka kaynaklardaki ölçümler kendi raporlarında tarihlidir. İkinci bağımsız denetçi ve kör oyun kabulü bu adayda yok. Puan verilmedi.
+**DÜZELT** · [KABUL](../KABUL.md) esas alındı. Önceki sürüm 7.0.0-M4 `14a5e03`, yapı `20261228T005744Z`. 28 Aralık ek denetimi `9c1294a` ve `c64c902` ürünlerine aittir. Başka kaynaklardaki ölçümler kendi raporlarında tarihlidir. İkinci bağımsız denetçi ve kör oyun kabulü bu adayda yok. Puan verilmedi.
 [Kararlar](GL.md) · [Akıcılık ve dayanıklılık](GP.md) · [Dağıtım](RC.md) · [Ölçülen veriler](../kanit/index.html) · [Kaynak kontrolü](../kanit/evidence-b996fd3.json)
 
 | Kimlik | Sonuç | Gözlem ve yeniden kontrol |
@@ -13,9 +13,9 @@
 | G6 | KALDI | 42 tanımdan GUI kurallarıyla 41, CLI ile 40. Yalnız Kurt sınırı ve Politik Yükseliş için [ayrı karar](M2-B-D1.md). |
 | G7 | GEÇTİ | [G4](G4.md) T44→47→60→65. T47 etkisi kaydı açınca yinelenmedi. [Geçmiş](GL.md) gerçekleşen farkları gösterdi. |
 | G8 | GEÇTİ | [M2-D](M2-D.md) ve [RC](RC.md) dağıtım kilitleri. Klasik olay, puan ve son kaynakları değişmedi. |
-| N1 | KALDI | [Dört CLI koşusu](../kanit/RC/cli_candidate28/summary.json) tamamlandı. AGY bulgusu [Ch3 EN çıktısında](../kanit/RC/cli_candidate28/en3.txt) doğrulandı. 76 durum satırında `Canakkale` ham anahtarı var. Sözlük `Çanakkale` için `Gallipoli (Canakkale)` kullanıyor. Tüm arayüz yolları açık. |
+| N1 | DOĞRULANMADI | `9c1294a` Ch3 EN durumunda ham `Canakkale` 76 kez görüldü. `c64c902` ayrı çalışmada düzeltti. [Son aday](../kanit/RC/cli_candidate28B/en3.txt) 80/80 `Gallipoli (Canakkale)`, sıfır ham anahtar. [CLI](../kanit/RC/cli_candidate28B/summary.json) 4/4. Tüm GUI yolları açık. |
 | N2 | DOĞRULANMADI | Adayda UTF-8 CLI ve ters JVM dili Ch3/5 TR/EN çalıştı. İki gerçek Windows yerelinde GUI ve CLI eşliği açık. |
-| N3 | DOĞRULANMADI | [Aday katalogları](../kanit/RC/packages/9c1294a/catalog-pairs.json) ve AGY kaynak karşılaştırması. Ch1/2/4’te 195 olay, 18 son ve sırasıyla eşlenen 493 seçenek ile sonuç alanları dolu. 13 gecikmiş sonuçta İngilizce konuşan alanı yok. Ch3/5’te 82 olay ve 588 seçim anahtarı var. Tarih notu bölüm düzeyinde. İngilizce alternatif metinlerin Ch3’te 198/202, Ch5’te 41/41 kaydında tarih yok. Başka rotanın tarihi alınmıyor. Bütün dallarda görsel doğrulama ve anlamsal eşlik açık. |
+| N3 | DOĞRULANMADI | [Aday katalogları](../kanit/RC/packages/c64c902/catalog-pairs.json) ve AGY kaynak karşılaştırması. Ch1/2/4’te 195 olay, 18 son ve sırasıyla eşlenen 493 seçenek ile sonuç alanları dolu. 13 gecikmiş sonuçta İngilizce konuşan alanı yok. Ch3/5’te 82 olay ve 588 seçim anahtarı var. Tarih notu bölüm düzeyinde. İngilizce alternatif metinlerin Ch3’te 198/202, Ch5’te 41/41 kaydında tarih yok. Başka rotanın tarihi alınmıyor. Bütün dallarda görsel doğrulama ve anlamsal eşlik açık. |
 | N4 | DOĞRULANMADI | Tek katalogda 277 olay ve 42 son tanımı. Tarih ve kurgu ayrımı görünüyor. Her tarihî iddianın kaynak kontrolü bitmedi. |
 | N5 | DOĞRULANMADI | Sözlük, unvan ve yazım için iki dilde editör incelemesi bekleniyor. |
 | N6 | DOĞRULANMADI | 18 son kimliği iki dilde geçti. Kanlı Saltanat karşı örneği düzeltildi. Her klasik son ve göstergesi bu adayda tek tek sınanmadı. |
@@ -36,7 +36,7 @@
 | T1 | KALDI | [GP](GP.md) eşleme açıkken Intel’de 12/12 tekrar 60 FPS altında. Yeni kaynakta VSync kapalıyken 10/12 FX ortalaması 60 altında. |
 | T2 | GEÇTİ | Tam EXE ilk girdi yanıtı 10/10 <8 sn. En yavaşı 4.228 ms. İlk çıkarma ayrı. |
 | T3 | KALDI | `b996fd3` için 24/24 geri yükleme, sıfır kilitlenme. Süreç özel belleği ve üç ek kaynak D2 sınırını art arda aşmış. [Örnekler](../kanit/RC/lab/soakB/samples.csv). |
-| T4 | DOĞRULANMADI | Yerel JDK 21 TR/EN ve paket başarılı. Yeni Java, C# ve betik dosyaları en çok 497 eklenen satır. Aynı kaynakla uzak CI yok. |
+| T4 | GEÇTİ | Aynı ürün kaynağı `c64c902`. [Ubuntu ve Windows CI](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52314598469) başarılı. JDK 21 temiz TR ve EN 312/312, iki ticari paket 307 + 5 koşullu atlama. `5d74c49` sonrası en büyük yeni kaynak 94 satır. |
 | T5 | GEÇTİ | [Şema kopyaları](M2-A.md) ve [RC aktarımı](RC.md). Bilinmeyen kimlik tahmin edilmedi. Gerçek profile yeniden erişilmedi. |
 | T6 | GEÇTİ | [M2-E](M2-E.md) pencere denetimi, odak iadesi ve hata yolları. Eşdeğerlik testleri temiz kaynakta geçti. |
 | T7 | DOĞRULANMADI | Java PATH dışında ve gömülü ortamla çalıştı. Ayrı temiz, çevrimdışı Windows x64 standart hesabı gerekli. |
@@ -44,5 +44,5 @@
 | C2 | DOĞRULANMADI | [Kararlar](../SORULAR.md) Ch5 için kayda geçti. Gerçek ad ve alternatif tarih korunur. Yerel portre kabul edildi. Kişi adı, sesi ve benzerliği tanıtımda kullanılmaz. Dış inceleme açık. |
 | C3 | GEÇTİ | [Arşiv ve kayıt denetimi](RC.md) Ch1 demo ayrımı ve tam sürüme aktarım. |
 | C4 | GEÇTİ | İki pakette lisans metinleri, sürüm ve bildirimler, varlık sayıları ve [yapay zekâ beyan taslağı](../../docs/ASSET_LICENSES.md). |
-| C5 | GEÇTİ | `9c1294a` için [iki özet](../kanit/RC/packages/9c1294a/SHA256SUMS.txt) TR ve EN README, HANDOFF ve CHANGELOG ile eşleşiyor. AGY tam EXE özetini ayrıca doğruladı. İki aday imzasız. Hedef cihazın ilkesi açık. |
+| C5 | GEÇTİ | `c64c902` için [SHA-256](../kanit/RC/packages/c64c902/SHA256SUMS.txt) TR ve EN README, HANDOFF ve CHANGELOG ile eşleşiyor. `9c1294a` tam EXE özeti AGY tarafından da doğrulandı. İki yeni aday imzasız. Hedef cihazda engelleme açık. |
 | C6 | DOĞRULANMADI | On tam GUI oyunu ve iki demo oynandı. Mağaza metni, fragman ve dağıtım kararı açık. |
