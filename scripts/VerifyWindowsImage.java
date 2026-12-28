@@ -72,6 +72,9 @@ public final class VerifyWindowsImage {
                 String n=e.getName();
                 if(e.isDirectory()) continue;
                 require(names.add(n),"duplicate "+n);
+                if (n.toLowerCase(Locale.ROOT).endsWith(".mp3")) {
+                    require(n.matches("(?:voice/ch[124]/[^/]+|(?:[1-6]/)?Chapter[35]_[^/]+)\\.mp3"), "unexpected audio "+n);
+                }
                 if(clean) require(!AUDIO.matcher(n).find(),"non-clean file "+n);
                 if(!demo) continue;
                 require(!n.startsWith("com/vatan/chapters/") && !n.contains("PeGpuExportPatcher")
@@ -148,6 +151,15 @@ public final class VerifyWindowsImage {
                     && !DevAccessPolicy.isDevToolsAllowed(DevAccessPolicy.isReleaseProfile(),true),"developer tools");
         }
         inspect(path,demo,clean);
+        Set<String> score = Set.of(VatanScore.keys());
+        require(score.size() == (demo ? 11 : 61), "score cue count");
+        require(score.stream().filter(k -> k.startsWith("ending:")).count() == (demo ? 6 : 45), "finale music");
+        if (demo) require(score.stream().noneMatch(k -> k.startsWith("route:") ||
+                k.startsWith("ending:") && !k.startsWith("ending:ch1:")), "demo music scope");
+        for (String key : score) {
+            var cue = new VatanScore(key);
+            require(cue.loopFrames() > 0, "empty cue "+key);
+        }
         var expected=demo ? Set.of("ch1") : Set.of("ch1","ch2","ch4");
         require(ScenarioRegistry.allResources().keySet().equals(expected),"registry");
         require(ChapterMetadataCatalog.all().size()==(demo ? 1 : 5),"menu");

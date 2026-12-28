@@ -45,8 +45,8 @@ class CommercialBuildAuditTest {
             assertTrue(MuzikKutusu.isCleanAudioOnly(),
                     "commercial-clean derlemede cleanAudioOnly zorunlu olarak true olmalıdır");
         } else {
-            assertTrue(MuzikKutusu.kaynakVarMi("music3Komunist.mp3"),
-                    "Standart geliştirme/test yapısında müzik kaynakları bulunmalıdır");
+            assertFalse(MuzikKutusu.kaynakVarMi("music3Komunist.mp3"), "Emekli müzik pakette kalmamalı");
+            assertTrue(MuzikKutusu.kaynakVarMi("Chapter3_01.mp3"), "Standart profilde konuşma eksik");
         }
     }
 

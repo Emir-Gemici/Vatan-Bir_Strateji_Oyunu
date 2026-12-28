@@ -83,12 +83,12 @@ class UiI18nAndAudioMixerTest {
             MuzikKutusu.setVoiceVolume(0.05);
 
             MuzikKutusu bg = new MuzikKutusu();
-            bg.oynatOpsiyonelAsync("secim.mp3", -24.0f);
+            bg.oynatOpsiyonelAsync("fixtures/ch1_01_amasya_nakil.mp3", -24.0f);
             long deadline = System.currentTimeMillis() + 2500;
             while (MuzikKutusu.activeClipCount() < 1 && System.currentTimeMillis() < deadline) {
                 Thread.sleep(25);
             }
-            assertTrue(MuzikKutusu.activeClipCount() >= 1, "Background secim.mp3 clip should be active");
+            assertTrue(MuzikKutusu.activeClipCount() >= 1, "Test background clip should be active");
 
             MuzikKutusu voice = new MuzikKutusu();
             voice.oynatTekSefer("Chapter3_01.mp3", -24.0f);
@@ -123,7 +123,7 @@ class UiI18nAndAudioMixerTest {
             MuzikKutusu.setMusicVolume(0.05);
 
             MuzikKutusu bg = new MuzikKutusu();
-            bg.oynatOpsiyonelAsync("secim.mp3", -24.0f);
+            bg.oynatOpsiyonelAsync("fixtures/ch1_01_amasya_nakil.mp3", -24.0f);
             bg.durdur();
             Thread.sleep(400);
             assertEquals(0, MuzikKutusu.activeClipCount(), "Calling durdur() externally must cancel queued playback");

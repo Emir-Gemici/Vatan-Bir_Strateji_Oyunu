@@ -210,12 +210,28 @@
     </dependencies>
 
     <build>
+        <testResources>
+            <testResource><directory>src/test/resources</directory></testResource>
+            <!-- Exercise the old asynchronous MP3 mixer with an allowed test-only clip. -->
+            <testResource>
+                <directory>src/main/resources/voice/ch1</directory>
+                <targetPath>fixtures</targetPath>
+                <includes><include>ch1_01_amasya_nakil.mp3</include></includes>
+                <excludes><exclude>${vatan.audio.exclude.root}</exclude></excludes>
+            </testResource>
+        </testResources>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>false</filtering>
                 <excludes>
                     <exclude>META-INF/vatan-build.properties</exclude>
+                    <!-- Never distribute the eleven retired legacy music and effects files. -->
+                    <exclude>music3*.mp3</exclude>
+                    <exclude>music5.mp3</exclude>
+                    <exclude>catisma.mp3</exclude>
+                    <exclude>secim.mp3</exclude>
+                    <exclude>yenilgi.mp3</exclude>
                     <exclude>${vatan.audio.exclude.root}</exclude>
                     <exclude>${vatan.audio.exclude.nested}</exclude>
                 </excludes>

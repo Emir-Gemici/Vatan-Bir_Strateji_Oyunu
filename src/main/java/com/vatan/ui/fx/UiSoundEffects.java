@@ -51,7 +51,41 @@ public final class UiSoundEffects {
     }
 
     public static void playDecisionConfirm() {
-        playAsync(new double[]{392.0, 523.25}, new int[]{65, 110}, 0.07);
+        playScoreEffect("fx:choice");
+    }
+
+    public static void playScoreEffect(String key) {
+        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled || sfxVolume <= 0.001 || SFX_EXECUTOR.isShutdown()) return;
+        try {
+            SFX_EXECUTOR.submit(() -> {
+                if (!MuzikKutusu.isSesEtkin() || !sfxEnabled) return;
+                var cue = new com.vatan.core.VatanScore(key);
+                var fmt = new AudioFormat(22050f, 16, 1, true, false);
+                try (SourceDataLine line = AudioSystem.getSourceDataLine(fmt)) {
+                    line.open(fmt, 4096);
+                    line.start();
+                    short[] samples = new short[512];
+                    byte[] bytes = new byte[samples.length * 2];
+                    for (int left = cue.loopFrames(); left > 0; left -= samples.length) {
+                        if (!MuzikKutusu.isSesEtkin() || !sfxEnabled || Thread.currentThread().isInterrupted()) return;
+                        int count = Math.min(left, samples.length);
+                        cue.render(samples, count);
+                        double gain = sfxVolume * 0.48;
+                        for (int i = 0; i < count; i++) {
+                            short value = (short) (samples[i] * gain);
+                            bytes[i*2] = (byte) value;
+                            bytes[i*2+1] = (byte) (value >> 8);
+                        }
+                        line.write(bytes, 0, count * 2);
+                    }
+                    line.drain();
+                } catch (javax.sound.sampled.LineUnavailableException | IllegalArgumentException | SecurityException ignored) {
+                    // No output device. Keep the game responsive.
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            // Window closed during dispatch.
+        }
     }
 
     public static void playEndingChord(boolean positive) {

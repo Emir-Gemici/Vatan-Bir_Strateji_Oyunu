@@ -35,6 +35,11 @@ class ResourceIntegrityTest {
                     Matcher m = OYNAT_PATTERN.matcher(content);
                     while (m.find()) {
                         String ref = m.group(1);
+                        if (ref.equals("catisma.mp3")) {
+                            assertEquals("fx:conflict", MuzikKutusu.legacyEffect(ref));
+                            assertFalse(MuzikKutusu.kaynakVarMi(ref));
+                            continue;
+                        }
                         toplamRef.add(ref);
                         if (!MuzikKutusu.kaynakVarMi(ref)) {
                             eksik.add(ref + " (" + file.getFileName() + ")");
@@ -47,7 +52,7 @@ class ResourceIntegrityTest {
         }
 
         assertTrue(toplamRef.size() >= 300, "Beklenenden az MP3 referansı bulundu: " + toplamRef.size());
-        assertTrue(MuzikKutusu.kaynakVarMi("music3Komunist.mp3"), "music3Komunist.mp3 classpath'te olmalı");
+        assertTrue(MuzikKutusu.kaynakVarMi("Chapter3_01.mp3"), "Konuşma classpath üzerinde olmalı");
         assertTrue(eksik.isEmpty(), "Eksik zorunlu MP3 dosyaları: " + eksik);
     }
 

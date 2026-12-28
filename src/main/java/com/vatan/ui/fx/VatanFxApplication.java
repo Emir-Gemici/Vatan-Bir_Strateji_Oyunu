@@ -220,9 +220,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private final Set<Integer> shownClassicEchoTurns = Collections.synchronizedSet(new HashSet<>());
     private volatile String activeVoiceAudio = "";
     private volatile MuzikKutusu activeVoicePlayer;
-    private volatile MuzikKutusu activeBgMusicPlayer;
-    private volatile String activeBgMusicTrack = "secim.mp3";
-    private volatile float activeBgMusicDb = -12.0f;
+    private volatile String activeScore = "menu";
     private volatile ByteArrayOutputStream activeConsoleCapture;
     private ModalOverlayController modalController;
     private final java.util.concurrent.atomic.AtomicBoolean resourcesShutDown = new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -688,13 +686,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             }
         }
 
-        if (MuzikKutusu.isCleanAudioOnly()) {
-            activeBgMusicTrack = "secim.mp3";
-            activeBgMusicDb = -12.0f;
-            OriginalAmbientAudio.start("menu");
-        } else {
-            playBackgroundTrack(new MuzikKutusu(), "secim.mp3", -12.0f);
-        }
+        playScore("menu");
 
         boolean probeAllowed = DevAccessPolicy.isDevProbeCliAllowed();
         if (demoMode) probeAllowed = false;
@@ -2735,11 +2727,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         mapView.setRenderingPaused(false);
         mapView.setIdleOrbit(false);
         applyReadingPreferences();
-        if (MuzikKutusu.isCleanAudioOnly()) {
-            OriginalAmbientAudio.start(chapterId);
-        } else {
-            OriginalAmbientAudio.stop();
-        }
+        playScore(chapterId);
 
         Runnable launchThread = () -> {
             FxGameUI fxUI = new FxGameUI(this);
@@ -2794,10 +2782,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         EraTheme theme = EraTheme.fromId(def.getThemeId());
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(chapterId);
         ScenarioEngine engine = new ScenarioEngine(false);
-        MuzikKutusu bgMusic = new MuzikKutusu();
         MuzikKutusu evMusic = new MuzikKutusu();
         activeVoicePlayer = evMusic;
-        String currentTrack = null;
         AtomicInteger turnRef = new AtomicInteger(startIndex + 1);
 
         activeCommandExecutor = (action, region) -> {
@@ -2831,7 +2817,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             if (!restoredBatch.isEmpty()) {
                 profileManager.recordNodesVisitedBatch(chapterId, restoredBatch);
             }
-            currentTrack = updateScenarioMusic(def, state, bgMusic, currentTrack);
             for (int i = startIndex; i < def.getEvents().size(); i++) {
                 if (fxUI.isAborted() || state.isEnded()) break;
                 ScenarioEvent ev = def.getEvents().get(i);
@@ -3031,7 +3016,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 String outcomeBody = outBase + (summary.isBlank() ? "" : "\n\n" + summary);
                 fxUI.showOutcome(outTitle, outcomeBody);
                 fxUI.pushHudSnapshot(resolved);
-                currentTrack = updateScenarioMusic(def, state, bgMusic, currentTrack);
             }
             if (fxUI.isAborted()) return;
 
@@ -3060,6 +3044,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             synchronized (activeHistory) {
                 finalHistoryCopy = new ArrayList<>(activeHistory);
             }
+            Platform.runLater(() -> playScore(ScoreCues.ending(chapterId, ending.getId())));
             Platform.runLater(() -> showEndingModal(finale.chapterTitle(), finale.title(), finale.rank(),
                     finale.text(), finale.history(), finale.alignment(), finale.tribute(), ending.getTone(),
                     unlocked, true, finalStateCopy, finalHistoryCopy, finale.epilogue()));
@@ -3071,7 +3056,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             activeVoicePlayer = null;
             updateReplayVoiceButton();
             evMusic.durdur();
-            bgMusic.durdur();
         }
     }
 
@@ -3081,7 +3065,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         int startIndex = 0;
         RastgeleOlaySecici secici = new RastgeleOlaySecici(Chapter3Events.Events.length);
         Random rnd = new Random();
-        MuzikKutusu sarki = new MuzikKutusu();
 
         if (save != null && save.getCh3State() != null) {
             ind = save.getCh3State().toIndikatorler();
@@ -3106,7 +3089,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         };
 
         String activeCh3Track = null;
-        try {
+        {
             for (int i = startIndex; i < events.size(); i++) {
                 if (fxUI.isAborted()) break;
                 if (ind.getAtlanacakSoruIndex() == i) {
@@ -3135,7 +3118,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     saveManager.saveCheckpoint("ch3", "TURN:" + displayTurn, ckpt);
                 }
                 activeCheatAction = devMode ? () -> Platform.runLater(() -> showCh3CheatModal(ind, turnRef.get(), storyTotal)) : null;
-                activeCh3Track = updateCh3Music(sarki, ind, i, activeCh3Track);
+                activeCh3Track = updateCh3Music(ind, i, activeCh3Track);
 
                 Olay<IndikatorlerCh3> olay = events.get(i);
                 activeChoicePostures = List.of();
@@ -3189,8 +3172,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     discover("ch3", "END:" + endingKey);
                     String endOutput = output;
                     if (i < 5) {
-                        sarki.durdur();
-                        new MuzikKutusu().oynatTekSeferAsync("yenilgi.mp3", -8.0f);
+                        UiSoundEffects.playScoreEffect("fx:defeat");
                     } else if (displayTurn == 23) {
                         endOutput = "TESLİMİYET — 23. turda erken sona ulaşıldı.\n\n" + output;
                     } else if (i < storyTotal) {
@@ -3204,6 +3186,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     String realHist = StoryLocalization.translateOverlayText("historicalSummaries", "ch3", HistoricalComparison.realHistoryFor("ch3", null));
                     String finalBody = endOutput.isBlank() ? output : endOutput;
                     var report = StoryLocalization.classicReport("ch3", endTitle, endingKey);
+                    String cue = switch (endingKey) {
+                        case "ERKEN", "TESLIM", "KAPAN" -> ScoreCues.ending("ch3", endingKey);
+                        default -> ScoreCues.classic("ch3", endOutput, endingKey);
+                    };
+                    Platform.runLater(() -> playScore(cue));
                     String route = formatCh3Route(ind);
                     Platform.runLater(() -> showEndingModal(ChapterMetadataCatalog.get("ch3").title(),
                             report == null ? endTitle : report.title(), report == null ? route : report.rank(),
@@ -3231,8 +3218,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     StoryLocalization.translateOverlayText("historicalSummaries", "ch3", HistoricalComparison.realHistoryFor("ch3", null)),
                     UiI18n.t("Rota • ", "Route • ") + formatCh3Route(ind),
                     UiI18n.t("Tüm şehitlerimizin ruhu şad olsun.", "In memory of the fallen."), endType, unlocked));
-        } finally {
-            sarki.durdur();
         }
     }
 
@@ -3242,7 +3227,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         int startIndex = 0;
         RastgeleOlaySecici secici = new RastgeleOlaySecici(Chapter5Events.Events.length);
         Random rnd = new Random();
-        MuzikKutusu sarki = new MuzikKutusu();
 
         if (save != null && save.getCh5State() != null) {
             ind = save.getCh5State().toIndikatorler();
@@ -3263,8 +3247,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             return r;
         };
 
-        playBackgroundTrack(sarki, "music5.mp3", -22.0f);
-        try {
+        {
             String lastOutput = "";
             for (int i = startIndex; i < events.size(); i++) {
                 if (fxUI.isAborted()) break;
@@ -3350,6 +3333,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             String endTitle = parseEndingTitle(lastOutput, "Hakkari Operasyonu Tamamlandı");
             List<Achievement> unlocked = profileManager.recordChapterCompletion("ch5", endType, -1);
             var report = StoryLocalization.classicReport("ch5", endTitle, null);
+            String cue = ScoreCues.classic("ch5", lastOutput, "");
+            Platform.runLater(() -> playScore(cue));
             String finalText = report != null ? report.text() : lastOutput;
             Platform.runLater(() -> showEndingModal(ChapterMetadataCatalog.get("ch5").title(),
                     report != null ? report.title() : endTitle,
@@ -3359,8 +3344,6 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     UiI18n.t("Bölge Hâkimiyeti • ", "Regional Control • ") + ind.getBolgeHakimiyeti() + "/50",
                     UiI18n.t("Vatan için canını feda eden tüm şehitlerimizin ruhu şad, mekânı cennet olsun.",
                             "In memory of those who gave their lives for their country."), endType, unlocked));
-        } finally {
-            sarki.durdur();
         }
     }
 
@@ -7111,7 +7094,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                                  List<Achievement> unlocked, boolean playSound,
                                  ScenarioState endingScenarioState, List<KararKaydi> endingHistory,
                                  EndingEpilogueCatalog.EpilogueEntry resolvedEpilogue) {
-        if (playSound) {
+        if (playSound && !activeScore.startsWith("ending:")) {
             UiSoundEffects.playEndingChord(!"BAD".equalsIgnoreCase(tone));
         }
         VBox card = new VBox(10);
@@ -7447,14 +7430,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         menuOverlay.setVisible(true);
         mapView.setIdleOrbit(true);
         mapView.resetCamera();
-        if (MuzikKutusu.isCleanAudioOnly()) {
-            activeBgMusicTrack = "secim.mp3";
-            activeBgMusicDb = -12.0f;
-            OriginalAmbientAudio.start("menu");
-        } else {
-            OriginalAmbientAudio.stop();
-            playBackgroundTrack(new MuzikKutusu(), "secim.mp3", -12.0f);
-        }
+        playScore("menu");
     }
 
     private String statIconFor(String id, String label) {
@@ -7989,44 +7965,16 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (t != null && t.isAlive()) t.interrupt();
     }
 
-    private void playBackgroundTrack(MuzikKutusu player, String track, float db) {
-        MuzikKutusu p = player != null ? player : new MuzikKutusu();
-        activeBgMusicPlayer = p;
-        activeBgMusicTrack = track;
-        activeBgMusicDb = db;
-        if (!MuzikKutusu.isCleanAudioOnly() && MuzikKutusu.isSesEtkin() && track != null && !track.isBlank()) {
-            p.oynatOpsiyonelAsync(track, db);
-        }
+    private void playScore(String key) {
+        activeScore = key;
+        if (MuzikKutusu.isSesEtkin()) OriginalAmbientAudio.start(key);
     }
 
     private void resumeBackgroundAudioIfEnabled() {
-        if (!MuzikKutusu.isSesEtkin()) {
-            return;
-        }
-        if (MuzikKutusu.isCleanAudioOnly()) {
-            OriginalAmbientAudio.start(activeChapterId == null ? "menu" : activeChapterId);
-        } else {
-            OriginalAmbientAudio.stop();
-            String track = activeBgMusicTrack;
-            if (track != null && !track.isBlank()) {
-                MuzikKutusu p = activeBgMusicPlayer != null ? activeBgMusicPlayer : new MuzikKutusu();
-                activeBgMusicPlayer = p;
-                p.oynatOpsiyonelAsync(track, activeBgMusicDb);
-            }
-        }
+        playScore(activeScore);
     }
 
-    private String updateScenarioMusic(ScenarioDefinition def, ScenarioState state, MuzikKutusu music, String current) {
-        String desired = def.getBackgroundMusic();
-        if (def.getRouteMusic() != null && def.getRouteMusic().containsKey(state.getRoute())) {
-            desired = def.getRouteMusic().get(state.getRoute());
-        }
-        if (desired == null || desired.isBlank() || Objects.equals(desired, current)) return current;
-        playBackgroundTrack(music, desired, -22.0f);
-        return desired;
-    }
-
-    private String updateCh3Music(MuzikKutusu sarki, IndikatorlerCh3 ind, int idx, String activeTrack) {
+    private String updateCh3Music(IndikatorlerCh3 ind, int idx, String activeTrack) {
         String yeniYol = ind.getOyunYolu();
         String desired = switch (yeniYol) {
             case "TARIHSEL" -> idx < 48 ? "music3Tarihsel.mp3" : "music3TarihselSon.mp3";
@@ -8038,8 +7986,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             default -> null;
         };
         if (desired == null || Objects.equals(desired, activeTrack)) return activeTrack;
-        sarki.durdur();
-        playBackgroundTrack(sarki, desired, -26.0f);
+        playScore(ScoreCues.route(desired, "ch3"));
         ind.setEskiOyunYolu(yeniYol);
         return desired;
     }

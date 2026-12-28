@@ -183,14 +183,13 @@ public class Vatan {
         }
         InputHandler input = InputHandler.getInstance();
         SaveManager saveManager = new SaveManager();
-        MuzikKutusu startMusic = new MuzikKutusu();
         boolean en = UiI18n.isEnglish();
 
         boolean calisiyor = true;
         boolean creditsShown = false;
         while (calisiyor) {
             MuzikKutusu.herseyiSustur();
-            startMusic.oynat("secim.mp3", 6);
+            OriginalAmbientAudio.start("menu");
             System.out.println("\n" + RenkliYazici.ARKA_MAVI + RenkliYazici.SARI + "=== " + GameVersion.bannerTitle() + " ===" + RenkliYazici.RESET);
             System.out.println(UiI18n.t("[1] Yeni Oyun (Bölüm Seçimi)", "[1] New Game (Chapter Select)"));
             System.out.println(UiI18n.t("[2] Kayıtlı Oyunu Yükle", "[2] Load Saved Game"));
@@ -216,6 +215,7 @@ public class Vatan {
             }
         }
         MuzikKutusu.herseyiSustur();
+        OriginalAmbientAudio.stop();
         if (!creditsShown) {
             showCreditsFastOrFull(en);
         }
@@ -370,13 +370,13 @@ public class Vatan {
     }
 
     public static void chapter3Oynat(InputHandler input, SaveManager saveManager, SaveData yuklenenKayit) {
-        PrintStream previous = ClassicTerminal.install("ch3");
+        PrintStream previous = ClassicTerminal.installWithScore("ch3");
         try {
             MuzikKutusu.herseyiSustur();
+            OriginalAmbientAudio.start("ch3");
             IndikatorlerCh3 yeniOyuncu;
             List<Olay<IndikatorlerCh3>> chapter3 = chapter3OlaylariniOlustur();
             HileKonsolu hileKonsolu = new HileKonsolu();
-            MuzikKutusu sarki = new MuzikKutusu();
             Random ihtimalimsi = new Random();
             List<KararKaydi> kararGecmisi = new ArrayList<>();
             RastgeleOlaySecici olaySecici = new RastgeleOlaySecici(Chapter3Events.Events.length);
@@ -402,7 +402,7 @@ public class Vatan {
                     yeniOyuncu.setAtlanacakSoruIndex(-1);
                     continue;
                 }
-                aktifCh3Parca = ch3MuzikGuncelle(sarki, yeniOyuncu, i, aktifCh3Parca);
+                aktifCh3Parca = ch3MuzikGuncelle(yeniOyuncu, i, aktifCh3Parca);
                 ch3Status(yeniOyuncu);
                 System.out.println(UiI18n.t("Sıradaki soru için Enter'a basın  |  [k] Kaydet  [g] Geçmiş  [m] Menü", "Enter to continue  |  [k] Save  [g] History  [m] Menu"));
                 String giris = input.satirOku().trim();
@@ -455,12 +455,14 @@ public class Vatan {
 
                 if (!yeniOyuncu.isOyunDevamEdiyor()) {
                     if (i < 5) {
-                        MuzikKutusu yenilgiMusic = new MuzikKutusu();
-                        yenilgiMusic.oynat("yenilgi.mp3", 6);
+                        com.vatan.ui.fx.UiSoundEffects.playScoreEffect("fx:defeat");
+                        OriginalAmbientAudio.start(ScoreCues.ending("ch3", "ERKEN"));
                         System.out.println(RenkliYazici.KIRMIZI + UiI18n.t("\nERKEN SON...", "\nEARLY ENDING") + RenkliYazici.RESET);
                         bolumTamamlandi = false;
                     } else {
                         chapter3.get(chapter3.size() - 1).oynat(yeniOyuncu);
+                        if (i + 1 == 23) OriginalAmbientAudio.start(ScoreCues.ending("ch3", "TESLIM"));
+                        if (i + 1 == 64) OriginalAmbientAudio.start(ScoreCues.ending("ch3", "KAPAN"));
                     }
                     break;
                 }
@@ -503,14 +505,13 @@ public class Vatan {
     }
 
     public static void chapter5Oynat(InputHandler input, SaveManager saveManager, SaveData yuklenenKayit) {
-        PrintStream previous = ClassicTerminal.install("ch5");
+        PrintStream previous = ClassicTerminal.installWithScore("ch5");
         try {
             MuzikKutusu.herseyiSustur();
             IndikatorlerCh5 yeniOyuncu;
             List<Olay<IndikatorlerCh5>> chapter5 = chapter5OlaylariniOlustur();
             HileKonsolu hileKonsolu = new HileKonsolu();
             Random ihtimalimsi = new Random();
-            MuzikKutusu sarki = new MuzikKutusu();
             List<KararKaydi> kararGecmisi = new ArrayList<>();
             RastgeleOlaySecici olaySecici = new RastgeleOlaySecici(Chapter5Events.Events.length);
             int baslangicIndex = 0;
@@ -527,7 +528,7 @@ public class Vatan {
                 Chapter5_01.baslangic(yeniOyuncu);
             }
 
-            sarki.oynat("music5.mp3", -22.0f);
+            OriginalAmbientAudio.start("ch5");
             boolean bolumTamamlandi = true;
 
             for (int i = baslangicIndex; i < chapter5.size(); i++) {
@@ -622,7 +623,7 @@ public class Vatan {
         }
     }
 
-    private static String ch3MuzikGuncelle(MuzikKutusu sarki, IndikatorlerCh3 ind, int questionIndex, String aktifParca) {
+    private static String ch3MuzikGuncelle(IndikatorlerCh3 ind, int questionIndex, String aktifParca) {
         String yeniYol = ind.getOyunYolu();
         String istenen = switch (yeniYol) {
             case "TARIHSEL" -> questionIndex < 48 ? "music3Tarihsel.mp3" : "music3TarihselSon.mp3";
@@ -637,7 +638,7 @@ public class Vatan {
             return aktifParca;
         }
         MuzikKutusu.herseyiSustur();
-        sarki.oynat(istenen, -30.0f);
+        OriginalAmbientAudio.start(ScoreCues.route(istenen, "ch3"));
         ind.setEskiOyunYolu(yeniYol);
         return istenen;
     }

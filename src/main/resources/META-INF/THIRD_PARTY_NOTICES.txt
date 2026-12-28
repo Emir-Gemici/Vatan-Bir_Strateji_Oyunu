@@ -44,10 +44,11 @@ The Windows package includes licenses/ and the runtime/legal/ module notices.
    Specific credits and terms for two new images are given in section 9.
 
 8. Audio and rights review
-   The development tree contains legacy audio and 195 generated voice clips.
-   Neither group is licensed for redistribution by this notice. Neither group
-   is included in CommercialClean or Demo. This local QA build confers no public
-   release approval. Rights review, including depictions of people, is pending.
+   The instrumental score and sound effects are original AI-assisted compositions
+   synthesized locally in Java. The eleven retired music and effects recordings
+   are excluded. The voice build bundles 302 classic and 195 synthesized voice
+   files. CommercialClean and Demo omit all MP3 files. This notice grants no
+   independent right to redistribute voice recordings or likenesses.
 
 9. Chapter 1 Relief-Table Illustrations (CC BY 4.0) — Derivative Assets
    - "Lala Cafer Paşa" and "Amasya Vadisi" — VATAN project, 2026.

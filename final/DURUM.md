@@ -5,6 +5,8 @@ Son yerel ürün `c64c902` · 12 GEÇTİ, 6 KALDI, 23 DOĞRULANMADI. Önceki `9c
 
 ## Tamamlananlar
 
+- Ek ses kapsamı · AGY ile yazılan 61 özgün PCM parçası. 84 saniyelik ana tema, 5 bölüm, 7 rota, 42 final, 3 erken bitiş ve 3 efekt. 11 eski dosya standart paketten de çıkarıldı. JDK 21 yerel test 315/315. Eski `soakFinal28` oturumu 13. geri yüklemeden sonra kesildi, iki saatlik geçiş sayılmadı. Yeni ürün için ayrı ölçüm gerekiyor.
+
 - 6 · `c64c902` kaynaklı `20261228T143905Z` [tam ve demo](kanit/RC/packages/c64c902/SHA256SUMS.txt). Her birinde 243 dosya ve 13 lisans, MP3 ve LGPL sıfır. Java 21 TR ve EN 312/312, iki ticari derlemede 307 + 5 koşullu atlama. Ch3 İngilizce [80 durum satırı](kanit/RC/cli_candidate28B/en3.txt) düzeldi. Windows ve Ubuntu [CI](kanit/RC/ci-c64c902.json) geçti. Tek EXE istisnası `aa88285` için kullanıldı. [508 sesin dökümü](kanit/RC/packages/c64c902/audio-source-index.csv) eski Full ile yerel girdileri eşler. İki rota aynı Ch5 sesini kullanıyor.
 
 - 5 · Helium xhigh ile N3 karşılaştırması. [Denetim betiği](kanit/RC/compareCandidateCatalogs28.py) sekiz dosyayı tam oyun JAR’ıyla karşılaştırdı. 493 konumsal seçim ve 588 klasik seçim anahtarı var. 239 alternatif metinde tarih yok. `StoryLocalization.classicDate` boş dönerse tarih rozeti gizleniyor. Dallar arasında tarih kopyalanmadı.

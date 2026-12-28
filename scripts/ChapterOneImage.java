@@ -31,7 +31,8 @@ public final class ChapterOneImage {
             "scenarios/chapter1_mustafa.json", "i18n/en_ch1.json", "i18n/en_overlays.json",
             "META-INF/vatan-build.properties", "META-INF/THIRD_PARTY_NOTICES.txt", "styles/vatan-theme.css");
     private static final Set<String> OMIT = Set.of("VatanCliProbeRunner.java", "ScreenSurfaceProbe.java",
-            "HileKonsolu.java", "PeGpuExportPatcher.java");
+            "HileKonsolu.java", "PeGpuExportPatcher.java",
+            "VatanScoreCh2.java", "VatanScoreCh3.java", "VatanScoreCh4.java", "VatanScoreCh5.java");
     private static final Set<String> NON_CH1_THEMES = Set.of("YILDIZ_PALACE", "ENVER_WAR",
             "INDEPENDENCE_EAST", "HAKKARI_NIGHT");
     private static final String BUILD = "META-INF/vatan-build.properties";
@@ -200,6 +201,8 @@ public final class ChapterOneImage {
 
         @Override public Void visitMethod(MethodTree n,Void v) {
             String name=n.getName().toString();
+            if (type.equals("VatanScore") && name.equals("banks"))
+                return replace(n.getBody(), "{return List.of(new VatanScoreCh1());}");
             if (name.matches("(?i)(chapter[35]|ch[35]|runChapter[35]|parseCh[35]|saveCh[35]|deriveCh[35]|buildCh[35]|showCh[35]|startGq[12]|startGy|applyToCh[35]|localizeCh[35]|updateCh[35]|formatCh[35]|getCh[35]State|setCh[35]State).*"))
                 return drop(n);
             if (name.matches("changeCh[35]|isCh5StatusDumpLine")) return drop(n);

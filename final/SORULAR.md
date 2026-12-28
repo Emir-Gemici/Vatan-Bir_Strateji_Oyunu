@@ -16,6 +16,7 @@ Seçenek 1, 3A, V7c ve K25 sürdürüldü. G2 hedefi ve denge değişmez. 28 Ara
 
 - N1/N2 · Önce sunum katmanı. Zorunluysa yalnız Ch3/Ch5 metin gösterim satırları değişebilir. Türkçe asıl, anlam, hikâye, seçenekler, puanlar, kayıt, koşullar, rotalar ve sonlar korunur.
 - A1/A4 · Osman gerçek ve küfürsüz insan sesleri, yapay zekâ TTS ve benzeri sentezler ile telifsiz sesler için izin alındığını bildirdi. Kalanlara izin yok ve alınmayacak. Dosya ile izin kapsamı eşleşmeyen kayıt pakete girmez. Ticari profilde prosedürel ses ve MP3 yasağı sürer. Kategori beyanı dinleme veya dönüştürme kanıtı sayılmaz.
+- 28 Aralık ek ses kararı · Osman önceki izinlerini teyit etti. `catisma.mp3`, `secim.mp3`, `yenilgi.mp3`, `music5.mp3`, `music3Cumhuriyet.mp3`, `music3Komunist.mp3`, `music3Parcalanma.mp3`, `music3Seriat.mp3`, `music3Tarihsel.mp3`, `music3TarihselSon.mp3` ve `music3Turan.mp3` yeni paketlerde kullanılmayacak. Özgün ana tema, bölüm, rota, her son ve efektler bu görevde istenen ek kapsamdır. AGY besteleri üretir. 302 klasik konuşma ile 195 TTS, kullanıcı beyanına göre sesli yerel adayda değerlendirilir. CommercialClean ve Demo MP3 içermez. Mevcut uzak dosyalara müdahale etme.
 - C2 · Osman Pamukoğlu adı ve alternatif tarih kesinlikle korunur. Yetki devriyle mevcut portre ve benzerlik yerel adayda korunur. Ses için yukarıdaki kapsam geçerlidir. Mağaza ve tanıtımda kişinin adı, benzerliği ve sesi kullanılmaz. Dış dağıtım ve gereken incelemeler ayrı kalır.
 - V1 · Osman bu sürüm için A sanat yönünü kabul etti. A varsayılan, B yalnız yerel kıyas. Yeni grafik geliştirmeleri sonraki sürüme kalır.
 - Bu görevde push yok. Plan veya tıkanma olduğunda Astra 6.3 Max için Osman’a haber ver. Türkiye saati 16.50 sonrası `agy-start` ile Helium xhigh bağlanırsa koordinasyon Codex’te kalır. High düzeyindeki işleri AGY’ye devret, Max gerektiren tanı ve kararları Codex üstlenir. Aynı anda tek yazar, ayrı alt ajan yok.
@@ -33,7 +34,7 @@ Aşağıdaki maddeler için kendi aşamalarında karar gerekir. Birinde karar ek
 
 | Konu | Osman’dan beklenen | Ne zaman? |
 |---|---|---|
-| Ses ve müzik | İzinli gruplarda dosya eşlemesi ve gerekiyorsa dönüştürme kapsamı. Diğerleri hariç. | Paketleme öncesinde. |
+| Ses ve müzik | 11 eski dosya çıkarıldı. Sesli ve temiz profillerin farkı korundu. Yeni dış dağıtım ve lisans kaydı ayrı. | Yalnız dış dağıtım kararı alınırsa. |
 | Ch5 gerçek kişi | Beş kullanım kararı yukarıda kayıtlı. Gerekli dış inceleme ayrıca bekler. | Dağıtımdan önce. |
 | Ch3/5 | Korunan hikâye, seçim, denge, rota, dilde anlam değişikliği ve insan sesi için ayrı onay. | Yalnız somut bir fark ortaya çıkıp müdahale önerilirse. |
 | İnsan doğrulaması | TR ve EN editörleri, tarihçi, en az beş dış oyuncu ve anonim ölçüm planı. | M4 ve M9 için davet veya bilgi toplamadan önce. |

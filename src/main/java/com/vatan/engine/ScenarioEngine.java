@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 
 public class ScenarioEngine implements RenkliYazici {
     private boolean interactivePrompts = true;
@@ -30,11 +29,9 @@ public class ScenarioEngine implements RenkliYazici {
             List<KararKaydi> kararGecmisi,
             SaveManager saveManager
     ) {
-        MuzikKutusu bgMusic = new MuzikKutusu();
         MuzikKutusu eventMusic = new MuzikKutusu();
         HileKonsolu hileKonsolu = new HileKonsolu();
         InputHandler input = InputHandler.getInstance();
-        String activeRouteMusic = null;
 
         try {
             if (startIndex == 0 && def.getIntroText() != null && !def.getIntroText().isBlank()) {
@@ -55,7 +52,7 @@ public class ScenarioEngine implements RenkliYazici {
                 }
             }
 
-            activeRouteMusic = updateBackgroundMusic(def, state, bgMusic, activeRouteMusic);
+            if (interactivePrompts) OriginalAmbientAudio.start(def.getId());
 
             List<ScenarioEvent> events = def.getEvents();
             for (int i = Math.max(0, startIndex); i < events.size(); i++) {
@@ -161,15 +158,14 @@ public class ScenarioEngine implements RenkliYazici {
                     kararGecmisi.add(new KararKaydi(i + 1, ev.getTitle(), picked, choice.getText(), state.getRoute(), ev.getId(), pickedSlot.choiceId()));
                 }
 
-                activeRouteMusic = updateBackgroundMusic(def, state, bgMusic, activeRouteMusic);
             }
 
             ScenarioEnding ending = resolveEnding(def, state);
+            if (interactivePrompts) OriginalAmbientAudio.start(ScoreCues.ending(def.getId(), ending.getId()));
             printEnding(def, state, ending, kararGecmisi);
             return ending;
         } finally {
             eventMusic.durdur();
-            bgMusic.durdur();
         }
     }
 
@@ -396,18 +392,6 @@ public class ScenarioEngine implements RenkliYazici {
             }
         }
         maviYaz("==========================================================================\n");
-    }
-
-    private String updateBackgroundMusic(ScenarioDefinition def, ScenarioState state, MuzikKutusu bgMusic, String currentTrack) {
-        String desired = def.getBackgroundMusic();
-        if (def.getRouteMusic() != null && def.getRouteMusic().containsKey(state.getRoute())) {
-            desired = def.getRouteMusic().get(state.getRoute());
-        }
-        if (desired == null || desired.isBlank() || Objects.equals(desired, currentTrack)) {
-            return currentTrack;
-        }
-        bgMusic.oynatOpsiyonel(desired, -22.0f);
-        return desired;
     }
 
     private String statColor(int val, StatDefinition s) {

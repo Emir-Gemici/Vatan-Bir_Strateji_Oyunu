@@ -110,11 +110,9 @@ public final class OriginalAmbientAudio {
     }
 
     public static synchronized void start(String chapterId) {
-        String normalized = (chapterId == null || chapterId.isBlank()) ? "menu" : chapterId.trim().toLowerCase(Locale.ROOT);
-        if (running && normalized.equals(activeChapter)) {
-            return;
-        }
+        String normalized = chapterId == null || chapterId.isBlank() ? "menu" : chapterId.trim();
         activeChapter = normalized;
+        if (running) return; // Swap cues on the audio worker, never close the device on a route change.
         int myGen = SESSION_GEN.incrementAndGet();
         running = true;
 
@@ -158,20 +156,13 @@ public final class OriginalAmbientAudio {
 
     private static void runLoop(int myGen, String chapterId) {
         final float loopRate = LOOP_SAMPLE_RATE;
-        final int loopSamples = (int) (loopRate * 8.0f); // 8 sn önceden pişirilmiş kusursuz döngü (~%90 düşük CPU)
-        final int xfadeSamples = (int) (loopRate * 0.45f);
-        short[] prebaked = new short[loopSamples];
-        for (int i = 0; i < loopSamples; i++) {
-            double s = synthesizeSample(chapterId, i / (double) loopRate);
-            prebaked[i] = (short) (Math.max(-1.0, Math.min(1.0, s)) * Short.MAX_VALUE);
-        }
-        // Dikişsiz geçiş (crossfade)
-        for (int i = 0; i < xfadeSamples; i++) {
-            double a = i / (double) xfadeSamples;
-            int tailIdx = loopSamples - xfadeSamples + i;
-            double blended = prebaked[tailIdx] * (1.0 - a) + prebaked[i] * a;
-            prebaked[tailIdx] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(blended)));
-        }
+        VatanScore current = null;
+        String playing = null;
+        VatanScore previous = null;
+        short[] samples = new short[CHUNK_SAMPLES];
+        short[] tail = new short[CHUNK_SAMPLES];
+        int remaining = 0;
+        final int transition = (int) (loopRate * 0.32);
 
         AudioFormat fmt = new AudioFormat(loopRate, 16, 1, true, false);
         SourceDataLine line = null;
@@ -180,14 +171,13 @@ public final class OriginalAmbientAudio {
                 return;
             }
             line = AudioSystem.getSourceDataLine(fmt);
-            activeLine = line;
-            if (!running || SESSION_GEN.get() != myGen) {
-                return;
-            }
             line.open(fmt, CHUNK_SAMPLES * 4);
-            line.start();
+            synchronized (OriginalAmbientAudio.class) {
+                if (!running || SESSION_GEN.get() != myGen) return;
+                activeLine = line;
+                line.start();
+            }
             byte[] buf = new byte[CHUNK_SAMPLES * 2];
-            int cursor = 0;
             double fadeIn = 0.0;
             double smoothGain = 0.0;
             while (running && SESSION_GEN.get() == myGen && !Thread.currentThread().isInterrupted()) {
@@ -201,11 +191,25 @@ public final class OriginalAmbientAudio {
                     }
                     continue;
                 }
+                String requested = activeChapter;
+                if (requested == null) break;
+                if (!requested.equals(playing)) {
+                    previous = current;
+                    current = new VatanScore(requested);
+                    playing = requested;
+                    remaining = previous == null ? 0 : transition;
+                }
+                current.render(samples, CHUNK_SAMPLES);
+                if (previous != null) previous.render(tail, Math.min(remaining, CHUNK_SAMPLES));
                 for (int i = 0; i < CHUNK_SAMPLES; i++) {
                     if (fadeIn < 1.0) fadeIn = Math.min(1.0, fadeIn + 0.00009);
                     smoothGain += (targetVol - smoothGain) * 0.0015;
-                    short pcm = smoothGain <= 0.0001 ? 0 : (short) (prebaked[cursor] * smoothGain * fadeIn);
-                    if (++cursor >= loopSamples) cursor = 0;
+                    double mixed = samples[i];
+                    if (remaining > 0) {
+                        mixed += (tail[i] - mixed) * (remaining / (double) transition);
+                        if (--remaining == 0) previous = null;
+                    }
+                    short pcm = smoothGain <= 0.0001 ? 0 : (short) (mixed * smoothGain * fadeIn);
                     buf[i * 2] = (byte) (pcm & 0xFF);
                     buf[i * 2 + 1] = (byte) ((pcm >> 8) & 0xFF);
                 }
@@ -214,7 +218,13 @@ public final class OriginalAmbientAudio {
         } catch (LineUnavailableException | IllegalArgumentException | SecurityException ignored) {
             // Başsız (headless) veya ses donanımsız ortamda sessizce kapan
         } finally {
-            if (activeLine == line) activeLine = null;
+            synchronized (OriginalAmbientAudio.class) {
+                if (activeLine == line) activeLine = null;
+                if (SESSION_GEN.get() == myGen) {
+                    running = false;
+                    workerThread = null;
+                }
+            }
             if (line != null) {
                 try {
                     line.stop();

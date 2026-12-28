@@ -279,7 +279,17 @@ public class MuzikKutusu {
         oynatInternal(dosyaAdi, desibel, false, GLOBAL_GEN.get(), instanceGen.incrementAndGet());
     }
 
+    // Chapter3_03 retains its original cue. Its old file must never be opened.
+    static String legacyEffect(String name) {
+        return "catisma.mp3".equals(name) ? "fx:conflict" : null;
+    }
+
     public void oynat(String dosyaAdi, float desibel) {
+        String effect = legacyEffect(dosyaAdi);
+        if (effect != null) {
+            com.vatan.ui.fx.UiSoundEffects.playScoreEffect(effect);
+            return;
+        }
         oynatInternal(dosyaAdi, desibel, true, GLOBAL_GEN.get(), instanceGen.incrementAndGet());
     }
 
@@ -288,6 +298,9 @@ public class MuzikKutusu {
             return;
         }
         boolean voiceRes = isVoiceResource(dosyaAdi);
+        // Block known retired tracks even on an IDE classpath containing raw resources.
+        if (!voiceRes && dosyaAdi != null && dosyaAdi.toLowerCase(java.util.Locale.ROOT)
+                .matches("(?:.*/)?(?:music3[^/]*|music5|catisma|secim|yenilgi)\\.mp3")) return;
         AudioChannel channel = (!loop || voiceRes) ? AudioChannel.VOICE : AudioChannel.MUSIC;
         boolean effectiveLoop = loop && channel == AudioChannel.MUSIC;
         float effectiveBaseDb = normalizedBaseDb(dosyaAdi, channel, desibel);

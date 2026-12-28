@@ -21,13 +21,26 @@ public final class ClassicTerminal extends PrintStream {
 
     /** Only the CLI installs this adapter. The caller restores the original stream in finally. */
     public static PrintStream install(String chapter) {
+        return UiI18n.isEnglish() ? installWithScore(chapter) : System.out;
+    }
+
+    /** The live CLI also observes the untranslated result in Turkish to select its music. */
+    public static PrintStream installWithScore(String chapter) {
         PrintStream previous = System.out;
-        if (UiI18n.isEnglish()) System.setOut(new ClassicTerminal(chapter, previous));
+        System.setOut(new ClassicTerminal(chapter, previous));
         return previous;
     }
 
-    @Override public void print(String text) { console.print(english(chapter, text)); }
-    @Override public void println(String text) { console.println(english(chapter, text)); }
+    private String present(String text) {
+        if (text != null && text.contains("SONUÇ:")) {
+            String cue = com.vatan.core.ScoreCues.classic(chapter, text, "");
+            if (cue.startsWith("ending:")) com.vatan.core.OriginalAmbientAudio.start(cue);
+        }
+        return localize(chapter, text);
+    }
+
+    @Override public void print(String text) { console.print(present(text)); }
+    @Override public void println(String text) { console.println(present(text)); }
 
     public static String localize(String chapter, String text) {
         return UiI18n.isEnglish() ? english(chapter, text) : text;
