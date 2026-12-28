@@ -13,13 +13,13 @@ Both unsigned local builds include the Gallipoli label fix. [CI](https://github.
 - `CommercialClean` · SHA-256 `c889bb9d53964b9de16c069e98d0228bd98f0e15953a994151c9a02a129f18e3`
 - `Demo` · SHA-256 `356c92b0c3f50356524089c3037b49da5019c7b2a1ed9eca004b56c607a97a26`
 
-**Pre-release · 28 December 2026** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c81889c` (`Full`, zero code/resource diff vs `9c1294a`)
+**Pre-release · 28 December 2026** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c64c902` (`Full`, includes `Canakkale` fix; build `20261228T144410Z`)
 
-All three unsigned Windows builds bundle Java. `CommercialClean` includes all five chapters and `Demo` includes Chapter 1 (`MP3=0`, `LGPL=0`). `Full` includes all five chapters plus `508` MP3s and `LGPL-2.1` libraries (file-by-file audio redistribution audit pending). See [build notes](CHANGELOG.md). [v6.0.0](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) remains marked `Latest`.
+All three unsigned Windows builds bundle Java. `CommercialClean` includes all five chapters and `Demo` includes Chapter 1 (`MP3=0`, `LGPL=0`). `Full` includes all five chapters plus `508` MP3s and `LGPL-2.1` libraries (existing filename kept; internal `BUILD.json` records `c64c902`; file-by-file audio redistribution audit pending). See [build notes](CHANGELOG.md). [v6.0.0](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) remains marked `Latest`.
 
 - `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
 - `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
-- `Full` · SHA-256 `6b5ad39eb5e713b78fdd3820664c52f653a9233e17c34e76309a64281d6ba999`
+- `Full` · SHA-256 `03dbb90c47cc0806aee0d33d2e55a1a586746ee22b1b059f7152edbee7c59762`
 
 **VATAN** is a historical strategy simulation exploring defining turning points of Turkish history where your choices reshape events, character psychology, and interconnected world dynamics. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in branch **`orijinal-v3`**, tag **`v3.0-orijinal`**, and `VatanBetaV3.0.exe`. The repository intentionally keeps only two branches: **`main`** (always the latest release) and **`orijinal-v3`**.
 
@@ -32,7 +32,7 @@ All three unsigned Windows builds bundle Java. `CommercialClean` includes all fi
 
 | Version | Type | Size | GitHub Releases | Google Drive | SHA-256 (First 8) |
 |---|---|---:|---|---|---|
-| **`v7.0.0-M4 Full`** *(unsigned)* | `c81889c` · 5 chapters + `508` MP3s + `LGPL-2.1` (audio audit pending) | `184.82 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `6b5ad39e` |
+| **`v7.0.0-M4 Full`** *(unsigned)* | `c64c902` (`Canakkale` fix; filename kept) · 5 chapters + `508` MP3s + `LGPL-2.1` | `184.82 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `03dbb90c` |
 | **`v7.0.0-M4 CommercialClean`** *(unsigned)* | `9c1294a` · 5 chapters (`MP3=0`, `LGPL=0`) | `64.40 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1q3uj2WX8oarbC04T2W68rjDiW3xDrcqq/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `f114f784` |
 | **`v7.0.0-M4 Demo`** *(unsigned)* | `9c1294a` · Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `55.08 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1JBhWndhd1pWXiN4ZkDkRd6ss6jWgKxYw/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `6e51d1aa` |
 | **`v6.0.0-RC Definitive`** *(archive)* | Living 3D + **277 events** + **195/195 new voices** + 5 chapters | `182.7 MB` | — *(Drive only)* | [Drive](https://drive.google.com/file/d/1ZNN_kDN4gNd8c1nnJiuA8v1nCnbuTKGF/view?usp=sharing) | `d9f7e6e0` |

@@ -9,7 +9,7 @@
 
 ## 7.0.0-M4 · Yerel Windows x64 denemesi · 28 Aralık 2026
 
-Kaynak `9c1294a` (`CommercialClean` / `Demo`, yapı `20261228T132002Z`) ve `c81889c` (`Full`, yapı `20261228T140807Z` — `9c1294a` ile kod/kaynak farkı `0`). Üç paket de Google Drive arşivine ve GitHub Releases `v7.0.0-M4` ön-sürümüne yüklendi.
+Kaynak `9c1294a` (`CommercialClean` / `Demo`, yapı `20261228T132002Z`) ve `c64c902` (`Full`, yapı `20261228T144410Z` — `Canakkale` sözlük düzeltmesi dahil; Drive ve Release dosya adı `VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe` olarak yerinde güncellendi, iç `BUILD.json` gerçek `c64c902` kaydını taşır). Üç paket de Google Drive arşivinde ve GitHub Releases `v7.0.0-M4` ön-sürümündedir.
 
 - [GitHub Releases (`v7.0.0-M4` ön-sürüm)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [Google Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [Toplu SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing)
 
@@ -30,8 +30,8 @@ Kaynak `9c1294a` (`CommercialClean` / `Demo`, yapı `20261228T132002Z`) ve `c818
 
 - `CommercialClean` (`64,40 MiB`, `MP3=0`, `LGPL=0`, imzasız) · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8` · [Google Drive (EXE)](https://drive.google.com/file/d/1q3uj2WX8oarbC04T2W68rjDiW3xDrcqq/view?usp=sharing)
 - `Demo` (`55,08 MiB`, `MP3=0`, `LGPL=0`, imzasız) · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f` · [Google Drive (EXE)](https://drive.google.com/file/d/1JBhWndhd1pWXiN4ZkDkRd6ss6jWgKxYw/view?usp=sharing)
-- `Full` (`c81889c` · `20261228T140807Z`, `184,82 MiB`, `312/312` test, `243` çıkarılan dosya, `508` MP3, `187` LGPL sınıf girdisi, imzasız) · SHA-256 `6b5ad39eb5e713b78fdd3820664c52f653a9233e17c34e76309a64281d6ba999` · [Google Drive (EXE)](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) (dosya bazlı ses yeniden dağıtım doğrulaması yapılmadı; GitHub 100 MB sınırı nedeniyle Git'te değil, yalnız GitHub Releases ve Drive'da tutulur.)
+- `Full` (`c64c902` · `20261228T144410Z`, `184,82 MiB`, `312/312` test, `243` çıkarılan dosya, `508` MP3, `187` LGPL sınıf girdisi, imzasız) · SHA-256 `03dbb90c47cc0806aee0d33d2e55a1a586746ee22b1b059f7152edbee7c59762` · [Google Drive (EXE)](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) (dosya adı korundu; önceki `c81889c` özeti `6b5ad39eb5e713b78fdd3820664c52f653a9233e17c34e76309a64281d6ba999` yerine güncellendi; dosya bazlı ses yeniden dağıtım doğrulaması yapılmadı.)
 
-`v7.0.0-M4` sonrasında `main` dalına İngilizce `Canakkale` sözlük düzeltmesi (`en_overlays.json` + `ClassicTerminal.java` + regresyon testi) eklendi.
+`Canakkale` İngilizce sözlük düzeltmesi (`en_overlays.json` + `ClassicTerminal.java` + regresyon testi) `c64c902` ile `main` dalına ve yeniden üretilen `Full` EXE'ye eklendi; `CommercialClean`/`Demo` paketleri `9c1294a` sürümünde kaldı.
 
 Üç dosya da imzasız. Dağıtım kararı çıkarsa yetkili yayın sorumlusu önce içerik ve kullanım izinlerini doğrular. Onaylı sertifika ve zaman damgasıyla imzalanan son dosyaların imzası temiz Windows’ta doğrulanır. İmza dosya baytlarını değiştireceği için özetler yeniden üretilip ayrıca karşılaştırılır. [Denetim](final/raporlar/RC.md) ve [açık kararlar](final/SORULAR.md) bu hazırlıktan ayrı izlenir.
