@@ -291,7 +291,7 @@ public class MuzikKutusu {
         AudioChannel channel = (!loop || voiceRes) ? AudioChannel.VOICE : AudioChannel.MUSIC;
         boolean effectiveLoop = loop && channel == AudioChannel.MUSIC;
         float effectiveBaseDb = normalizedBaseDb(dosyaAdi, channel, desibel);
-        if (effectiveLoop && cleanAudioOnly) {
+        if (COMMERCIAL_CLEAN_BUILD || (effectiveLoop && cleanAudioOnly)) {
             return;
         }
         try {
@@ -304,7 +304,7 @@ public class MuzikKutusu {
             }
 
             if (audioSrc == null) {
-                System.out.println("Müzik dosyası bulunamadı: " + dosyaAdi);
+                System.out.println(com.vatan.ui.UiI18n.t("Müzik dosyası bulunamadı: ", "Audio file not found: ") + dosyaAdi);
                 return;
             }
 

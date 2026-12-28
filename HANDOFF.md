@@ -6,6 +6,7 @@ Güncel bitirme görevi için [Osman’ın kararları](final/SORULAR.md) önceki
 
 - Model seçimi · Ayarı Osman değiştirir. Geçiş gerektiğinde hangi ayarı neden önerdiğini o anda söyle. Salt metin, rutin düzeltme, derleme ve testler için High, yeni plan, tıkanma, karmaşık neden analizi veya çelişkili ölçümler için Astra 6.3 Max iste. Zor kısım bittiğinde High’a dönüşü de bildir.
 - AGY seçimi · Codex koordine ederken tek yoğun görev için önce Helium xhigh öner. Birbirinden bağımsız birçok iş ve ek koordinasyon ihtiyacı doğarsa Neon xhigh yönetiminde Helium high öner. Seçimi otomatik değiştirme. AGY bağlantısı, kota, tek yazarlık ve açık görev izinlerini denetle. Alt ajan kısıtını kendiliğinden kaldırma.
+- İletişim · Osman’dan işlem istediğinde **SENİN YAPMAN GEREKEN** başlığını kullan. Yanıttan bağımsız işe devam et. 15 dakika yanıt gelmezse mevcut yetkiler içinde kaldığın yerden ilerle. Sessizlik yeni izin vermez.
 
 Etkin dal `main`. [Güncel durum](final/DURUM.md), [sınırlar](final/PROGRAM.md), [yerel denetim](final/raporlar/RC.md) ve [değişiklikler](CHANGELOG.md) aşağıdaki eski devirden önceliklidir. AGY kotası bitti. Yeni kullanıcı talimatına kadar Codex tek başına çalışır. GQ2 ve önceki işleri tekrarlama. GL görevini otomatik yeniden gönderme.
 

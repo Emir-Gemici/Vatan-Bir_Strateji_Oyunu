@@ -54,6 +54,10 @@ public final class StoryLocalization {
         }
     }
 
+    static JsonNode terminalLines(String chapter) {
+        return pack("en_" + chapter).path("terminal");
+    }
+
     public static JsonNode loadPackForAudit(String packName) {
         return pack(packName);
     }

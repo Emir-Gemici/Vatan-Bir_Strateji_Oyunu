@@ -5,6 +5,8 @@
 
 ## Tamamlananlar
 
+- 3 · N1/N2. [1.431 satır](kanit/GL/literal28.json) için İngilizce karşılık var. [İki yönlü terminal koşusu](kanit/RC/cli_finN2Prod/summary.json) Ch3 ve Ch5 TR/EN, ters JVM yereliyle 4/4. [Tarama](kanit/RC/locale28.py) kaynak eşleşmesi ve kayıp ses uyarısı bulmadı. İngilizce doğrulama 312/312, ticari TR 307 ve önceden koşullu 5 atlama. İlk denemedeki Enter ve bölge hatası düzeltildi. Ch3/5 dosya farkı sıfır. Tüm GUI yolları ve iki fiziksel Windows yereli doğrulanmadı.
+
 - 2 · [T3 kısa tanı](raporlar/T3-28.md) tamamlandı. Geçici tamponlar azaldı, toplam özel bellekte kazanç doğrulanmadı. Eşikler korunuyor. Son adayda iki saatlik tekrar bekleniyor.
 
 - 1 · CI 52222068498, iş 161490099237. Ubuntu testindeki `cmd.exe` çağrısı yalnız Windows’ta çalışır. Diğer sistemlerde sembolik bağ aynı gerçek ve eksik alt yol denetimlerinden geçer. Windows JDK 21 yalıtılmış temiz EN verify ve TR test ayrı ayrı 310/310. WSL erişimi yok. Linux ve uzak CI sonucu açık.

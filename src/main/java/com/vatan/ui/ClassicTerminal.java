@@ -1,0 +1,94 @@
+package com.vatan.ui;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.io.PrintStream;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Present classic output without changing the Turkish text used for route and ending detection. */
+public final class ClassicTerminal extends PrintStream {
+    private static final Pattern TEXT = Pattern.compile("[^\\r\\n\\x1b]+");
+    private static final Pattern DELTA = Pattern.compile("(.+?) (\\d+) (arttı|azaldı|düştü|yükseldi|iyileşti|kötüleşti)([.!].*)");
+    private static final Pattern STATUS = Pattern.compile("([\\p{L} ]+?)(\\s*:\\s*)");
+    private final String chapter;
+    private final PrintStream console;
+
+    private ClassicTerminal(String chapter, PrintStream console) {
+        super(console, true, console.charset());
+        this.chapter = chapter;
+        this.console = console;
+    }
+
+    /** Only the CLI installs this adapter. The caller restores the original stream in finally. */
+    public static PrintStream install(String chapter) {
+        PrintStream previous = System.out;
+        if (UiI18n.isEnglish()) System.setOut(new ClassicTerminal(chapter, previous));
+        return previous;
+    }
+
+    @Override public void print(String text) { console.print(english(chapter, text)); }
+    @Override public void println(String text) { console.println(english(chapter, text)); }
+
+    public static String localize(String chapter, String text) {
+        return UiI18n.isEnglish() ? english(chapter, text) : text;
+    }
+
+    public static String english(String chapter, String text) {
+        if (text == null || text.isBlank() || !("ch3".equals(chapter) || "ch5".equals(chapter))) return text;
+        JsonNode lines = StoryLocalization.terminalLines(chapter);
+        return TEXT.matcher(text).replaceAll(match -> {
+            String segment = match.group();
+            int start = segment.startsWith("[") && match.start() > 0 && text.charAt(match.start()-1) == 27
+                    ? segment.indexOf('m') + 1 : 0;
+            String key = segment.substring(start).strip();
+            if (key.isEmpty()) return Matcher.quoteReplacement(segment);
+            String value = lines.path(key).asText(null);
+            if (value == null) value = dynamic(lines, key);
+            int pos = segment.indexOf(key, start);
+            return Matcher.quoteReplacement(segment.substring(0, pos) + value + segment.substring(pos + key.length()));
+        });
+    }
+
+    private static String dynamic(JsonNode lines, String key) {
+        Matcher m = DELTA.matcher(key);
+        if (m.matches()) {
+            String label = m.group(1);
+            String name = lines.path(label).asText(null);
+            if (name == null && label.endsWith(" Hakimiyeti")) {
+                name = "Control of " + StoryLocalization.englishDisplayTerm(label.substring(0, label.lastIndexOf(' ')));
+            }
+            if (name == null) return key;
+            String direction = switch (m.group(3)) {
+                case "arttı", "yükseldi" -> "increased";
+                case "iyileşti" -> "improved";
+                case "kötüleşti" -> "worsened";
+                default -> "decreased";
+            };
+            return name + " " + direction + " by " + m.group(2) + m.group(4);
+        }
+        if (key.startsWith("Oyun Yolu: ")) {
+            String route = key.substring("Oyun Yolu: ".length());
+            return "Route — " + lines.path(route).asText(route);
+        }
+        if (key.endsWith("'da büyük bir isyan çıktı!")) {
+            return "A major revolt has broken out in " + StoryLocalization.englishDisplayTerm(key.substring(0, key.indexOf('\''))) + "!";
+        }
+        if (key.contains("'dan bir grup erkek orduya katılmak istiyor")) {
+            return "Men from " + StoryLocalization.englishDisplayTerm(key.substring(0, key.indexOf('\'')))
+                    + " volunteer for the army. Women offer their animals to carry supplies.";
+        }
+        if (key.startsWith("UYARI: Stratejik haritada ") && key.endsWith(" bulunamadı.")) {
+            return "Warning — location missing from the strategic map: "
+                    + key.substring("UYARI: Stratejik haritada ".length(), key.length() - " bulunamadı.".length());
+        }
+        if (!key.contains(":")) return key;
+        return STATUS.matcher(key).replaceAll(part -> {
+            String label = part.group(1).strip();
+            String name = lines.path(label).asText(null);
+            if (name == null && label.endsWith(" HAKİMİYETİ")) {
+                name = "Control of " + label.substring(0, label.lastIndexOf(' '));
+            }
+            return Matcher.quoteReplacement(name == null ? part.group() : part.group(1).replace(label, name) + part.group(2));
+        });
+    }
+}

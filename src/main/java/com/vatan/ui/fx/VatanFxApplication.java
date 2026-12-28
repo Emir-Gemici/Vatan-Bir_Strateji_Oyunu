@@ -4010,11 +4010,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 : ClassicRandomEventFormatter.cleanDispatchOutput(cap.toString(StandardCharsets.UTF_8));
         boolean noisyPrompt = ClassicRandomEventFormatter.isTerminalContinueNoise(prompt);
         if (!capturedClean.isBlank() && capturedClean.contains(">>")) {
-            showDispatchContinueModal(UiI18n.t("CEPHE RAPORLARI", "FRONT DISPATCHES"), capturedClean, future);
+            showDispatchContinueModal(UiI18n.t("CEPHE RAPORLARI", "FRONT DISPATCHES"),
+                    com.vatan.ui.ClassicTerminal.localize(activeChapterId, capturedClean), future);
             return;
         }
         if (!noisyPrompt && prompt != null && !prompt.isBlank()) {
-            eventTextLabel.setText(eventTextLabel.getText() + "\n\n" + prompt.trim());
+            eventTextLabel.setText(eventTextLabel.getText() + "\n\n"
+                    + com.vatan.ui.ClassicTerminal.localize(activeChapterId, prompt.trim()));
         }
         Button contBtn = new Button(UiI18n.t("Devam Et (Enter)", "Continue (Enter)"));
         contBtn.getStyleClass().add("continue-btn");
@@ -4965,7 +4967,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     public void onOutcome(String title, String text) {
         lastOutcomeTitle = title == null ? "" : title;
         outcomeTitle.setText(title == null || title.isBlank() ? UiI18n.t("Sonuç", "Outcome") : title);
-        outcomeText.setText(text == null ? "" : text);
+        outcomeText.setText(text == null ? "" : com.vatan.ui.ClassicTerminal.localize(activeChapterId, text));
         outcomeBanner.setText(UiI18n.t("Son raporu oku  ›", "Read last report  ›"));
         outcomeBanner.setAccessibleText(outcomeBanner.getText() + " " + outcomeTitle.getText());
         outcomeBanner.setTooltip(new Tooltip(outcomeTitle.getText()));

@@ -7,6 +7,7 @@ import com.vatan.engine.*;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
 import com.vatan.ui.BitisEkrani;
+import com.vatan.ui.ClassicTerminal;
 import com.vatan.ui.UiI18n;
 import org.fusesource.jansi.AnsiConsole;
 
@@ -369,6 +370,7 @@ public class Vatan {
     }
 
     public static void chapter3Oynat(InputHandler input, SaveManager saveManager, SaveData yuklenenKayit) {
+        PrintStream previous = ClassicTerminal.install("ch3");
         try {
             MuzikKutusu.herseyiSustur();
             IndikatorlerCh3 yeniOyuncu;
@@ -495,11 +497,13 @@ public class Vatan {
             System.out.println(RenkliYazici.KIRMIZI + UiI18n.t("\nBir hata ile karşılaşıldı: ", "\nAn error occurred. ") + e.getMessage() + RenkliYazici.RESET);
             input.enterBekle(UiI18n.t("Ana menüye dönmek için Enter'a basın...", "Press Enter to return to the main menu..."));
         } finally {
+            System.setOut(previous);
             MuzikKutusu.herseyiSustur();
         }
     }
 
     public static void chapter5Oynat(InputHandler input, SaveManager saveManager, SaveData yuklenenKayit) {
+        PrintStream previous = ClassicTerminal.install("ch5");
         try {
             MuzikKutusu.herseyiSustur();
             IndikatorlerCh5 yeniOyuncu;
@@ -613,6 +617,7 @@ public class Vatan {
             System.out.println(RenkliYazici.KIRMIZI + UiI18n.t("\nBir hata ile karşılaşıldı: ", "\nAn error occurred. ") + e.getMessage() + RenkliYazici.RESET);
             input.enterBekle(UiI18n.t("Ana menüye dönmek için Enter'a basın...", "Press Enter to return to the main menu..."));
         } finally {
+            System.setOut(previous);
             MuzikKutusu.herseyiSustur();
         }
     }

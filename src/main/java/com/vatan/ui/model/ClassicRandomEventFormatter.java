@@ -154,8 +154,9 @@ public final class ClassicRandomEventFormatter {
         boolean positive = inferPositiveTone(prettifyHeadline(headline, false), String.join("\n", bodyLines), effects);
         if (english) {
             speaker = StoryLocalization.englishDisplayTerm(speaker);
-            bodyLines.replaceAll(StoryLocalization::englishClassicDispatch);
-            effects.replaceAll(ClassicRandomEventFormatter::localizeEffectLine);
+            bodyLines.replaceAll(line -> com.vatan.ui.ClassicTerminal.english(chapterId,
+                    StoryLocalization.englishClassicDispatch(line)));
+            effects.replaceAll(line -> localizeEffectLine(com.vatan.ui.ClassicTerminal.english(chapterId, line)));
         }
         if (headline.isEmpty()) {
             headline = isCh5
