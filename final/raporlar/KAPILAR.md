@@ -27,16 +27,16 @@
 | V5 | DOĞRULANMADI | 720p uzun seçim düzeltildi. İki ölçekte her turdaki odak ve sayfa geçişlerinin tamamı denenmedi. |
 | V6 | DOĞRULANMADI | Klavye ve fareyle otomatik tam oynama var. Fiziksel gamepad ile kaydetme, yükleme ve bitirme açık. |
 | V7 | DOĞRULANMADI | Risk simgeleri, odak iadesi ve duraklama kısmen sınandı. Her ekranda klavye odağı ve sayaç için elle kontrol gerekli. |
-| A1 | KALDI | Temiz paketler konuşma ve müzik kataloğunu içermiyor. |
+| A1 | KALDI | [Paket denetimi](../kanit/RC/packages/4a1cadf/score-audit.json) `Full` 497 konuşma. İki temiz pakette özgün müzik ve efektler var, konuşma dosyası yok. |
 | A2 | DOĞRULANMADI | İki taramada MP3 ve LGPL sıfır. Dağıtım için onaylı konuşma çözücüsüyle oynatma açık. |
 | A3 | DOĞRULANMADI | İzinli konuşmalarla dil ve bölüm başına LUFS ve dBTP ölçümü gerekli. |
-| A4 | KALDI | Dağıtımda konuşma ve müzik geçişi yok. Ambiyans tek başına yeterli sayılmadı. |
+| A4 | KALDI | [Sesli oyun](../kanit/RC/lab/fullScore28/run.txt) menü → Ch1 → menü sırasında ses hattı çalışıyor. Temiz dağıtımlarda konuşma yok. Tüm diyalog geçişleri dinlenmedi. |
 | A5 | DOĞRULANMADI | 24 sessize alma ve geri açma ses hattında doğrulandı. Konuşma tekrarı açık. |
-| A6 | DOĞRULANMADI | [PCM kaynakları](../../docs/ASSET_LICENSES.md) ve ilerleyen ses sayacı mevcut. Hoparlör ve kulaklıkla arayüz sesi kabulü açık. |
+| A6 | DOĞRULANMADI | [61 parça](../kanit/RC/music28/index.html) ve [PCM ölçümü](../kanit/RC/music28/index.csv). Örnekler dinlendi. Fiziksel hoparlör ve kulaklık kabulü açık. |
 | T1 | KALDI | [GP](GP.md) eşleme açıkken Intel’de 12/12 tekrar 60 FPS altında. Yeni kaynakta VSync kapalıyken 10/12 FX ortalaması 60 altında. |
 | T2 | GEÇTİ | Tam EXE ilk girdi yanıtı 10/10 <8 sn. En yavaşı 4.228 ms. İlk çıkarma ayrı. |
 | T3 | KALDI | `b996fd3` için 24/24 geri yükleme, sıfır kilitlenme. Süreç özel belleği ve üç ek kaynak D2 sınırını art arda aşmış. [Örnekler](../kanit/RC/lab/soakB/samples.csv). |
-| T4 | GEÇTİ | Aynı ürün kaynağı `c64c902`. [Ubuntu ve Windows CI](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52314598469) başarılı. JDK 21 temiz TR ve EN 312/312, iki ticari paket 307 + 5 koşullu atlama. `5d74c49` sonrası en büyük yeni kaynak 94 satır. |
+| T4 | DOĞRULANMADI | `4a1cadf` TR ve EN 315/315, sesli paket 315/315, her temiz paket 310 geçti ve 5 koşullu atlama. En büyük yeni Java dosyası 862 satır. [Ubuntu ve Windows CI](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52314598469) yalnız önceki `c64c902` için başarılı. |
 | T5 | GEÇTİ | [Şema kopyaları](M2-A.md) ve [RC aktarımı](RC.md). Bilinmeyen kimlik tahmin edilmedi. Gerçek profile yeniden erişilmedi. |
 | T6 | GEÇTİ | [M2-E](M2-E.md) pencere denetimi, odak iadesi ve hata yolları. Eşdeğerlik testleri temiz kaynakta geçti. |
 | T7 | DOĞRULANMADI | Java PATH dışında ve gömülü ortamla çalıştı. Ayrı temiz, çevrimdışı Windows x64 standart hesabı gerekli. |
@@ -44,5 +44,5 @@
 | C2 | DOĞRULANMADI | [Kararlar](../SORULAR.md) Ch5 için kayda geçti. Gerçek ad ve alternatif tarih korunur. Yerel portre kabul edildi. Kişi adı, sesi ve benzerliği tanıtımda kullanılmaz. Dış inceleme açık. |
 | C3 | GEÇTİ | [Arşiv ve kayıt denetimi](RC.md) Ch1 demo ayrımı ve tam sürüme aktarım. |
 | C4 | GEÇTİ | İki pakette lisans metinleri, sürüm ve bildirimler, varlık sayıları ve [yapay zekâ beyan taslağı](../../docs/ASSET_LICENSES.md). |
-| C5 | GEÇTİ | `c64c902` için [SHA-256](../kanit/RC/packages/c64c902/SHA256SUMS.txt) TR ve EN README, HANDOFF ve CHANGELOG ile eşleşiyor. `9c1294a` tam EXE özeti AGY tarafından da doğrulandı. İki yeni aday imzasız. Hedef cihazda engelleme açık. |
+| C5 | GEÇTİ | `4a1cadf` için [üç özet](../kanit/RC/packages/4a1cadf/SHA256SUMS.txt) TR ve EN README, HANDOFF ve CHANGELOG ile eşleşiyor. Tüm başlatıcılar imzasız. Hedef cihazda Uygulama Denetimi açık konu. |
 | C6 | DOĞRULANMADI | On tam GUI oyunu ve iki demo oynandı. Mağaza metni, fragman ve dağıtım kararı açık. |

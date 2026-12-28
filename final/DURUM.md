@@ -1,9 +1,11 @@
 # VATAN • 28 Aralık 2026 • main
 
 **Yerel karar DÜZELT** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
-Son yerel ürün `c64c902` · 12 GEÇTİ, 6 KALDI, 23 DOĞRULANMADI. Önceki `9c1294a` paketinden ayrı. Bu çalışma için dağıtım onayı yok.
+Son yerel ürün `4a1cadf` · 11 GEÇTİ, 6 KALDI, 24 DOĞRULANMADI. `c64c902` için geçen CI son ses kaynaklarını kapsamıyor. Dış dağıtım onayı yok.
 
 ## Tamamlananlar
+
+- 6 · [Son yerel paketler](kanit/RC/packages/4a1cadf/SHA256SUMS.txt) · [üçlü denetim](kanit/RC/packages/4a1cadf/score-audit.json) · [61 parça](kanit/RC/music28/index.html). `Full` 497 konuşma, `CommercialClean` ve `Demo` sıfır MP3. Üçünde de 11 eski kayıt dışarıda ve 243 dosya eşleşti. [Sesli başlatma](kanit/RC/lab/fullScore28/run.txt), [demo](kanit/RC/lab/demoScore28/run.txt) ve [TR/EN](kanit/RC/cli_score28/summary.json). T3 ayrı yalıtılmış `soakScore28` koşusunda. Sonuç alınmadan tamamlandı sayılmaz.
 
 - Ek ses kapsamı · AGY ile yazılan 61 özgün PCM parçası. 84 saniyelik ana tema, 5 bölüm, 7 rota, 42 final, 3 erken bitiş ve 3 efekt. 11 eski dosya standart paketten de çıkarıldı. JDK 21 yerel test 315/315. Eski `soakFinal28` oturumu 13. geri yüklemeden sonra kesildi, iki saatlik geçiş sayılmadı. Yeni ürün için ayrı ölçüm gerekiyor.
 
