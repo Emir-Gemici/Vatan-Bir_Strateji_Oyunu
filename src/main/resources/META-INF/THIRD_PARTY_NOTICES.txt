@@ -46,8 +46,10 @@ The Windows package includes licenses/ and the runtime/legal/ module notices.
 8. Audio and rights review
    The instrumental score and sound effects are original AI-assisted compositions
    synthesized locally in Java. The eleven retired music and effects recordings
-   are excluded. The voice build bundles 302 classic and 195 synthesized voice
-   files. CommercialClean and Demo omit all MP3 files. This notice grants no
+   are excluded. Full includes 195 scenario recordings and new Turkish synthetic
+   voices for 304 classic scenes and 47 finales. The new voices were generated
+   with Microsoft Ahmet and Emel via edge-tts and mastered with FFmpeg.
+   CommercialClean and Demo omit all MP3 files. This notice grants no
    independent right to redistribute voice recordings or likenesses.
 
 9. Chapter 1 Relief-Table Illustrations (CC BY 4.0) — Derivative Assets

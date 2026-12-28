@@ -26,6 +26,21 @@ class ClassicTerminalTest {
         assertEquals("unknown $5\\suffix", ClassicTerminal.english("ch3","unknown $5\\suffix"));
     }
 
+    @Test void turn60SeparatesTheScoreFromTheActualLastChoice() {
+        String original = UiI18n.getLanguage();
+        String score = ">>> SONUÇ: YAŞASIN TAM BAĞIMSIZ TÜRKİYE! <<<";
+        try {
+            UiI18n.setLanguage("tr");
+            assertEquals(">>> PUAN KARŞILIĞI: YAŞASIN TAM BAĞIMSIZ TÜRKİYE! <<<", ClassicTerminal.turn60Report(score));
+            assertEquals(score, ClassicTerminal.localize("ch3", score));
+            UiI18n.setLanguage("en");
+            assertEquals(">>> SCORE RATING — LONG LIVE A FULLY INDEPENDENT TURKEY! <<<", ClassicTerminal.turn60Report(score));
+            assertTrue(ClassicTerminal.localize("ch3", score).contains("RESULT"));
+        } finally {
+            UiI18n.setLanguage(original);
+        }
+    }
+
     @Test void preservesTurkishOutputAndRestoresStream() {
         String original = UiI18n.getLanguage();
         PrintStream old = System.out;

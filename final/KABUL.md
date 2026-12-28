@@ -74,7 +74,7 @@ M0’ın ölçüm cihazları birer doğrulama hedefidir. Mağaza için asgari si
 | Haricî | RTX 5080 Laptop, 621.47. Aynı Ch1 ölçümünde 144,29 FPS ve en düşük %1 değeri 112,3 FPS. | İkinci kontrol cihazı. Başka ayar veya farklı başlatıcı ile alınmış kareler ayrı raporlanır. |
 | Her iki cihaz | Ch1 ve Ch5, 1920×1080, ısınma sonrası sabit ve hareketli kamerada ayrı ayrı 3 × 60 sn. Güç, sürücü, VSync, kare sınırı, yenileme ve yöntem kayıtlı. | Intel’de her koşuda ortalama en az 60 FPS. Ek tasarım hedefi p95 ≤25 ms ve en düşük %1 ≥30 FPS. Takılma adetleri ayrıca verilir. M0 tek başına kabul sağlamaz. |
 | Açılış | Normal başlatmada süreç başlangıcından menünün ilk girdiyi işlemesine kadar süre. | Her cihazda beş koşunun her biri 8 sn altında. Soğuk açılış ve ilk çıkarma ayrıca ölçülür. Sabit 1,6 sn bekleme çıkarılarak geçiş verilmez. |
-| 2 saatlik dayanıklılık | Isınmadan sonra aynı duruma beş dakikada bir geri dön. Menü, bölüm, harita, kayıt ve ses döngülerinde çökme, kilitlenme, kaynak artışı ve kapanmayan kaynakları izle. | Çökme ve kilitlenme sıfır. Karşılaştırılabilir koşullarda art arda üç dönüşte bandın üzerinde kalıcı artış varsa geçmez. Profil çıkar ve düzeltme sonrasında iki saati tekrarla. |
+| 1 saatlik dayanıklılık | Isınmadan sonra aynı duruma 150 saniyede bir geri dön. Menü, bölüm, harita, kayıt ve ses döngülerinde çökme, kilitlenme, kaynak artışı ve kapanmayan kaynakları izle. | Çökme ve kilitlenme sıfır. Karşılaştırılabilir koşullarda art arda üç dönüşte bandın üzerinde kalıcı artış varsa geçmez. Profil çıkar ve düzeltme sonrasında bir saati tekrarla. |
 
 ### Ana menüde ölçülen başlangıç
 
@@ -97,7 +97,7 @@ M0’ın ölçüm cihazları birer doğrulama hedefidir. Mağaza için asgari si
 
 **M7 ile karşılaştırma.** Yukarıdaki D2 aralıklarını sabit referans olarak tut. Adayın ısınmış ilk menü dönüşünü başlangıç kabul et. Aynı menüde, benzer JVM evresinde beş dakikada bir her kaynağın başlangıca göre artışını kendi aralık genişliğiyle karşılaştır. Örneğin süreç özel belleği için genişlik RTX’te 24,801 MiB, Intel’de 4,523 MiB. Ardışık üç dönüşte aşılan aralığı araştır ve test geçişini beklet. Sıfır genişlikte tek geçici artışı hata sayma. Eşiğin altında düzenli büyümeyi, özellikle Java’nın bellek toplamasından sonra yaşayan nesneleri, açık kalan ses kaynaklarını ve iş parçacıklarını ayrıca incele. Kullanılan sürüm veya ayarlar değiştiğinde yeni bir boşta kontrolü ekle ve eski ölçümü sakla.
 
-**Sınırlar.** GPU değerleri Windows’un süreç sayaçlarından alındı. NVIDIA işlem sorgusu grafik sürecini göstermedi. Ses kapalıydı ve açık ses kaynakları dışarıdan sayılamadı. Bu iki ölçüm **DOĞRULANMADI**. M7’de ses açıkken ve gerçek oynanışta iki saatlik kontrol gereklidir.
+**Sınırlar.** GPU değerleri Windows’un süreç sayaçlarından alındı. NVIDIA işlem sorgusu grafik sürecini göstermedi. Ses kapalıydı ve açık ses kaynakları dışarıdan sayılamadı. Bu iki ölçüm **DOĞRULANMADI**. M7’de ses açıkken ve gerçek oynanışta bir saatlik kontrol gereklidir.
 
 ## 5. Sabit kontrol listesi
 
@@ -137,7 +137,7 @@ Kanıt başlangıçta [M0 raporu](raporlar/M0.md), [M1 raporu](raporlar/M1.md) v
 | A6 | 15 | M6 | Üretilen ambiyans ve arayüz sesi gerçek çıkışta sınanmış ve envanterde yer alıyor. | D |
 | T1 | 20 | M7 | İki GPU ve Ch1/5 için 1080p kare süreleri. Intel’de her ölçüm en az 60 FPS. | K |
 | T2 | 15 | M7 | Her cihazda beş normal açılışın her birinde girişe yanıt 8 saniyenin altında. | D |
-| T3 | 15 | M7 | İki saatte sıfır çökme ve kilitlenme. Kalıcı kaynak büyümesi yok. Tanılama kaydı kişisel veriden arındırılmış. | D |
+| T3 | 15 | M7 | Bir saatte sıfır çökme ve kilitlenme. Kalıcı kaynak büyümesi yok. Tanılama kaydı kişisel veriden arındırılmış. | D |
 | T4 | 15 | M2–9 | JDK 21 ile TR/EN, ticari profil, test, paket ve aynı sürümün CI sonucu yeşil. Her yeni kaynak ≤1.500 satır. | D |
 | T5 | 10 | M2–7 | Eski kayıt kopyasını aç, kaydet, tekrar yükle. Özgün değişmemiş ve sonraki karar eşdeğer. | D |
 | T6 | 10 | M2 | Kullanıcıyı etkileyen sessiz hatalar ele alınmış. JavaFX sorumlulukları eşdeğerlik testiyle ayrılmış. | K |

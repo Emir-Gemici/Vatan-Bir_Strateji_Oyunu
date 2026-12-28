@@ -18,6 +18,7 @@ public final class OriginalAmbientAudio {
     private static final AtomicInteger SESSION_GEN = new AtomicInteger(0);
     private static volatile String activeChapter = null;
     private static volatile boolean menuPending;
+    private static final MuzikKutusu narrator = new MuzikKutusu();
     private static volatile boolean running = false;
     private static volatile boolean mutedByUser = false;
     private static volatile SourceDataLine activeLine = null;
@@ -110,6 +111,11 @@ public final class OriginalAmbientAudio {
         return 0.5 * Math.sin(x * 0.73) + 0.3 * Math.sin(x * 1.91 + 1.3) + 0.2 * Math.sin(x * 3.17 + 2.1);
     }
 
+    /** The game thread can finish on either side of the FX thread starting the closing scene. */
+    public static synchronized void clearSceneClips() {
+        if (!running || activeChapter == null || !activeChapter.startsWith("ending:")) MuzikKutusu.herseyiSustur();
+    }
+
     /** CLI returns to the menu immediately after some endings. Never stall the input thread. */
     public static synchronized void returnToMenu() {
         if (running && activeChapter != null && activeChapter.startsWith("ending:")) {
@@ -126,6 +132,13 @@ public final class OriginalAmbientAudio {
     public static synchronized void start(String chapterId) {
         menuPending = false;
         String normalized = chapterId == null || chapterId.isBlank() ? "menu" : chapterId.trim();
+        if (!normalized.equals(activeChapter)) {
+            narrator.durdur();
+            String path = ScoreCues.narration(normalized);
+            if (!path.isEmpty() && !MuzikKutusu.isCommercialCleanBuild() && !com.vatan.ui.UiI18n.isEnglish()) {
+                narrator.oynatTekSeferAsync(path, -3.0f);
+            }
+        }
         activeChapter = normalized;
         if (running) return; // Swap cues on the audio worker, never close the device on a route change.
         int myGen = SESSION_GEN.incrementAndGet();
@@ -147,6 +160,7 @@ public final class OriginalAmbientAudio {
     }
 
     public static synchronized void stop() {
+        narrator.durdur();
         SESSION_GEN.incrementAndGet();
         running = false;
         activeChapter = null;
@@ -198,7 +212,11 @@ public final class OriginalAmbientAudio {
             double fadeIn = 0.0;
             double smoothGain = 0.0;
             while (running && SESSION_GEN.get() == myGen && !Thread.currentThread().isInterrupted()) {
-                double targetVol = computeEffectiveGain(MuzikKutusu.isSesEtkin(), MuzikKutusu.getMusicVolume(), MuzikKutusu.isVoicePlaying());
+                String requested = activeChapter;
+                if (requested == null) break;
+                // Closing scores have space for the narrator. Keep ordinary dialogue ducking for events.
+                boolean dialogue = !requested.startsWith("ending:") && MuzikKutusu.isVoicePlaying();
+                double targetVol = computeEffectiveGain(MuzikKutusu.isSesEtkin(), MuzikKutusu.getMusicVolume(), dialogue);
                 if (targetVol <= 0.0001 && smoothGain <= 0.0005) {
                     smoothGain = 0.0;
                     synchronized (MUTE_LOCK) {
@@ -208,8 +226,6 @@ public final class OriginalAmbientAudio {
                     }
                     continue;
                 }
-                String requested = activeChapter;
-                if (requested == null) break;
                 if (!requested.equals(playing)) {
                     previous = current;
                     current = new VatanScore(requested);
@@ -233,7 +249,10 @@ public final class OriginalAmbientAudio {
                 }
                 line.write(buf, 0, buf.length);
                 rendered += CHUNK_SAMPLES;
-                if (menuPending && rendered >= current.loopFrames()) finishEnding(myGen, playing);
+                if (menuPending && rendered >= current.loopFrames()
+                        && !narrator.isPreparingVoice() && !MuzikKutusu.isVoicePlaying()) {
+                    finishEnding(myGen, playing);
+                }
             }
         } catch (LineUnavailableException | IllegalArgumentException | SecurityException ignored) {
             // Başsız (headless) veya ses donanımsız ortamda sessizce kapan

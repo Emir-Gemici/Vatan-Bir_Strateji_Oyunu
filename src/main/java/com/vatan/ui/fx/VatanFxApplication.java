@@ -15,6 +15,7 @@ import com.vatan.quiz.HistoricalQuizBank;
 import com.vatan.quiz.QuizQuestion;
 import com.vatan.save.SaveData;
 import com.vatan.save.SaveManager;
+import com.vatan.ui.ClassicTerminal;
 import com.vatan.ui.ScenarioFinale;
 import com.vatan.ui.StoryLocalization;
 import com.vatan.ui.UiI18n;
@@ -2749,7 +2750,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     fxUI.showError("Beklenmeyen hata: " + t.getMessage());
                 } finally {
                     if (activeFxUI == fxUI) {
-                        MuzikKutusu.herseyiSustur();
+                        OriginalAmbientAudio.clearSceneClips();
                     }
                     GameUI.resetIfActive(fxUI);
                 }
@@ -3177,14 +3178,25 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         endOutput = captureConsole(() -> events.get(storyTotal).oynat(ind));
                     }
                     String endType = parseCh3Tone(ind, idx, endOutput);
-                    String endTitle = idx < 5 ? "Erken Son" : (displayTurn == 23 ? "Teslimiyet (Erken Final)" : parseEndingTitle(endOutput, "Bölüm Finali"));
+                    String endTitle = switch (displayTurn) {
+                        case 2 -> "Erken Son";
+                        case 23 -> "Teslimiyet (Erken Final)";
+                        case 60 -> olay.getSonSecim() == 1
+                                ? UiI18n.t("Son Taarruz ve Şehadet", "Final Assault and Martyrdom")
+                                : UiI18n.t("İngiliz Gemisi ve Sürgün", "British Ship and Exile");
+                        default -> parseEndingTitle(endOutput, "Bölüm Finali");
+                    };
                     List<Achievement> unlocked = idx >= 5
                             ? profileManager.recordChapterCompletion("ch3", endType, -1)
                             : List.of();
                     String realHist = StoryLocalization.translateOverlayText("historicalSummaries", "ch3", HistoricalComparison.realHistoryFor("ch3", null));
-                    String finalBody = endOutput.isBlank() ? output : endOutput;
-                    var report = StoryLocalization.classicReport("ch3", endTitle, endingKey);
-                    String cue = switch (endingKey) {
+                    String finalBody = displayTurn == 60
+                            ? ClassicTerminal.localize("ch3", output) + "\n\n" + ClassicTerminal.turn60Report(endOutput)
+                            : endOutput.isBlank() ? output : endOutput;
+                    var report = displayTurn == 60 ? null : StoryLocalization.classicReport("ch3", endTitle, endingKey);
+                    String cue = displayTurn == 60
+                            ? ScoreCues.ending("ch3", ScoreCues.turn60Id(olay.getSonSecim()))
+                            : switch (endingKey) {
                         case "ERKEN", "TESLIM", "KAPAN" -> ScoreCues.ending("ch3", endingKey);
                         default -> ScoreCues.classic("ch3", endOutput, endingKey);
                     };

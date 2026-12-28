@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ResourceIntegrityTest {
-    private static final Pattern OYNAT_PATTERN = Pattern.compile("\\.oynat\\s*\\(\\s*\"([^\"]+\\.mp3)\"");
+    private static final Pattern OYNAT_PATTERN = Pattern.compile("\\.oynat(?:Opsiyonel)?\\s*\\(\\s*\"([^\"]+\\.mp3)\"");
 
     @Test
     void tumZorunluMp3DosyalariClasspathIcindeBulunur() throws IOException {
@@ -51,7 +51,7 @@ class ResourceIntegrityTest {
             });
         }
 
-        assertTrue(toplamRef.size() >= 300, "Beklenenden az MP3 referansı bulundu: " + toplamRef.size());
+        assertTrue(toplamRef.size() >= 304, "Beklenenden az MP3 referansı bulundu: " + toplamRef.size());
         assertTrue(MuzikKutusu.kaynakVarMi("Chapter3_01.mp3"), "Konuşma classpath üzerinde olmalı");
         assertTrue(eksik.isEmpty(), "Eksik zorunlu MP3 dosyaları: " + eksik);
     }

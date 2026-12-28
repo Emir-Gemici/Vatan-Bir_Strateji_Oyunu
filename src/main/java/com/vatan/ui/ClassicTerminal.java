@@ -13,6 +13,7 @@ public final class ClassicTerminal extends PrintStream {
     private final String chapter;
     private final PrintStream console;
     private boolean earlyEnding;
+    private boolean turn60;
 
     private ClassicTerminal(String chapter, PrintStream console) {
         super(console, true, console.charset());
@@ -34,11 +35,23 @@ public final class ClassicTerminal extends PrintStream {
 
     /** The generic score report can follow a surrender or trap. Keep the actual ending in priority. */
     public static void selectEarlyEnding(String chapter, String id) {
-        if (System.out instanceof ClassicTerminal stream && stream.chapter.equals(chapter)) stream.earlyEnding = true;
+        if (System.out instanceof ClassicTerminal stream && stream.chapter.equals(chapter)) {
+            stream.earlyEnding = true;
+            stream.turn60 = "son_taarruz".equals(id) || "surgun".equals(id);
+        }
         com.vatan.core.OriginalAmbientAudio.start(com.vatan.core.ScoreCues.ending(chapter, id));
     }
 
+    /** The final choice settles the scene. The unchanged points report is a separate assessment. */
+    public static String turn60Report(String text) {
+        String rendered = localize("ch3", text);
+        return UiI18n.isEnglish()
+                ? rendered.replace(">>> RESULT —", ">>> SCORE RATING —")
+                : rendered.replace(">>> SONUÇ:", ">>> PUAN KARŞILIĞI:");
+    }
+
     private String present(String text) {
+        if (turn60 && text != null && text.contains(">>> SONUÇ:")) return turn60Report(text);
         if (!earlyEnding && text != null && text.contains("SONUÇ:")) {
             String cue = com.vatan.core.ScoreCues.classic(chapter, text, "");
             if (cue.startsWith("ending:")) com.vatan.core.OriginalAmbientAudio.start(cue);

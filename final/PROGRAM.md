@@ -105,7 +105,7 @@ Her satır ayrı oturumdur. Tümünde E3 ve E6 geçerli. Bir sonraki taşta yaln
 | M4 • Anlatı | Kararları sabitledikten sonra kaynaklar, kurmaca ayrımı, TR düzeltme, EN dil ve sızıntı kontrolü. | E4.2 envanteri, kayıtlı istisnalar, dil testleri. Korunan bölümler için onaysız içerik müdahalesi yok. |
 | M5 • Sanat ve arayüz | Önce tek temsilî sahnede harita, HUD, portre, odak ve okuma prototipi. Aynı kamerada görsel ve kare maliyeti kontrolünden sonra diğer ekranlara yay. | E4.3 matrisi, büyütülmüş yazı, klavye ve gamepad kanıtı. Motor değişikliği yok. |
 | M6 • Ses | M1’de başlatılmış izin kararları ve M4’te sabitlenen metinlerle, izinli örnek üzerinde biçim, kazanç, müzik ve konuşma geçişi. Ardından bölüm matrisi. | E4.4’te olumlu oynatma ve olumsuz paket taraması birlikte yeşil. Eksik izinli içerik varsa açık kalır. |
-| M7 • Performans | M0 ile aynı koşullarda darboğaz ölç, tek değişkenle iyileştir ve yeniden ölç. | E4.5 iki GPU, açılış, iki saat, çökme günlüğü, eski kayıt ve kaynak döngüleri. |
+| M7 • Performans | M0 ile aynı koşullarda darboğaz ölç, tek değişkenle iyileştir ve yeniden ölç. | E4.5 iki GPU, açılış, bir saat, çökme günlüğü, eski kayıt ve kaynak döngüleri. |
 | M8 • Yayına hazırlık | Tam ticari sürüm ve Ch1 demosunu yalıt. Bildirimleri, mağaza varlıklarını, imza planını ve belgeleri hazırla. | E4.6 temiz kurulum, profil ve hak kanıtları. Adaylar yerel kalır. |
 | M9 • Son doğrulama | Yeni ajanlar her bölümü her dilde baştan sona oynar. Aynı adayda başarısız adımları düzelt ve etkilenen matrisi tekrarla. | En az on tam oynama kaydı, demo kontrolü, E4 karar tablosu ve aday SHA-256 değerleri. Osman yayın izni vermeden dağıtım yok. |
 

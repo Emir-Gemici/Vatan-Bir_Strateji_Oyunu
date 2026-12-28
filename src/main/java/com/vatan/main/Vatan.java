@@ -188,7 +188,7 @@ public class Vatan {
         boolean calisiyor = true;
         boolean creditsShown = false;
         while (calisiyor) {
-            MuzikKutusu.herseyiSustur();
+            OriginalAmbientAudio.clearSceneClips();
             OriginalAmbientAudio.returnToMenu();
             System.out.println("\n" + RenkliYazici.ARKA_MAVI + RenkliYazici.SARI + "=== " + GameVersion.bannerTitle() + " ===" + RenkliYazici.RESET);
             System.out.println(UiI18n.t("[1] Yeni Oyun (Bölüm Seçimi)", "[1] New Game (Chapter Select)"));
@@ -365,7 +365,7 @@ public class Vatan {
             input.enterBekle(UiI18n.t("Devam etmek için Enter'a basın...", "Press Enter to continue..."));
             return null;
         } finally {
-            MuzikKutusu.herseyiSustur();
+            OriginalAmbientAudio.clearSceneClips();
         }
     }
 
@@ -460,6 +460,7 @@ public class Vatan {
                         bolumTamamlandi = false;
                     } else {
                         if (i + 1 == 23) ClassicTerminal.selectEarlyEnding("ch3", "TESLIM");
+                        if (i + 1 == 60) ClassicTerminal.selectEarlyEnding("ch3", ScoreCues.turn60Id(aktifOlay.getSonSecim()));
                         if (i + 1 == 64) ClassicTerminal.selectEarlyEnding("ch3", "KAPAN");
                         chapter3.get(chapter3.size() - 1).oynat(yeniOyuncu);
                     }
@@ -499,7 +500,7 @@ public class Vatan {
             input.enterBekle(UiI18n.t("Ana menüye dönmek için Enter'a basın...", "Press Enter to return to the main menu..."));
         } finally {
             System.setOut(previous);
-            MuzikKutusu.herseyiSustur();
+            OriginalAmbientAudio.clearSceneClips();
         }
     }
 
@@ -618,7 +619,7 @@ public class Vatan {
             input.enterBekle(UiI18n.t("Ana menüye dönmek için Enter'a basın...", "Press Enter to return to the main menu..."));
         } finally {
             System.setOut(previous);
-            MuzikKutusu.herseyiSustur();
+            OriginalAmbientAudio.clearSceneClips();
         }
     }
 

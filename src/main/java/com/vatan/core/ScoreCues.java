@@ -23,6 +23,20 @@ public final class ScoreCues {
         return KEYS.contains(key) ? key : chapter;
     }
 
+    /** The last decision, not the score report printed afterwards, determines this scene. */
+    public static String turn60Id(int choice) {
+        return switch (choice) {
+            case 1 -> "son_taarruz";
+            case 2 -> "surgun";
+            default -> "";
+        };
+    }
+
+    static String narration(String cue) {
+        if (cue == null || !cue.startsWith("ending:") || !KEYS.contains(cue)) return "";
+        return "voice/endings/" + cue.substring("ending:".length()).replace(':', '/') + ".mp3";
+    }
+
     public static String classic(String chapter, String raw, String fallback) {
         var match = RESULT.matcher(raw == null ? "" : raw);
         if (!match.find()) return ending(chapter, fallback);

@@ -5,6 +5,8 @@ Son yerel ürün `63b6a8b` · 11 GEÇTİ, 6 KALDI, 24 DOĞRULANMADI. `c64c902` i
 
 ## Tamamlananlar
 
+- 28 Aralık ses yenilemesi · 302 eski kayıt yeniden okundu. Ch3 56 ve 65. turda eksik iki konuşma eklendi. 304 klasik sahne, korunan 195 TTS ve [47 kapanış](kanit/RC/voice28/finals.csv) toplam 546 ayrı kayıt. [313 değişim ve 49 ekleme](kanit/RC/voice28/changes.csv). AGY ve Codex, 60. turun iki ayrı sonunu müzik, anlatım ve puan raporunda ayırdı. Bölüm sınıfları değişmedi. İlk tam çözme 546/546, [ses başlatma](kanit/RC/voice28/playerTest28.log) 47/47. Miks ve sunum düzeltmesi sonrası Türkçe test 317/317. Son paket denetimi ve bir saatlik koşu bekleniyor.
+
 - Son paketler `63b6a8b` · [üç SHA-256](kanit/RC/packages/63b6a8b/SHA256SUMS.txt), [paket içerikleri](kanit/RC/packages/63b6a8b/score-audit.json), [TR/EN](kanit/RC/cli_scoreFinal28/summary.json), [Ch3 erken bitişleri](kanit/RC/early-score-final28.txt). 315/315 TR ve EN. Sesli oyunda 497 MP3 kaldı. Demo ve temiz tam oyun sıfır MP3. Dış dağıtım ve cihaz güveni ayrıca değerlendirilmeli.
 
 - Ses geçişi · AGY’nin Ch3 erken bitiş bulguları düzeltildi. 2. turda çift müzik kaldırıldı. Teslim ve kapanışta haber metni rota müziğini başlatmaz. Terminal menüsü finali beklerken oyuncu girişi açık kalır. [6 kontrol](kanit/RC/early-score-28.txt), yalıtılmış Maven TR 315/315.
@@ -27,7 +29,7 @@ Son yerel ürün `63b6a8b` · 11 GEÇTİ, 6 KALDI, 24 DOĞRULANMADI. `c64c902` i
 
 - 3 · N1/N2. [1.431 satır](kanit/GL/literal28.json) için İngilizce karşılık var. [İki yönlü terminal koşusu](kanit/RC/cli_finN2Prod/summary.json) Ch3 ve Ch5 TR/EN, ters JVM yereliyle 4/4. [Tarama](kanit/RC/locale28.py) kaynak eşleşmesi ve kayıp ses uyarısı bulmadı. İngilizce doğrulama 312/312, ticari TR 307 ve önceden koşullu 5 atlama. İlk denemedeki Enter ve bölge hatası düzeltildi. Ch3/5 dosya farkı sıfır. Tüm GUI yolları ve iki fiziksel Windows yereli doğrulanmadı. AGY ile son adayda 76 İngilizce durum satırında `Canakkale` sözlük farkı doğrulandı. İki deneme sınırı doldu. Odaklı durum yazıcısı normal İngilizce yolda çağrılmıyor.
 
-- 2 · [T3 kısa tanı](raporlar/T3-28.md) tamamlandı. Geçici tamponlar azaldı, toplam özel bellekte kazanç doğrulanmadı. Eşikler korunuyor. Son adayda iki saatlik tekrar bekleniyor.
+- 2 · [T3 kısa tanı](raporlar/T3-28.md) tamamlandı. Geçici tamponlar azaldı, toplam özel bellekte kazanç doğrulanmadı. Eşikler korunuyor. Son adayda bir saatlik tekrar bekleniyor.
 
 - 1 · CI 52222068498, iş 161490099237. Ubuntu testindeki `cmd.exe` çağrısı yalnız Windows’ta çalışır. Diğer sistemlerde sembolik bağ aynı gerçek ve eksik alt yol denetimlerinden geçer. Windows JDK 21 yalıtılmış temiz EN verify ve TR test ayrı ayrı 310/310. WSL erişimi yok. Linux ve uzak CI sonucu açık.
 
@@ -40,9 +42,9 @@ Son yerel ürün `63b6a8b` · 11 GEÇTİ, 6 KALDI, 24 DOĞRULANMADI. `c64c902` i
 ## GL kalan maddeler
 
 - Codex · [28 Aralık kararları](SORULAR.md) geçerli. Başka bir çalışmada gönderilen `c64c902` kaynaklı [CI](kanit/RC/ci-c64c902.json) sonucu Ubuntu ve Windows’ta yeşil. Bu görevde push, yayın ve silme yapılmaz.
-- Grafik ve JVM denetimi · Intel HIGH 60 eşiği ve RTX ULTRA %10 bütçesi karşılanmadı. T3 süreç özel belleği, ayrılan yığın ve GPU belleği sınırları aşıldı. Yerel bellek kaynağını ayrı profille, yeni adayda iki saati yeniden ölç. Eski gözlemleri silme.
+- Grafik ve JVM denetimi · Intel HIGH 60 eşiği ve RTX ULTRA %10 bütçesi karşılanmadı. T3 süreç özel belleği, ayrılan yığın ve GPU belleği sınırları aşıldı. Yerel bellek kaynağını ayrı profille, yeni adayda bir saati ölç. Eski gözlemleri silme.
 - Tasarım · [GQ](raporlar/GQ.md) bağımsız tohumla dengeli politika Ch1/2/4 %68,96 / %62,70 / %69,38. Seçenekler için yeni karar olmadan dengeyi değiştirme. Yalnız Kurt için kurmay en az 10, koşul ≤8. GUI 41/42 ve CLI 40/42 kural yolu. Klasik koşul, olay veya puan değişikliği için Osman kararı gerekiyor.
 - Dil ve erişim · Klasik terminalde Türkçe kalan yanıtlar, iki fiziksel Windows yereli, odak sırası, DPI, gamepad ve temiz Windows standart hesabı açık. TR/EN editörleri ve tarihçi onayı bekleniyor. [Oyuncu formu](OYUNCU_TESTI.md) hazır. Dış oyuncularla temas kurulmadı.
 - Haklar · İki eski EXE imzasız ve MP3 içermiyor. Ses kategorileri ve Ch5 tercihleri kaydedildi. Dosya eşlemesi, gerçek çıkış ve dış dağıtım ayrı doğrulanır.
-- Koruma · [GO](raporlar/GO.md) gerçek `.vatan/profile.json` ve üç kontrol noktasını değiştirdi. Geri alınmadı. Sonraki testler yalıtıldı. Gerçek profile erişme. Ch3/5 özgün sınıfları, insan sesleri ve v3 aynı. Önceden var olan ayrı RC2 çalışma ağacına dokunma.
+- Koruma · [GO](raporlar/GO.md) gerçek `.vatan/profile.json` ve üç kontrol noktasını değiştirdi. Geri alınmadı. Sonraki testler yalıtıldı. Gerçek profile erişme. Ch3/5 özgün sınıfları ve v3 aynı. Eski insan sesleri Git geçmişinde kalır. Yeni karşılıklar yalnız sesli sürüme girer. Önceden var olan ayrı RC2 çalışma ağacına dokunma.
 - AGY · Kullanıcı `agy-start` ile Helium xhigh bağlantısını kurdu. İmza sırası ve tam oyun SHA-256 değeri bağımsız kontrolde doğrulandı. `aa88285` yerel commit’i yalnız tam oyun ikilisini ve özetini içerir, demo Git dışında. Push ve yayın yok.

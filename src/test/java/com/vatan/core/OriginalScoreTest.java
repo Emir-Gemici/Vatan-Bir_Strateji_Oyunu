@@ -36,8 +36,46 @@ class OriginalScoreTest {
             assertTrue(key.startsWith("ending:ch3:") && endings.add(key));
         }
         assertEquals(45, endings.size());
+        assertEquals("son_taarruz", ScoreCues.turn60Id(1));
+        assertEquals("surgun", ScoreCues.turn60Id(2));
+        for (int choice : List.of(1, 2)) {
+            String key = ScoreCues.ending("ch3", ScoreCues.turn60Id(choice));
+            assertTrue(key.startsWith("ending:ch3:") && endings.add(key));
+        }
+        assertEquals(47, endings.size());
         assertEquals("ending:ch5:ch5_yalniz_kurt",
                 ScoreCues.classic("ch5", "*** SONUÇ: YALNIZ KURT - DESTEKSİZ MÜCADELE ***", ""));
+    }
+
+    @Test void turkishFinalesHaveIndividualVoiceTakesOnlyInTheVoicedBuild() throws IOException {
+        Set<String> paths = new HashSet<>();
+        Set<Long> takes = new HashSet<>();
+        for (String cue : VatanScore.keys()) {
+            String path = ScoreCues.narration(cue);
+            if (!cue.startsWith("ending:")) {
+                assertTrue(path.isEmpty());
+                continue;
+            }
+            assertTrue(paths.add(path) && path.startsWith("voice/endings/ch"), cue);
+            try (var in = getClass().getResourceAsStream("/" + path)) {
+                if (MuzikKutusu.isCommercialCleanBuild()) {
+                    assertNull(in, path);
+                } else {
+                    assertNotNull(in, path);
+                    byte[] mp3 = in.readAllBytes();
+                    assertTrue(mp3.length > 24000 && (mp3[0] & 255) == 255, path);
+                    CRC32 crc = new CRC32();
+                    crc.update(mp3);
+                    assertTrue(takes.add(crc.getValue()), path);
+                }
+            }
+        }
+        assertEquals(47, paths.size());
+        assertEquals(MuzikKutusu.isCommercialCleanBuild() ? 0 : 47, takes.size());
+        assertEquals("", ScoreCues.narration("ending:ch3:../other"));
+        for (int turn : List.of(56, 65)) {
+            assertEquals(!MuzikKutusu.isCommercialCleanBuild(), MuzikKutusu.kaynakVarMi("6/Chapter3_" + turn + ".mp3"));
+        }
     }
 
     @Test void retiredTracksAreAbsentAndAllRouteCuesResolve() {
@@ -53,7 +91,7 @@ class OriginalScoreTest {
 
     @Test void realPcmIsDistinctUnclippedAndChunkIndependent() {
         Set<Long> hashes = new HashSet<>();
-        assertEquals(61, VatanScore.keys().length);
+        assertEquals(63, VatanScore.keys().length);
         assertEquals(84 * 22050, new VatanScore("menu").loopFrames());
         for (String key : VatanScore.keys()) {
             VatanScore whole = new VatanScore(key);

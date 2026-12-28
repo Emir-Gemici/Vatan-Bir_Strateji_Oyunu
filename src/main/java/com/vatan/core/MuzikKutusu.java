@@ -19,6 +19,7 @@ public class MuzikKutusu {
     public enum AudioChannel { MUSIC, VOICE }
 
     private volatile Clip clip;
+    private volatile java.util.concurrent.Future<?> oneShot;
     private final AtomicLong instanceGen = new AtomicLong(0);
     private static final Map<Clip, ClipEntry> clipMeta = new IdentityHashMap<>();
     private static final List<Clip> acikKlipler = new ArrayList<>();
@@ -262,10 +263,15 @@ public class MuzikKutusu {
         }
         long gen = GLOBAL_GEN.get();
         long localGen = instanceGen.incrementAndGet();
-        AUDIO_EXECUTOR.submit(() -> {
+        oneShot = AUDIO_EXECUTOR.submit(() -> {
             if (!sesEtkin || gen != GLOBAL_GEN.get() || localGen != instanceGen.get()) return;
             oynatInternal(dosyaAdi, desibel, false, gen, localGen);
         });
+    }
+
+    boolean isPreparingVoice() {
+        var task = oneShot;
+        return task != null && !task.isDone();
     }
 
     public void oynatTekSefer(String dosyaAdi) {

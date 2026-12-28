@@ -5,7 +5,7 @@ package com.vatan.core;
  * Contains:
  * - Main theme: ch3
  * - 7 route themes matching lowercase stems of legacy music3*.mp3 (zero listening/sampling/imitation)
- * - 17 canonical Chapter3StatHesapla endings + 3 early-exit runtime cues (erken, teslim, kapan)
+ * - 17 canonical Chapter3StatHesapla endings + 3 early-exit cues and 2 distinct turn-60 outcomes
  * Excluded cleanly in Demo builds.
  */
 final class VatanScoreCh3 implements VatanScoreCore.ChapterBank {
@@ -39,7 +39,9 @@ final class VatanScoreCh3 implements VatanScoreCore.ChapterBank {
             // 3 distinct early-exit runtime IDs (VatanFxApplication / FlowchartModel)
             "ending:ch3:erken",
             "ending:ch3:teslim",
-            "ending:ch3:kapan"
+            "ending:ch3:kapan",
+            "ending:ch3:son_taarruz",
+            "ending:ch3:surgun"
     };
 
     @Override
@@ -80,6 +82,8 @@ final class VatanScoreCh3 implements VatanScoreCore.ChapterBank {
             case "ending:ch3:erken" -> endErken();
             case "ending:ch3:teslim" -> endTeslim();
             case "ending:ch3:kapan" -> endKapan();
+            case "ending:ch3:son_taarruz" -> endSonTaarruz();
+            case "ending:ch3:surgun" -> endSurgun();
             default -> throw new IllegalArgumentException("Unknown Ch3 score key: " + key);
         };
     }
@@ -463,6 +467,78 @@ final class VatanScoreCh3 implements VatanScoreCore.ChapterBank {
         } else {
             b.note(lenSec * 0.45, lenSec * 0.45, VatanScoreCore.degFreq(rootHz * 2, scale, 0), 0.22, accentInst, 0.68);
         }
+        return b.build();
+    }
+
+    /** Turn 60 PARCALANMA/MANDA — Son Taarruz ve Sehadet: tragic resolute last charge in E Hicaz/Kurdi (12.4 s). */
+    private static VatanScoreCore.Score endSonTaarruz() {
+        double e2 = 82.41;
+        double e3 = 164.81;
+        double[] hi = VatanScoreCore.SCALE_HICAZ;
+        double[] ku = VatanScoreCore.SCALE_KURDI;
+        VatanScoreCore.ScoreBuilder b = new VatanScoreCore.ScoreBuilder(12.4, false, 0.40, 0.78, 0.91);
+
+        // Distant highland wind & slow marching pulse giving way to stillness after the charge
+        b.note(0.0, 12.0, 310.0, 0.10, VatanScoreCore.INST_WIND, 0.36, 0, 0);
+        b.percBar(0.0, 0.42, "D..d.tD.d.t.", 0.30);
+        b.percBar(5.0, 0.52, "D...d...", 0.22);
+
+        // Deep string & cello lament moving from Hicaz resolve to Kurdi elegy
+        b.chord(0.0, 5.8, e2, hi, new int[]{0, 4, 7}, 0.28, VatanScoreCore.INST_CELLO, 0.38);
+        b.chord(5.2, 6.8, e2, ku, new int[]{0, 4}, 0.24, VatanScoreCore.INST_CHOIR, 0.28);
+        b.chord(3.2, 4.4, e2, hi, new int[]{1, 4, 6}, 0.26, VatanScoreCore.INST_STRINGS, 0.48);
+
+        // Resolute muted horn call across Afyon plain (honorable sacrifice, not triumph)
+        b.phrase(0.4, 0.55, e3, hi,
+                new int[]{0, 1, 2, 4, 3, 2, 1, 0},
+                new double[]{1.4, 1.0, 1.6, 2.2, 1.2, 1.4, 1.6, 2.6},
+                new double[]{0.32, 0.34, 0.38, 0.42, 0.34, 0.30, 0.26, 0.20},
+                VatanScoreCore.INST_HORN, 0.56);
+
+        // Solitary ud echoes then fading reed ney farewell
+        b.arp(2.2, 0.48, 2.1, e3, hi, new int[]{0, 2, 4, 2, 1, 0}, 0.14, VatanScoreCore.INST_UD, 0.44);
+        b.phrase(6.4, 0.62, e3 * 2, ku,
+                new int[]{4, 2, 1, 0, -1, 0},
+                new double[]{1.6, 1.4, 1.5, 1.8, 1.5, 3.0},
+                new double[]{0.28, 0.26, 0.22, 0.19, 0.15, 0.12},
+                VatanScoreCore.INST_NEY, 0.40);
+        b.note(4.8, 3.6, 55.0, 0.26, VatanScoreCore.INST_DRUM_LOW, 0.26, 0, 0);
+        return b.build();
+    }
+
+    /** Turn 60 PARCALANMA/MANDA — Ingiliz Gemisi ve Surgun: nocturnal harbor departure in Bb Nihavend/Phrygian (12.8 s). */
+    private static VatanScoreCore.Score endSurgun() {
+        double bb1 = 58.27;
+        double bb2 = 116.54;
+        double[] ni = VatanScoreCore.SCALE_NIHAVEND;
+        double[] ph = VatanScoreCore.SCALE_PHRYGIAN;
+        VatanScoreCore.ScoreBuilder b = new VatanScoreCore.ScoreBuilder(12.8, false, 0.46, 0.82, 0.88);
+
+        // Cold midnight harbor wind & muffled hull-like low drum tolls
+        b.note(0.0, 12.4, 240.0, 0.13, VatanScoreCore.INST_WIND, 0.30, 0, 0);
+        b.note(0.0, 2.6, 46.0, 0.36, VatanScoreCore.INST_DRUM_LOW, 0.22, 0, 0);
+        b.note(4.4, 2.4, 44.0, 0.28, VatanScoreCore.INST_DRUM_LOW, 0.18, 0, 0);
+        b.note(8.6, 2.6, 41.0, 0.20, VatanScoreCore.INST_DRUM_LOW, 0.16, 0, 0);
+
+        // Hollow sea-mist string beds
+        b.chord(0.1, 6.4, bb1 * 2, ni, new int[]{0, 2, 4}, 0.22, VatanScoreCore.INST_STRINGS, 0.30);
+        b.chord(5.8, 6.6, bb1 * 2, ph, new int[]{0, 1, 4}, 0.22, VatanScoreCore.INST_STRINGS, 0.26);
+
+        // Haunting descending solo cello melody over sparse kanun water-ripple droplets
+        b.phrase(0.6, 0.62, bb2, ni,
+                new int[]{4, 3, 2, 1, 0, -1, 0},
+                new double[]{1.8, 1.5, 1.8, 1.6, 2.2, 1.8, 3.0},
+                new double[]{0.32, 0.30, 0.28, 0.24, 0.22, 0.18, 0.15},
+                VatanScoreCore.INST_CELLO, 0.36);
+        b.arp(1.8, 0.66, 2.4, bb2 * 2, ni, new int[]{4, 2, 0, 2, -1}, 0.11, VatanScoreCore.INST_KANUN, 0.38);
+        b.arp(6.8, 0.72, 2.6, bb2 * 2, ph, new int[]{3, 1, 0, -1}, 0.10, VatanScoreCore.INST_KANUN, 0.34);
+
+        // Lonely echoing ney fading over open dark water
+        b.phrase(6.2, 0.68, bb2 * 2, ph,
+                new int[]{2, 1, 0, -1, -2},
+                new double[]{1.8, 1.6, 2.0, 1.8, 3.2},
+                new double[]{0.24, 0.20, 0.17, 0.13, 0.10},
+                VatanScoreCore.INST_NEY, 0.36);
         return b.build();
     }
 }
