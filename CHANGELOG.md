@@ -2,7 +2,7 @@
 
 ## 7.0.0-M4 · Yerel Windows x64 denemesi · 28 Aralık 2026
 
-Kaynak `9c1294a`, yapı `20261228T132002Z`. Bu iki adayın GitHub Release veya Drive yayını yapılmadı.
+Kaynak `9c1294a`, yapı `20261228T132002Z` (`CommercialClean` / `Demo` için GitHub Release veya Drive yayını yapılmadı). `c81889c` kaynağında kod ve kaynak dosyaları `9c1294a` ile aynıdır; `Full` (`20261228T140807Z`) adayı ayrıca Google Drive arşivine yüklendi.
 
 - Sinematik ekranda fare ve sayı tuşları aynı seçim özetini açıyor. Kararı onaylamadan önce gösterilen tahminî güven puanı kaldırıldı. Esc kararı göndermeden haritaya dönüyor. Uzun konuşmalar sayfalanıyor. Dört Ch1 sahnesi ve portrelerin ruh hâli etiketleri İngilizceye çevrildi.
 
@@ -21,5 +21,6 @@ Kaynak `9c1294a`, yapı `20261228T132002Z`. Bu iki adayın GitHub Release veya D
 
 - `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
 - `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
+- `Full` (`c81889c` · `20261228T140807Z`, `184,82 MiB`, `312/312` test, `243` çıkarılan dosya, `508` MP3, `187` LGPL sınıf girdisi, imzasız) · SHA-256 `6b5ad39eb5e713b78fdd3820664c52f653a9233e17c34e76309a64281d6ba999` · [Google Drive (EXE)](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1y1g6MFDaShSIv6M18vP-WnFgX8v51R-t/view?usp=sharing) · [BUILD JSON](https://drive.google.com/file/d/1h3BcyxUVt3pbIcZ7vdtYIRNQnhsO8Qob/view?usp=sharing) (dosya bazlı ses yeniden dağıtım doğrulaması yapılmadı; GitHub 100 MB sınırı nedeniyle yalnız Drive'da tutulur.)
 
-Her iki dosya da imzasız. Dağıtım kararı çıkarsa yetkili yayın sorumlusu önce içerik ve kullanım izinlerini doğrular. Onaylı sertifika ve zaman damgasıyla imzalanan son dosyaların imzası temiz Windows’ta doğrulanır. İmza dosya baytlarını değiştireceği için özetler yeniden üretilip ayrıca karşılaştırılır. [Denetim](final/raporlar/RC.md) ve [açık kararlar](final/SORULAR.md) bu hazırlıktan ayrı izlenir.
+Üç dosya da imzasız. Dağıtım kararı çıkarsa yetkili yayın sorumlusu önce içerik ve kullanım izinlerini doğrular. Onaylı sertifika ve zaman damgasıyla imzalanan son dosyaların imzası temiz Windows’ta doğrulanır. İmza dosya baytlarını değiştireceği için özetler yeniden üretilip ayrıca karşılaştırılır. [Denetim](final/raporlar/RC.md) ve [açık kararlar](final/SORULAR.md) bu hazırlıktan ayrı izlenir.

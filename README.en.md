@@ -12,6 +12,7 @@ The full game includes five chapters and the demo includes Chapter 1. Both unsig
 
 - `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
 - `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
+- `Full` (`c81889c` · `20261228T140807Z`, `184.82 MiB`, `508` MP3s + `LGPL-2.1`, **unsigned** — file-by-file audio redistribution audit pending) · [Google Drive (EXE)](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1y1g6MFDaShSIv6M18vP-WnFgX8v51R-t/view?usp=sharing) · [BUILD JSON](https://drive.google.com/file/d/1h3BcyxUVt3pbIcZ7vdtYIRNQnhsO8Qob/view?usp=sharing) · `6b5ad39eb5e713b78fdd3820664c52f653a9233e17c34e76309a64281d6ba999`
 
 **VATAN** is a historical strategy simulation exploring defining turning points of Turkish history where your choices reshape events, character psychology, and interconnected world dynamics. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in branch **`orijinal-v3`**, tag **`v3.0-orijinal`**, and `VatanBetaV3.0.exe`. The repository intentionally keeps only two branches: **`main`** (always the latest release) and **`orijinal-v3`**.
 
@@ -24,6 +25,7 @@ The full game includes five chapters and the demo includes Chapter 1. Both unsig
 
 | Version | Type | Size | GitHub Releases | Google Drive | SHA-256 (First 8) |
 |---|---|---:|---|---|---|
+| **`v7.0.0-M4 Full`** *(unsigned)* | `c81889c` · 5 chapters + `508` MP3s + `LGPL-2.1` (audio audit pending) | `184.82 MiB` | — *(Drive only, >100 MB)* | [EXE](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1y1g6MFDaShSIv6M18vP-WnFgX8v51R-t/view?usp=sharing) · [JSON](https://drive.google.com/file/d/1h3BcyxUVt3pbIcZ7vdtYIRNQnhsO8Qob/view?usp=sharing) | `6b5ad39e` |
 | **`v6.0.0-RC Definitive`** *(archive)* | Living 3D + **277 events** + **195/195 new voices** + 5 chapters | `182.7 MB` | — *(Drive only)* | [Drive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `d9f7e6e0` |
 | **`v6.0.0-RC CommercialClean`** | Living 3D + 277-event closed beta (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Full game EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) | — | `108963be` |
 | **`v6.0.0-RC Demo`** | Free 65-event Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) | — | `970c9d03` |
