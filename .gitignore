@@ -7,6 +7,7 @@ dependency-reduced-pom.xml
 # Binaries & archives
 *.jar
 *.exe
+windows/*.exe
 *.class
 *.war
 *.ear

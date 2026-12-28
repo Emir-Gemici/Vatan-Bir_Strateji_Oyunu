@@ -1,11 +1,13 @@
 # VATAN • 28 Aralık 2026 • main
 
 **Yerel karar DÜZELT** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
-Son yerel ürün `63b6a8b` · 11 GEÇTİ, 6 KALDI, 24 DOĞRULANMADI. `c64c902` için geçen CI son ses kaynaklarını kapsamıyor. Dış dağıtım onayı yok.
+Son yerel aday `e2ea32a` (`20261228T203631Z`) · `CI 52365212754` (`windows-latest` + `ubuntu-latest`) **yeşil**. `G2/G6` tasarım kararı, `A1/A4` dış hak/insan dinleme, `T1` donanım FPS ve `T3` OpenGL sürücü çökmesi açık (`KALDI`).
 
 ## Tamamlananlar
 
-- 28 Aralık ses yenilemesi · 302 eski kayıt yeniden okundu. Ch3 56 ve 65. turda eksik iki konuşma eklendi. 304 klasik sahne, korunan 195 TTS ve [47 kapanış](kanit/RC/voice28/finals.csv) toplam 546 ayrı kayıt. [313 değişim ve 49 ekleme](kanit/RC/voice28/changes.csv). AGY ve Codex, 60. turun iki ayrı sonunu müzik, anlatım ve puan raporunda ayırdı. Bölüm sınıfları değişmedi. İlk tam çözme 546/546, [ses başlatma](kanit/RC/voice28/playerTest28.log) 47/47. Miks ve sunum düzeltmesi sonrası Türkçe test 317/317. Son paket denetimi ve bir saatlik koşu bekleniyor.
+- `e2ea32a` yeniden üretim (`20261228T203631Z`) · [SHA-256](kanit/RC/packages/e2ea32a/SHA256SUMS.txt) · `Full` (`c6be148ece99`, `546` MP3, `317/317`), `CommercialClean` (`05402d9a4ba0`, `0` MP3, `312` + `5` koşullu atlama), `Demo` (`5135b31dd9cd`, `0` MP3, `256` sınıf, `312` + `5` koşullu atlama). Üç pakette de `11` eski kayıt = `0` (`check_dub_images.py` geçti, `243` dosya, `13` lisans). `windows/*.exe` git takibinden çıkarıldı (diskte korundu, `.gitignore`'a eklendi).
+- 1 saatlik soak (`soakE2ea1h`, `CommercialClean` `e2ea32a`, `soak=24,150`) · **KALDI**: `478,94 s` (~`8` dk, döngü `3/24`, `41,53 °C`) noktasında `nvoglv64.dll` (`32.0.16.2147`) `NVIDIA OpenGL Driver Error code: 3 (subcode 2)` (`0xc0000409`) ile sonlandı (`exit.txt` oluşmadı). Döngü `1–3` (`visit/decision/restore`), `anchor0..2` (`gl=205`, `RTX 5080`, `59–60 FPS`) tutarlıydı; `audit_one_hour.py` çalıştırılamadı. Kanıt: [soakE2ea1h](kanit/RC/lab/soakE2ea1h/).
+- 28 Aralık ses yenilemesi · 302 eski kayıt yeniden okundu. Ch3 56 ve 65. turda eksik iki konuşma eklendi. 304 klasik sahne, korunan 195 TTS ve [47 kapanış](kanit/RC/voice28/finals.csv) toplam 546 ayrı kayıt. [313 değişim ve 49 ekleme](kanit/RC/voice28/changes.csv). AGY ve Codex, 60. turun iki ayrı sonunu müzik, anlatım ve puan raporunda ayırdı. Bölüm sınıfları değişmedi. İlk tam çözme 546/546, [ses başlatma](kanit/RC/voice28/playerTest28.log) 47/47. `33d0194` varsayılan ve `tr-TR` test `317/317`.
 
 - Son paketler `63b6a8b` · [üç SHA-256](kanit/RC/packages/63b6a8b/SHA256SUMS.txt), [paket içerikleri](kanit/RC/packages/63b6a8b/score-audit.json), [TR/EN](kanit/RC/cli_scoreFinal28/summary.json), [Ch3 erken bitişleri](kanit/RC/early-score-final28.txt). 315/315 TR ve EN. Sesli oyunda 497 MP3 kaldı. Demo ve temiz tam oyun sıfır MP3. Dış dağıtım ve cihaz güveni ayrıca değerlendirilmeli.
 

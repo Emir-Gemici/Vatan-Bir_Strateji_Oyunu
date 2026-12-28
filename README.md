@@ -6,13 +6,14 @@
 
 **Windows x64 için v7.0.0-M4 indir (Ön-Sürüm)** · [Full — Sesli (184,82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64,40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Bölüm 1 (55,08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
-**Yerel Windows adayları** · `63b6a8b` · `20261228T161116Z`
+**Yerel Windows adayları** · `e2ea32a` · `20261228T203631Z` (üç pakette `11` eski ses = `0`, Java gömülü, EXE’ler imzasız)
 
-Ana tema 84 saniye sürüyor. Java, bölüm ve rota müziklerini, 42 finali, üç erken bitişi ve üç efekti oyun sırasında üretiyor. `Full` 497 konuşma kaydı içeriyor. Temiz paketlerde MP3 yok. Üç pakette de 11 eski kayıt dışarıda. Java gömülü, EXE’ler imzasız. Ön sürüm indirmeleri bu değişiklikten önceki yapıya ait.
+Ana tema `84` sn. Java; bölüm, rota, `42` rapor sonu, `3` erken bitiş, `2` Tur-60 sonu (`son_taarruz`/`surgun`) ve `3` efekti (`63` parça) yerel üretir. `Full` **`546` MP3** (`304` klasik + `195` Ch1/2/4 + `47` son anlatımı), `317/317` test. `CommercialClean` ve `Demo` **`0` MP3 / `0` LGPL**, `312` geçti (`5` MP3 testi koşullu atlandı). `CI 52365212754` yeşil (`e2ea32a`).
 
-- `CommercialClean` · SHA-256 `9423318be08bf916945045634217370dac6edaf9c371fece5f8b4aab31971e5c`
-- `Demo` · SHA-256 `c79dac5cff44b6ffcdd420a424224b223849424991ce883704d28b369b11e59e`
-- `Full` · SHA-256 `6efba93fde7dc3afca528aab09e2ead870a24dd01fe97d0e5fc81b8eb2e46aca`
+- `CommercialClean` · `64,45 MiB` · SHA-256 `05402d9a4ba0bc4e052dad01dad4da04aaa867390a15505c36ac483b2e4b2039`
+- `Demo` · `55,11 MiB` · SHA-256 `5135b31dd9cd5c624a9baf9294f2691f1ecfc6427b213d23eae7b9d28d0406c9`
+- `Full` · `143,62 MiB` · SHA-256 `c6be148ece99aa51e2b55df211ea6e9f54459d581c526672764fc538aaf2ca4c`
+- **1 saatlik soak (`soakE2ea1h`, `CommercialClean`):** **KALDI** — `478,94 s` (döngü 3/24, `41,53 °C`) sırasında `nvoglv64.dll` (`32.0.16.2147`) `NVIDIA OpenGL Driver Error code: 3 (subcode 2)` (`0xc0000409`) ile kapandı. Döngü 1–3 geri yükleme ve `anchor0..2` eşleşti; `T3` açık.
 
 **28 Aralık 2026 · Ön-sürüm** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c64c902` (`Full`, `Canakkale` düzeltmeli; yapı `20261228T144410Z`)
 
