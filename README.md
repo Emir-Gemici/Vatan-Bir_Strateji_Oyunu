@@ -4,6 +4,8 @@
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
+**Windows x64 için v6.0.0 indir** · [Tam oyun (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Bölüm 1 demosu (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/SHA256SUMS.txt)
+
 **28 Aralık 2026 · Yerel test adayı** &nbsp; `14a5e03` · `20261228T005744Z`
 
 Tam temiz sürüm beş bölüm, demo yalnızca ilk bölümü içerir. Her iki imzasız Windows paketinde gömülü Java bulunur. Lisans incelemesi süren MP3’ler hariçtir. [Değişiklikler ve doğrulama](CHANGELOG.md) yerel denemeyi kapsar. Bu aday dışarıya yayımlanmadı.
@@ -23,7 +25,7 @@ Tam temiz sürüm beş bölüm, demo yalnızca ilk bölümü içerir. Her iki im
 | Sürüm | Tür | GitHub Releases | Google Drive | Not |
 |---|---|---|---|---|
 | `v7.0.0-M4` | Yerel `CommercialClean` ve `Demo` | Yayımlanmadı | Yüklenmedi | 310 test TR ve EN geçti. İngilizce klasik terminal metinlerinde eksikler var. |
-| `v6.0.0` (`RC` / `RC2-final`) | Yaşayan 3D + 277 olay (`MP3=0` public / `Definitive` yerel) | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | Önceki sürüm (`RC2-final` yerelde arşivli) |
+| `v6.0.0` (`RC` / `RC2-final`) | Yaşayan 3D + 277 olay (`MP3=0` public / `Definitive` yerel) | [Tam oyun EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | Önceki sürüm (`RC2-final` yerelde arşivli) |
 | `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | [İndir (`v5.2.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v5.2.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `211,7 MB`, `4a3e6d66` |
 | `v4.8.0 3D` | JavaFX 3D kararlı sürüm | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `210,7 MB`, `eae0c089` |
 | `v3.0-orijinal` *(AI öncesi)* | El emeği ANSI terminal sürümü (`orijinal-v3`) | [İndir (`v3.0-orijinal`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v3.0-orijinal) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `154,4 MB`, `a5a1ab94` |

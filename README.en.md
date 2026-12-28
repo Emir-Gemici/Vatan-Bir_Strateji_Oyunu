@@ -4,6 +4,8 @@
 
 > **"Don't just read history — make the decisions yourself."**
 
+**Download v6.0.0 for Windows x64** · [Full game (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Chapter 1 demo (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/SHA256SUMS.txt)
+
 **Local test build · 28 December 2026** &nbsp; `14a5e03` · `20261228T005744Z`
 
 The full build includes five chapters. The demo contains Chapter 1. Both unsigned packages include a Windows runtime and exclude MP3s pending rights review. Some legacy console responses still appear in Turkish. These files are local test builds. [Build notes](CHANGELOG.md) cover the checksums below. The download links refer to earlier releases.
@@ -23,8 +25,8 @@ The full build includes five chapters. The demo contains Chapter 1. Both unsigne
 | Version | Type | Size | GitHub Releases | Google Drive | SHA-256 (First 8) |
 |---|---|---:|---|---|---|
 | **`v6.0.0-RC Definitive`** *(archive)* | Living 3D + **277 events** + **195/195 new voices** + 5 chapters | `182.7 MB` | — *(Drive only)* | [Drive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `d9f7e6e0` |
-| **`v6.0.0-RC CommercialClean`** | Living 3D + 277-event closed beta (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Download (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `108963be` |
-| **`v6.0.0-RC Demo`** | Free 65-event Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Download (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `970c9d03` |
+| **`v6.0.0-RC CommercialClean`** | Living 3D + 277-event closed beta (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Full game EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) | — | `108963be` |
+| **`v6.0.0-RC Demo`** | Free 65-event Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) | — | `970c9d03` |
 | `v5.2.0 Director's Cut` | JavaFX 3D + Scene Director | `211.7 MB` | — | [Drive](https://drive.google.com/file/d/11MfJbYt_SYV54o0pLqSDrNbcIV3cnAyA/view?usp=sharing) | `4a3e6d66` |
 | `v4.8.0 3D` | JavaFX 3D stable release | `210.7 MB` | [Download (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive](https://drive.google.com/file/d/1-tuBWontVc6_1SAXZDr4D1QJy-ZY7Mfc/view?usp=sharing) | `eae0c089` |
 | `Beta V3.0` *(Original pre-AI)* | Hand-crafted ANSI terminal build (`orijinal-v3`) | `154.4 MB` | — | [Drive](https://drive.google.com/file/d/12SRjKAN3Olch9SBLG1yLFT0rWKcQoQzY/view?usp=sharing) | `a5a1ab94` |
