@@ -1,7 +1,7 @@
 # VATAN • 28 Aralık 2026 • main
 
 **Yerel karar DÜZELT** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
-Önceki aday `14a5e03`, 7.0.0-M4, yapı `20261228T005744Z`. V1 kabulü sonrası 11 GEÇTİ, 8 KALDI, 22 DOĞRULANMADI. Dağıtım onayı yok.
+Önceki aday `14a5e03`, son ürün `9c1294a`. V1 kabulü ve N2 kısmi yeniden sınaması sonrası 11 GEÇTİ, 7 KALDI, 23 DOĞRULANMADI. Dağıtım onayı yok.
 
 ## Tamamlananlar
 
@@ -11,7 +11,7 @@
 
 - 4 · [T1](raporlar/T1-28.md) iki kısa pil denemesi. Intel FX 45,53 → 40,08. RTX FX 82,07 → 86,73. İkisi de ürüne alınmadı. Önceki priz karşılaştırmasında bütçe karşılanmıyor.
 
-- 3 · N1/N2. [1.431 satır](kanit/GL/literal28.json) için İngilizce karşılık var. [İki yönlü terminal koşusu](kanit/RC/cli_finN2Prod/summary.json) Ch3 ve Ch5 TR/EN, ters JVM yereliyle 4/4. [Tarama](kanit/RC/locale28.py) kaynak eşleşmesi ve kayıp ses uyarısı bulmadı. İngilizce doğrulama 312/312, ticari TR 307 ve önceden koşullu 5 atlama. İlk denemedeki Enter ve bölge hatası düzeltildi. Ch3/5 dosya farkı sıfır. Tüm GUI yolları ve iki fiziksel Windows yereli doğrulanmadı.
+- 3 · N1/N2. [1.431 satır](kanit/GL/literal28.json) için İngilizce karşılık var. [İki yönlü terminal koşusu](kanit/RC/cli_finN2Prod/summary.json) Ch3 ve Ch5 TR/EN, ters JVM yereliyle 4/4. [Tarama](kanit/RC/locale28.py) kaynak eşleşmesi ve kayıp ses uyarısı bulmadı. İngilizce doğrulama 312/312, ticari TR 307 ve önceden koşullu 5 atlama. İlk denemedeki Enter ve bölge hatası düzeltildi. Ch3/5 dosya farkı sıfır. Tüm GUI yolları ve iki fiziksel Windows yereli doğrulanmadı. AGY ile son adayda 76 İngilizce durum satırında `Canakkale` sözlük farkı doğrulandı. İki deneme sınırı doldu. Odaklı durum yazıcısı normal İngilizce yolda çağrılmıyor.
 
 - 2 · [T3 kısa tanı](raporlar/T3-28.md) tamamlandı. Geçici tamponlar azaldı, toplam özel bellekte kazanç doğrulanmadı. Eşikler korunuyor. Son adayda iki saatlik tekrar bekleniyor.
 
@@ -31,4 +31,4 @@
 - Dil ve erişim · Klasik terminalde Türkçe kalan yanıtlar, iki fiziksel Windows yereli, odak sırası, DPI, gamepad ve temiz Windows standart hesabı açık. TR/EN editörleri ve tarihçi onayı bekleniyor. [Oyuncu formu](OYUNCU_TESTI.md) hazır. Dış oyuncularla temas kurulmadı.
 - Haklar · İki eski EXE imzasız ve MP3 içermiyor. Ses kategorileri ve Ch5 tercihleri kaydedildi. Dosya eşlemesi, gerçek çıkış ve dış dağıtım ayrı doğrulanır.
 - Koruma · [GO](raporlar/GO.md) gerçek `.vatan/profile.json` ve üç kontrol noktasını değiştirdi. Geri alınmadı. Sonraki testler yalıtıldı. Gerçek profile erişme. Ch3/5 özgün sınıfları, insan sesleri ve v3 aynı. Önceden var olan ayrı RC2 çalışma ağacına dokunma.
-- AGY · 16.50 sonrası kullanıcı köprüyü açarsa Codex koordine eder. Bu turda yalnız yeni tam Windows EXE’si ve özeti yerel commit’e alınır. Demo ile deneyler Git dışında. Push ve yayın yok.
+- AGY · Kullanıcı `agy-start` ile Helium xhigh bağlantısını kurdu. İmza sırası ve tam oyun SHA-256 değeri bağımsız kontrolde doğrulandı. `aa88285` yerel commit’i yalnız tam oyun ikilisini ve özetini içerir, demo Git dışında. Push ve yayın yok.

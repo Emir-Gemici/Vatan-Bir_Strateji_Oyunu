@@ -4,7 +4,7 @@
 
 - Yerel [tam oyun](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) ve [SHA-256](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe.sha256) kaynak `9c1294a` ile üretildi. İki iç başlatıcı ve dış EXE imzasız. Arkadaşın cihazında ilke engelinin kalktığı doğrulanmadı. Cihaz yöneticisi CodeIntegrity/Operational 3077 olayındaki dosya ve ilkeyi kontrol etmeli. Güvenlik ayarını değiştirme. İzinli imza sertifikası sağlandığında temiz kaynakta `scripts/package-windows.ps1 -CommercialClean -SigningThumbprint <parmak-izi>` kullan, son imzadan sonra yeni özeti doğrula.
 
-- 28 Aralık güncellemesi · Osman 16.50’de `agy-start` yazmayı planlıyor. Öncesinde AGY çağırma. Bağlandığında Codex koordinasyonuyla inceleme yaptır. Yalnız bu görev için yeni tam CommercialClean Windows EXE’sini ve SHA-256 dosyasını yerel commit’e ekle. Demo ve diğer ikili çıktılar Git dışında. Push veya yayın yok.
+- 28 Aralık’ta `agy-start` ile Helium xhigh bağlandı. Codex tek yazar. AGY salt okunur incelemede imza sırasını ve tam EXE özetini doğruladı. Tam oyun ile SHA-256 dosyası `aa88285` yerel commit’inde. Demo ve diğer ikili çıktılar Git dışında. Push ve yayın yok.
 
 Güncel bitirme görevi için [Osman’ın kararları](final/SORULAR.md) önceki izinlerin önüne geçer. Bu görevde push ve yayın yok. Ayar değişimi gerektiğinde Osman’a kısa gerekçeyle haber ver.
 
@@ -12,12 +12,12 @@ Güncel bitirme görevi için [Osman’ın kararları](final/SORULAR.md) önceki
 - AGY seçimi · Codex koordine ederken tek yoğun görev için önce Helium xhigh öner. Birbirinden bağımsız birçok iş ve ek koordinasyon ihtiyacı doğarsa Neon xhigh yönetiminde Helium high öner. Seçimi otomatik değiştirme. AGY bağlantısı, kota, tek yazarlık ve açık görev izinlerini denetle. Alt ajan kısıtını kendiliğinden kaldırma.
 - İletişim · Osman’dan işlem istediğinde **SENİN YAPMAN GEREKEN** başlığını kullan. Yanıttan bağımsız işe devam et. 15 dakika yanıt gelmezse mevcut yetkiler içinde kaldığın yerden ilerle. Sessizlik yeni izin vermez.
 
-Etkin dal `main`. [Güncel durum](final/DURUM.md), [sınırlar](final/PROGRAM.md), [yerel denetim](final/raporlar/RC.md) ve [değişiklikler](CHANGELOG.md) aşağıdaki eski devirden önceliklidir. AGY kotası bitti. Yeni kullanıcı talimatına kadar Codex tek başına çalışır. GQ2 ve önceki işleri tekrarlama. GL görevini otomatik yeniden gönderme.
+Etkin dal `main`. [Güncel durum](final/DURUM.md), [sınırlar](final/PROGRAM.md), [yerel denetim](final/raporlar/RC.md) ve [değişiklikler](CHANGELOG.md) aşağıdaki eski devirden önceliklidir. GQ2 ve önceki işleri tekrarlama. GL görevini otomatik yeniden gönderme.
 
-Ürün `14a5e03` · `7.0.0-M4` · `20261228T005744Z`. EXE ve görseller yalnız yerel `final/kanit/index.html` içinde bağlıdır. İki pakette de MP3 yok. İmza ve dış yayın onaysız. [İmza planı](CHANGELOG.md) ayrı onay bekler. Önceki `b996fd3` yalnız ölçüm kaynağıdır. Yeni `14a5e03` sinematik seçimi ve ekran taraması zamanlamasını düzeltir.
+Ürün `9c1294a` · `7.0.0-M4` · `20261228T132002Z`. İki pakette de MP3 yok. [Doğrulama](final/kanit/RC/packages/9c1294a/independent-audit.json) ve [imza planı](CHANGELOG.md). Dış EXE hariç [87 ayrı dosyadan](final/kanit/RC/packages/9c1294a/native-signatures.csv) 41’i imzasız. [JAR içindeki 59 Windows dosyasından](final/kanit/RC/packages/9c1294a/jar-native.json) 12’sinde PE sertifika tablosu boş. Diğerlerinin güven zinciri bu taramada doğrulanmadı. Betik yalnız üç başlatıcıyı imzalar. Zaman damgası ve üçüncü taraf bileşenlerin yayıncı güveni dağıtımdan önce ayrıca doğrulanmalı.
 
-- `CommercialClean` · SHA-256 `2a23d340daa2e7a7d62e7cefbac06af6c619ac985f10074d867fe8afcd7750fe`
-- `Demo` · SHA-256 `8b211f071bcd0b97fdbbfd7134c531b6d3978e5f61d83c89e233d73a0e50411a`
+- `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
+- `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
 
 Testler yalnız boş, bağımsız kullanıcı kökü ve etkin profil koruması ile çalışır. GO sırasında gerçek profil ve üç kontrol noktası etkilendi. Kullanıcının dizinine okuma veya geri yükleme için dönme. [Kayıt](final/raporlar/GO.md). Eski talimatlarla sürüm üretme, dal açma veya yayımlama.
 

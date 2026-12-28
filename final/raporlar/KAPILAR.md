@@ -1,6 +1,6 @@
 # Yerel kabul denetimi • 28 Aralık 2026
 
-**DÜZELT** · [KABUL](../KABUL.md) esas alındı. Ölçülen sürüm 7.0.0-M4 `14a5e03`, yapı `20261228T005744Z`. Başka kaynaklardaki ölçümler kendi raporlarında tarihlidir. İkinci bağımsız denetçi ve kör oyun kabulü bu adayda yok. Puan verilmedi.
+**DÜZELT** · [KABUL](../KABUL.md) esas alındı. Önceki sürüm 7.0.0-M4 `14a5e03`, yapı `20261228T005744Z`. 28 Aralık ek denetimi `9c1294a` ürününe aittir. Başka kaynaklardaki ölçümler kendi raporlarında tarihlidir. İkinci bağımsız denetçi ve kör oyun kabulü bu adayda yok. Puan verilmedi.
 [Kararlar](GL.md) · [Akıcılık ve dayanıklılık](GP.md) · [Dağıtım](RC.md) · [Ölçülen veriler](../kanit/index.html) · [Kaynak kontrolü](../kanit/evidence-b996fd3.json)
 
 | Kimlik | Sonuç | Gözlem ve yeniden kontrol |
@@ -13,8 +13,8 @@
 | G6 | KALDI | 42 tanımdan GUI kurallarıyla 41, CLI ile 40. Yalnız Kurt sınırı ve Politik Yükseliş için [ayrı karar](M2-B-D1.md). |
 | G7 | GEÇTİ | [G4](G4.md) T44→47→60→65. T47 etkisi kaydı açınca yinelenmedi. [Geçmiş](GL.md) gerçekleşen farkları gösterdi. |
 | G8 | GEÇTİ | [M2-D](M2-D.md) ve [RC](RC.md) dağıtım kilitleri. Klasik olay, puan ve son kaynakları değişmedi. |
-| N1 | KALDI | İngilizce klasik terminal yanıtlarının bir bölümü Türkçe. [Ad ve unvan incelemesi](../kanit/GL/r2/warnings.csv) ayrı. |
-| N2 | KALDI | UTF-8 ve ters JVM dili çalıştı. Klasik CLI tam eşleşmiyor. İki gerçek Windows yereli açık. |
+| N1 | KALDI | [Dört CLI koşusu](../kanit/RC/cli_candidate28/summary.json) tamamlandı. AGY bulgusu [Ch3 EN çıktısında](../kanit/RC/cli_candidate28/en3.txt) doğrulandı. 76 durum satırında `Canakkale` ham anahtarı var. Sözlük `Çanakkale` için `Gallipoli (Canakkale)` kullanıyor. Tüm arayüz yolları açık. |
+| N2 | DOĞRULANMADI | Adayda UTF-8 CLI ve ters JVM dili Ch3/5 TR/EN çalıştı. İki gerçek Windows yerelinde GUI ve CLI eşliği açık. |
 | N3 | DOĞRULANMADI | Senaryo kimlikleri ile klasik seçimler denetlendi. Beş bölümde korumalı terminal yanıtları ve tarih notları dahil tam iki yönlü eşleme açık. |
 | N4 | DOĞRULANMADI | Tek katalogda 277 olay ve 42 son tanımı. Tarih ve kurgu ayrımı görünüyor. Her tarihî iddianın kaynak kontrolü bitmedi. |
 | N5 | DOĞRULANMADI | Sözlük, unvan ve yazım için iki dilde editör incelemesi bekleniyor. |
@@ -41,8 +41,8 @@
 | T6 | GEÇTİ | [M2-E](M2-E.md) pencere denetimi, odak iadesi ve hata yolları. Eşdeğerlik testleri temiz kaynakta geçti. |
 | T7 | DOĞRULANMADI | Java PATH dışında ve gömülü ortamla çalıştı. Ayrı temiz, çevrimdışı Windows x64 standart hesabı gerekli. |
 | C1 | DOĞRULANMADI | [Varlık kaydı](../../docs/ASSET_LICENSES.md) var. Eski sanat, coğrafi veri ve dağıtım haklarının tamamı onaylanmadı. |
-| C2 | DOĞRULANMADI | Ch5 gerçek kişi için beş kullanım alanında ayrı karar ve inceleme gerekli. |
+| C2 | DOĞRULANMADI | [Kararlar](../SORULAR.md) Ch5 için kayda geçti. Gerçek ad ve alternatif tarih korunur. Yerel portre kabul edildi. Kişi adı, sesi ve benzerliği tanıtımda kullanılmaz. Dış inceleme açık. |
 | C3 | GEÇTİ | [Arşiv ve kayıt denetimi](RC.md) Ch1 demo ayrımı ve tam sürüme aktarım. |
 | C4 | GEÇTİ | İki pakette lisans metinleri, sürüm ve bildirimler, varlık sayıları ve [yapay zekâ beyan taslağı](../../docs/ASSET_LICENSES.md). |
-| C5 | GEÇTİ | İmza planı, aday kimliği ve [özetler](../kanit/RC/packages/b996fd3/SHA256SUMS.txt) belgelerde eşleşiyor. İki EXE imzasız. |
+| C5 | GEÇTİ | `9c1294a` için [iki özet](../kanit/RC/packages/9c1294a/SHA256SUMS.txt) TR ve EN README, HANDOFF ve CHANGELOG ile eşleşiyor. AGY tam EXE özetini ayrıca doğruladı. İki aday imzasız. Hedef cihazın ilkesi açık. |
 | C6 | DOĞRULANMADI | On tam GUI oyunu ve iki demo oynandı. Mağaza metni, fragman ve dağıtım kararı açık. |
