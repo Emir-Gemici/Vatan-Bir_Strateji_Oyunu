@@ -5,6 +5,8 @@
 
 ## Tamamlananlar
 
+- 4 · [T1](raporlar/T1-28.md) iki kısa pil denemesi. Intel FX 45,53 → 40,08. RTX FX 82,07 → 86,73. İkisi de ürüne alınmadı. Önceki priz karşılaştırmasında bütçe karşılanmıyor.
+
 - 3 · N1/N2. [1.431 satır](kanit/GL/literal28.json) için İngilizce karşılık var. [İki yönlü terminal koşusu](kanit/RC/cli_finN2Prod/summary.json) Ch3 ve Ch5 TR/EN, ters JVM yereliyle 4/4. [Tarama](kanit/RC/locale28.py) kaynak eşleşmesi ve kayıp ses uyarısı bulmadı. İngilizce doğrulama 312/312, ticari TR 307 ve önceden koşullu 5 atlama. İlk denemedeki Enter ve bölge hatası düzeltildi. Ch3/5 dosya farkı sıfır. Tüm GUI yolları ve iki fiziksel Windows yereli doğrulanmadı.
 
 - 2 · [T3 kısa tanı](raporlar/T3-28.md) tamamlandı. Geçici tamponlar azaldı, toplam özel bellekte kazanç doğrulanmadı. Eşikler korunuyor. Son adayda iki saatlik tekrar bekleniyor.
