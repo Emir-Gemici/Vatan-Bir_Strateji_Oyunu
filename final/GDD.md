@@ -1,17 +1,17 @@
 # VATAN • Oyun tasarım belgesi
 
-**M1 · Osman’ın onayına sunulan tasarım** · 26 Aralık 2026 · Windows x64 · TR / EN
-[Uygulama sırası](YOL_HARITASI.md) · [Sonlar ve ölçütler](KABUL.md) · [Karar formu](SORULAR.md) · [M1 bulguları](raporlar/M1.md)
+**M1 · Osman’ın onayladığı tasarım** · 26 Aralık 2026 · Windows x64 · TR / EN
+[Uygulama sırası](YOL_HARITASI.md) · [Sonlar ve ölçütler](KABUL.md) · [Kararlar](SORULAR.md) · [M1 bulguları](raporlar/M1.md)
 
 **Oyuncu, yıllar önce verdiği bir kararı karşısındaki kişi hatırlattığında tanımalı.** Bir mektubu saklamak, bir meclisi açmak ya da bir birliği başka bir cepheye göndermek, bugünkü sorunu çözerken yarın kime güvenilebileceğini değiştirir. Finalde oyuncu neden buraya geldiğini ve ikinci denemede hangi kararı değiştirmek istediğini söyleyebilmeli.
 
-| Onaya sunulan tercih | Oyuncu ne görecek? | Sınır |
+| Onaylanan tercih | Oyuncu ne görecek? | Sınır |
 |---|---|---|
 | Önce karar ve bedel | Kısa bir talep, karşıt çıkarlar, seçilen yolun gerekçeli sonucu ve daha sonra geri dönen bir iz. | Gizli puanlar ve son koşulları korunur. |
 | Tek sanat yönü | Kabartma harita üzerinde sınırlı sayıda işaret, döneme özgü büyük portreler ve önemli anlarda resimli sahneler. | Mevcut JavaFX ve LWJGL korunur. Yaygınlaştırma tek sahne denemesinin sonucuna bağlıdır. |
 | Beş bölüm, bir tam demo bölümü | Tam sürümde 277 olay ve 42 son türü hedeflenir. Demo, Şehzade Mustafa’nın 65 olayını ve altı sonunu kapsar. | Erişilebilir sonlar M2–M3’te sınanır. Ch3 ve Ch5’in içerik ve denge kuralları dondurulur. |
 
-**Bu metinde** “bugün” ölçülen `f9daba3` sürümünü anlatır. Diğer tasarım kararları öneridir. Henüz uygulanmış veya dış oyuncularla doğrulanmış sayılmaz.
+**Bu metinde** “bugün” ölçülen `f9daba3` sürümünü anlatır. Onaylanan diğer tasarım kararları gelecek çalışmaların hedefleridir. Uygulama ve dış oyuncu doğrulaması ayrıca izlenir.
 
 ## 1. Oyuncu ve ilk oturum
 
@@ -128,4 +128,4 @@ TR ve EN’de aynı seçim aynı sonuca götürür. Kişi adı ve onaylı özgü
 
 **Demo.** Ch1 baştan sona, aynı karar ve erişilebilirlik kalitesinde oynanır. Diğer bölümlerin içerikleri demo paketine alınmaz. Tam sürüm demo kaydını kopya üzerinden açabilir. Demo tam sürüm kayıtlarının üzerine yazamaz. Demo bitişinde yeniden deneme, geçmiş ve ana menü açıkça görünür. Ücret, mağaza ve yayın kararı bu belgenin dışındadır.
 
-**Onay kapsamı.** [Karar formu](SORULAR.md) üzerinden GDD ve M2 başlangıcı ayrı ayrı netleştirilir. M1 onayı kendi başına lisans, gerçek kişi kullanımı, içerik değişikliği, ücret, push veya yayın izni vermez.
+**Onay kapsamı.** Osman 26 Aralık 2026’da GDD’yi onayladı ve M2’yi başlattı. [Bekleyen bağımsız kararlar](SORULAR.md) ayrıca izlenir. M1 onayı kendi başına lisans, gerçek kişi kullanımı, içerik değişikliği, ücret, push veya yayın izni vermez.

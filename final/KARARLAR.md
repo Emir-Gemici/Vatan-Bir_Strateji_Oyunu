@@ -49,3 +49,27 @@ Osman’ın “devam” mesajıyla tasarım çalışması açıldı. Ölçülen 
 **K21 · Kaynak sürüm ve dağıtım ayrımı.** Yerel RC2-final, birleştirilmemiş `v6-visual-rc2` dalındaki `06c29b6` ürününden geliyor. M0 ve M1 ölçümleri ise `f9daba3` içindir. Ölçüm, hak ve test sonuçları bu iki ürün arasında taşınmaz. [GitHub ile Drive karşılaştırması](kanit/V6/dis_kaynaklar.md) aynı adlı farklı paketleri ve Drive’da güncel Definitive ile uyuşmayan eski doğrulama listesini belgeliyor. Hiçbir dış yayına veya kişisel kurulum önbelleğine müdahale edilmedi.
 
 **K22 · Yeniden çoğalmayı önle.** Sonraki derlemeler çalışma alanında ve Git dışında kalır. `Releases` kökünde aynı sürümün tek etkin dizini ve bir oynama kısayolu bulunur. Bir aday ancak kaynak commit’i, profil, kanal ve SHA-256 listesi birlikte doğrulandıktan sonra etkin olabilir. Aynı adla farklı baytları üst üste yazma. Yeni denemeyi `final-final` ya da zaman damgalı ikinci bir etkin klasör açarak çözme. Eski sürümleri ve ilgili özetleri arşivde birlikte koru. Kısayol ile tüm profillerin sürümünü birlikte doğrula. Windows sürüm bilgisi, oyun başlığı ve kurulum önbelleğinin ürün kimliğine bağlanması paketleme çalışmasına kaydedildi.
+
+## M2 • 26 Aralık 2026
+
+**K23 · Başlangıç.** Osman “GDD’yi onaylıyorum, M2’ye başla” dedi. Kararın temeli `b90254b` içindeki [tasarım](GDD.md), [kabul ölçütleri](KABUL.md) ve [yol haritası](YOL_HARITASI.md). Önce kaydın ve kararın anlamını koruyan testler, ardından gerçek motor ve ekran ölçümleri, yayın profili, küçük bir JavaFX ayrımı ve CI kontrolleri. M3’teki sıra değişimi, senaryo ve denge düzenlemeleri bekliyor.
+
+## Grafik ve kalite ek görevi • 26 Aralık 2026
+
+**K24 · Çalışma hattı.** Başlangıçtaki `v7` geçmişi `main` içinde. Güncel kök `AGENTS.md` ve son grafik talimatı gereği yeni dal, birleştirme, push, etiket ve yayın yok. `f9daba3` ortak taban, `06c29b6` ayrı RC2 grafik kaynağı. Sadece yararlı eksik farklar incelenecek. Eski EXE kaynak olarak kullanılmayacak.
+
+**K25 · Görsel izin kaydı.** Osman “Hak sahibi olduğum ölçüde CC BY 4.0 ile projeye ekle. Dış yayını ayrıca onaylayacağım.” dedi. Yalnızca bu oturumdaki Lala Cafer Paşa ve Amasya Vadisi resimleri için geçerlidir. [Kaynaklar ve üretim istemleri](kanit/G0/art/KAYNAK.md) ile [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) kapsamı birlikte izlenir. Birinci bölümde temsili sanat olarak kullanılacak. Başka görsel, müzik, kişi veya dağıtım onayı yoktur.
+
+**K26 · Yeniden üretim.** [GitHub Actions 18](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/51961850536) `af7b952` üzerinde Windows ve Linux’ta Git dışında kalan bir ekran envanteri bekliyordu. [Düzeltme](raporlar/M2-C-D1.md) `84f80d6` ile envanteri test sınıf yoluna aldı. M0 kanıtının kendisi Git dışında kaldı. Kullanıcının ek talimatı bu hatanın yeniden yapılmasını gerektirmiyor. Yeni uzak koşu ayrı değerlendirilecek.
+
+## Yerel kabul ve devir • 27 Aralık 2026
+
+**K27 · Öncelik.** Önceden onaylanan Seçenek 1, 3A ve V7c `80a1f5a` ile kayda girdi. [Önceki dağılım](kanit/M3/balance_cap_v7c_proof.txt) ile [ayrı tohumlu sınama](raporlar/GQ.md) farklı deneylerdir. G2 eşiği her bölümde en az %70 kalıyor. Üçünde de son sınama bu eşiğin altında. Otomatik seçim insan deneyimini ölçmüyor. Korunan bölüm kuralı veya son etiketi değiştirilmedi.
+
+**K28 · Sanat.** [Gerçek O, A ve B kareleri](kanit/index.html) ve [GY](raporlar/GY.md) temelinde A varsayılan. B, Ch1 geliştirme karşılaştırmasında kalır. Intel bütçesi karşılanmadı. Oyuncu tercihi ölçülmedi. Amasya resmine erişim, haritadaki gerçekleşmiş karar ve kayda dönen etki A içinde de kullanılabilir.
+
+**K29 · Köprü ve yazma yetkisi.** AGY kotası tükendiğinde son kullanıcı talimatıyla Codex tek başına devraldı. Yeni bir kullanıcı emrine kadar AGY’ye görev açma. 27 Aralık’taki iki gönderim izni K24’teki push sınırını yalnız mevcut `main` dalının normal ileri gönderimi için güncelledi. Başka dal, etiket, birleştirme, geçmiş değişikliği, dış paylaşım, ücret ve sürüm yayını için yetki verilmedi.
+
+**K30 · Önceki aday.** Ürün `b996fd3`, sürüm `7.0.0-M4`, yapı kimliği `20261227T181937Z`. Aynı kaynaktan yerel tam temiz ve Ch1 demo, [tek bildirim dosyası](kanit/RC/packages/b996fd3/SHA256SUMS.txt). Yeni rapor işlemleri paket kimliğini değiştirmez. İki çıktı da imzasız. Çalışma kopyası üzerindeki otomasyon dış oyuncu, editör, tarihçi veya temiz kurulum kabulü sağlamaz. `1b5e7d8` okuma kuyruğu sorununu giderdi. İngilizce finalde yanlış kişisel son görülünce `b996fd3` ile iki paket de yenilendi.
+
+**K31 · Güncel yerel aday.** Sinematik şık tıklamasında gerçekleşmemiş güven puanı gösterilmesi ve klavye ile fare yollarının ayrılması üzerine `14a5e03` uygulandı. Aynı 7.0.0-M4 sürümünde tek güncel yapı `20261228T005744Z` ve [özetleri](kanit/RC/packages/14a5e03/SHA256SUMS.txt). Yeni onay adımı görünür seçim sinyallerini kullanıyor. Karar kuralları aynı. K30’un uzun testleri kendi kaynak kimliğiyle korunuyor. Yayın kararı verilmedi.

@@ -4,18 +4,25 @@
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
+**28 Aralık 2026 · Yerel test adayı** &nbsp; `14a5e03` · `20261228T005744Z`
+
+Tam temiz sürüm beş bölüm, demo yalnızca ilk bölümü içerir. Her iki imzasız Windows paketinde gömülü Java bulunur. Lisans incelemesi süren MP3’ler hariçtir. [Değişiklikler ve doğrulama](CHANGELOG.md) yerel denemeyi kapsar. Bu aday dışarıya yayımlanmadı.
+
+- `CommercialClean` · SHA-256 `2a23d340daa2e7a7d62e7cefbac06af6c619ac985f10074d867fe8afcd7750fe`
+- `Demo` · SHA-256 `8b211f071bcd0b97fdbbfd7134c531b6d3978e5f61d83c89e233d73a0e50411a`
+
 **VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine, karakter psikolojisine ve dünya dengelerine yön verdiğiniz tarihsel strateji simülasyonudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden **`orijinal-v3`** dalı, **`v3.0-orijinal`** etiketi ve `VATAN-v3.0-orijinal-BetaV3.0.exe` arşivinde anı olarak korunmaktadır. Depoda (yerel ve `origin`) **kalıcı 2-dal kuralı** geçerlidir: yalnızca **`main`** (en güncel sürüm) ve **`orijinal-v3`** dalları tutulur.
 
 ---
 
 ## İndirme Bağlantıları (Windows x64 — Java Kurulumu Gerekmez)
 
-- **GitHub Releases (Tüm Önemli Sürümler):** [v7.0.0-M4 (`Latest`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [Tüm Sürümler](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
-- **Google Drive Sürüm Arşivi (`v3.0` – `v7.0.0-M4 Full`):** [VATAN Drive Klasörü](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o)
+- [GitHub Releases](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
+- [Google Drive sürüm arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o)
 
 | Sürüm | Tür | GitHub Releases | Google Drive | Not |
 |---|---|---|---|---|
-| **`v7.0.0-M4`** *(En Güncel)* | `CommercialClean` + `Demo` (`MP3=0`, `LGPL=0`) + yerel `Full` | [İndir (`v7.0.0-M4`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | 277 olay, tohumlu sıra, görünür bedel, tam TR/EN, deterministik açılım, **`247/247`** test |
+| `v7.0.0-M4` | Yerel `CommercialClean` ve `Demo` | Yayımlanmadı | Yüklenmedi | 310 test TR ve EN geçti. İngilizce klasik terminal metinlerinde eksikler var. |
 | `v6.0.0` (`RC` / `RC2-final`) | Yaşayan 3D + 277 olay (`MP3=0` public / `Definitive` yerel) | [İndir (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | Önceki sürüm (`RC2-final` yerelde arşivli) |
 | `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | [İndir (`v5.2.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v5.2.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `211,7 MB`, `4a3e6d66` |
 | `v4.8.0 3D` | JavaFX 3D kararlı sürüm | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `210,7 MB`, `eae0c089` |

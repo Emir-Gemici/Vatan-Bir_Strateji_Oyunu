@@ -1,16 +1,14 @@
 # VATAN • Osman’ın kararları
 
-## Şimdi gereken karar
+## Alınan karar • 26 Aralık 2026
 
-[Oyun tasarımını](GDD.md), [kabul ölçütlerini](KABUL.md) ve [yol haritasını](YOL_HARITASI.md) onaylayıp M2’nin başlamasını istiyor musun?
+Osman “GDD’yi onaylıyorum, M2’ye başla” diyerek [tasarımı](GDD.md) onayladı ve [yol haritasının](YOL_HARITASI.md) M2 adımını başlattı. M1’deki [kabul ölçütleri](KABUL.md) esas alınır. Sonraki grafik ve kalite talimatıyla eklenen yerel işlerin kapsamı [PROGRAM E7](PROGRAM.md) altında kayıtlı.
 
-**Öneri.** Mevcut motorda kabartma harita ve resimli portreleri tek bir sahnede sınayalım. Karar öncesi riskleri ve sonrasındaki bedeli görünür kılalım. M2’de ilk iş eski bir kayıtla aynı sonuca ulaşmayı kanıtlamak. Yeni denge değerleri veya sanat varlıkları M2’ye dahil değil.
+Bu onay klasik içerik değişikliğini, ses haklarını, gerçek kişi kullanımını, harcamayı veya dağıtımı kapsamaz.
 
-- **“GDD’yi onaylıyorum, M2’ye başla.”** Tasarım ve ölçüm planı onaylanır. Yeni oturumda yalnız M2 başlar.
-- **“GDD’yi onaylıyorum, M2 beklesin.”** Plan kabul edilir, uygulama bekler.
-- **“Önce … değişsin.”** İlgili tasarım kararı yeniden ele alınır.
+## Sonraki yetkiler • 26–27 Aralık
 
-Bu onay klasik içeriği, ses haklarını, gerçek kişi kullanımını, harcamayı veya dağıtımı kapsamaz.
+Seçenek 1, 3A ve V7c uygulandı. G2 hedefi korunuyor. Yeni denge değişikliği için ayrı karar gerekecek. İki temsili çizimin proje içi lisansı [K25](KARARLAR.md) kapsamında belgelendi. Osman mevcut main dalına normal gönderime izin verdi. Bu izin imza, dış test, mağaza veya sürüm yayımlamayı kapsamıyor.
 
 ## Klasik bölümler için karşılaştırma
 
@@ -20,7 +18,7 @@ M2’de yalnız karşılaştırma için **mevcut davranışı** (`f9daba3`) esas
 
 ## Sonraki kararlara hazırlık
 
-Aşağıdaki maddeler M2’nin başlamasını engellemez. Birinde karar eksikse yalnız ona bağlı iş bekler.
+Aşağıdaki maddeler için kendi aşamalarında karar gerekir. Birinde karar eksikse yalnız ona bağlı iş bekler.
 
 | Konu | Osman’dan beklenen | Ne zaman? |
 |---|---|---|
@@ -28,6 +26,6 @@ Aşağıdaki maddeler M2’nin başlamasını engellemez. Birinde karar eksikse 
 | Ch5 gerçek kişi | İsim, görsel benzerlik, ses, alternatif kurgu ve mağaza tanıtımı için ayrı değerlendirme. Gerekirse uzman incelemesi. | İlgili kullanımın veya dağıtımın öncesinde. |
 | Ch3/5 | Korunan hikâye, seçim, denge, rota, dilde anlam değişikliği ve insan sesi için ayrı onay. | Yalnız somut bir fark ortaya çıkıp müdahale önerilirse. |
 | İnsan doğrulaması | TR ve EN editörleri, tarihçi, en az beş dış oyuncu ve anonim ölçüm planı. | M4 ve M9 için davet veya bilgi toplamadan önce. |
-| Dağıtım | Temiz Windows erişimi, imza, hesap, bütçe, sürüm özeti ve bilinen kusurlar için karar. | Ücret, push, etiket, GitHub Release, Drive, Steam ve itch.io için ilgili eylemden önce ayrı onay. |
+| Dağıtım | Temiz Windows erişimi, imza, hesap, bütçe, sürüm özeti ve bilinen kusurlar için karar. | Ücret, etiket, GitHub Release, Drive, Steam ve itch.io için ilgili eylemden önce ayrı onay. |
 
 [Karar günlüğü](KARARLAR.md) · [M1 kanıt özeti](raporlar/M1.md)

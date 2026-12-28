@@ -1,6 +1,6 @@
 # VATAN • Uygulama yol haritası
 
-**M1 önerisi · Beklenen karar** — [GDD](GDD.md) onayı ve M2 başlangıcı. [Sorular](SORULAR.md) · [41 kabul maddesi](KABUL.md) · [Çalışma kuralları](PROGRAM.md) · [Durum](DURUM.md)
+**26 Aralık 2026 · [GDD](GDD.md) onaylandı. M2 başlatıldı.** [Sorular](SORULAR.md) · [41 kabul maddesi](KABUL.md) · [Çalışma kuralları](PROGRAM.md) · [Durum](DURUM.md)
 
 İlk hedef, kayıttan dönen oyuncunun aynı seçimi yaptığında aynı sonucu almasını sağlamak. Bu güvence olmadan seçenekleri karıştırmak eski bir kaydın anlamını değiştirebilir. Denge bundan sonra ayarlanır. Metinler kararlara, sesler onaylı metinlere, görsel ve teknik ölçümler aynı oyun durumuna bağlanır.
 

@@ -1,15 +1,22 @@
-# VATAN • M1 teslimi ve v6.0 düzeni • 26 Aralık 2026
-- [GDD](GDD.md) · [Yol haritası](YOL_HARITASI.md) · [Kabul ölçütleri](KABUL.md) · [Sorular](SORULAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md).
-- M0 ve M1’in belge ve ölçüm teslimleri KABUL. **Osman’ın GDD onayı ve M2’ye başlama talimatı bekleniyor.** Onaysız M2 yok. Yeni oturumda ilk bu dosyayı oku.
-- Gerçek depo `O:\Vatan\_diger_kaynaklar\GitHub_Clone`. Yerel dal `v7`. M1 başında `34885cf`. Ölçülen ürün `f9daba3`. Belge commit’i için `git log -1 -- final` kullan.
-- [M1 raporu](raporlar/M1.md) · AGY görevleri `107c18c3c3448afd`, D1 `b963394d4358b1d4`, D2 `3689b4108e0a9f50` tamamlandı. Kesilen `fa6c1f2dfd8bf438` iptal edildi. Tekrarlama.
-- Ürün değişmedi. AGY, JDK 21 ile 208/208 yerel test geçtiğini doğruladı. CI kanıtı yok. T4 doğrulanmadı. 41 bileşik maddede 18 kaldı ve 23 doğrulanmadı. Puan yok.
-- Ch2’de meclis, Kıbrıs, Mürzsteg ve af kararları için dört çelişki kaydedildi. M2’de karşı örnekler, M3’te düzeltmeler. Ch3/5 içerik ve insan sesleri korunur.
-- 42 son türü var. Ch5’te üçü için yol henüz gösterilmedi. AGY’nin kör turu Ch2 CLI 65/65 ve Ch4 ilk beş karar ile sınırlı. Dış oyuncu testi açık.
-- [D2](kanit/M1/d2/idle_d2_comparison.md) iki GPU’da 63’er örnek ve 310’ar sn. T3 için M7’de iki saat, ses açıkken gerçek kaynak sayımı gerekli. T1 Intel FPS, T2 açılış açık.
-- İlk M2 işi onaydan sonra Ch1’in 44. turundaki seçimden 47. turdaki etkiye dek kayıt, dil, sıra ve karar kimliği eşdeğerliğini kanıtlamak. Sonra [yol haritasını](YOL_HARITASI.md) izle.
-- Ek kullanıcı işi [v6 düzeni](raporlar/V6.md) KABUL. AGY `331c4437e4c18b9f` ve `2dbd173db31708a4`. 33/33 dosya korundu. Tek etkin dizin `Releases\v6.0.0-RC2-final`. Eski üç dizin `Releases\Arsiv\6.0.0` altında.
-- Yerel sesli oyun `O:\Vatan\Releases\VATAN - Oyna.lnk`. Hedef Definitive-RC2 A4D6116D… ayrı `v6-visual-rc2` dalındaki `06c29b6` ürünüdür. Kısayol doğrulandı, bu EXE çalıştırılmadı.
-- [Dış kanallar](kanit/V6/dis_kaynaklar.md) değiştirilmedi. GitHub eski RC. Drive’da farklı CommercialClean ve listeyle eşleşmeyen Definitive var. Dış işlem Osman’ın kararı.
-- İnsan testi, editör ve tarihçi, Ch5 gerçek kişi, ses hakları, temiz Windows ve imza [sorumluları](SORULAR.md) ile izlenecek. M2 için yeni izin koşulu ekleme.
-- `final/kanit/` Git dışı. Korunan dosya ve dallara dokunma. Onaysız silme, etiket, push, yayın ve harcama yok. Her taşı ayrı oturumda yürüt.
+# VATAN • 28 Aralık 2026 • main
+
+**Yerel karar DÜZELT** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
+Ölçülen son ürün `14a5e037dcfc585b62327ccfe357997347ee2d61`, 7.0.0-M4, yapı `20261228T005744Z`. 10 GEÇTİ, 8 KALDI, 23 DOĞRULANMADI. Rapor commit’i üründen sonradır. Dağıtım onayı yok.
+
+## Tamamlananlar
+
+- [M2-A](raporlar/M2-A.md), [M2-B](raporlar/M2-B-D1.md), [M2-C](raporlar/M2-C-D1.md), [M2-D](raporlar/M2-D.md), [M2-E](raporlar/M2-E.md), [M2-F](raporlar/M2-F.md) ve [M3](raporlar/M3.md) önceki kanıtlarıyla saklanıyor. Seçenek 1, 3A ve V7c geçerli. M0’ın 28+17 kimliği denetlenen kaynak girdisine taşındı. [Kanıt kontrolü](kanit/evidence-14a5e03.json).
+- [G4](raporlar/G4.md) T44, T47, T60 ve T65 iki yol, Ch2 dört hatırlama. [GY](raporlar/GY.md) A seçildi, B yalnız yerel kıyas. Temsili iki çizim hak sahibi olunan ölçüde CC BY 4.0. [Kaynak kaydı](../docs/ASSET_LICENSES.md).
+- [GL](raporlar/GL.md) son kimliği, geçmişe dönen harita, gerçekleşmiş göstergeler ve sinematik seçim onayı. 336/336 ekran eşleşti. 24/24 ayrı sinematik girişinde doğru kart ve geri dönüş. [GQ2](raporlar/GQ2.md) ek durumları kendi sürümüne ait.
+- [RC](raporlar/RC.md) tam ve Ch1 demo aynı kaynak. [SHA-256](kanit/RC/packages/14a5e03/SHA256SUMS.txt). JDK 21 temiz TR/EN 310/310, iki ticari profilde ayrı ayrı 305 geçti ve beş MP3 testi atlandı. GUI 12/12, CLI 12/12, ilk seçim, T2 geri yükleme ve demo kopyası geçti. 10/10 normal açılış <8 sn.
+- [GP](raporlar/GP.md) aynı 3B motorla VSync açık ve kapalı deneyleri. İki saatlik test `b996fd3` kaynağında. 24 kayıt ve ses hattı denemesi başarılı. Bu ölçüm son EXE’ye ait değil.
+
+## GL kalan maddeler
+
+- Codex · Normal ileri gönderim için 27 Aralık izni var. Ağ 443 ve otomatik izin reddi önceki denemeleri engelledi. Yalnız son rapor commit’i dahil main aktarımını ve aynı SHA’da Windows/Linux CI’ı doğrula. [Son yeşil koşu](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/51984013438) `f2d8e3f`.
+- Grafik ve JVM denetimi · Intel HIGH 60 eşiği ve RTX ULTRA %10 bütçesi karşılanmadı. T3 süreç özel belleği, ayrılan yığın ve GPU belleği sınırları aşıldı. Yerel bellek kaynağını ayrı profille, yeni adayda iki saati yeniden ölç. Eski gözlemleri silme.
+- Tasarım · [GQ](raporlar/GQ.md) bağımsız tohumla dengeli politika Ch1/2/4 %68,96 / %62,70 / %69,38. Seçenekler için yeni karar olmadan dengeyi değiştirme. Yalnız Kurt için kurmay en az 10, koşul ≤8. GUI 41/42 ve CLI 40/42 kural yolu. Klasik koşul, olay veya puan değişikliği için Osman kararı gerekiyor.
+- Dil ve erişim · Klasik terminalde Türkçe kalan yanıtlar, iki fiziksel Windows yereli, odak sırası, DPI, gamepad ve temiz Windows standart hesabı açık. TR/EN editörleri ve tarihçi onayı bekleniyor. [Oyuncu formu](OYUNCU_TESTI.md) hazır. Dış oyuncularla temas kurulmadı.
+- Haklar · İki EXE imzasız. Konuşma ve müzik MP3’leri paketlere girmedi. Ses onayı, duyum, gerçek kişi kullanımı ve dış dağıtım için ayrı yetki bekleniyor.
+- Koruma · [GO](raporlar/GO.md) gerçek `.vatan/profile.json` ve üç kontrol noktasını değiştirdi. Geri alınmadı. Sonraki testler yalıtıldı. Gerçek profile erişme. Ch3/5 özgün sınıfları, insan sesleri ve v3 aynı. Önceden var olan ayrı RC2 çalışma ağacına dokunma.
+- AGY · `1e435cfd817034d5` kota nedeniyle iptal. Yeni emre kadar Codex tek yazar. [Yerel devir](kanit/DEVAM.md). Git’e özel kanıt, ZIP veya EXE ekleme. Yeni dal, etiket, birleştirme ve dış yayın yok.

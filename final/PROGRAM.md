@@ -1,6 +1,6 @@
 # VATAN • v7 geliştirme ve kabul programı
 
-**26 Aralık 2026 · M0 kabul edildi. M1 tasarımı Osman’ın onayında.** [Durum](DURUM.md) · [GDD](GDD.md) · [Uygulama sırası](YOL_HARITASI.md) · [Kabul ölçütleri](KABUL.md) · [Kararlar](KARARLAR.md) · [Açık sorular](SORULAR.md) · [M0](raporlar/M0.md) · [M1](raporlar/M1.md)
+**26 Aralık 2026 · M0 kabul edildi. GDD onaylandı. M2 ve M3 sonuçlarını koruyarak grafik ve kalite çalışmasına geçildi.** [Durum](DURUM.md) · [GDD](GDD.md) · [Uygulama sırası](YOL_HARITASI.md) · [Kabul ölçütleri](KABUL.md) · [Kararlar](KARARLAR.md) · [Açık sorular](SORULAR.md) · [M0](raporlar/M0.md) · [M1](raporlar/M1.md)
 
 **Öncelik.** En büyük oyuncu riski, oyuncunun ne seçtiğini ve bunun sonucunu anlayamaması. EN’de Türkçe kalan ilk şıklar, 720p’de kesilen kararlar ve finalin statlarla ilişkisinin zayıf algılanması bu riski öne çıkarıyor. En büyük satış riski ses ve gerçek kişi haklarının belirsizliği. M1’de bu iki konu birlikte ele alınır.
 
@@ -14,7 +14,7 @@ VATAN, beş ayrı dönemde kamu gücünü kullanan bir karakterin kararlarını 
 
 ## E2. Kanıtlı başlangıç
 
-[Depo](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu) · `O:\Vatan\_diger_kaynaklar\GitHub_Clone` · yerel `v7` · ölçüm `f9daba35f5a81d082dff3f25540e8d042e2f8f55`. [M0 sonuçları](raporlar/M0.md) ve [iddia tablosu](kanit/M0/e2_12_claims.md). Kanıt bağlantıları yerel çalışma kopyasında açılır. `a78f65c` iddiaları, eski `denetim/` raporları ve `63128f5` ölçümleri bu sürümün kabul kanıtı değildir.
+[Depo](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu) · `O:\Vatan\_diger_kaynaklar\GitHub_Clone` · ilk ölçüm sırasında yerel `v7` · ölçüm `f9daba35f5a81d082dff3f25540e8d042e2f8f55`. [M0 sonuçları](raporlar/M0.md) ve [iddia tablosu](kanit/M0/e2_12_claims.md). Kanıt bağlantıları yerel çalışma kopyasında açılır. `a78f65c` iddiaları, eski `denetim/` raporları ve `63128f5` ölçümleri bu sürümün kabul kanıtı değildir.
 
 JDK 21, JavaFX 21.0.5, LWJGL 3.3.4 ve Maven Wrapper. **277 olay** var. Şehzade Mustafa, II. Abdülhamid ve Kâzım Karabekir bölümleri 65’er JSON olayı içeriyor. Enver Paşa ve Osman Pamukoğlu bölümlerinde sırasıyla 65 ve 17 klasik olay var. Türkçe menüdeki 127 ve CLI’daki 15 sayıları eskimiş. Bölüm tarihleri ve olay sayısı aynı tanımdan gelmeli.
 
@@ -43,7 +43,7 @@ JDK 21, JavaFX 21.0.5, LWJGL 3.3.4 ve Maven Wrapper. **277 olay** var. Şehzade 
 
 ## E3. Yetki ve değişiklik sınırları
 
-- Programın yerel dalı `v7`. Başlangıç noktası E2’deki ölçümün alındığı `main`. Her çalışmada önce `final/DURUM.md`, sonra ilgili rapor ve `git status` kontrol edilir. Başka bir çalışmanın değişiklikleri taşınmaz, sıfırlanmaz veya işleme alınmaz. `orijinal-v3`, `v3.0-orijinal`, eski EXE’ler, `O:\Vatan\Exeler\` ve kökteki referans `src\` dokunulmaz.
+- 26 Aralık 2026 tarihli güncel kök `AGENTS.md` uyarınca etkin dal `main`. Programın başlangıcındaki yerel `v7` çalışması `main` geçmişinde. Yeni bir dal açma. Her çalışmada önce `final/DURUM.md`, sonra ilgili rapor ve `git status` kontrol edilir. Başka bir çalışmanın değişiklikleri taşınmaz, sıfırlanmaz veya işleme alınmaz. `orijinal-v3`, `v3.0-orijinal`, eski EXE’ler, `O:\Vatan\Exeler\` ve kökteki referans `src\` dokunulmaz.
 - Ch3 ve Ch5’in eski Java sınıfları, 65 + 17 olayın akışı, seçenekleri, sonuçları, sayısal dengesi ve insan kayıtları korunur. Sunumu yalnız bu katmanların dışından değiştir. Eski bir kullanıcı kaydını doğrudan çalıştırma. Anonim kopya veya test verisi kullan. Kaynak sesleri değiştirme.
 - Motor ve programlama dili sabit. Baştan yazım yok. Osman onaylamadan yeni bölüm, büyük sistem, içerik veya dosya silme, geçmişi yeniden yazma, ücretli hizmet, push, etiket, mağaza, GitHub Release ve Drive güncellemesi yok. Force-push yok. Yerel derleme çıktıları, büyük ikililer ve `final/kanit/` Git dışında kalır.
 - Her yeni kütüphane ve varlık için açık lisans, sürüm, kaynak, hak sahibi, kullanım kapsamı ve gerekli bildirimler kaydedilir. Yapay zekâ kullanımı varlık bazında beyan hazırlığına girer. Belirsiz hakları, seslendirenlerin izinlerini, Ch5’teki gerçek kişi kararını ve hukuki değerlendirmeyi Osman’a ilet. Dönüştürme izin sağlamaz. Onaysız ticari dağıtım yok.
@@ -130,3 +130,18 @@ Fiziksel GPU, temiz Windows, insan testi, editör ve hak sahipleri dış bağım
 | Teknik | Temiz Windows kurulumu doğrulanmadıysa 85 |
 
 **Çalıştırma notu.** AGY, PowerShell 5.1’de gerçek depo kökünde `$env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"` ayarını kullanır. Normal test `.\mvnw.cmd -B test`, temiz paket `.\mvnw.cmd -B clean test package`, ticari profil `-Pcommercial-clean`. Temiz paket için yalıtılmış çalışma alanı kullan. TR/EN JVM parametrelerini tırnakla. Test ve kullanıcı verilerini ayır. `--auto-start`, `--auto-mode`, `--lang`, `--window-size`, `--screenshot` ve `--auto-close-ms` değerleri ile kullanılan JAR özeti her koşuda saklanır. Başlangıç komutları [tekrar kılavuzunda](kanit/M0/repro_package.md).
+
+## E7. Ek grafik ve kalite çalışması
+
+26 Aralık 2026’da Osman `VATAN_Grafik_ve_Kalite_Codex_AGY.txt` görevini ekledi. Belgedeki §1–8 tam uygulanır. Bu çalışma için belirtilen M4 ve M5 görevleri, doğrulama, performans ve uygun yerel adaylar birlikte yetkilidir. Dış işlemler ayrı onay gerektirir. Eski devir belgelerindeki yayın ve dal talimatları yeni sınırları aşamaz. Kodun, varlığın ve kanıtın sahibi her görevde belirlenir. Görsel karşılaştırmalar yalnız çalışan oyundan gelir.
+
+| Sıra | Mümkün olan en erken teslim | Karar |
+|---|---|---|
+| G0 | Kesintisiz devir, temiz kaynakta CI girdileri, M4 genel ve dil kimlikleri | Yerel ölçüm ile GitHub Actions sonucu ayrı. Önceki sonuçlar korunur. |
+| O | Sabit kayıtla aynı sahnede düzenlenmemiş kamera, görüntü ve performans | O çekiminden önce RC2 kodu, sanat veya malzeme uygulanmaz. |
+| A | Mevcut 3B motorla temas, yüzey, su, siluet, atmosfer, okunurluk ve geçiş düzeltmeleri | Her aktarımın görünür sonucu ve maliyeti ölçülür. |
+| B | Ch1 fermanı, konuşan portresi, Amasya odağı, kararın belgede ve dünyada geri dönüşü | Aynı karşılaştırma, gerçek girdi, 720p ve Intel bütçesi karşılanırsa yaygınlaştır. Aksi halde A ana sürüm, B ayrı yerel kıyas. |
+| Denetim | İki dil ve ekran ölçeği, beş bölüm, giriş türleri, performans ve dayanıklılık | Gerçek cihaz, simülasyon ve erişilemeyen koşullar ayrı görünür. |
+| Aday | Aynı kaynaktan yalıtılmış temiz tam sürüm ve yalnız ilk bölüm demosu, hak ve dosya taraması | Yerel deneme ile dağıtım onayı ayrıdır. Hiçbir dış yayın veya sürüm yükseltme yapılmaz. |
+
+Önce Ch1 O/A/B, ardından bölümler ve ayrıntılar tek dizinde bağlanır. Her kare için kaynak commit’i, yapılandırma, GPU, piksel boyutu ve ilgili kayıt, her ölçüm için cihaz, başlatıcı ve tekrarlı ham veri saklanır. Kodda tek bir yazar kullanılır. AGY’nin diğer inceleme ve denetim görevleri ayrı kopyalarda yürür.

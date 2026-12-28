@@ -1,8 +1,15 @@
 [🇹🇷 Türkçe](README.md) | 🇬🇧 **English**
 
-# VATAN: Historical Strategy Simulation (`v6.0.0 — Definitive Edition`)
+# VATAN · Historical Strategy Simulation (`v7.0.0-M4`)
 
 > **"Don't just read history — make the decisions yourself."**
+
+**Local test build · 28 December 2026** &nbsp; `14a5e03` · `20261228T005744Z`
+
+The full build includes five chapters. The demo contains Chapter 1. Both unsigned packages include a Windows runtime and exclude MP3s pending rights review. Some legacy console responses still appear in Turkish. These files are local test builds. [Build notes](CHANGELOG.md) cover the checksums below. The download links refer to earlier releases.
+
+- `CommercialClean` · SHA-256 `2a23d340daa2e7a7d62e7cefbac06af6c619ac985f10074d867fe8afcd7750fe`
+- `Demo` · SHA-256 `8b211f071bcd0b97fdbbfd7134c531b6d3978e5f61d83c89e233d73a0e50411a`
 
 **VATAN** is a historical strategy simulation exploring defining turning points of Turkish history where your choices reshape events, character psychology, and interconnected world dynamics. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in branch **`orijinal-v3`**, tag **`v3.0-orijinal`**, and `VatanBetaV3.0.exe`. The repository intentionally keeps only two branches: **`main`** (always the latest release) and **`orijinal-v3`**.
 
@@ -15,7 +22,7 @@
 
 | Version | Type | Size | GitHub Releases | Google Drive | SHA-256 (First 8) |
 |---|---|---:|---|---|---|
-| **`v6.0.0-RC Definitive`** *(Latest)* | Living 3D + **277 events** + **195/195 new voices** + 5 chapters | `182.7 MB` | — *(Drive only)* | [Drive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `d9f7e6e0` |
+| **`v6.0.0-RC Definitive`** *(archive)* | Living 3D + **277 events** + **195/195 new voices** + 5 chapters | `182.7 MB` | — *(Drive only)* | [Drive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `d9f7e6e0` |
 | **`v6.0.0-RC CommercialClean`** | Living 3D + 277-event closed beta (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Download (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `108963be` |
 | **`v6.0.0-RC Demo`** | Free 65-event Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Download (`v6.0.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) | — | `970c9d03` |
 | `v5.2.0 Director's Cut` | JavaFX 3D + Scene Director | `211.7 MB` | — | [Drive](https://drive.google.com/file/d/11MfJbYt_SYV54o0pLqSDrNbcIV3cnAyA/view?usp=sharing) | `4a3e6d66` |

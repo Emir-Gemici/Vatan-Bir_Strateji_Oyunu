@@ -1,5 +1,18 @@
 # VATAN — Zero-Context Geliştirici Devir Kılavuzu (`HANDOFF.md`)
 
+## 28 Aralık 2026 · Önce bu kayıt
+
+Etkin dal `main`. [Güncel durum](final/DURUM.md), [sınırlar](final/PROGRAM.md), [yerel denetim](final/raporlar/RC.md) ve [değişiklikler](CHANGELOG.md) aşağıdaki eski devirden önceliklidir. AGY kotası bitti. Yeni kullanıcı talimatına kadar Codex tek başına çalışır. GQ2 ve önceki işleri tekrarlama. GL görevini otomatik yeniden gönderme.
+
+Ürün `14a5e03` · `7.0.0-M4` · `20261228T005744Z`. EXE ve görseller yalnız yerel `final/kanit/index.html` içinde bağlıdır. İki pakette de MP3 yok. İmza ve dış yayın onaysız. [İmza planı](CHANGELOG.md) ayrı onay bekler. Önceki `b996fd3` yalnız ölçüm kaynağıdır. Yeni `14a5e03` sinematik seçimi ve ekran taraması zamanlamasını düzeltir.
+
+- `CommercialClean` · SHA-256 `2a23d340daa2e7a7d62e7cefbac06af6c619ac985f10074d867fe8afcd7750fe`
+- `Demo` · SHA-256 `8b211f071bcd0b97fdbbfd7134c531b6d3978e5f61d83c89e233d73a0e50411a`
+
+Testler yalnız boş, bağımsız kullanıcı kökü ve etkin profil koruması ile çalışır. GO sırasında gerçek profil ve üç kontrol noktası etkilendi. Kullanıcının dizinine okuma veya geri yükleme için dönme. [Kayıt](final/raporlar/GO.md). Eski talimatlarla sürüm üretme, dal açma veya yayımlama.
+
+## Önceki devir · 25 Aralık
+
 Bu belge, projeyi ve aktif denetim/düzeltme sürecini hiçbir önceki konuşma bağlamı olmadan devralan hesabın/geliştiricinin tek bakışta kaldığı yerden devam edebilmesi için hazırlanmıştır.
 
 - **Güncelleme:** 25 Aralık 2026 (Living 3D + 277 Olay + 195/195 Ses — `98b1df6`)
