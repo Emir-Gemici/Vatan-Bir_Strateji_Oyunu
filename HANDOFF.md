@@ -2,6 +2,11 @@
 
 ## 28 Aralık 2026 · Önce bu kayıt
 
+Güncel bitirme görevi için [Osman’ın kararları](final/SORULAR.md) önceki izinlerin önüne geçer. Bu görevde push ve yayın yok. Ayar değişimi gerektiğinde Osman’a kısa gerekçeyle haber ver.
+
+- Model seçimi · Ayarı Osman değiştirir. Geçiş gerektiğinde hangi ayarı neden önerdiğini o anda söyle. Salt metin, rutin düzeltme, derleme ve testler için High, yeni plan, tıkanma, karmaşık neden analizi veya çelişkili ölçümler için Astra 6.3 Max iste. Zor kısım bittiğinde High’a dönüşü de bildir.
+- AGY seçimi · Codex koordine ederken tek yoğun görev için önce Helium xhigh öner. Birbirinden bağımsız birçok iş ve ek koordinasyon ihtiyacı doğarsa Neon xhigh yönetiminde Helium high öner. Seçimi otomatik değiştirme. AGY bağlantısı, kota, tek yazarlık ve açık görev izinlerini denetle. Alt ajan kısıtını kendiliğinden kaldırma.
+
 Etkin dal `main`. [Güncel durum](final/DURUM.md), [sınırlar](final/PROGRAM.md), [yerel denetim](final/raporlar/RC.md) ve [değişiklikler](CHANGELOG.md) aşağıdaki eski devirden önceliklidir. AGY kotası bitti. Yeni kullanıcı talimatına kadar Codex tek başına çalışır. GQ2 ve önceki işleri tekrarlama. GL görevini otomatik yeniden gönderme.
 
 Ürün `14a5e03` · `7.0.0-M4` · `20261228T005744Z`. EXE ve görseller yalnız yerel `final/kanit/index.html` içinde bağlıdır. İki pakette de MP3 yok. İmza ve dış yayın onaysız. [İmza planı](CHANGELOG.md) ayrı onay bekler. Önceki `b996fd3` yalnız ölçüm kaynağıdır. Yeni `14a5e03` sinematik seçimi ve ekran taraması zamanlamasını düzeltir.

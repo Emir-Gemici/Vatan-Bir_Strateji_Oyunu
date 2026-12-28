@@ -1,5 +1,8 @@
 # VATAN • Osman’ın kararları
 
+- Model seçimi · Ayarı Osman değiştirir. Geçiş gerektiğinde hangi ayarı neden önerdiğini o anda söyle. Salt metin, rutin düzeltme, derleme ve testler için High, yeni plan, tıkanma, karmaşık neden analizi veya çelişkili ölçümler için Astra 6.3 Max iste. Zor kısım bittiğinde High’a dönüşü de bildir.
+- AGY seçimi · Codex koordine ederken tek yoğun görev için önce Helium xhigh öner. Birbirinden bağımsız birçok iş ve ek koordinasyon ihtiyacı doğarsa Neon xhigh yönetiminde Helium high öner. Seçimi otomatik değiştirme. AGY bağlantısı, kota, tek yazarlık ve açık görev izinlerini denetle. Alt ajan kısıtını kendiliğinden kaldırma.
+
 ## Alınan karar • 26 Aralık 2026
 
 Osman “GDD’yi onaylıyorum, M2’ye başla” diyerek [tasarımı](GDD.md) onayladı ve [yol haritasının](YOL_HARITASI.md) M2 adımını başlattı. M1’deki [kabul ölçütleri](KABUL.md) esas alınır. Sonraki grafik ve kalite talimatıyla eklenen yerel işlerin kapsamı [PROGRAM E7](PROGRAM.md) altında kayıtlı.
@@ -14,7 +17,7 @@ Seçenek 1, 3A, V7c ve K25 sürdürüldü. G2 hedefi ve denge değişmez. 28 Ara
 - A1/A4 · Osman gerçek ve küfürsüz insan sesleri, yapay zekâ TTS ve benzeri sentezler ile telifsiz sesler için izin alındığını bildirdi. Kalanlara izin yok ve alınmayacak. Dosya ile izin kapsamı eşleşmeyen kayıt pakete girmez. Ticari profilde prosedürel ses ve MP3 yasağı sürer. Kategori beyanı dinleme veya dönüştürme kanıtı sayılmaz.
 - C2 · Osman Pamukoğlu adı ve alternatif tarih kesinlikle korunur. Yetki devriyle mevcut portre ve benzerlik yerel adayda korunur. Ses için yukarıdaki kapsam geçerlidir. Mağaza ve tanıtımda kişinin adı, benzerliği ve sesi kullanılmaz. Dış dağıtım ve gereken incelemeler ayrı kalır.
 - V1 · Osman bu sürüm için A sanat yönünü kabul etti. A varsayılan, B yalnız yerel kıyas. Yeni grafik geliştirmeleri sonraki sürüme kalır.
-- Bu görevde push yok. Yeni bir plan veya tıkanma olursa Astra 6.3 Max için Osman’a haber ver. Türkiye saati 16.00 sonrasında AGY hazırsa köprüden inceleme desteği al. Tek yazar Codex, alt ajan açılmaz.
+- Bu görevde push yok. Plan veya tıkanma olduğunda Astra 6.3 Max için Osman’a haber ver. Türkiye saati 16.00 sonrası `agy-start` ile Helium xhigh bağlanırsa koordinasyon Codex’te kalır. High düzeyindeki işleri AGY’ye devret, Max gerektiren tanı ve kararları Codex üstlenir. Aynı anda tek yazar, ayrı alt ajan yok.
 
 ## Klasik bölümler için karşılaştırma
 

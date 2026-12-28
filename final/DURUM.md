@@ -23,4 +23,4 @@
 - Dil ve erişim · Klasik terminalde Türkçe kalan yanıtlar, iki fiziksel Windows yereli, odak sırası, DPI, gamepad ve temiz Windows standart hesabı açık. TR/EN editörleri ve tarihçi onayı bekleniyor. [Oyuncu formu](OYUNCU_TESTI.md) hazır. Dış oyuncularla temas kurulmadı.
 - Haklar · İki eski EXE imzasız ve MP3 içermiyor. Ses kategorileri ve Ch5 tercihleri kaydedildi. Dosya eşlemesi, gerçek çıkış ve dış dağıtım ayrı doğrulanır.
 - Koruma · [GO](raporlar/GO.md) gerçek `.vatan/profile.json` ve üç kontrol noktasını değiştirdi. Geri alınmadı. Sonraki testler yalıtıldı. Gerçek profile erişme. Ch3/5 özgün sınıfları, insan sesleri ve v3 aynı. Önceden var olan ayrı RC2 çalışma ağacına dokunma.
-- AGY · Önceki istek kota nedeniyle kapandı. 16.00 sonrası bağlantı varsa yalnız inceleme desteği. Codex tek yazar. Kanıt, ZIP ve EXE Git dışında. Yeni dal, etiket, birleştirme ve dış yayın yok.
+- AGY · 16.00 sonrası Helium xhigh bağlantısı varsa görev dağılımı [28 Aralık kararlarına](SORULAR.md) göre Codex’te. Eşzamanlı yazım yok. Kanıt, ZIP ve EXE Git dışında. Yeni dal, etiket, birleştirme ve dış yayın yok.
