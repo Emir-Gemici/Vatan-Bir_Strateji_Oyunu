@@ -1,9 +1,11 @@
-# VATAN • 28 Aralık 2026 • main
+# VATAN • 29 Aralık 2026 • main
 
 **Yerel karar DÜZELT** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
 Son yerel aday `e2ea32a` (`20261228T203631Z`) · `CI 52365212754` (`windows-latest` + `ubuntu-latest`) **yeşil**. `G2/G6` tasarım kararı, `A1/A4` dış hak/insan dinleme, `T1` donanım FPS ve `T3` OpenGL sürücü çökmesi açık (`KALDI`).
 
 ## Tamamlananlar
+
+- 29 Aralık · `e2ea32a` [TR/EN derlemeleri](kanit/RC/voice28/verified-e2ea32a/test-suites.json) ve [aynı kaynakta Windows/Ubuntu CI](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52365212754) doğrulandı. 317/317. AGY ile son [üç EXE](kanit/RC/voice28/verified-e2ea32a/checked.json) ayrı incelendi. Son sesli EXE’nin içinden çıkan oyun [546 farklı kaydı](kanit/RC/voice28/verified-e2ea32a/voice-decode.csv) çözdü ve [47 son](kanit/RC/voice28/verified-e2ea32a/playback.log) müzikle birlikte başladı. O:\Vatan\VATAN-Sesli-28\index.html sayfasının [667 ses yolu](kanit/RC/voice28/verified-e2ea32a/player-handlers.json) ve seçimleri tarayıcı benzetimiyle denetlendi. Fiziksel dinleme kabulü açık.
 
 - `e2ea32a` yeniden üretim (`20261228T203631Z`) · [SHA-256](kanit/RC/packages/e2ea32a/SHA256SUMS.txt) · `Full` (`c6be148ece99`, `546` MP3, `317/317`), `CommercialClean` (`05402d9a4ba0`, `0` MP3, `312` + `5` koşullu atlama), `Demo` (`5135b31dd9cd`, `0` MP3, `256` sınıf, `312` + `5` koşullu atlama). Üç pakette de `11` eski kayıt = `0` (`check_dub_images.py` geçti, `243` dosya, `13` lisans). `windows/*.exe` git takibinden çıkarıldı (diskte korundu, `.gitignore`'a eklendi).
 - 1 saatlik soak (`soakE2ea1h`, `CommercialClean` `e2ea32a`, `soak=24,150`) · **KALDI**: `478,94 s` (~`8` dk, döngü `3/24`, `41,53 °C`) noktasında `nvoglv64.dll` (`32.0.16.2147`) `NVIDIA OpenGL Driver Error code: 3 (subcode 2)` (`0xc0000409`) ile sonlandı (`exit.txt` oluşmadı). Döngü `1–3` (`visit/decision/restore`), `anchor0..2` (`gl=205`, `RTX 5080`, `59–60 FPS`) tutarlıydı; `audit_one_hour.py` çalıştırılamadı. Kanıt: [soakE2ea1h](kanit/RC/lab/soakE2ea1h/).

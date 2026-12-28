@@ -6,14 +6,15 @@
 
 **Windows x64 için v7.0.0-M4 indir (Ön-Sürüm)** · [Full — Sesli (184,82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64,40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Bölüm 1 (55,08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
-**Yerel Windows adayları** · `e2ea32a` · `20261228T203631Z` (üç pakette `11` eski ses = `0`, Java gömülü, EXE’ler imzasız)
+**Yerel Windows adayları** · `e2ea32a` · `20261228T203631Z`
 
-Ana tema `84` sn. Java; bölüm, rota, `42` rapor sonu, `3` erken bitiş, `2` Tur-60 sonu (`son_taarruz`/`surgun`) ve `3` efekti (`63` parça) yerel üretir. `Full` **`546` MP3** (`304` klasik + `195` Ch1/2/4 + `47` son anlatımı), `317/317` test. `CommercialClean` ve `Demo` **`0` MP3 / `0` LGPL**, `312` geçti (`5` MP3 testi koşullu atlandı). `CI 52365212754` yeşil (`e2ea32a`).
+Ana tema 84 saniye sürüyor. Oyunun ürettiği 63 parça arasında 42 puan raporu, üç erken bitiş ve Ch3’ün 60. turundaki iki karar için ayrı müzikler var. `Full` sürümünde 304 klasik sahne, 195 senaryo olayı ve 47 kapanış için 546 Türkçe konuşma kaydı bulunuyor. Ch3 ve Ch5’te 302 kayıt TTS ile yeniden okundu. Ch3’ün 56. ve 65. turlarındaki eksik iki kayıt tamamlandı. On bir eski müzik ve efekt kaydının hiçbiri pakette yok. `CommercialClean` ve `Demo` müzik içerir, MP3 içermez.
 
-- `CommercialClean` · `64,45 MiB` · SHA-256 `05402d9a4ba0bc4e052dad01dad4da04aaa867390a15505c36ac483b2e4b2039`
-- `Demo` · `55,11 MiB` · SHA-256 `5135b31dd9cd5c624a9baf9294f2691f1ecfc6427b213d23eae7b9d28d0406c9`
-- `Full` · `143,62 MiB` · SHA-256 `c6be148ece99aa51e2b55df211ea6e9f54459d581c526672764fc538aaf2ca4c`
-- **1 saatlik soak (`soakE2ea1h`, `CommercialClean`):** **KALDI** — `478,94 s` (döngü 3/24, `41,53 °C`) sırasında `nvoglv64.dll` (`32.0.16.2147`) `NVIDIA OpenGL Driver Error code: 3 (subcode 2)` (`0xc0000409`) ile kapandı. Döngü 1–3 geri yükleme ve `anchor0..2` eşleşti; `T3` açık.
+- `CommercialClean` · SHA-256 `05402d9a4ba0bc4e052dad01dad4da04aaa867390a15505c36ac483b2e4b2039`
+- `Demo` · SHA-256 `5135b31dd9cd5c624a9baf9294f2691f1ecfc6427b213d23eae7b9d28d0406c9`
+- `Full` · SHA-256 `c6be148ece99aa51e2b55df211ea6e9f54459d581c526672764fc538aaf2ca4c`
+
+Java gömülü, başlatıcılar imzasız. NVIDIA OpenGL sürücüsü temiz paketin dayanıklılık denemesinde çöktü. [Kanıt ve açık konular](YAPILACAKLAR.md). Mevcut ön sürüm bağlantıları daha önceki dosyalara aittir.
 
 **28 Aralık 2026 · Ön-sürüm** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c64c902` (`Full`, `Canakkale` düzeltmeli; yapı `20261228T144410Z`)
 
@@ -49,7 +50,7 @@ Ana tema `84` sn. Java; bölüm, rota, `42` rapor sonu, `3` erken bitiş, `2` Tu
 
 - **PE32+ `.vgpu` Çift-Ana Bilgisayar GPU Yönlendirmesi:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (Java'sız 3 RC EXE'nin tamamında doğrulandı).
 - **Birincil LWJGL 3.3.4 / OpenGL 3.3 Core 3D Motor:** Billboard parçacıklar, temel etekli 6 dönem mimarisi, 3 katmanlı köklü çamlar, 12 noktalı Poisson PCF gölge, ACES kıyı köpüklü su, kuzey-yukarı SRTM hizalaması (**0 deniz ağacı**) ve güvenli JavaFX 3D fallback.
-- **Doğal Ch3 & Ch5 Yayın Ses Remaster + Mikser Düzeltmesi:** 302 orijinal insan seslendirmesi TTS ile değiştirilmeden dengelendi (`35,00 LU → 2,72 LU`, medyan `-17,42 LUFS`, `TP max = -1,02 dBTP`, `0` kırpılma), 13 stereo müzik/SFX `0,34 LU` aralığına (`-18,44 LUFS`) indirildi; `MuzikKutusu` konuşma kanalı/döngü hatası ve `0,30×` arka plan kısma (ducking) düzeltildi. Ham orijinaller `orijinal-v3` dalında korunur.
+- **Ch3 ve Ch5 konuşmaları.** Güncel yerel sürümde Türkçe replikler yeniden seslendirildi. Önceki insan kayıtları Git geçmişinde korundu.
 - **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **Yaşayan 3D Dünya** (ters-VP atmosferik gökyüzü, ufuk eteği, kubbeli İstanbul/4 minare, surlu şehirler, kadırga/zırhlı filolar, dalgalanan sancaklar, modern Ch5 Hakkâri karakol/helipad/radar/projektör, safir batimetrik su, yazısız kabartma `geo/*.png`), **277 Olay** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **195/195 yeni bölüm seslendirmesi** (`-16,3 LUFS`, 4 sinirsel ses), **60/30/10 HUD UX** (Miller `6+çekmece` Ch3, `124px` portre, bağlamsal Tur 1–3 ipucu), **Tam TR/EN yerelleştirme** ve **`208 / 208` çift yerel ayarlı (`default` + `tr-TR`) JUnit 5 testi** (`-Pcommercial-clean`: `208` toplam / `5` atlanan MP3 testi, `0` hata).
 
 ---

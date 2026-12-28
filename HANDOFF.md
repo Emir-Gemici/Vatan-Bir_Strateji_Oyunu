@@ -1,16 +1,18 @@
 # VATAN — Zero-Context Geliştirici Devir Kılavuzu (`HANDOFF.md`)
 
-## 28 Aralık 2026 · Önce bu kayıt
+## 29 Aralık 2026 · Önce bu kayıt
 
-**Yerel Windows adayları** · `63b6a8b` · `20261228T161116Z`
+**Yerel Windows adayları** · `e2ea32a` · `20261228T203631Z`
 
-Ana tema 84 saniye sürüyor. Java, bölüm ve rota müziklerini, 42 finali, üç erken bitişi ve üç efekti oyun sırasında üretiyor. `Full` 497 konuşma kaydı içeriyor. Temiz paketlerde MP3 yok. Üç pakette de 11 eski kayıt dışarıda. Java gömülü, EXE’ler imzasız. Ön sürüm indirmeleri bu değişiklikten önceki yapıya ait.
+Ana tema 84 saniye sürüyor. Oyunun ürettiği 63 parça arasında 42 puan raporu, üç erken bitiş ve Ch3’ün 60. turundaki iki karar için ayrı müzikler var. `Full` sürümünde 304 klasik sahne, 195 senaryo olayı ve 47 kapanış için 546 Türkçe konuşma kaydı bulunuyor. Ch3 ve Ch5’te 302 kayıt TTS ile yeniden okundu. Ch3’ün 56. ve 65. turlarındaki eksik iki kayıt tamamlandı. On bir eski müzik ve efekt kaydının hiçbiri pakette yok. `CommercialClean` ve `Demo` müzik içerir, MP3 içermez.
 
-- `CommercialClean` · SHA-256 `9423318be08bf916945045634217370dac6edaf9c371fece5f8b4aab31971e5c`
-- `Demo` · SHA-256 `c79dac5cff44b6ffcdd420a424224b223849424991ce883704d28b369b11e59e`
-- `Full` · SHA-256 `6efba93fde7dc3afca528aab09e2ead870a24dd01fe97d0e5fc81b8eb2e46aca`
+- `CommercialClean` · SHA-256 `05402d9a4ba0bc4e052dad01dad4da04aaa867390a15505c36ac483b2e4b2039`
+- `Demo` · SHA-256 `5135b31dd9cd5c624a9baf9294f2691f1ecfc6427b213d23eae7b9d28d0406c9`
+- `Full` · SHA-256 `c6be148ece99aa51e2b55df211ea6e9f54459d581c526672764fc538aaf2ca4c`
 
-[Üç aday](final/kanit/RC/packages/63b6a8b/SHA256SUMS.txt) Java içerir. `windows/` altındaki dosya daha önceki `9c1294a` sürümündendir. Tek seferlik EXE istisnası o sürümle kullanıldı. 28 Aralık’ta eşzamanlı başka bir çalışmada ön sürüm oluşturulmuş. Bu oturumda dış değişiklik yapılmaz.
+Java gömülü, başlatıcılar imzasız. NVIDIA OpenGL sürücüsü temiz paketin dayanıklılık denemesinde çöktü. [Kanıt ve açık konular](YAPILACAKLAR.md). Mevcut ön sürüm bağlantıları daha önceki dosyalara aittir.
+
+[Üç aday](final/kanit/RC/packages/e2ea32a/SHA256SUMS.txt) için özetler ve [son ses doğrulaması](final/kanit/RC/voice28/verified-e2ea32a/checked.json) yerel kanıt klasöründedir. AGY, son EXE içindeki 546 MP3 dosyasının tümünü bağımsız eşleştirdi. Yerel dinleme sayfası O:\Vatan\VATAN-Sesli-28\index.html. EXE’ler Git dışında tutulur. Dış yükleme veya yayın yok.
 
 - Yerel [tam oyun](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) ve [SHA-256](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe.sha256) kaynak `9c1294a` ile üretildi. İki iç başlatıcı ve dış EXE imzasız. Arkadaşın cihazında ilke engelinin kalktığı doğrulanmadı. Cihaz yöneticisi CodeIntegrity/Operational 3077 olayındaki dosya ve ilkeyi kontrol etmeli. Güvenlik ayarını değiştirme. İzinli imza sertifikası sağlandığında temiz kaynakta `scripts/package-windows.ps1 -CommercialClean -SigningThumbprint <parmak-izi>` kullan, son imzadan sonra yeni özeti doğrula.
 
