@@ -73,8 +73,9 @@ jobs:
         run: |
           $ccName = "VATAN-${{ needs.build-jar.outputs.version }}-CommercialClean-Windows-x64.exe"
           $demoName = "VATAN-${{ needs.build-jar.outputs.version }}-Demo-Windows-x64.exe"
-          $ccDir = Join-Path $PWD "target\release-win-cc"
-          $demoDir = Join-Path $PWD "target\release-win-demo"
+          # Both packaging runs call Maven clean. Stage outside target so the first EXE survives.
+          $ccDir = Join-Path $env:RUNNER_TEMP "release-win-cc"
+          $demoDir = Join-Path $env:RUNNER_TEMP "release-win-demo"
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -CommercialClean -OutDir $ccDir -ExeName $ccName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1 -DemoBuild -OutDir $demoDir -ExeName $demoName
