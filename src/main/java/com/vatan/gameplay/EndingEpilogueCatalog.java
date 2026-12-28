@@ -159,6 +159,24 @@ public final class EndingEpilogueCatalog {
                         en ? "Alternate history branch within the classic v3.0 Ch3 design."
                            : "Orijinal v3.0 Ch3 tasarımındaki alternatif tarih rotası.");
             }
+            if (key.contains("SON_TAARRUZ")) {
+                return new EpilogueEntry(
+                        en ? "Leading his depleted final detachment across the Afyon plain, Enver Pasha falls in a desperate last charge."
+                           : "Erimeye yüz tutmuş son birliğiyle Afyon ovasında ileri atılan Enver Paşa, umutsuz bir son taarruzda şehit düşer.",
+                        en ? "The shattered front goes silent, remembered only as a stark emblem of stubborn defiance amid ruin."
+                           : "Çöken cephe sessizliğe bürünür; o an, yıkım ortasında inatçı bir direnişin ağır hatırası olarak anılır.",
+                        en ? "Alternate tragic Turn 60 ending (PARCALANMA / MANDA branch)."
+                           : "Alternatif trajik 60. tur sonu (PARCALANMA / MANDA rotası).");
+            }
+            if (key.contains("SURGUN")) {
+                return new EpilogueEntry(
+                        en ? "After raising the white flag, Enver Pasha leaves the occupied capital at midnight aboard a British warship into lifelong exile."
+                           : "Beyaz bayrağın ardından gece yarısı İngiliz zırhlısıyla payitahttan ayrılan Enver Paşa, ömür boyu sürecek bir sürgüne gider.",
+                        en ? "An occupied homeland sinks into bitter uncertainty as remaining units disperse without command."
+                           : "İşgal altındaki vatan ağır bir belirsizliğe gömülür; kalan birlikler komutasız dağılır.",
+                        en ? "Alternate tragic Turn 60 surrender ending (PARCALANMA / MANDA branch)."
+                           : "Alternatif trajik 60. tur teslimiyet sonu (PARCALANMA / MANDA rotası).");
+            }
             if (key.contains("PARCALANMA") || key.contains("TESLIM") || key.contains("ERKEN") || key.contains("KAPAN")) {
                 return new EpilogueEntry(
                         en ? "Early collapse terminates the campaign abruptly before the final turning point can unfold."

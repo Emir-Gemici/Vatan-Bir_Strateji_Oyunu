@@ -262,6 +262,7 @@ public final class OriginalAmbientAudio {
                 if (SESSION_GEN.get() == myGen) {
                     running = false;
                     workerThread = null;
+                    if (line == null) activeChapter = null;
                 }
             }
             if (line != null) {

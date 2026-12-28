@@ -3208,7 +3208,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                             realHist, UiI18n.t("Rota • ", "Route • ") + route,
                             UiI18n.t("Balkan, Cihan Harbi ve Türkistan şehitlerimize rahmetle.",
                                     "In memory of the fallen in the Balkans, the Great War and Turkestan."), endType, unlocked, true, null, null,
-                            EndingEpilogueCatalog.forEnding("ch3", endingKey)));
+                            EndingEpilogueCatalog.forEnding("ch3", displayTurn == 60 ? ScoreCues.turn60Id(olay.getSonSecim()) : endingKey)));
                     return;
                 }
 

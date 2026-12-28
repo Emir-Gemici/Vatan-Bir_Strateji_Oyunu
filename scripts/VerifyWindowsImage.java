@@ -67,13 +67,24 @@ public final class VerifyWindowsImage {
     private static void inspect(Path path, boolean demo, boolean clean) throws IOException {
         try (JarFile jar=new JarFile(path.toFile())) {
             var names=new HashSet<String>();
+            var expectedNarrations = new HashSet<String>();
+            if (!clean) {
+                for (String key : VatanScore.keys()) {
+                    if (key.startsWith("ending:")) {
+                        expectedNarrations.add("voice/endings/" + key.substring(7).replace(':', '/') + ".mp3");
+                    }
+                }
+            }
+            int voiceCount = 0;
             int classes=0;
             for(JarEntry e:Collections.list(jar.entries())) {
                 String n=e.getName();
                 if(e.isDirectory()) continue;
                 require(names.add(n),"duplicate "+n);
                 if (n.toLowerCase(Locale.ROOT).endsWith(".mp3")) {
-                    require(n.matches("(?:voice/ch[124]/[^/]+|(?:[1-6]/)?Chapter[35]_[^/]+)\\.mp3"), "unexpected audio "+n);
+                    require(expectedNarrations.remove(n)
+                            || n.matches("(?:voice/ch[124]/[^/]+|(?:[1-6]/)?Chapter[35]_[^/]+)\\.mp3"), "unexpected audio "+n);
+                    voiceCount++;
                 }
                 if(clean) require(!AUDIO.matcher(n).find(),"non-clean file "+n);
                 if(!demo) continue;
@@ -97,6 +108,8 @@ public final class VerifyWindowsImage {
                     }
                 }
             }
+            require(expectedNarrations.isEmpty(), "missing narration " + expectedNarrations);
+            require(voiceCount == (clean ? 0 : 546), "voice count " + voiceCount);
             require(names.contains("META-INF/THIRD_PARTY_NOTICES.txt"),"notices");
             require(names.contains("com/vatan/ui/fx/VatanFxApplication.class"),"FX entry");
             require(names.contains("org/fusesource/jansi/AnsiConsole.class"),"Jansi");
@@ -152,8 +165,8 @@ public final class VerifyWindowsImage {
         }
         inspect(path,demo,clean);
         Set<String> score = Set.of(VatanScore.keys());
-        require(score.size() == (demo ? 11 : 61), "score cue count");
-        require(score.stream().filter(k -> k.startsWith("ending:")).count() == (demo ? 6 : 45), "finale music");
+        require(score.size() == (demo ? 11 : 63), "score cue count");
+        require(score.stream().filter(k -> k.startsWith("ending:")).count() == (demo ? 6 : 47), "finale music");
         if (demo) require(score.stream().noneMatch(k -> k.startsWith("route:") ||
                 k.startsWith("ending:") && !k.startsWith("ending:ch1:")), "demo music scope");
         for (String key : score) {
