@@ -2146,11 +2146,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             uploadAttrib(3, 3, treeMesh.col(), forestRegistry);
             int ibo = forestRegistry.trackBuffer(glGenBuffers());
             glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-            glBufferData(GL_ELEMENT_ARRAY_BUFFER, BufferUtils.createIntBuffer(treeMesh.idx().length).put(treeMesh.idx()).flip(), GL_STATIC_DRAW);
+            glBufferData(GL_ELEMENT_ARRAY_BUFFER, treeMesh.idx(), GL_STATIC_DRAW);
 
             int instVbo = forestRegistry.trackBuffer(glGenBuffers());
             glBindBuffer(GL_ARRAY_BUFFER, instVbo);
-            glBufferData(GL_ARRAY_BUFFER, BufferUtils.createFloatBuffer(instances.length).put(instances).flip(), GL_STATIC_DRAW);
+            glBufferData(GL_ARRAY_BUFFER, instances, GL_STATIC_DRAW);
             glEnableVertexAttribArray(4);
             glVertexAttribPointer(4, 4, GL_FLOAT, false, 16, 0L);
             glVertexAttribDivisor(4, 1);
@@ -2228,7 +2228,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 uploadAttrib(3, 3, col, eraRegistry);
                 int ibo = eraRegistry.trackBuffer(glGenBuffers());
                 glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-                glBufferData(GL_ELEMENT_ARRAY_BUFFER, BufferUtils.createIntBuffer(allIdx.length).put(allIdx).flip(), GL_STATIC_DRAW);
+                glBufferData(GL_ELEMENT_ARRAY_BUFFER, allIdx, GL_STATIC_DRAW);
                 glBindVertexArray(0);
                 out.add(new TerrainChunkGpu(vao, counts, offsets, minX, minY - 0.5f, minZ, maxX, maxY + 0.5f, maxZ,
                         (minX + maxX) * 0.5f, (minZ + maxZ) * 0.5f));
@@ -2283,49 +2283,53 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         chamferPass(landD, sw, sh);
         chamferPass(seaD, sw, sh);
 
-        ByteBuffer buf = BufferUtils.createByteBuffer(sw * sh * 4);
-        for (int y = 0; y < sh; y++) {
-            int y0 = Math.max(0, y - 3), y1 = Math.min(sh - 1, y + 3);
-            int ym = Math.max(0, y - 1), yp = Math.min(sh - 1, y + 1);
-            for (int x = 0; x < sw; x++) {
-                int i = y * sw + x;
-                float h = hMap[i];
-                float sdf = (seaD[i] - landD[i]) / 14.0f; // positive inland, negative offshore
-                float gMask = Math.max(0f, Math.min(1f, 0.5f + sdf * 0.5f));
+        ByteBuffer buf = MemoryUtil.memAlloc(sw * sh * 4);
+        try {
+            for (int y = 0; y < sh; y++) {
+                int y0 = Math.max(0, y - 3), y1 = Math.min(sh - 1, y + 3);
+                int ym = Math.max(0, y - 1), yp = Math.min(sh - 1, y + 1);
+                for (int x = 0; x < sw; x++) {
+                    int i = y * sw + x;
+                    float h = hMap[i];
+                    float sdf = (seaD[i] - landD[i]) / 14.0f; // positive inland, negative offshore
+                    float gMask = Math.max(0f, Math.min(1f, 0.5f + sdf * 0.5f));
 
-                // Local valley/cavity horizon AO (4-direction 3px + 1px ring)
-                float x0 = hMap[y * sw + Math.max(0, x - 3)];
-                float x1 = hMap[y * sw + Math.min(sw - 1, x + 3)];
-                float hN = hMap[y0 * sw + x];
-                float hS = hMap[y1 * sw + x];
-                float avgNb = (x0 + x1 + hN + hS) * 0.25f;
-                float cavity = Math.max(0f, (avgNb - h) * 8.5f);
-                float ao = Math.max(0.55f, Math.min(1.0f, 1.0f - cavity));
+                    // Local valley/cavity horizon AO (4-direction 3px + 1px ring)
+                    float x0 = hMap[y * sw + Math.max(0, x - 3)];
+                    float x1 = hMap[y * sw + Math.min(sw - 1, x + 3)];
+                    float hN = hMap[y0 * sw + x];
+                    float hS = hMap[y1 * sw + x];
+                    float avgNb = (x0 + x1 + hN + hS) * 0.25f;
+                    float cavity = Math.max(0f, (avgNb - h) * 8.5f);
+                    float ao = Math.max(0.55f, Math.min(1.0f, 1.0f - cavity));
 
-                // Subtle carved topographic relief contour + slope hatching
-                float gx = hMap[y * sw + Math.min(sw - 1, x + 1)] - hMap[y * sw + Math.max(0, x - 1)];
-                float gy = hMap[yp * sw + x] - hMap[ym * sw + x];
-                float slope = (float) Math.sqrt(gx * gx + gy * gy) * 18.0f;
-                float contour = (float) Math.abs(Math.sin(h * 52.0));
-                float hatch = (slope > 0.25f && contour < 0.14f) ? Math.max(0.68f, 1.0f - Math.min(0.28f, slope * 0.24f)) : 1.0f;
+                    // Subtle carved topographic relief contour + slope hatching
+                    float gx = hMap[y * sw + Math.min(sw - 1, x + 1)] - hMap[y * sw + Math.max(0, x - 1)];
+                    float gy = hMap[yp * sw + x] - hMap[ym * sw + x];
+                    float slope = (float) Math.sqrt(gx * gx + gy * gy) * 18.0f;
+                    float contour = (float) Math.abs(Math.sin(h * 52.0));
+                    float hatch = (slope > 0.25f && contour < 0.14f) ? Math.max(0.68f, 1.0f - Math.min(0.28f, slope * 0.24f)) : 1.0f;
 
-                buf.put((byte) Math.round(h * 255f));
-                buf.put((byte) Math.round(gMask * 255f));
-                buf.put((byte) Math.round(ao * 255f));
-                buf.put((byte) Math.round(hatch * 255f));
+                    buf.put((byte) Math.round(h * 255f));
+                    buf.put((byte) Math.round(gMask * 255f));
+                    buf.put((byte) Math.round(ao * 255f));
+                    buf.put((byte) Math.round(hatch * 255f));
+                }
             }
+            buf.flip();
+            int tex = eraRegistry.trackTexture(glGenTextures());
+            glBindTexture(GL_TEXTURE_2D, tex);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sw, sh, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            return tex;
+        } finally {
+            MemoryUtil.memFree(buf);
         }
-        buf.flip();
-        int tex = eraRegistry.trackTexture(glGenTextures());
-        glBindTexture(GL_TEXTURE_2D, tex);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sw, sh, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        return tex;
     }
 
     private static void chamferPass(float[] d, int w, int h) {
@@ -2359,54 +2363,62 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
     private int buildNormalTextureFromGrid(TerrainGrid grid, WarMapLayout.MapProfile profile) {
         int rows = grid.getRows(), cols = grid.getCols();
-        ByteBuffer buf = BufferUtils.createByteBuffer(cols * rows * 3);
-        float strength = EraWorldBuilder.maxHeightFor(profile) * 0.36f;
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                float hL = (float) grid.getHeight(r, Math.max(0, c - 1));
-                float hR = (float) grid.getHeight(r, Math.min(cols - 1, c + 1));
-                float hU = (float) grid.getHeight(Math.max(0, r - 1), c);
-                float hD = (float) grid.getHeight(Math.min(rows - 1, r + 1), c);
-                float nx = (hL - hR) * strength, ny = (hU - hD) * strength, nz = 1.0f;
-                float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-                buf.put((byte) Math.round(((nx / l) * 0.5f + 0.5f) * 255f));
-                buf.put((byte) Math.round(((ny / l) * 0.5f + 0.5f) * 255f));
-                buf.put((byte) Math.round(((nz / l) * 0.5f + 0.5f) * 255f));
+        ByteBuffer buf = MemoryUtil.memAlloc(cols * rows * 3);
+        try {
+            float strength = EraWorldBuilder.maxHeightFor(profile) * 0.36f;
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    float hL = (float) grid.getHeight(r, Math.max(0, c - 1));
+                    float hR = (float) grid.getHeight(r, Math.min(cols - 1, c + 1));
+                    float hU = (float) grid.getHeight(Math.max(0, r - 1), c);
+                    float hD = (float) grid.getHeight(Math.min(rows - 1, r + 1), c);
+                    float nx = (hL - hR) * strength, ny = (hU - hD) * strength, nz = 1.0f;
+                    float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+                    buf.put((byte) Math.round(((nx / l) * 0.5f + 0.5f) * 255f));
+                    buf.put((byte) Math.round(((ny / l) * 0.5f + 0.5f) * 255f));
+                    buf.put((byte) Math.round(((nz / l) * 0.5f + 0.5f) * 255f));
+                }
             }
+            buf.flip();
+            int tex = eraRegistry.trackTexture(glGenTextures());
+            glBindTexture(GL_TEXTURE_2D, tex);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, cols, rows, 0, GL_RGB, GL_UNSIGNED_BYTE, buf);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            return tex;
+        } finally {
+            MemoryUtil.memFree(buf);
         }
-        buf.flip();
-        int tex = eraRegistry.trackTexture(glGenTextures());
-        glBindTexture(GL_TEXTURE_2D, tex);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, cols, rows, 0, GL_RGB, GL_UNSIGNED_BYTE, buf);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        return tex;
     }
 
     private int buildRoughnessTextureFromGrid(TerrainGrid grid) {
         int rows = grid.getRows(), cols = grid.getCols();
-        ByteBuffer buf = BufferUtils.createByteBuffer(cols * rows);
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                float rough = !grid.isLand(r, c) ? 0.16f : (float) (0.76 + Math.min(0.20, grid.getHeight(r, c) * 0.24));
-                buf.put((byte) Math.round(rough * 255f));
+        ByteBuffer buf = MemoryUtil.memAlloc(cols * rows);
+        try {
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    float rough = !grid.isLand(r, c) ? 0.16f : (float) (0.76 + Math.min(0.20, grid.getHeight(r, c) * 0.24));
+                    buf.put((byte) Math.round(rough * 255f));
+                }
             }
+            buf.flip();
+            int tex = eraRegistry.trackTexture(glGenTextures());
+            glBindTexture(GL_TEXTURE_2D, tex);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, cols, rows, 0, GL_RED, GL_UNSIGNED_BYTE, buf);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            return tex;
+        } finally {
+            MemoryUtil.memFree(buf);
         }
-        buf.flip();
-        int tex = eraRegistry.trackTexture(glGenTextures());
-        glBindTexture(GL_TEXTURE_2D, tex);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, cols, rows, 0, GL_RED, GL_UNSIGNED_BYTE, buf);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        return tex;
     }
 
     private int loadResourceTexture(String resourcePath) {
@@ -2415,26 +2427,32 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             BufferedImage img = ImageIO.read(is);
             if (img == null) return 0;
             int w = img.getWidth(), h = img.getHeight();
-            ByteBuffer buf = BufferUtils.createByteBuffer(w * h * 4);
-            for (int y = 0; y < h; y++) {
-                for (int x = 0; x < w; x++) {
-                    int argb = img.getRGB(x, y);
-                    buf.put((byte) ((argb >> 16) & 0xFF));
-                    buf.put((byte) ((argb >> 8) & 0xFF));
-                    buf.put((byte) (argb & 0xFF));
-                    buf.put((byte) ((argb >> 24) & 0xFF));
+            ByteBuffer buf = MemoryUtil.memAlloc(w * h * 4);
+            try {
+                int[] row = new int[w];
+                for (int y = 0; y < h; y++) {
+                    img.getRGB(0, y, w, 1, row, 0, w);
+                    for (int x = 0; x < w; x++) {
+                        int argb = row[x];
+                        buf.put((byte) ((argb >> 16) & 0xFF));
+                        buf.put((byte) ((argb >> 8) & 0xFF));
+                        buf.put((byte) (argb & 0xFF));
+                        buf.put((byte) ((argb >> 24) & 0xFF));
+                    }
                 }
+                buf.flip();
+                int tex = eraRegistry.trackTexture(glGenTextures());
+                glBindTexture(GL_TEXTURE_2D, tex);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
+                glGenerateMipmap(GL_TEXTURE_2D);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                return tex;
+            } finally {
+                MemoryUtil.memFree(buf);
             }
-            buf.flip();
-            int tex = eraRegistry.trackTexture(glGenTextures());
-            glBindTexture(GL_TEXTURE_2D, tex);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
-            glGenerateMipmap(GL_TEXTURE_2D);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            return tex;
         } catch (Exception e) {
             return 0;
         }
@@ -2462,7 +2480,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         uploadAttrib(3, 3, data.col(), reg);
         int ibo = reg.trackBuffer(glGenBuffers());
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, BufferUtils.createIntBuffer(data.idx().length).put(data.idx()).flip(), GL_STATIC_DRAW);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.idx(), GL_STATIC_DRAW);
         glBindVertexArray(0);
         return new MeshGpu(vao, data.triangleCount() * 3);
     }
@@ -2470,7 +2488,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private void uploadAttrib(int loc, int size, float[] data, GpuResourceRegistry reg) {
         int vbo = reg.trackBuffer(glGenBuffers());
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferData(GL_ARRAY_BUFFER, BufferUtils.createFloatBuffer(data.length).put(data).flip(), GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, data, GL_STATIC_DRAW);
         glEnableVertexAttribArray(loc);
         glVertexAttribPointer(loc, size, GL_FLOAT, false, 0, 0L);
     }

@@ -5,6 +5,8 @@
 
 ## Tamamlananlar
 
+- 2 · [T3 kısa tanı](raporlar/T3-28.md) tamamlandı. Geçici tamponlar azaldı, toplam özel bellekte kazanç doğrulanmadı. Eşikler korunuyor. Son adayda iki saatlik tekrar bekleniyor.
+
 - 1 · CI 52222068498, iş 161490099237. Ubuntu testindeki `cmd.exe` çağrısı yalnız Windows’ta çalışır. Diğer sistemlerde sembolik bağ aynı gerçek ve eksik alt yol denetimlerinden geçer. Windows JDK 21 yalıtılmış temiz EN verify ve TR test ayrı ayrı 310/310. WSL erişimi yok. Linux ve uzak CI sonucu açık.
 
 - [M2-A](raporlar/M2-A.md), [M2-B](raporlar/M2-B-D1.md), [M2-C](raporlar/M2-C-D1.md), [M2-D](raporlar/M2-D.md), [M2-E](raporlar/M2-E.md), [M2-F](raporlar/M2-F.md) ve [M3](raporlar/M3.md) önceki kanıtlarıyla saklanıyor. Seçenek 1, 3A ve V7c geçerli. M0’ın 28+17 kimliği denetlenen kaynak girdisine taşındı. [Kanıt kontrolü](kanit/evidence-14a5e03.json).
