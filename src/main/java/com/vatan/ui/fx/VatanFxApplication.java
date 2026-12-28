@@ -3171,11 +3171,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     };
                     discover("ch3", "END:" + endingKey);
                     String endOutput = output;
-                    if (i < 5) {
-                        UiSoundEffects.playScoreEffect("fx:defeat");
-                    } else if (displayTurn == 23) {
+                    if (displayTurn == 23) {
                         endOutput = "TESLİMİYET — 23. turda erken sona ulaşıldı.\n\n" + output;
-                    } else if (i < storyTotal) {
+                    } else if (i >= 5 && i < storyTotal) {
                         endOutput = captureConsole(() -> events.get(storyTotal).oynat(ind));
                     }
                     String endType = parseCh3Tone(ind, idx, endOutput);

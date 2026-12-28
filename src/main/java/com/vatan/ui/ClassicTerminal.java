@@ -12,6 +12,7 @@ public final class ClassicTerminal extends PrintStream {
     private static final Pattern STATUS = Pattern.compile("([\\p{L} ]+?)(\\s*:\\s*)");
     private final String chapter;
     private final PrintStream console;
+    private boolean earlyEnding;
 
     private ClassicTerminal(String chapter, PrintStream console) {
         super(console, true, console.charset());
@@ -31,8 +32,14 @@ public final class ClassicTerminal extends PrintStream {
         return previous;
     }
 
+    /** The generic score report can follow a surrender or trap. Keep the actual ending in priority. */
+    public static void selectEarlyEnding(String chapter, String id) {
+        if (System.out instanceof ClassicTerminal stream && stream.chapter.equals(chapter)) stream.earlyEnding = true;
+        com.vatan.core.OriginalAmbientAudio.start(com.vatan.core.ScoreCues.ending(chapter, id));
+    }
+
     private String present(String text) {
-        if (text != null && text.contains("SONUÇ:")) {
+        if (!earlyEnding && text != null && text.contains("SONUÇ:")) {
             String cue = com.vatan.core.ScoreCues.classic(chapter, text, "");
             if (cue.startsWith("ending:")) com.vatan.core.OriginalAmbientAudio.start(cue);
         }

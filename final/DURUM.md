@@ -5,6 +5,8 @@ Son yerel ürün `4a1cadf` · 11 GEÇTİ, 6 KALDI, 24 DOĞRULANMADI. `c64c902` i
 
 ## Tamamlananlar
 
+- Ses geçişi · AGY’nin Ch3 erken bitiş bulguları düzeltildi. 2. turda çift müzik kaldırıldı. Teslim ve kapanışta haber metni rota müziğini başlatmaz. Terminal menüsü finali beklerken oyuncu girişi açık kalır. [6 kontrol](kanit/RC/early-score-28.txt), yalıtılmış Maven TR 315/315.
+
 - CI · [Release Windows işi](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52314537071/job/161793794194) `target` temizlenince ilk paketi kaybediyordu. `release.yml` artık her iki EXE’yi ayrı `RUNNER_TEMP` dizinlerine yazıyor. YAML yapısı, iki gerçek EXE’nin taşınmadan kopyalanması ve SHA-256 eşliği yerelde doğrulandı. Uzak yayın çalıştırılmadı.
 
 - 6 · [Son yerel paketler](kanit/RC/packages/4a1cadf/SHA256SUMS.txt) · [üçlü denetim](kanit/RC/packages/4a1cadf/score-audit.json) · [61 parça](kanit/RC/music28/index.html). `Full` 497 konuşma, `CommercialClean` ve `Demo` sıfır MP3. Üçünde de 11 eski kayıt dışarıda ve 243 dosya eşleşti. [Sesli başlatma](kanit/RC/lab/fullScore28/run.txt), [demo](kanit/RC/lab/demoScore28/run.txt) ve [TR/EN](kanit/RC/cli_score28/summary.json). T3 ayrı yalıtılmış `soakScore28` koşusunda. Sonuç alınmadan tamamlandı sayılmaz.

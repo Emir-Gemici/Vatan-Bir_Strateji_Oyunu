@@ -17,6 +17,7 @@ public final class OriginalAmbientAudio {
 
     private static final AtomicInteger SESSION_GEN = new AtomicInteger(0);
     private static volatile String activeChapter = null;
+    private static volatile boolean menuPending;
     private static volatile boolean running = false;
     private static volatile boolean mutedByUser = false;
     private static volatile SourceDataLine activeLine = null;
@@ -109,7 +110,21 @@ public final class OriginalAmbientAudio {
         return 0.5 * Math.sin(x * 0.73) + 0.3 * Math.sin(x * 1.91 + 1.3) + 0.2 * Math.sin(x * 3.17 + 2.1);
     }
 
+    /** CLI returns to the menu immediately after some endings. Never stall the input thread. */
+    public static synchronized void returnToMenu() {
+        if (running && activeChapter != null && activeChapter.startsWith("ending:")) {
+            menuPending = true;
+        } else {
+            start("menu");
+        }
+    }
+
+    private static synchronized void finishEnding(int generation, String playing) {
+        if (menuPending && generation == SESSION_GEN.get() && playing.equals(activeChapter)) start("menu");
+    }
+
     public static synchronized void start(String chapterId) {
+        menuPending = false;
         String normalized = chapterId == null || chapterId.isBlank() ? "menu" : chapterId.trim();
         activeChapter = normalized;
         if (running) return; // Swap cues on the audio worker, never close the device on a route change.
@@ -135,6 +150,7 @@ public final class OriginalAmbientAudio {
         SESSION_GEN.incrementAndGet();
         running = false;
         activeChapter = null;
+        menuPending = false;
         SourceDataLine oldLine = activeLine;
         activeLine = null;
         if (oldLine != null) {
@@ -162,6 +178,7 @@ public final class OriginalAmbientAudio {
         short[] samples = new short[CHUNK_SAMPLES];
         short[] tail = new short[CHUNK_SAMPLES];
         int remaining = 0;
+        long rendered = 0;
         final int transition = (int) (loopRate * 0.32);
 
         AudioFormat fmt = new AudioFormat(loopRate, 16, 1, true, false);
@@ -197,6 +214,7 @@ public final class OriginalAmbientAudio {
                     previous = current;
                     current = new VatanScore(requested);
                     playing = requested;
+                    rendered = 0;
                     remaining = previous == null ? 0 : transition;
                 }
                 current.render(samples, CHUNK_SAMPLES);
@@ -214,6 +232,8 @@ public final class OriginalAmbientAudio {
                     buf[i * 2 + 1] = (byte) ((pcm >> 8) & 0xFF);
                 }
                 line.write(buf, 0, buf.length);
+                rendered += CHUNK_SAMPLES;
+                if (menuPending && rendered >= current.loopFrames()) finishEnding(myGen, playing);
             }
         } catch (LineUnavailableException | IllegalArgumentException | SecurityException ignored) {
             // Başsız (headless) veya ses donanımsız ortamda sessizce kapan

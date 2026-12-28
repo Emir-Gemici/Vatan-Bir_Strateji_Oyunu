@@ -89,7 +89,11 @@ public final class UiSoundEffects {
     }
 
     public static void playEndingChord(boolean positive) {
-        double[] freqs = positive ? new double[]{261.63, 329.63, 392.0, 523.25} : new double[]{220.0, 261.63, 311.13};
+        if (!positive) {
+            playScoreEffect("fx:defeat");
+            return;
+        }
+        double[] freqs = {261.63, 329.63, 392.0, 523.25};
         playChordAsync(freqs, 420, 0.06);
     }
 

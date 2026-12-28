@@ -189,7 +189,7 @@ public class Vatan {
         boolean creditsShown = false;
         while (calisiyor) {
             MuzikKutusu.herseyiSustur();
-            OriginalAmbientAudio.start("menu");
+            OriginalAmbientAudio.returnToMenu();
             System.out.println("\n" + RenkliYazici.ARKA_MAVI + RenkliYazici.SARI + "=== " + GameVersion.bannerTitle() + " ===" + RenkliYazici.RESET);
             System.out.println(UiI18n.t("[1] Yeni Oyun (Bölüm Seçimi)", "[1] New Game (Chapter Select)"));
             System.out.println(UiI18n.t("[2] Kayıtlı Oyunu Yükle", "[2] Load Saved Game"));
@@ -455,14 +455,13 @@ public class Vatan {
 
                 if (!yeniOyuncu.isOyunDevamEdiyor()) {
                     if (i < 5) {
-                        com.vatan.ui.fx.UiSoundEffects.playScoreEffect("fx:defeat");
-                        OriginalAmbientAudio.start(ScoreCues.ending("ch3", "ERKEN"));
+                        ClassicTerminal.selectEarlyEnding("ch3", "ERKEN");
                         System.out.println(RenkliYazici.KIRMIZI + UiI18n.t("\nERKEN SON...", "\nEARLY ENDING") + RenkliYazici.RESET);
                         bolumTamamlandi = false;
                     } else {
+                        if (i + 1 == 23) ClassicTerminal.selectEarlyEnding("ch3", "TESLIM");
+                        if (i + 1 == 64) ClassicTerminal.selectEarlyEnding("ch3", "KAPAN");
                         chapter3.get(chapter3.size() - 1).oynat(yeniOyuncu);
-                        if (i + 1 == 23) OriginalAmbientAudio.start(ScoreCues.ending("ch3", "TESLIM"));
-                        if (i + 1 == 64) OriginalAmbientAudio.start(ScoreCues.ending("ch3", "KAPAN"));
                     }
                     break;
                 }
