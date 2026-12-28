@@ -6,12 +6,12 @@
 
 **Download v6.0.0 for Windows x64** · [Full game (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Chapter 1 demo (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/SHA256SUMS.txt)
 
-**Local test build · 28 December 2026** &nbsp; `14a5e03` · `20261228T005744Z`
+**Local test build · 28 December 2026** &nbsp; `9c1294a` · `20261228T132002Z`
 
-The full build includes five chapters. The demo contains Chapter 1. Both unsigned packages include a Windows runtime and exclude MP3s pending rights review. Some legacy console responses still appear in Turkish. These files are local test builds. [Build notes](CHANGELOG.md) cover the checksums below. The download links refer to earlier releases.
+The full game includes five chapters and the demo includes Chapter 1. Both unsigned Windows builds bundle Java and exclude MP3s. [Build notes](CHANGELOG.md) cover local verification. The download links point to the previous release.
 
-- `CommercialClean` · SHA-256 `2a23d340daa2e7a7d62e7cefbac06af6c619ac985f10074d867fe8afcd7750fe`
-- `Demo` · SHA-256 `8b211f071bcd0b97fdbbfd7134c531b6d3978e5f61d83c89e233d73a0e50411a`
+- `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
+- `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
 
 **VATAN** is a historical strategy simulation exploring defining turning points of Turkish history where your choices reshape events, character psychology, and interconnected world dynamics. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in branch **`orijinal-v3`**, tag **`v3.0-orijinal`**, and `VatanBetaV3.0.exe`. The repository intentionally keeps only two branches: **`main`** (always the latest release) and **`orijinal-v3`**.
 
@@ -31,7 +31,7 @@ The full build includes five chapters. The demo contains Chapter 1. Both unsigne
 | `v4.8.0 3D` | JavaFX 3D stable release | `210.7 MB` | [Download (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive](https://drive.google.com/file/d/1-tuBWontVc6_1SAXZDr4D1QJy-ZY7Mfc/view?usp=sharing) | `eae0c089` |
 | `Beta V3.0` *(Original pre-AI)* | Hand-crafted ANSI terminal build (`orijinal-v3`) | `154.4 MB` | — | [Drive](https://drive.google.com/file/d/12SRjKAN3Olch9SBLG1yLFT0rWKcQoQzY/view?usp=sharing) | `a5a1ab94` |
 
-> **Code Signing / SmartScreen Notice:** Executables are **unsigned (no EV/OV Authenticode certificate)**; Windows SmartScreen may show an "Unknown publisher" warning. Please verify hashes with `SHA256SUMS.txt` before running.
+> **Windows App Control** may block this unsigned package or a file inside it. SHA-256 checks file integrity. It does not establish publisher trust. A device administrator can check Event Viewer → Applications and Services Logs → Microsoft → Windows → CodeIntegrity → Operational for event 3077 at the time of the block. Keep protections enabled.
 
 ---
 

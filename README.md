@@ -6,12 +6,12 @@
 
 **Windows x64 için v6.0.0 indir** · [Tam oyun (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Bölüm 1 demosu (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/SHA256SUMS.txt)
 
-**28 Aralık 2026 · Yerel test adayı** &nbsp; `14a5e03` · `20261228T005744Z`
+**28 Aralık 2026 · Yerel test adayı** &nbsp; `9c1294a` · `20261228T132002Z`
 
-Tam temiz sürüm beş bölüm, demo yalnızca ilk bölümü içerir. Her iki imzasız Windows paketinde gömülü Java bulunur. Lisans incelemesi süren MP3’ler hariçtir. [Değişiklikler ve doğrulama](CHANGELOG.md) yerel denemeyi kapsar. Bu aday dışarıya yayımlanmadı.
+Tam oyun beş bölümü, demo ilk bölümü içerir. İki imzasız paket Java çalışma zamanını içerir. MP3 dosyaları pakete girmez. [Yerel doğrulama](CHANGELOG.md) yalnız bu adayı kapsar. Yukarıdaki indirmeler önceki sürüme aittir.
 
-- `CommercialClean` · SHA-256 `2a23d340daa2e7a7d62e7cefbac06af6c619ac985f10074d867fe8afcd7750fe`
-- `Demo` · SHA-256 `8b211f071bcd0b97fdbbfd7134c531b6d3978e5f61d83c89e233d73a0e50411a`
+- `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
+- `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
 
 **VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine, karakter psikolojisine ve dünya dengelerine yön verdiğiniz tarihsel strateji simülasyonudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden **`orijinal-v3`** dalı, **`v3.0-orijinal`** etiketi ve `VATAN-v3.0-orijinal-BetaV3.0.exe` arşivinde anı olarak korunmaktadır. Depoda (yerel ve `origin`) **kalıcı 2-dal kuralı** geçerlidir: yalnızca **`main`** (en güncel sürüm) ve **`orijinal-v3`** dalları tutulur.
 
@@ -24,13 +24,13 @@ Tam temiz sürüm beş bölüm, demo yalnızca ilk bölümü içerir. Her iki im
 
 | Sürüm | Tür | GitHub Releases | Google Drive | Not |
 |---|---|---|---|---|
-| `v7.0.0-M4` | Yerel `CommercialClean` ve `Demo` | Yayımlanmadı | Yüklenmedi | 310 test TR ve EN geçti. İngilizce klasik terminal metinlerinde eksikler var. |
+| `v7.0.0-M4` | Yerel `CommercialClean` ve `Demo` | Yayımlanmadı | Yüklenmedi | TR ve EN ayrı ayrı 312 test geçti. |
 | `v6.0.0` (`RC` / `RC2-final`) | Yaşayan 3D + 277 olay (`MP3=0` public / `Definitive` yerel) | [Tam oyun EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | Önceki sürüm (`RC2-final` yerelde arşivli) |
 | `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | [İndir (`v5.2.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v5.2.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `211,7 MB`, `4a3e6d66` |
 | `v4.8.0 3D` | JavaFX 3D kararlı sürüm | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `210,7 MB`, `eae0c089` |
 | `v3.0-orijinal` *(AI öncesi)* | El emeği ANSI terminal sürümü (`orijinal-v3`) | [İndir (`v3.0-orijinal`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v3.0-orijinal) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `154,4 MB`, `a5a1ab94` |
 
-> **Kod İmzası / SmartScreen Notu:** EXE dosyaları **imzasızdır (EV/OV Authenticode sertifikası yoktur)**; Windows SmartScreen "Bilinmeyen yayıncı" uyarısı gösterebilir. Çalıştırmadan önce `SHA256SUMS.txt` ile bütünlük doğrulaması yapmanız önerilir.
+> **Windows Uygulama Denetimi** bu imzasız paketi veya içindeki bir dosyayı engelleyebilir. SHA-256 dosya bütünlüğünü doğrular. Yayıncıya güven sağlamaz. Engelleme durumunda cihaz yöneticisi Olay Görüntüleyicisi → Uygulama ve Hizmet Günlükleri → Microsoft → Windows → CodeIntegrity → Operational içinde aynı saatteki 3077 kaydından dosyayı ve ilkeyi denetleyebilir. Güvenlik ayarlarını açık bırakın.
 
 ---
 

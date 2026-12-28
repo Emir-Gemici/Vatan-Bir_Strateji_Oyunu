@@ -5,6 +5,8 @@
 
 ## Tamamlananlar
 
+- 6 · Kaynak `9c1294a`, yapı `20261228T132002Z`. [Tam oyun](../windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe), [iki paketin özeti](kanit/RC/packages/9c1294a/SHA256SUMS.txt), [içerik denetimi](kanit/RC/packages/9c1294a/independent-audit.json). TR ve EN 312/312. Ticari profillerin her birinde 307 geçti, 5 koşullu atlama. İkisi de 243 dosya, MP3 ve LGPL sıfır. [Tam oyun](kanit/RC/lab/miniNmt28/run.txt) beş bölümle, [demo](kanit/RC/lab/demoWin28/run.txt) tek bölümle açıldı. Ch2 kayıt geri yüklendi. [TR/EN CLI](kanit/RC/cli_candidate28/summary.json) 4/4. Uygulama Denetimi hedef cihazda henüz doğrulanmadı. İki saatlik ölçüm dizini `kanit/RC/lab/soakFinal28`.
+
 - 5 · Amasya O/A/B koşulları eşleşti, A onaylandı. Ch1/2/4 iki dilde 195 olay kimliği eşleşti. Ch5 çadır köşeleri için yükseklik farkı ölçüldü. Windows başlatıcılarında isteğe bağlı üçlü imza ve hata tanısı eklendi. Yalıtılmış 312 test geçti, bulunamayan sertifika paketlemeyi durdurdu. Bu makinede geçerli özel anahtarlı imza sertifikası yok.
 
 - 4 · [T1](raporlar/T1-28.md) iki kısa pil denemesi. Intel FX 45,53 → 40,08. RTX FX 82,07 → 86,73. İkisi de ürüne alınmadı. Önceki priz karşılaştırmasında bütçe karşılanmıyor.

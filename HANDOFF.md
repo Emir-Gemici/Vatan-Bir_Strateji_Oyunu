@@ -2,6 +2,8 @@
 
 ## 28 Aralık 2026 · Önce bu kayıt
 
+- Yerel [tam oyun](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) ve [SHA-256](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe.sha256) kaynak `9c1294a` ile üretildi. İki iç başlatıcı ve dış EXE imzasız. Arkadaşın cihazında ilke engelinin kalktığı doğrulanmadı. Cihaz yöneticisi CodeIntegrity/Operational 3077 olayındaki dosya ve ilkeyi kontrol etmeli. Güvenlik ayarını değiştirme. İzinli imza sertifikası sağlandığında temiz kaynakta `scripts/package-windows.ps1 -CommercialClean -SigningThumbprint <parmak-izi>` kullan, son imzadan sonra yeni özeti doğrula.
+
 - 28 Aralık güncellemesi · Osman 16.50’de `agy-start` yazmayı planlıyor. Öncesinde AGY çağırma. Bağlandığında Codex koordinasyonuyla inceleme yaptır. Yalnız bu görev için yeni tam CommercialClean Windows EXE’sini ve SHA-256 dosyasını yerel commit’e ekle. Demo ve diğer ikili çıktılar Git dışında. Push veya yayın yok.
 
 Güncel bitirme görevi için [Osman’ın kararları](final/SORULAR.md) önceki izinlerin önüne geçer. Bu görevde push ve yayın yok. Ayar değişimi gerektiğinde Osman’a kısa gerekçeyle haber ver.
