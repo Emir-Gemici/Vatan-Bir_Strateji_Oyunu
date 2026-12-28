@@ -19,22 +19,24 @@ import javafx.scene.shape.ArcType;
  */
 public class CharacterPortraitCanvas extends Canvas {
     public enum Mood {
-        CALM("Sükûnet", "#d4a843"),
-        TRUSTED("Güvenilir", "#52d18e"),
-        TENSE("Gergin", "#f0b44c"),
-        CRISIS("Kriz", "#e5544b"),
-        SOLEMN("Vakar", "#8ea7bf"),
-        TRIUMPH("Zafer", "#ffe28a");
+        CALM("Sükûnet", "Calm", "#d4a843"),
+        TRUSTED("Güvenilir", "Trusted", "#52d18e"),
+        TENSE("Gergin", "Tense", "#f0b44c"),
+        CRISIS("Kriz", "Crisis", "#e5544b"),
+        SOLEMN("Vakar", "Solemn", "#8ea7bf"),
+        TRIUMPH("Zafer", "Triumphant", "#ffe28a");
 
         private final String label;
+        private final String english;
         private final String accentHex;
 
-        Mood(String label, String accentHex) {
+        Mood(String label, String english, String accentHex) {
             this.label = label;
+            this.english = english;
             this.accentHex = accentHex;
         }
 
-        public String getLabel() { return label; }
+        public String getLabel() { return com.vatan.ui.UiI18n.t(label, english); }
         public String getAccentHex() { return accentHex; }
 
         public static Mood fromContext(double tension, Integer trust) {

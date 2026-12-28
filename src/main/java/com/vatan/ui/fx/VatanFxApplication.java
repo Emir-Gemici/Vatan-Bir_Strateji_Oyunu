@@ -106,6 +106,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private volatile int activeDirectorBeatIndex = 0;
     private volatile boolean directorReactionShowing = false;
     private volatile Runnable pendingDirectorProceed = null;
+    private ReadingPane directorText;
     private javafx.animation.Transition activeDirectorFade = null;
     private javafx.animation.Transition activeDirectorScale = null;
     private javafx.animation.Transition activeDirectorPan = null;
@@ -570,6 +571,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 return;
             }
             if (cinematicOverlay != null && cinematicOverlay.isVisible()) {
+                if (!directorReactionShowing && directorText != null
+                        && (ev.getCode() == KeyCode.PAGE_UP || ev.getCode() == KeyCode.PAGE_DOWN)) {
+                    directorText.move(ev.getCode() == KeyCode.PAGE_DOWN ? 1 : -1);
+                    ev.consume();
+                    return;
+                }
                 if (directorReactionShowing) {
                     if (ev.getCode() == KeyCode.SPACE || ev.getCode() == KeyCode.ENTER) {
                         Runnable r = pendingDirectorProceed;
@@ -612,9 +619,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     case DIGIT9, NUMPAD9 -> 9;
                     default -> -1;
                 };
-                if (num >= activeChoiceMin && num <= activeChoiceMax) {
-                    closeCinematicDialogue();
-                    submitChoice(num);
+                if (num > 0) {
+                    reviewDirectorChoice(num);
                     ev.consume();
                     return;
                 }
@@ -4110,8 +4116,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                                 case "medals" -> showMedalsModal();
                                 case "settings" -> showSettingsModal();
                                 case "negotiation" -> { activeChapterId = "ch1"; showNegotiationModal(); }
-                                case "cinematic" -> { startChapter("ch1", null); openCinematicDialogue(); }
-                                case "director-reaction" -> { startChapter("ch1", null); showDirectorReactionPreview("ch1"); }
+                                case "cinematic", "director-reaction" -> startChapter("ch1", null);
                                 case "demo-ending" -> {
                                     activeChapterId = "ch1";
                                     showDemoShowcaseEpilogue(
@@ -4164,6 +4169,23 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                         finally { enterL.countDown(); }
                     });
                     enterL.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                    if ("cinematic".equals(id) || "director-reaction".equals(id)) {
+                        // The game thread publishes the event after startChapter returns to JavaFX.
+                        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+                        boolean shown = false;
+                        while (System.nanoTime() < deadline && err.isEmpty()) {
+                            var ready = new java.util.concurrent.FutureTask<Boolean>(() -> {
+                                if (lastSnapshot == null || lastEventTitle.isBlank() || activeChoiceFuture == null) return false;
+                                if ("cinematic".equals(id)) openCinematicDialogue();
+                                else showDirectorReactionPreview("ch1");
+                                return cinematicOverlay.isVisible();
+                            });
+                            Platform.runLater(ready);
+                            if (ready.get(2, java.util.concurrent.TimeUnit.SECONDS)) { shown = true; break; }
+                            Thread.sleep(25);
+                        }
+                        if (!shown) err.append("Director overlay did not open for the active choice");
+                    }
                     Thread.sleep(("ch1".equals(id) || "ch2".equals(id) || "ch3".equals(id) || "ch4".equals(id) || "ch5".equals(id)
                             || "ch1-onboarding-preview".equals(id) || "ch3-ux-expanded".equals(id)) ? 950 : 650);
                     java.util.concurrent.CountDownLatch capL = new java.util.concurrent.CountDownLatch(1);
@@ -7446,7 +7468,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     }
 
     private void openCinematicDialogue() {
-        if (cinematicOverlay == null || lastSnapshot == null || lastEventTitle.isBlank()) return;
+        if (cinematicOverlay == null || lastSnapshot == null || lastEventTitle.isBlank()
+                || activeChoiceFuture == null || activeChoiceFuture.isDone()) return;
         cinematicModeOpen = true;
         directorReactionShowing = false;
         cinematicOpensThisRun.incrementAndGet();
@@ -7518,6 +7541,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
         // Orta sahne: Sol büyük yağlıboya portre (+ varsa ikili diyalog karşı konuşmacısı)
         HBox centerCard = new HBox(24);
+        centerCard.setPrefWidth(1150);
         centerCard.getStyleClass().add("cinematic-card");
         centerCard.setMaxWidth(1180);
         centerCard.setMaxHeight(550);
@@ -7547,6 +7571,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
 
         VBox textCol = new VBox(13);
+        textCol.setMinWidth(0);
         HBox.setHgrow(textCol, Priority.ALWAYS);
         Label evTitle = new Label(lastEventTitle);
         evTitle.getStyleClass().add("event-title");
@@ -7561,15 +7586,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             textCol.getChildren().add(evTitle);
         }
 
-        Label evText = new Label(beat.dialogueLine());
-        evText.getStyleClass().add("event-text");
-        evText.setStyle("-fx-font-size: 15.5px; -fx-line-spacing: 5px; -fx-text-fill: #f4ebd9;");
-        evText.setWrapText(true);
-        ScrollPane tScroll = new ScrollPane(evText);
-        tScroll.setFitToWidth(true);
-        tScroll.setPrefHeight(isFinalBeat ? 150 : 210);
-        tScroll.getStyleClass().add("transparent-scroll");
-        textCol.getChildren().addAll(tScroll, new Separator());
+        directorText = new ReadingPane();
+        directorText.setReducedMotion(profileManager.isReducedMotion());
+        directorText.setFontSizePx(15.5 + profileManager.getFontSizeOffset());
+        directorText.setTextColorOverride("#f4ebd9");
+        directorText.setMinHeight(100);
+        directorText.setPrefHeight(isFinalBeat ? 150 : 210);
+        directorText.setText(beat.dialogueLine());
+        textCol.getChildren().addAll(directorText, new Separator());
 
         if (!isFinalBeat) {
             HBox beatNav = new HBox(12);
@@ -7593,16 +7617,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 cb.setMaxWidth(Double.MAX_VALUE);
                 cb.setAlignment(Pos.CENTER_LEFT);
                 cb.setWrapText(true);
-                cb.setOnAction(e -> {
-                    String chosenPosture = (picked - 1 >= 0 && picked - 1 < activeChoicePostures.size())
-                            ? activeChoicePostures.get(picked - 1) : "";
-                    int estDelta = chosenPosture.contains("ADALET") || chosenPosture.contains("DIPLOMASI") ? 8
-                            : (chosenPosture.contains("ISTIHBARAT") ? -6 : 2);
-                    SceneDirectorEngine.SceneBeat rx = SceneDirectorEngine.buildPostDecisionReactionBeat(
-                            chId, activeEventId, lastEventSpeaker, chosenPosture, estDelta,
-                            lastMatchedTrust, lastSnapshot.crisisLevel(), activeFlags);
-                    renderDirectorReactionCard(rx, () -> submitChoice(picked));
-                });
+                cb.setOnAction(e -> reviewDirectorChoice(picked));
                 cineChoices.getChildren().add(cb);
             }
             textCol.getChildren().add(cineChoices);
@@ -7631,6 +7646,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 DisplayPreset.resolveUiScale(profileManager.getUiScaleMode(), sceneW, sceneH)));
         centerCard.setScaleX(cScale);
         centerCard.setScaleY(cScale);
+        // A Group reports the unscaled layout bounds, which can push the caption past 720p.
+        centerWrap.setMinSize(0, 0);
         centerWrap.setPadding(new Insets(18, 28, 18, 28));
         frame.setCenter(centerWrap);
 
@@ -7638,30 +7655,56 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         VBox botBar = new VBox(3);
         botBar.getStyleClass().add("cinematic-letterbox-bottom");
         botBar.setPadding(new Insets(9, 24, 9, 24));
+        botBar.setMinHeight(Region.USE_PREF_SIZE);
         botBar.setAlignment(Pos.CENTER);
         if (beat.subtitleCue() != null && !beat.subtitleCue().isBlank()) {
             Label sub = new Label(beat.subtitleCue());
+            sub.setWrapText(true);
             sub.getStyleClass().add("director-subtitle-bar");
             botBar.getChildren().add(sub);
         }
-        Label hint = new Label(UiI18n.t("Boşluk: İleri  •  1–9: Karar Ver  •  M / ESC: Haritaya Dön  •  F10: Ayarlar",
-                "Space: Next Beat  •  1–9: Choose  •  M / ESC: Map  •  F10: Settings"));
+        Label hint = new Label(UiI18n.t("Boşluk · İleri     PgUp / PgDn · Metin     1–9 · Seçimi incele     M / Esc · Harita     F10 · Ayarlar",
+                "Space · Next     PgUp / PgDn · Read     1–9 · Review choice     M / Esc · Map     F10 · Settings"));
         hint.setStyle("-fx-text-fill: #9b8c72; -fx-font-size: 10.5px;");
         botBar.getChildren().add(hint);
         frame.setBottom(botBar);
 
         cinematicOverlay.getChildren().addAll(bgLayer, frame);
-        cinematicOverlay.setOpacity(0.0);
+        showDirectorLayer();
+    }
+
+    private void showDirectorLayer() {
+        if (activeDirectorFade != null) activeDirectorFade.stop();
         cinematicOverlay.setVisible(true);
         hudPane.setOpacity(0.16);
         if (tensionTimeline != null) tensionTimeline.pause();
-        if (activeDirectorFade != null) activeDirectorFade.stop();
-        FadeTransition ft = new FadeTransition(Duration.millis(210), cinematicOverlay);
-        ft.setToValue(1.0);
-        activeDirectorFade = ft;
-        ft.play();
+        if (profileManager.isReducedMotion()) {
+            cinematicOverlay.setOpacity(1);
+            return;
+        }
+        cinematicOverlay.setOpacity(0);
+        FadeTransition fade = new FadeTransition(Duration.millis(210), cinematicOverlay);
+        fade.setToValue(1);
+        activeDirectorFade = fade;
+        fade.play();
     }
 
+    private void reviewDirectorChoice(int picked) {
+        CompletableFuture<Integer> request = activeChoiceFuture;
+        if (directorReactionShowing || request == null || request.isDone()
+                || picked < activeChoiceMin || picked > activeChoiceMax || picked < 1 || picked > lastChoices.length) return;
+        // Same numbering and visible information as the unlocked HUD rows, including hidden hints on hard difficulty.
+        String text = lastChoices[picked - 1];
+        String signals = activeChoiceSlots.stream().filter(slot -> !slot.locked()).skip(picked - 1L)
+                .filter(slot -> slot.text().equals(text)).findFirst()
+                .map(slot -> (slot.benefitBadge() + "   " + slot.riskBadge()).strip()).orElse("");
+        var beat = new SceneDirectorEngine.SceneBeat(lastEventSpeaker, "",
+                SceneDirectorEngine.CameraPreset.SPEAKER_CLOSEUP, CharacterPortraitCanvas.Mood.CALM,
+                "[" + picked + "]  " + text, signals, 0);
+        renderDirectorReactionCard(beat, () -> {
+            if (request == activeChoiceFuture && !request.isDone()) submitChoice(picked);
+        });
+    }
     private void renderDirectorReactionCard(SceneDirectorEngine.SceneBeat rx, Runnable onProceed) {
         if (cinematicOverlay == null || lastSnapshot == null) return;
         directorReactionShowing = true;
@@ -7679,7 +7722,9 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         card.setMaxWidth(920);
         card.setAlignment(Pos.CENTER);
 
-        Label hdr = new Label(UiI18n.t("KARAR SONRASI TEPKİ", "CHARACTER REACTION"));
+        boolean review = onProceed != null;
+        Label hdr = new Label(review ? UiI18n.t("KARARINI GÖZDEN GEÇİR", "REVIEW YOUR CHOICE")
+                : UiI18n.t("KARAR SONRASI TEPKİ", "CHARACTER REACTION"));
         hdr.getStyleClass().add("director-act-badge");
         HBox row = new HBox(24);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -7687,7 +7732,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         p.draw(rx.speaker(), chId, theme, lastSnapshot.crisisLevel(), rx.mood(), prog);
         VBox col = new VBox(10);
         HBox.setHgrow(col, Priority.ALWAYS);
-        Label sp = new Label(rx.speaker() + "  •  " + rx.mood().getLabel());
+        Label sp = new Label(review ? lastEventTitle : rx.speaker() + "  •  " + rx.mood().getLabel());
+        sp.setWrapText(true);
         sp.setStyle("-fx-text-fill: " + rx.mood().getAccentHex() + "; -fx-font-size: 16px; -fx-font-weight: bold;");
         Label line = new Label(rx.dialogueLine());
         line.getStyleClass().add("event-text");
@@ -7696,25 +7742,31 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Label cue = new Label(rx.subtitleCue());
         cue.getStyleClass().add("director-callback");
         cue.setWrapText(true);
-        Button ok = new Button(UiI18n.t("Haritaya Dön & Devam Et (Enter)", "Continue to War Map (Enter)"));
+        Button ok = new Button(review ? UiI18n.t("Kararı onayla (Enter)", "Confirm choice (Enter)")
+                : UiI18n.t("Haritaya Dön & Devam Et (Enter)", "Continue to War Map (Enter)"));
         ok.getStyleClass().add("continue-btn");
         ok.setOnAction(e -> {
+            if (!directorReactionShowing || onProceed != pendingDirectorProceed) return;
             closeCinematicDialogue();
             if (onProceed != null) onProceed.run();
         });
-        col.getChildren().addAll(sp, line, cue, ok);
+        HBox actions = new HBox(12, ok);
+        if (review) {
+            Button cancel = new Button(UiI18n.t("Vazgeç (Esc)", "Cancel (Esc)"));
+            cancel.getStyleClass().add("toolbar-btn");
+            cancel.setOnAction(e -> closeCinematicDialogue());
+            actions.getChildren().add(cancel);
+        }
+        col.getChildren().addAll(sp, line);
+        if (!cue.getText().isBlank()) col.getChildren().add(cue);
+        col.getChildren().add(actions);
         row.getChildren().addAll(p, col);
         card.getChildren().addAll(hdr, row);
 
         StackPane wrap = new StackPane(new javafx.scene.Group(card));
         wrap.setPadding(new Insets(24));
         cinematicOverlay.getChildren().addAll(bgLayer, wrap);
-        cinematicOverlay.setOpacity(0.0);
-        cinematicOverlay.setVisible(true);
-        hudPane.setOpacity(0.16);
-        FadeTransition ft = new FadeTransition(Duration.millis(200), cinematicOverlay);
-        ft.setToValue(1.0);
-        ft.play();
+        showDirectorLayer();
     }
 
     private StackPane buildDirectorBackdrop(String chId, SceneDirectorEngine.CameraPreset preset) {
@@ -7828,6 +7880,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         cinematicModeOpen = false;
         directorReactionShowing = false;
         pendingDirectorProceed = null;
+        directorText = null;
         if (activeDirectorFade != null) { activeDirectorFade.stop(); activeDirectorFade = null; }
         if (activeDirectorScale != null) { activeDirectorScale.stop(); activeDirectorScale = null; }
         if (activeDirectorPan != null) { activeDirectorPan.stop(); activeDirectorPan = null; }

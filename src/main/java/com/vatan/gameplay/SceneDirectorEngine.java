@@ -1,5 +1,6 @@
 package com.vatan.gameplay;
 
+import com.vatan.ui.UiI18n;
 import com.vatan.ui.fx.CharacterPortraitCanvas;
 
 import java.util.ArrayList;
@@ -81,86 +82,86 @@ public final class SceneDirectorEngine {
         Set<String> flags = activeFlags == null ? Set.of() : activeFlags;
         String callback = (recentMemories == null || recentMemories.isEmpty())
                 ? ""
-                : "Önceki Anı: " + recentMemories.get(recentMemories.size() - 1);
+                : UiI18n.t("Önceki Anı: ", "Earlier memory: ") + recentMemories.get(recentMemories.size() - 1);
 
         // Chapter 1 el işçiliği 3-beat koreografiler
         if ("ch1".equals(ch) && eventId != null) {
             DirectedScene handcrafted = switch (eventId) {
                 case "ch1_01_amasya_nakil" -> new DirectedScene(eventId, ch, DramaticArcEngine.ActPhase.OPENING, backdrop,
                         List.of(
-                                new SceneBeat("Lala Cafer Paşa", "Taşlıcalı Yahya Bey", CameraPreset.WIDE_ESTABLISHING,
+                                new SceneBeat(UiI18n.t("Lala Cafer Paşa", "Lala Cafer Pasha"), "Taşlıcalı Yahya Bey", CameraPreset.WIDE_ESTABLISHING,
                                         CharacterPortraitCanvas.Mood.SOLEMN,
-                                        "Manisa Sarayı'nın bahçesinde rüzgâr dinmiştir. Divan ulakları mühürlü bir fermanla avluya girdiğinde tüm şehir susar.",
-                                        "16 Haziran 1541 • Manisa'dan Amasya'ya tayin fermanı ulaştı.", 3800),
-                                new SceneBeat("Taşlıcalı Yahya Bey", "Lala Cafer Paşa", CameraPreset.COUNTER_SHOT,
+                                        UiI18n.t("Manisa Sarayı'nın bahçesinde rüzgâr dinmiştir. Divan ulakları mühürlü bir fermanla avluya girdiğinde tüm şehir susar.", "The wind falls still in the palace garden in Manisa. The city falls silent as messengers enter the courtyard with a sealed decree."),
+                                        UiI18n.t("16 Haziran 1541 • Manisa'dan Amasya'ya tayin fermanı ulaştı.", "16 June 1541 • The decree transferring you from Manisa to Amasya arrives."), 3800),
+                                new SceneBeat("Taşlıcalı Yahya Bey", UiI18n.t("Lala Cafer Paşa", "Lala Cafer Pasha"), CameraPreset.COUNTER_SHOT,
                                         CharacterPortraitCanvas.Mood.TENSE,
-                                        "\"Lala, bu mühür yalnız bir sancak değişimi değildir... Halkın gözyaşını ve payitahttaki fısıltıları duymuyor musunuz?\"",
-                                        "Taşlıcalı Yahya Bey saraydaki sessiz gerilime dikkat çeker.", 3600),
-                                new SceneBeat("Lala Cafer Paşa", "Taşlıcalı Yahya Bey", CameraPreset.SPEAKER_CLOSEUP,
+                                        UiI18n.t("\"Lala, bu mühür yalnız bir sancak değişimi değildir... Halkın gözyaşını ve payitahttaki fısıltıları duymuyor musunuz?\"", "“Lala, this seal means more than a change of post. Can you not hear the people weeping and the whispers from the capital?”"),
+                                        UiI18n.t("Taşlıcalı Yahya Bey saraydaki sessiz gerilime dikkat çeker.", "Taşlıcalı Yahya Bey points to the tension at court."), 3600),
+                                new SceneBeat(UiI18n.t("Lala Cafer Paşa", "Lala Cafer Pasha"), "Taşlıcalı Yahya Bey", CameraPreset.SPEAKER_CLOSEUP,
                                         CharacterPortraitCanvas.Mood.CALM,
                                         resolvedText,
-                                        "Lala Cafer Paşa kararınızı bekliyor.", 4200)
+                                        UiI18n.t("Lala Cafer Paşa kararınızı bekliyor.", "Lala Cafer Pasha awaits your decision."), 4200)
                         ),
-                        "Açılış Sahnesi • Manisa'daki 8 yıllık sancakbeyliği sona eriyor.");
+                        UiI18n.t("Açılış Sahnesi • Manisa'daki 8 yıllık sancakbeyliği sona eriyor.", "Your eight years as governor of Manisa are ending."));
                 case "ch1_02_yeniceri_mektup" -> {
                     String opener = (recentMemories != null && !recentMemories.isEmpty())
-                            ? "Amasya yolundaki ilk tavrınız hâlâ konuşulurken kışlada sular durulmamıştır."
-                            : "Amasya yolunda yeniçerilerin coşkusu Payitaht'ta çoktan konuşulmaya başlamıştır.";
+                            ? UiI18n.t("Amasya yolundaki ilk tavrınız hâlâ konuşulurken kışlada sular durulmamıştır.", "The barracks are still restless. They speak of how you acted on the road to Amasya.")
+                            : UiI18n.t("Amasya yolunda yeniçerilerin coşkusu Payitaht'ta çoktan konuşulmaya başlamıştır.", "The capital has already heard how the Janissaries cheered you on the road to Amasya.");
                     yield new DirectedScene(eventId, ch, DramaticArcEngine.ActPhase.RISING_TENSION, backdrop,
                             List.of(
-                                    new SceneBeat("Ocak Çorbacısı", "Lala Cafer Paşa", CameraPreset.LOW_ANGLE_CRISIS,
+                                    new SceneBeat(UiI18n.t("Ocak Çorbacısı", "Janissary Officer"), UiI18n.t("Lala Cafer Paşa", "Lala Cafer Pasha"), CameraPreset.LOW_ANGLE_CRISIS,
                                             CharacterPortraitCanvas.Mood.TENSE,
-                                            "Gece yarısı mum ışığında mühürsüz bir name masaya bırakılır. " + opener,
-                                            "1542–1543 • Gizli ulak Amasya kapısına dayandı.", 3600),
-                                    new SceneBeat("Lala Cafer Paşa", "Ocak Çorbacısı", CameraPreset.COUNTER_SHOT,
+                                            UiI18n.t("Gece yarısı mum ışığında mühürsüz bir name masaya bırakılır. ", "At midnight, by candlelight, someone lays an unsealed letter on the table. ") + opener,
+                                            UiI18n.t("1542 • Gizli ulak Amasya kapısına dayandı.", "1542 • A secret courier reaches the gates of Amasya."), 3600),
+                                    new SceneBeat(UiI18n.t("Lala Cafer Paşa", "Lala Cafer Pasha"), UiI18n.t("Ocak Çorbacısı", "Janissary Officer"), CameraPreset.COUNTER_SHOT,
                                             CharacterPortraitCanvas.Mood.CRISIS,
-                                            "\"Ateşle oynar gibiyiz Çorbacı! Bu kâğıdın tek bir satırı Payitaht'a sızarsa hepimizin boynu kıl inceliğindedir.\"",
-                                            "Lala, mektubun yaratacağı şüphe dalgasından endişeli.", 3600),
-                                    new SceneBeat("Ocak Çorbacısı", "Lala Cafer Paşa", CameraPreset.DRAMATIC_PUSH_IN,
+                                            UiI18n.t("\"Ateşle oynar gibiyiz Çorbacı! Bu kâğıdın tek bir satırı Payitaht'a sızarsa hepimizin boynu kıl inceliğindedir.\"", "“We are playing with fire! If a single line of this letter reaches the capital, every one of us risks the noose.”"),
+                                            UiI18n.t("Lala, mektubun yaratacağı şüphe dalgasından endişeli.", "Your tutor fears the suspicions this letter could raise."), 3600),
+                                    new SceneBeat(UiI18n.t("Ocak Çorbacısı", "Janissary Officer"), UiI18n.t("Lala Cafer Paşa", "Lala Cafer Pasha"), CameraPreset.DRAMATIC_PUSH_IN,
                                             CharacterPortraitCanvas.Mood.TENSE,
                                             resolvedText,
-                                            "Ocağın nabzı sizin cevabınıza kilitlendi.", 4200)
+                                            UiI18n.t("Ocağın nabzı sizin cevabınıza kilitlendi.", "The corps awaits your answer."), 4200)
                             ),
-                            callback.isBlank() ? "Amasya fermanına verdiğiniz ilk karşılık hâlâ hatırlanıyor." : callback);
+                            callback.isBlank() ? UiI18n.t("Amasya fermanına verdiğiniz ilk karşılık hâlâ hatırlanıyor.", "Your response to the Amasya decree is still remembered.") : callback);
                 }
                 case "ch1_06_sahte_muhur" -> {
                     String intelLine = CharacterPsychologyEngine.canCharacterKnow("ch1_lala_cafer", "gizli_ocak_agi", flags, 60)
                             && flags.contains("gizli_ocak_agi")
-                            ? "\"Şehzadem, gizli ulak hattımız nedeniyle hafiyeler zaten peşimizdedir; bu mühür tuzağı iki kat tehlikelidir!\""
-                            : "\"Şehzadem, bu iftiranın mürekkebi kurumadan gerçeği açığa çıkarmazsak Sultan'ın kalbindeki güven yaralanır.\"";
+                            ? UiI18n.t("\"Şehzadem, gizli ulak hattımız nedeniyle hafiyeler zaten peşimizdedir; bu mühür tuzağı iki kat tehlikelidir!\"", "“My Prince, spies are already on our trail because of the secret couriers. This forged seal puts us in even greater danger!”")
+                            : UiI18n.t("\"Şehzadem, bu iftiranın mürekkebi kurumadan gerçeği açığa çıkarmazsak Sultan'ın kalbindeki güven yaralanır.\"", "“My Prince, we must expose the lie before the ink dries, or the Sultan will lose faith in you.”");
                     yield new DirectedScene(eventId, ch, DramaticArcEngine.ActPhase.TURNING_POINT, backdrop,
                             List.of(
-                                    new SceneBeat("Sır Kâtibi", "Lala Cafer Paşa", CameraPreset.TWO_SHOT,
+                                    new SceneBeat(UiI18n.t("Sır Kâtibi", "Privy Secretary"), UiI18n.t("Lala Cafer Paşa", "Lala Cafer Pasha"), CameraPreset.TWO_SHOT,
                                             CharacterPortraitCanvas.Mood.CRISIS,
-                                            "\"Masada Safevî şahına yazılmış gibi gösterilen sahte bir mektup var... Mühür ustalıkla taklit edilmiş!\"",
-                                            "Kırılma Noktası • Sahte mühür ve ihanet iftirası.", 3800),
-                                    new SceneBeat("Lala Cafer Paşa", "Sır Kâtibi", CameraPreset.COUNTER_SHOT,
+                                            UiI18n.t("\"Masada Safevî şahına yazılmış gibi gösterilen sahte bir mektup var... Mühür ustalıkla taklit edilmiş!\"", "“This letter is made to look as though you wrote to the Safavid Shah. Someone has copied the seal with great skill!”"),
+                                            UiI18n.t("Kırılma Noktası • Sahte mühür ve ihanet iftirası.", "A forged seal and an accusation of treason."), 3800),
+                                    new SceneBeat(UiI18n.t("Lala Cafer Paşa", "Lala Cafer Pasha"), UiI18n.t("Sır Kâtibi", "Privy Secretary"), CameraPreset.COUNTER_SHOT,
                                             CharacterPortraitCanvas.Mood.SOLEMN,
                                             intelLine,
-                                            "Lala Cafer Paşa bildiği kanıtlarla tehlikeyi tartıyor.", 3800),
-                                    new SceneBeat("Sır Kâtibi", "Lala Cafer Paşa", CameraPreset.LOW_ANGLE_CRISIS,
+                                            UiI18n.t("Lala Cafer Paşa bildiği kanıtlarla tehlikeyi tartıyor.", "Lala Cafer Pasha weighs the evidence he knows."), 3800),
+                                    new SceneBeat(UiI18n.t("Sır Kâtibi", "Privy Secretary"), UiI18n.t("Lala Cafer Paşa", "Lala Cafer Pasha"), CameraPreset.LOW_ANGLE_CRISIS,
                                             CharacterPortraitCanvas.Mood.CRISIS,
                                             resolvedText,
-                                            "Tek bir yanlış hamle 12 yıllık sadakati silebilir.", 4200)
+                                            UiI18n.t("Tek bir yanlış hamle 12 yıllık sadakati silebilir.", "One misstep could erase twelve years of loyalty."), 4200)
                             ),
-                            callback.isBlank() ? "Saraydaki fısıltılar artık açık iftiraya dönüştü." : callback);
+                            callback.isBlank() ? UiI18n.t("Saraydaki fısıltılar artık açık iftiraya dönüştü.", "Whispers at court have become an open accusation.") : callback);
                 }
                 case "ch1_10_nahcivan_yol_ayrimi" -> new DirectedScene(eventId, ch, DramaticArcEngine.ActPhase.CLIMAX, backdrop,
                         List.of(
-                                new SceneBeat("Kapıkulu Sipahi Ağası", "Taşlıcalı Yahya Bey", CameraPreset.WIDE_ESTABLISHING,
+                                new SceneBeat(UiI18n.t("Kapıkulu Sipahi Ağası", "Captain of the Household Cavalry"), "Taşlıcalı Yahya Bey", CameraPreset.WIDE_ESTABLISHING,
                                         CharacterPortraitCanvas.Mood.CRISIS,
-                                        "Ordugâhta binlerce meşale yanarken fısıltı bir çığa dönüşüyor: 'Sultan yaşlandı, devletin başına Mustafa geçsin!'",
-                                        "1553 • Nahçıvan Seferi ordugâhında büyük yol ayrımı.", 3900),
-                                new SceneBeat("Taşlıcalı Yahya Bey", "Kapıkulu Sipahi Ağası", CameraPreset.COUNTER_SHOT,
+                                        UiI18n.t("Ordugâhta binlerce meşale yanarken fısıltı bir çığa dönüşüyor: 'Sultan yaşlandı, devletin başına Mustafa geçsin!'", "Thousands of torches burn in the camp. Whispers rise to a shout. “The Sultan has grown old! Let Mustafa rule in his place!”"),
+                                        UiI18n.t("1553 • Nahçıvan Seferi ordugâhında büyük yol ayrımı.", "1553 • A crossroads at the Nahçıvan encampment."), 3900),
+                                new SceneBeat("Taşlıcalı Yahya Bey", UiI18n.t("Kapıkulu Sipahi Ağası", "Captain of the Household Cavalry"), CameraPreset.COUNTER_SHOT,
                                         CharacterPortraitCanvas.Mood.SOLEMN,
-                                        "\"On iki yıl sabrettiniz Şehzadem... Kılıç çekerseniz devleti yakarsınız; susarsanız fırtına doğrudan otağa iner.\"",
-                                        "Tarihin en ağır ahlaki ve siyasi ikilemi.", 3900),
-                                new SceneBeat("Kapıkulu Sipahi Ağası", "Taşlıcalı Yahya Bey", CameraPreset.DRAMATIC_PUSH_IN,
+                                        UiI18n.t("\"On iki yıl sabrettiniz Şehzadem... Kılıç çekerseniz devleti yakarsınız; susarsanız fırtına doğrudan otağa iner.\"", "“You have waited twelve years, my Prince. Draw your sword and the realm will burn. Stay silent and the storm will break over your tent.”"),
+                                        UiI18n.t("Tarihin en ağır ahlaki ve siyasi ikilemi.", "The moral and political stakes are at their highest."), 3900),
+                                new SceneBeat(UiI18n.t("Kapıkulu Sipahi Ağası", "Captain of the Household Cavalry"), "Taşlıcalı Yahya Bey", CameraPreset.DRAMATIC_PUSH_IN,
                                         CharacterPortraitCanvas.Mood.CRISIS,
                                         resolvedText,
-                                        "Son kararınız Osmanlı'nın ve kendi kaderinizin yönünü çizecek.", 4400)
+                                        UiI18n.t("Son kararınız Osmanlı'nın ve kendi kaderinizin yönünü çizecek.", "Your decision will shape both the empire’s future and your own."), 4400)
                         ),
-                        callback.isBlank() ? "1541–1553 arasındaki tüm sadakat ve şüphe izleri burada birleşiyor." : callback);
+                        callback.isBlank() ? UiI18n.t("1541–1553 arasındaki tüm sadakat ve şüphe izleri burada birleşiyor.", "The loyalties and suspicions of 1541–1553 converge here.") : callback);
                 default -> null;
             };
             if (handcrafted != null) return handcrafted;
@@ -198,14 +199,15 @@ public final class SceneDirectorEngine {
                               : "Erzurum'da ilk güz ayazı çökerken 15. Kolordu karargâhında sobanın başında sessiz bir istişare var.");
                 case "ch5" -> en ? "Radio static crackles across the dark ridges of Hakkari; zero hour nears through the storm."
                                  : "Hakkari'nin karanlık zirvelerinde telsiz cızırtısı; fırtına arasında harekât saati yaklaşıyor.";
-                default -> eventTitle == null ? "" : eventTitle;
+                default -> en ? "An autumn wind crosses the palace courtyard in Manisa. The steward waits with the accounts."
+                              : "Manisa’da sonbahar rüzgârı saray avlusundan geçiyor. Kâhya, hesap defterleriyle bekliyor.";
             };
             return new DirectedScene(eventId == null ? (ch + "_t" + turn) : eventId, ch, phase, backdrop,
                     List.of(
                             new SceneBeat(lead, second, CameraPreset.WIDE_ESTABLISHING,
                                     turn == 1 ? CharacterPortraitCanvas.Mood.SOLEMN : CharacterPortraitCanvas.Mood.CRISIS,
                                     sceneIntro,
-                                    phase.getLabel() + " • " + (eventTitle == null ? "" : eventTitle), 3400),
+                                    "", 3400),
                             new SceneBeat(second, lead, CameraPreset.COUNTER_SHOT,
                                     CharacterPortraitCanvas.Mood.TENSE,
                                     "\"" + (callback.isBlank()
@@ -224,25 +226,24 @@ public final class SceneDirectorEngine {
         // Diğer olaylar için dinamik 2-beat sahne koreografisi
         CharacterPortraitCanvas.Mood mood = CharacterPsychologyEngine.computeMood(
                 crisisLevel, trust, crisisLevel >= 0.62, crisisLevel < 0.25 && trust != null && trust >= 25);
-        String establishing = (eventTitle == null ? "" : eventTitle)
-                + (callback.isBlank() ? "" : "  —  " + callback);
+        String establishing = UiI18n.t("Kararınızı vermeden önce talebi dinleyin.", "Hear the request before you decide.");
         List<SceneBeat> autoBeats = new ArrayList<>();
         autoBeats.add(new SceneBeat(
-                speaker == null || speaker.isBlank() ? "Anlatıcı" : speaker,
+                speaker == null || speaker.isBlank() ? UiI18n.t("Anlatıcı", "Narrator") : speaker,
                 "",
                 phase == DramaticArcEngine.ActPhase.CLIMAX ? CameraPreset.LOW_ANGLE_CRISIS : CameraPreset.WIDE_ESTABLISHING,
                 mood,
-                establishing.isBlank() ? resolvedText : establishing,
-                phase.getLabel(),
+                establishing,
+                "",
                 2600
         ));
         autoBeats.add(new SceneBeat(
-                speaker == null || speaker.isBlank() ? "Anlatıcı" : speaker,
+                speaker == null || speaker.isBlank() ? UiI18n.t("Anlatıcı", "Narrator") : speaker,
                 "",
                 crisisLevel >= 0.55 ? CameraPreset.DRAMATIC_PUSH_IN : CameraPreset.SPEAKER_CLOSEUP,
                 mood,
                 resolvedText,
-                "Karar bekleniyor.",
+                UiI18n.t("Karar bekleniyor.", "Awaiting your decision."),
                 4200
         ));
         return new DirectedScene(eventId == null ? "auto" : eventId, ch, phase, backdrop, autoBeats, callback);
