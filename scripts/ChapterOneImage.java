@@ -259,6 +259,7 @@ public final class ChapterOneImage {
                     return null;
                 }
             }
+            if (type.equals("ClassicTerminal") && name.equals("turn60Report")) return replace(n.getBody(), "{return text;}");
             if (type.equals("ClassicRandomEventFormatter") && Set.of("format","prettifyHeadline","inferPositiveTone").contains(name)) return drop(n);
             if (type.equals("ClassicNarrativeOverlay")) {
                 if (name.equals("agendasFor")) return replace(n.getBody(),"{return List.of();}");
