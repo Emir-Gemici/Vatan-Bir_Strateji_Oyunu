@@ -4,15 +4,15 @@
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
-**Windows x64 için v6.0.0 indir** · [Tam oyun (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Bölüm 1 demosu (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/SHA256SUMS.txt)
+**Windows x64 için v7.0.0-M4 indir (Ön-Sürüm)** · [Full — Sesli (184,82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64,40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Bölüm 1 (55,08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
-**28 Aralık 2026 · Yerel test adayı** &nbsp; `9c1294a` · `20261228T132002Z`
+**28 Aralık 2026 · Ön-sürüm** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c81889c` (`Full`, `9c1294a` ile kod farkı `0`)
 
-Tam oyun beş bölümü, demo ilk bölümü içerir. İki imzasız paket Java çalışma zamanını içerir. MP3 dosyaları pakete girmez. [Yerel doğrulama](CHANGELOG.md) yalnız bu adayı kapsar. Yukarıdaki indirmeler önceki sürüme aittir.
+Üç imzasız paket gömülü Java çalışma zamanını içerir. `CommercialClean` beş bölümü, `Demo` yalnız ilk bölümü içerir (`MP3=0`, `LGPL=0`). `Full` beş bölümü ve `508` MP3 + `LGPL-2.1` bileşenlerini içerir (dosya bazlı ses yeniden dağıtım doğrulaması yapılmadı). Ayrıntılar: [CHANGELOG.md](CHANGELOG.md). Kararlı `Latest` sürüm [v6.0.0](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) olarak korunur.
 
 - `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
 - `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
-- `Full` (`c81889c` · `20261228T140807Z`, `184,82 MiB`, `508` MP3 + `LGPL-2.1`, **imzasız** — dosya bazlı ses yeniden dağıtım doğrulaması yapılmadı) · [Google Drive (EXE)](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1y1g6MFDaShSIv6M18vP-WnFgX8v51R-t/view?usp=sharing) · [BUILD JSON](https://drive.google.com/file/d/1h3BcyxUVt3pbIcZ7vdtYIRNQnhsO8Qob/view?usp=sharing) · `6b5ad39eb5e713b78fdd3820664c52f653a9233e17c34e76309a64281d6ba999`
+- `Full` · SHA-256 `6b5ad39eb5e713b78fdd3820664c52f653a9233e17c34e76309a64281d6ba999`
 
 **VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine, karakter psikolojisine ve dünya dengelerine yön verdiğiniz tarihsel strateji simülasyonudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden **`orijinal-v3`** dalı, **`v3.0-orijinal`** etiketi ve `VATAN-v3.0-orijinal-BetaV3.0.exe` arşivinde anı olarak korunmaktadır. Depoda (yerel ve `origin`) **kalıcı 2-dal kuralı** geçerlidir: yalnızca **`main`** (en güncel sürüm) ve **`orijinal-v3`** dalları tutulur.
 
@@ -25,8 +25,8 @@ Tam oyun beş bölümü, demo ilk bölümü içerir. İki imzasız paket Java ç
 
 | Sürüm | Tür | GitHub Releases | Google Drive | Not |
 |---|---|---|---|---|
-| `v7.0.0-M4` (`Full`) | `c81889c` · 5 bölüm + `508` MP3 + `LGPL-2.1` (imzasız, dosya bazlı hak doğrulaması açık) | Yayımlanmadı *(>100 MB, Git dışı)* | [EXE (184,82 MiB)](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1y1g6MFDaShSIv6M18vP-WnFgX8v51R-t/view?usp=sharing) | `312/312` test, `243` dosya, `6b5ad39e` |
-| `v7.0.0-M4` (`Clean`/`Demo`) | `9c1294a` · Yerel `CommercialClean` ve `Demo` (`MP3=0`, `LGPL=0`, imzasız) | Yayımlanmadı | Yüklenmedi | TR ve EN ayrı ayrı 312 test geçti. |
+| `v7.0.0-M4` (`Full`) | `c81889c` · 5 bölüm + `508` MP3 + `LGPL-2.1` (imzasız, dosya bazlı hak doğrulaması açık) | [Release (`v7.0.0-M4`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) | [EXE (184,82 MiB)](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `312/312` test, `243` dosya, `6b5ad39e` |
+| `v7.0.0-M4` (`Clean`/`Demo`) | `9c1294a` · `CommercialClean` (`64,40 MiB`) ve `Demo` (`55,08 MiB`), `MP3=0`, `LGPL=0`, imzasız | [Clean EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) | [Clean EXE](https://drive.google.com/file/d/1q3uj2WX8oarbC04T2W68rjDiW3xDrcqq/view?usp=sharing) · [Demo EXE](https://drive.google.com/file/d/1JBhWndhd1pWXiN4ZkDkRd6ss6jWgKxYw/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | TR ve EN ayrı ayrı `312/312` test geçti. |
 | `v6.0.0` (`RC` / `RC2-final`) | Yaşayan 3D + 277 olay (`MP3=0` public / `Definitive` yerel) | [Tam oyun EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | Önceki sürüm (`RC2-final` yerelde arşivli) |
 | `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | [İndir (`v5.2.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v5.2.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `211,7 MB`, `4a3e6d66` |
 | `v4.8.0 3D` | JavaFX 3D kararlı sürüm | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `210,7 MB`, `eae0c089` |
@@ -61,16 +61,16 @@ Tam oyun beş bölümü, demo ilk bölümü içerir. İki imzasız paket Java ç
 
 ---
 
-## Sürüm Karşılaştırması: `v3.0` → `v4.8.0` → `v5.2.0` → `v6.0.0`
+## Sürüm Karşılaştırması: `v3.0` → `v4.8.0` → `v5.2.0` → `v6.0.0` → `v7.0.0-M4`
 
-| Özellik | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` | `v5.2.0` | Güncel `v6.0.0` (`main`) |
-|---|---|---|---|---|
-| Bölüm / Olay | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 olay) | 5 / 5 (127 olay) | **5 / 5 (277 olay: 65+65+65+65+17)** — 195/195 yeni ses |
-| Birincil 3D Motor | ANSI terminal | JavaFX 3D | JavaFX 3D (+prototip) | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D fallback |
-| Harici GPU Yönlendirme | Yok | Yok | Yok | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
-| Ch3/Ch5 Ses Kalitesi | Ham (`35 LU` fark, 274 clip) | Ham | Ham | **Remaster (`2,72 LU`, `0` clip, `0,30×` ducking)** |
-| Grafik Profilleri | Yok | 3 | 3 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K gölge, 3.600 ağaç |
-| Otomatik Testler | 0 | 72 | 152 | **`208 / 208` (`default` + `tr-TR`, `0` hata)** |
+| Özellik | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` | `v5.2.0` | `v6.0.0` | Güncel `v7.0.0-M4` (`main`) |
+|---|---|---|---|---|---|
+| Bölüm / Olay | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 olay) | 5 / 5 (127 olay) | 5 / 5 (277 olay) | **5 / 5 (277 olay: 65+65+65+65+17)** — 195/195 yeni ses |
+| Birincil 3D Motor | ANSI terminal | JavaFX 3D | JavaFX 3D (+prototip) | LWJGL 3.3.4 / OpenGL 3.3 | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D fallback |
+| Harici GPU Yönlendirme | Yok | Yok | Yok | PE32+ `.vgpu` Dual-Host | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
+| Ch3/Ch5 Ses Kalitesi | Ham (`35 LU` fark, 274 clip) | Ham | Ham | Remaster | **Remaster (`2,72 LU`, `0` clip, `0,30×` ducking)** |
+| Grafik Profilleri | Yok | 3 | 3 | 6 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K gölge, 3.600 ağaç |
+| Otomatik Testler | 0 | 72 | 152 | 208 | **`312 / 312` (`default` + `tr-TR`, `0` hata; Windows & Ubuntu CI yeşil)** |
 
 ---
 
@@ -93,7 +93,7 @@ Raporlar: [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) · [PERFORMANCE_FINAL
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
-# Çift yerel ayarlı testler (default ve tr-TR — 201/201)
+# Çift yerel ayarlı testler (default ve tr-TR — 312/312)
 .\mvnw.cmd -B clean test "-Dfile.encoding=UTF-8"
 .\mvnw.cmd -B test "-Dfile.encoding=UTF-8" "-Duser.language=tr" "-Duser.country=TR"
 

@@ -4,15 +4,15 @@
 
 > **"Don't just read history — make the decisions yourself."**
 
-**Download v6.0.0 for Windows x64** · [Full game (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Chapter 1 demo (EXE)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/SHA256SUMS.txt)
+**Download v7.0.0-M4 for Windows x64 (Pre-release)** · [Full — With Audio (184.82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64.40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Chapter 1 (55.08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
-**Local test build · 28 December 2026** &nbsp; `9c1294a` · `20261228T132002Z`
+**Pre-release · 28 December 2026** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c81889c` (`Full`, zero code/resource diff vs `9c1294a`)
 
-The full game includes five chapters and the demo includes Chapter 1. Both unsigned Windows builds bundle Java and exclude MP3s. [Build notes](CHANGELOG.md) cover local verification. The download links point to the previous release.
+All three unsigned Windows builds bundle Java. `CommercialClean` includes all five chapters and `Demo` includes Chapter 1 (`MP3=0`, `LGPL=0`). `Full` includes all five chapters plus `508` MP3s and `LGPL-2.1` libraries (file-by-file audio redistribution audit pending). See [build notes](CHANGELOG.md). [v6.0.0](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) remains marked `Latest`.
 
 - `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
 - `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
-- `Full` (`c81889c` · `20261228T140807Z`, `184.82 MiB`, `508` MP3s + `LGPL-2.1`, **unsigned** — file-by-file audio redistribution audit pending) · [Google Drive (EXE)](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1y1g6MFDaShSIv6M18vP-WnFgX8v51R-t/view?usp=sharing) · [BUILD JSON](https://drive.google.com/file/d/1h3BcyxUVt3pbIcZ7vdtYIRNQnhsO8Qob/view?usp=sharing) · `6b5ad39eb5e713b78fdd3820664c52f653a9233e17c34e76309a64281d6ba999`
+- `Full` · SHA-256 `6b5ad39eb5e713b78fdd3820664c52f653a9233e17c34e76309a64281d6ba999`
 
 **VATAN** is a historical strategy simulation exploring defining turning points of Turkish history where your choices reshape events, character psychology, and interconnected world dynamics. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in branch **`orijinal-v3`**, tag **`v3.0-orijinal`**, and `VatanBetaV3.0.exe`. The repository intentionally keeps only two branches: **`main`** (always the latest release) and **`orijinal-v3`**.
 
@@ -20,18 +20,20 @@ The full game includes five chapters and the demo includes Chapter 1. Both unsig
 
 ## Downloads (Windows x64 — No Java Installation Required)
 
-- **GitHub Releases (Latest `v6.0.0` — Commercial-Clean & Demo, 7 Assets):** [v6.0.0 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) · [All Releases](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
-- **Google Drive Archive (`v3.0` – `v6.0.0-RC Definitive`):** [VATAN Drive Folder](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [`SHA256SUMS-v6.0.0-RC.txt`](https://drive.google.com/file/d/16MavBb5A4g8KyK2XM7XMp1kFWXMY1iAV/view?usp=sharing)
+- **GitHub Releases (`v7.0.0-M4` Pre-release & `v6.0.0` Latest):** [v7.0.0-M4 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [v6.0.0 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) · [All Releases](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
+- **Google Drive Archive (`v3.0` – `v7.0.0-M4`):** [VATAN Drive Folder](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [`SHA256SUMS-v7.0.0-M4.txt`](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing)
 
 | Version | Type | Size | GitHub Releases | Google Drive | SHA-256 (First 8) |
 |---|---|---:|---|---|---|
-| **`v7.0.0-M4 Full`** *(unsigned)* | `c81889c` · 5 chapters + `508` MP3s + `LGPL-2.1` (audio audit pending) | `184.82 MiB` | — *(Drive only, >100 MB)* | [EXE](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1y1g6MFDaShSIv6M18vP-WnFgX8v51R-t/view?usp=sharing) · [JSON](https://drive.google.com/file/d/1h3BcyxUVt3pbIcZ7vdtYIRNQnhsO8Qob/view?usp=sharing) | `6b5ad39e` |
-| **`v6.0.0-RC Definitive`** *(archive)* | Living 3D + **277 events** + **195/195 new voices** + 5 chapters | `182.7 MB` | — *(Drive only)* | [Drive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `d9f7e6e0` |
-| **`v6.0.0-RC CommercialClean`** | Living 3D + 277-event closed beta (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Full game EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) | — | `108963be` |
-| **`v6.0.0-RC Demo`** | Free 65-event Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `62.2 MB` | [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) | — | `970c9d03` |
-| `v5.2.0 Director's Cut` | JavaFX 3D + Scene Director | `211.7 MB` | — | [Drive](https://drive.google.com/file/d/11MfJbYt_SYV54o0pLqSDrNbcIV3cnAyA/view?usp=sharing) | `4a3e6d66` |
+| **`v7.0.0-M4 Full`** *(unsigned)* | `c81889c` · 5 chapters + `508` MP3s + `LGPL-2.1` (audio audit pending) | `184.82 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `6b5ad39e` |
+| **`v7.0.0-M4 CommercialClean`** *(unsigned)* | `9c1294a` · 5 chapters (`MP3=0`, `LGPL=0`) | `64.40 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1q3uj2WX8oarbC04T2W68rjDiW3xDrcqq/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `f114f784` |
+| **`v7.0.0-M4 Demo`** *(unsigned)* | `9c1294a` · Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `55.08 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1JBhWndhd1pWXiN4ZkDkRd6ss6jWgKxYw/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `6e51d1aa` |
+| **`v6.0.0-RC Definitive`** *(archive)* | Living 3D + **277 events** + **195/195 new voices** + 5 chapters | `182.7 MB` | — *(Drive only)* | [Drive](https://drive.google.com/file/d/1ZNN_kDN4gNd8c1nnJiuA8v1nCnbuTKGF/view?usp=sharing) | `d9f7e6e0` |
+| **`v6.0.0-RC CommercialClean`** | Living 3D + 277-event closed beta (`MP3=0`, `LGPL=0`) | `62.2 MiB` | [Full game EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) | [Drive (60.9 MiB)](https://drive.google.com/file/d/1gL0-VionN5C_6_m6lJ6wiyyvqRSSKK_h/view?usp=sharing) | `108963be` / `28ee4d84` |
+| **`v6.0.0-RC Demo`** | Free 65-event Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `62.2 MiB` | [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) | — | `970c9d03` |
+| `v5.2.0 Director's Cut` | JavaFX 3D + Scene Director (`7d16411`) | `211.7 MB` | [Download (`v5.2.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v5.2.0) | [Drive](https://drive.google.com/file/d/11MfJbYt_SYV54o0pLqSDrNbcIV3cnAyA/view?usp=sharing) | `4a3e6d66` |
 | `v4.8.0 3D` | JavaFX 3D stable release | `210.7 MB` | [Download (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive](https://drive.google.com/file/d/1-tuBWontVc6_1SAXZDr4D1QJy-ZY7Mfc/view?usp=sharing) | `eae0c089` |
-| `Beta V3.0` *(Original pre-AI)* | Hand-crafted ANSI terminal build (`orijinal-v3`) | `154.4 MB` | — | [Drive](https://drive.google.com/file/d/12SRjKAN3Olch9SBLG1yLFT0rWKcQoQzY/view?usp=sharing) | `a5a1ab94` |
+| `Beta V3.0` *(Original pre-AI)* | Hand-crafted ANSI terminal build (`orijinal-v3`) | `154.4 MB` | [Download (`v3.0-orijinal`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v3.0-orijinal) | [Drive](https://drive.google.com/file/d/12SRjKAN3Olch9SBLG1yLFT0rWKcQoQzY/view?usp=sharing) | `a5a1ab94` |
 
 > **Windows App Control** may block this unsigned package or a file inside it. SHA-256 checks file integrity. It does not establish publisher trust. A device administrator can check Event Viewer → Applications and Services Logs → Microsoft → Windows → CodeIntegrity → Operational for event 3077 at the time of the block. Keep protections enabled.
 
@@ -62,16 +64,16 @@ The full game includes five chapters and the demo includes Chapter 1. Both unsig
 
 ---
 
-## Release Comparison: `v3.0` → `v4.8.0` → `v5.2.0` → `v6.0.0`
+## Release Comparison: `v3.0` → `v4.8.0` → `v5.2.0` → `v6.0.0` → `v7.0.0-M4`
 
-| Feature | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` | `v5.2.0` | Current `v6.0.0` (`main`) |
-|---|---|---|---|---|
-| Chapters / Events | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 events) | 5 / 5 (127 events) | **5 / 5 (277 events: 65+65+65+65+17)** — 195/195 voices |
-| Primary 3D Renderer | ANSI terminal | JavaFX 3D | JavaFX 3D (+prototype) | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D fallback |
-| Discrete GPU Routing | None | None | None | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
-| Ch3/Ch5 Audio Quality | Raw (`35 LU` spread, 274 clip) | Raw | Raw | **Remastered (`2.72 LU`, `0` clip, `0.30×` ducking)** |
-| Graphics Profiles | None | 3 | 3 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K shadows, 3,600 trees |
-| Automated Tests | 0 | 72 | 152 | **`208 / 208` (`default` + `tr-TR`, `0` failures)** |
+| Feature | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` | `v5.2.0` | `v6.0.0` | Current `v7.0.0-M4` (`main`) |
+|---|---|---|---|---|---|
+| Chapters / Events | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 events) | 5 / 5 (127 events) | 5 / 5 (277 events) | **5 / 5 (277 events: 65+65+65+65+17)** — 195/195 voices |
+| Primary 3D Renderer | ANSI terminal | JavaFX 3D | JavaFX 3D (+prototype) | LWJGL 3.3.4 / OpenGL 3.3 | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D fallback |
+| Discrete GPU Routing | None | None | None | PE32+ `.vgpu` Dual-Host | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
+| Ch3/Ch5 Audio Quality | Raw (`35 LU` spread, 274 clip) | Raw | Raw | Remastered | **Remastered (`2.72 LU`, `0` clip, `0.30×` ducking)** |
+| Graphics Profiles | None | 3 | 3 | 6 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K shadows, 3,600 trees |
+| Automated Tests | 0 | 72 | 152 | 208 | **`312 / 312` (`default` + `tr-TR`, `0` failures; Windows & Ubuntu CI green)** |
 
 ---
 
@@ -94,16 +96,16 @@ Reports: [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) · [PERFORMANCE_FINAL.
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
-# Dual-locale automated tests (default and tr-TR — 201/201)
+# Dual-locale automated tests (default and tr-TR — 312/312)
 .\mvnw.cmd -B clean test "-Dfile.encoding=UTF-8"
 .\mvnw.cmd -B test "-Dfile.encoding=UTF-8" "-Duser.language=tr" "-Duser.country=TR"
 
 # Self-contained Windows x64 single EXE (pass an absolute -OutDir!)
-.\scripts\package-windows.ps1 -OutDir "$PWD\target\rc-definitive" -ExeName "VATAN-v6.0.0-Definitive-RC-Windows-x64.exe"
+.\scripts\package-windows.ps1 -Channel M4 -OutDir "$PWD\target\m4-full"
 
 # Commercial-clean / Demo packages (MP3=0, LGPL=0)
-.\scripts\package-windows.ps1 -CommercialClean -OutDir "$PWD\target\rc-commercial" -ExeName "VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe"
-.\scripts\package-windows.ps1 -DemoBuild -OutDir "$PWD\target\rc-demo" -ExeName "VATAN-v6.0.0-Demo-RC-Windows-x64.exe"
+.\scripts\package-windows.ps1 -CommercialClean -Channel M4 -OutDir "$PWD\target\m4-commercial"
+.\scripts\package-windows.ps1 -DemoBuild -Channel M4 -OutDir "$PWD\target\m4-demo"
 ```
 
 ---

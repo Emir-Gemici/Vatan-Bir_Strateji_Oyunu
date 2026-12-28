@@ -12,6 +12,10 @@ class ClassicTerminalTest {
                 ClassicTerminal.english("ch3", "\033[32m\n*** TRABLUSGARP CEPHESİ KAPANDI ***\n\033[0m"));
         assertEquals("Officer support decreased by 1...\r\nControl of Tripoli decreased by 5! (0/25)",
                 ClassicTerminal.english("ch3", "Subay Desteği 1 düştü...\r\nTrablusgarp Hakimiyeti 5 azaldı! (0/25)"));
+        assertEquals("Control of Gallipoli (Canakkale) decreased by 5! (10/25)",
+                ClassicTerminal.english("ch3", "Canakkale Hakimiyeti 5 azaldı! (10/25)"));
+        assertEquals("Control of Gallipoli (Canakkale): 10/25",
+                ClassicTerminal.english("ch3", "Canakkale HAKİMİYETİ: 10/25"));
         assertEquals("Ankara support increased by 1...", ClassicTerminal.english("ch5","Ankara Desteği 1 arttı..."));
         assertEquals("Regional control increased by 10...", ClassicTerminal.english("ch5","Bölge Hakimiyeti 10 arttı..."));
         assertEquals("(Press Enter to continue...)", ClassicTerminal.english("ch3","(Olayları geçmek için Enter'a basın...)"));

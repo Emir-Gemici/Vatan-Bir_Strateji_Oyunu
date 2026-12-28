@@ -86,7 +86,7 @@ public final class ClassicTerminal extends PrintStream {
             String label = part.group(1).strip();
             String name = lines.path(label).asText(null);
             if (name == null && label.endsWith(" HAKİMİYETİ")) {
-                name = "Control of " + label.substring(0, label.lastIndexOf(' '));
+                name = "Control of " + StoryLocalization.englishDisplayTerm(label.substring(0, label.lastIndexOf(' ')));
             }
             return Matcher.quoteReplacement(name == null ? part.group() : part.group(1).replace(label, name) + part.group(2));
         });
