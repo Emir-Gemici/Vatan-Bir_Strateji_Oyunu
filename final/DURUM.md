@@ -5,6 +5,8 @@ Son yerel aday `e2ea32a` (`20261228T203631Z`) · `CI 52365212754` (`windows-late
 
 ## Tamamlananlar
 
+- 29 Aralık · Son ölçümde yedi tepe aşımı bulundu. Ch3 ve Ch5’te 18 kapanışın ve bir konuşmanın [ses seviyesi](kanit/RC/voice28/gain-adjusted/index.json) yeniden kodlama yapılmadan 1,5 dB düşürüldü. Düzeltilen dosyalar −17,9 ile −16,6 LUFS arasında, tepe en çok −2,2 dBTP. Önceki ses manifestleri kendi kanıt dizininde tutuldu.
+
 - 29 Aralık · `e2ea32a` [TR/EN derlemeleri](kanit/RC/voice28/verified-e2ea32a/test-suites.json) ve [aynı kaynakta Windows/Ubuntu CI](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52365212754) doğrulandı. 317/317. AGY ile son [üç EXE](kanit/RC/voice28/verified-e2ea32a/checked.json) ayrı incelendi. Son sesli EXE’nin içinden çıkan oyun [546 farklı kaydı](kanit/RC/voice28/verified-e2ea32a/voice-decode.csv) çözdü ve [47 son](kanit/RC/voice28/verified-e2ea32a/playback.log) müzikle birlikte başladı. O:\Vatan\VATAN-Sesli-28\index.html sayfasının [667 ses yolu](kanit/RC/voice28/verified-e2ea32a/player-handlers.json) ve seçimleri tarayıcı benzetimiyle denetlendi. Fiziksel dinleme kabulü açık.
 
 - `e2ea32a` yeniden üretim (`20261228T203631Z`) · [SHA-256](kanit/RC/packages/e2ea32a/SHA256SUMS.txt) · `Full` (`c6be148ece99`, `546` MP3, `317/317`), `CommercialClean` (`05402d9a4ba0`, `0` MP3, `312` + `5` koşullu atlama), `Demo` (`5135b31dd9cd`, `0` MP3, `256` sınıf, `312` + `5` koşullu atlama). Üç pakette de `11` eski kayıt = `0` (`check_dub_images.py` geçti, `243` dosya, `13` lisans). `windows/*.exe` git takibinden çıkarıldı (diskte korundu, `.gitignore`'a eklendi).
