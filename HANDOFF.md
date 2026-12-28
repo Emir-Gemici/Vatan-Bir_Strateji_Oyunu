@@ -2,15 +2,15 @@
 
 ## 28 Aralık 2026 · Önce bu kayıt
 
-**Yerel Windows adayları** · `4a1cadf` · `20261228T155522Z`
+**Yerel Windows adayları** · `63b6a8b` · `20261228T161116Z`
 
 Ana tema 84 saniye sürüyor. Java, bölüm ve rota müziklerini, 42 finali, üç erken bitişi ve üç efekti oyun sırasında üretiyor. `Full` 497 konuşma kaydı içeriyor. Temiz paketlerde MP3 yok. Üç pakette de 11 eski kayıt dışarıda. Java gömülü, EXE’ler imzasız. Ön sürüm indirmeleri bu değişiklikten önceki yapıya ait.
 
-- `CommercialClean` · SHA-256 `df98c3bc300d7b33b1bd01ea3732e625208df2b79c4cdaf2b82433a23af6ff5a`
-- `Demo` · SHA-256 `5f19451d29d7d644b7dfc57be8ad59690eb7c87a775d51b54224d0f6b9bf0ead`
-- `Full` · SHA-256 `f27da9f55d9753cc0c691d49421736b153c480f9bf1cb37e1793bdfac3ed96fc`
+- `CommercialClean` · SHA-256 `9423318be08bf916945045634217370dac6edaf9c371fece5f8b4aab31971e5c`
+- `Demo` · SHA-256 `c79dac5cff44b6ffcdd420a424224b223849424991ce883704d28b369b11e59e`
+- `Full` · SHA-256 `6efba93fde7dc3afca528aab09e2ead870a24dd01fe97d0e5fc81b8eb2e46aca`
 
-[Üç aday](final/kanit/RC/packages/4a1cadf/SHA256SUMS.txt) Java içerir. `windows/` altındaki dosya daha önceki `9c1294a` sürümündendir. Tek seferlik EXE istisnası o sürümle kullanıldı. 28 Aralık’ta eşzamanlı başka bir çalışmada ön sürüm oluşturulmuş. Bu oturumda dış değişiklik yapılmaz.
+[Üç aday](final/kanit/RC/packages/63b6a8b/SHA256SUMS.txt) Java içerir. `windows/` altındaki dosya daha önceki `9c1294a` sürümündendir. Tek seferlik EXE istisnası o sürümle kullanıldı. 28 Aralık’ta eşzamanlı başka bir çalışmada ön sürüm oluşturulmuş. Bu oturumda dış değişiklik yapılmaz.
 
 - Yerel [tam oyun](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) ve [SHA-256](windows/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe.sha256) kaynak `9c1294a` ile üretildi. İki iç başlatıcı ve dış EXE imzasız. Arkadaşın cihazında ilke engelinin kalktığı doğrulanmadı. Cihaz yöneticisi CodeIntegrity/Operational 3077 olayındaki dosya ve ilkeyi kontrol etmeli. Güvenlik ayarını değiştirme. İzinli imza sertifikası sağlandığında temiz kaynakta `scripts/package-windows.ps1 -CommercialClean -SigningThumbprint <parmak-izi>` kullan, son imzadan sonra yeni özeti doğrula.
 
