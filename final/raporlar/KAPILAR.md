@@ -15,7 +15,7 @@
 | G8 | GEÇTİ | [M2-D](M2-D.md) ve [RC](RC.md) dağıtım kilitleri. Klasik olay, puan ve son kaynakları değişmedi. |
 | N1 | KALDI | [Dört CLI koşusu](../kanit/RC/cli_candidate28/summary.json) tamamlandı. AGY bulgusu [Ch3 EN çıktısında](../kanit/RC/cli_candidate28/en3.txt) doğrulandı. 76 durum satırında `Canakkale` ham anahtarı var. Sözlük `Çanakkale` için `Gallipoli (Canakkale)` kullanıyor. Tüm arayüz yolları açık. |
 | N2 | DOĞRULANMADI | Adayda UTF-8 CLI ve ters JVM dili Ch3/5 TR/EN çalıştı. İki gerçek Windows yerelinde GUI ve CLI eşliği açık. |
-| N3 | DOĞRULANMADI | Senaryo kimlikleri ile klasik seçimler denetlendi. Beş bölümde korumalı terminal yanıtları ve tarih notları dahil tam iki yönlü eşleme açık. |
+| N3 | DOĞRULANMADI | [Aday katalogları](../kanit/RC/packages/9c1294a/catalog-pairs.json) ve AGY kaynak karşılaştırması. Ch1/2/4’te 195 olay, 18 son ve sırasıyla eşlenen 493 seçenek ile sonuç alanları dolu. 13 gecikmiş sonuçta İngilizce konuşan alanı yok. Ch3/5’te 82 olay ve 588 seçim anahtarı var. Tarih notu bölüm düzeyinde. İngilizce alternatif metinlerin Ch3’te 198/202, Ch5’te 41/41 kaydında tarih yok. Başka rotanın tarihi alınmıyor. Bütün dallarda görsel doğrulama ve anlamsal eşlik açık. |
 | N4 | DOĞRULANMADI | Tek katalogda 277 olay ve 42 son tanımı. Tarih ve kurgu ayrımı görünüyor. Her tarihî iddianın kaynak kontrolü bitmedi. |
 | N5 | DOĞRULANMADI | Sözlük, unvan ve yazım için iki dilde editör incelemesi bekleniyor. |
 | N6 | DOĞRULANMADI | 18 son kimliği iki dilde geçti. Kanlı Saltanat karşı örneği düzeltildi. Her klasik son ve göstergesi bu adayda tek tek sınanmadı. |
