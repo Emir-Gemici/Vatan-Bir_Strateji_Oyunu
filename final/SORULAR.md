@@ -8,7 +8,13 @@ Bu onay klasik içerik değişikliğini, ses haklarını, gerçek kişi kullanı
 
 ## Sonraki yetkiler • 26–27 Aralık
 
-Seçenek 1, 3A ve V7c uygulandı. G2 hedefi korunuyor. Yeni denge değişikliği için ayrı karar gerekecek. İki temsili çizimin proje içi lisansı [K25](KARARLAR.md) kapsamında belgelendi. Osman mevcut main dalına normal gönderime izin verdi. Bu izin imza, dış test, mağaza veya sürüm yayımlamayı kapsamıyor.
+Seçenek 1, 3A, V7c ve K25 sürdürüldü. G2 hedefi ve denge değişmez. 28 Aralık kararları önceki gönderim izninin ve aşağıdaki eski bekleyen maddelerin yerine geçer.
+
+- N1/N2 · Önce sunum katmanı. Zorunluysa yalnız Ch3/Ch5 metin gösterim satırları değişebilir. Türkçe asıl, anlam, hikâye, seçenekler, puanlar, kayıt, koşullar, rotalar ve sonlar korunur.
+- A1/A4 · Osman gerçek ve küfürsüz insan sesleri, yapay zekâ TTS ve benzeri sentezler ile telifsiz sesler için izin alındığını bildirdi. Kalanlara izin yok ve alınmayacak. Dosya ile izin kapsamı eşleşmeyen kayıt pakete girmez. Ticari profilde prosedürel ses ve MP3 yasağı sürer. Kategori beyanı dinleme veya dönüştürme kanıtı sayılmaz.
+- C2 · Osman Pamukoğlu adı ve alternatif tarih kesinlikle korunur. Yetki devriyle mevcut portre ve benzerlik yerel adayda korunur. Ses için yukarıdaki kapsam geçerlidir. Mağaza ve tanıtımda kişinin adı, benzerliği ve sesi kullanılmaz. Dış dağıtım ve gereken incelemeler ayrı kalır.
+- V1 · Osman bu sürüm için A sanat yönünü kabul etti. A varsayılan, B yalnız yerel kıyas. Yeni grafik geliştirmeleri sonraki sürüme kalır.
+- Bu görevde push yok. Yeni bir plan veya tıkanma olursa Astra 6.3 Max için Osman’a haber ver. Türkiye saati 16.00 sonrasında AGY hazırsa köprüden inceleme desteği al. Tek yazar Codex, alt ajan açılmaz.
 
 ## Klasik bölümler için karşılaştırma
 
@@ -22,8 +28,8 @@ Aşağıdaki maddeler için kendi aşamalarında karar gerekir. Birinde karar ek
 
 | Konu | Osman’dan beklenen | Ne zaman? |
 |---|---|---|
-| Ses ve müzik | 302 insan kaydı, 11 müzik/efekt ve 195 sentezlenmiş replik için sahibin, ticari kullanımın, dönüştürme hakkının ve gerekli beyanın belgelendirilmesi. Belgeler yerelde Osman’da kalır. | Belirsiz bir sesin kullanımı, yeni kayıt, dönüştürme veya harcama öncesinde. |
-| Ch5 gerçek kişi | İsim, görsel benzerlik, ses, alternatif kurgu ve mağaza tanıtımı için ayrı değerlendirme. Gerekirse uzman incelemesi. | İlgili kullanımın veya dağıtımın öncesinde. |
+| Ses ve müzik | İzinli gruplarda dosya eşlemesi ve gerekiyorsa dönüştürme kapsamı. Diğerleri hariç. | Paketleme öncesinde. |
+| Ch5 gerçek kişi | Beş kullanım kararı yukarıda kayıtlı. Gerekli dış inceleme ayrıca bekler. | Dağıtımdan önce. |
 | Ch3/5 | Korunan hikâye, seçim, denge, rota, dilde anlam değişikliği ve insan sesi için ayrı onay. | Yalnız somut bir fark ortaya çıkıp müdahale önerilirse. |
 | İnsan doğrulaması | TR ve EN editörleri, tarihçi, en az beş dış oyuncu ve anonim ölçüm planı. | M4 ve M9 için davet veya bilgi toplamadan önce. |
 | Dağıtım | Temiz Windows erişimi, imza, hesap, bütçe, sürüm özeti ve bilinen kusurlar için karar. | Ücret, etiket, GitHub Release, Drive, Steam ve itch.io için ilgili eylemden önce ayrı onay. |

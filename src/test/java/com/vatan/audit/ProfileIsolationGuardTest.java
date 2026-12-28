@@ -56,23 +56,23 @@ class ProfileIsolationGuardTest {
         Path target = tempDir.resolve("real_target");
         java.nio.file.Files.createDirectories(target);
         Path link = tempDir.resolve("junction_link");
-        boolean linked = false;
-        try {
-            Process p = new ProcessBuilder("cmd.exe", "/c", "mklink", "/J", link.toString(), target.toString())
+        if (java.io.File.separatorChar == '\\') {
+            Process p = new ProcessBuilder("cmd.exe", "/d", "/c", "mklink", "/J", link.toString(), target.toString())
                     .redirectErrorStream(true).start();
-            linked = p.waitFor() == 0 && java.nio.file.Files.exists(link);
-            if (linked) {
-                assertEquals(
-                        VatanProfileGuard.resolveCanonicalPath(target.resolve("nested_missing")),
-                        VatanProfileGuard.resolveCanonicalPath(link.resolve("nested_missing")),
-                        "Canonical path must collapse NTFS junction before comparing isolated dirs");
-                assertEquals(target.toRealPath().resolve("nested_missing"),
-                        VatanProfileGuard.resolveCanonicalPath(link.resolve("nested_missing")));
-            }
+            assertEquals(0, p.waitFor(), "Cannot create test junction");
+        } else {
+            java.nio.file.Files.createSymbolicLink(link, target.toAbsolutePath());
+        }
+        try {
+            assertTrue(java.nio.file.Files.isSameFile(target, link));
+            assertEquals(
+                    VatanProfileGuard.resolveCanonicalPath(target.resolve("nested_missing")),
+                    VatanProfileGuard.resolveCanonicalPath(link.resolve("nested_missing")),
+                    "Canonical path must collapse directory link before comparing isolated dirs");
+            assertEquals(target.toRealPath().resolve("nested_missing"),
+                    VatanProfileGuard.resolveCanonicalPath(link.resolve("nested_missing")));
         } finally {
-            if (linked) {
-                java.nio.file.Files.deleteIfExists(link);
-            }
+            java.nio.file.Files.deleteIfExists(link);
         }
         String pom = java.nio.file.Files.readString(Path.of("pom.xml"), java.nio.charset.StandardCharsets.UTF_8);
         assertTrue(pom.contains("<vatan.require.isolated.profile>true</vatan.require.isolated.profile>"),

@@ -5,6 +5,8 @@
 
 ## Tamamlananlar
 
+- 1 · CI 52222068498, iş 161490099237. Ubuntu testindeki `cmd.exe` çağrısı yalnız Windows’ta çalışır. Diğer sistemlerde sembolik bağ aynı gerçek ve eksik alt yol denetimlerinden geçer. Windows JDK 21 yalıtılmış temiz EN verify ve TR test ayrı ayrı 310/310. WSL erişimi yok. Linux ve uzak CI sonucu açık.
+
 - [M2-A](raporlar/M2-A.md), [M2-B](raporlar/M2-B-D1.md), [M2-C](raporlar/M2-C-D1.md), [M2-D](raporlar/M2-D.md), [M2-E](raporlar/M2-E.md), [M2-F](raporlar/M2-F.md) ve [M3](raporlar/M3.md) önceki kanıtlarıyla saklanıyor. Seçenek 1, 3A ve V7c geçerli. M0’ın 28+17 kimliği denetlenen kaynak girdisine taşındı. [Kanıt kontrolü](kanit/evidence-14a5e03.json).
 - [G4](raporlar/G4.md) T44, T47, T60 ve T65 iki yol, Ch2 dört hatırlama. [GY](raporlar/GY.md) A seçildi, B yalnız yerel kıyas. Temsili iki çizim hak sahibi olunan ölçüde CC BY 4.0. [Kaynak kaydı](../docs/ASSET_LICENSES.md).
 - [GL](raporlar/GL.md) son kimliği, geçmişe dönen harita, gerçekleşmiş göstergeler ve sinematik seçim onayı. 336/336 ekran eşleşti. 24/24 ayrı sinematik girişinde doğru kart ve geri dönüş. [GQ2](raporlar/GQ2.md) ek durumları kendi sürümüne ait.
@@ -13,10 +15,10 @@
 
 ## GL kalan maddeler
 
-- Codex · Normal ileri gönderim için 27 Aralık izni var. Ağ 443 ve otomatik izin reddi önceki denemeleri engelledi. Yalnız son rapor commit’i dahil main aktarımını ve aynı SHA’da Windows/Linux CI’ı doğrula. [Son yeşil koşu](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/51984013438) `f2d8e3f`.
+- Codex · [28 Aralık kararları](SORULAR.md) geçerli. Önceki gönderim izni bu görevde geçersiz. CI 52222068498 incelemesi ilk adım.
 - Grafik ve JVM denetimi · Intel HIGH 60 eşiği ve RTX ULTRA %10 bütçesi karşılanmadı. T3 süreç özel belleği, ayrılan yığın ve GPU belleği sınırları aşıldı. Yerel bellek kaynağını ayrı profille, yeni adayda iki saati yeniden ölç. Eski gözlemleri silme.
 - Tasarım · [GQ](raporlar/GQ.md) bağımsız tohumla dengeli politika Ch1/2/4 %68,96 / %62,70 / %69,38. Seçenekler için yeni karar olmadan dengeyi değiştirme. Yalnız Kurt için kurmay en az 10, koşul ≤8. GUI 41/42 ve CLI 40/42 kural yolu. Klasik koşul, olay veya puan değişikliği için Osman kararı gerekiyor.
 - Dil ve erişim · Klasik terminalde Türkçe kalan yanıtlar, iki fiziksel Windows yereli, odak sırası, DPI, gamepad ve temiz Windows standart hesabı açık. TR/EN editörleri ve tarihçi onayı bekleniyor. [Oyuncu formu](OYUNCU_TESTI.md) hazır. Dış oyuncularla temas kurulmadı.
-- Haklar · İki EXE imzasız. Konuşma ve müzik MP3’leri paketlere girmedi. Ses onayı, duyum, gerçek kişi kullanımı ve dış dağıtım için ayrı yetki bekleniyor.
+- Haklar · İki eski EXE imzasız ve MP3 içermiyor. Ses kategorileri ve Ch5 tercihleri kaydedildi. Dosya eşlemesi, gerçek çıkış ve dış dağıtım ayrı doğrulanır.
 - Koruma · [GO](raporlar/GO.md) gerçek `.vatan/profile.json` ve üç kontrol noktasını değiştirdi. Geri alınmadı. Sonraki testler yalıtıldı. Gerçek profile erişme. Ch3/5 özgün sınıfları, insan sesleri ve v3 aynı. Önceden var olan ayrı RC2 çalışma ağacına dokunma.
-- AGY · `1e435cfd817034d5` kota nedeniyle iptal. Yeni emre kadar Codex tek yazar. [Yerel devir](kanit/DEVAM.md). Git’e özel kanıt, ZIP veya EXE ekleme. Yeni dal, etiket, birleştirme ve dış yayın yok.
+- AGY · Önceki istek kota nedeniyle kapandı. 16.00 sonrası bağlantı varsa yalnız inceleme desteği. Codex tek yazar. Kanıt, ZIP ve EXE Git dışında. Yeni dal, etiket, birleştirme ve dış yayın yok.
