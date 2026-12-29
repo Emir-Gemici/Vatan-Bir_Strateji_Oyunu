@@ -1,6 +1,20 @@
 # VATAN • Değişiklikler
 
-**29 Aralık 2026 · `v7.7` · `0c9739b` · `20261229T161638Z` *(GitHub Release `Latest` + Google Drive + `main`)* **
+**30 Aralık 2026 · `v7.8` · `bbdd58b` · `20261229T211800Z` *(GitHub Release `Latest` + Google Drive + `main`)* **
+
+[GitHub Release `v7.8`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.8) · [Google Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [Toplu SHA-256](https://drive.google.com/file/d/1eekJjd-6otvufTIGR4dZaF7hB1i6Aj9T/view?usp=drivesdk) · [Dijital İkiz Raporu](final/raporlar/DIGITAL_TWIN.md)
+
+- **Ana tema müziği düzeltmesi (`OriginalAmbientAudio`, `VatanFxApplication`):** 84 saniyelik özgün ana tema (`MenuTheme.build()`, `"menu"` / `VATAN-Ana-Tema.mp3`) açılışta GL/UI kurulumundan önce başlatılır (soğuk JVM izole ses probunda **`2.470 ms`**), kazanç **`0,28→0,56`** (`+6,02 dB`, varsayılan `0,72`'de `0,4032`), menüye dönüşte `startFromLead("menu")` ve `22050 Hz` mono→stereo yedek eklendi. Emekli edilen `secim.mp3` ve 10 eski MP3 kesinlikle geri eklenmemiştir (`retired=0`).
+- **Üçüncü taraf oyun atıflarının tamamen temizlenmesi:** Kod, arayüz (`"Rastgele (Çoklu Liste)"` / `"Shuffle (Playlist)"`), CSS, yorumlar, belgeler ve `v7.0.0-M4` sürüm notlarından tüm yetkisiz üçüncü taraf oyun adları kaldırıldı (`0` kalan eşleşme, negatif test doğrulaması hariç).
+- **Intel `HIGH` kare zamanlaması (`twin23`, `1920×1080`, `fpsLimit=60`, `2×30 s`):** `phaseAlignedDeadlineNs` (periyot eşleşmesi `≤0,35 ms`, `±1,5 ms` ölü bant, `+0,20/-0,12 ms` asimetrik sınır) + çöl temizliği sonrası `OTTOMAN_GRAND` `0,65×` orman bütçesi (`780`, `ch5` `1.200`). `vsync=false` **`8/8 FPS_CAPPED_OK`**, `GL 60,03`, `stale 68→0`, `maxStall 2,20→0,01–0,03 ms`, `ch1 fxP95 31,67/30,88→17,46/17,22 ms`, `tris 297.644→213.254` (`-28,4%`); `vsync=true` `8/8 GL 60,03`, `low1 26,17–58,45→57,76–59,02`, `over50Ms 3→0`.
+- **Dijital ikiz ve `BUG1-01..10` düzeltmeleri:** `StoryLocalization.classicClimateDate` + `57` `ch3` / `6` `ch5` dispatch tarihi (`ch3/` ve `ch5/` Java farkı `0` satır), `isAridDesert` çöl maskesi (`sahara=0`, `arabia=0`, `south30=0`, `ch4` `minSpruceLat=37,11°K`), `BUG1-03`/`09` oturum/mevsim sıfırlama, `snapToNearestLand`, `groundedY`, `findCoastalPierPlacement`, deniz üstü yol engeli (`quadsOverWaterCell=0`), `findValleyBridgeSite`, istasyon bazlı Amasya Yeşilırmak kanalı (`buriedUnderDem=0/72`), `ch2` telgraf direği, İstanbul fener ışığı eşlemesi, `HIGHLANDS`/`ch4` yaz atmosferi, `RegionFocusDetector` ve `en_ch5.json` çift anahtar temizliği (`ConvertFrom-Json: PASS`).
+- **Doğrulama:** `Full` (`tr-TR`, `en-US`) **`364/364`** (`0` hata, `0` atlama), `NON_WIN_COUNT=0`, `retired=0`, Intel `HIGH` görsel PNG'ler (`menu`, `tr1`, `tr4`, `tr5`) doğrulandı.
+
+- `CommercialClean` (`66.509.824` B, `63,43 MiB`, `243` dosya, `MP3=0`, `LGPL=0`, `NON_WIN_COUNT=0`) · SHA-256 `50a830a9dbbfc5105d623fff8e8599c4e4023a851001351c57bde502b22de715` · [Google Drive](https://drive.google.com/file/d/1W4pf22alzLGa6lpztVwZMd9htYADYEZ7/view?usp=drivesdk)
+- `Demo` (`57.700.352` B, `55,03 MiB`, `243` dosya, yalnız Ch1, `129` ortak birim, `264` sınıf tarandı, `MP3=0`, `LGPL=0`, `NON_WIN_COUNT=0`) · SHA-256 `6b147f70b293eaad030382c2abadd4bb2d6a2d637e021f134fd517e272669ea7` · [Google Drive](https://drive.google.com/file/d/1nXaLKVkm3I6twyRGxdwfRocVcCDEYmPh/view?usp=drivesdk)
+- `Full` (`149.980.672` B, `143,03 MiB`, `244` dosya, `546` MP3, `retired=0`, `NON_WIN_COUNT=0`, `364/364` TR/EN) · SHA-256 `43ae21ef3cd203f41475552e0017389719a39781eb050b743c65b6aa99451ab0` · [Google Drive](https://drive.google.com/file/d/11FHy2U0F0UhRen2AJ0-qTDGQxwdRScM-/view?usp=drivesdk)
+
+**29 Aralık 2026 · `v7.7` · `0c9739b` · `20261229T161638Z` *(arşiv GitHub Release + Google Drive)* **
 
 [GitHub Release `v7.7`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.7) · [Google Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [Toplu SHA-256](https://drive.google.com/file/d/1mDiUnaWsN1MIjYHaXp5ZBYNJPiW0Lewh/view?usp=drivesdk)
 

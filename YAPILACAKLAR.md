@@ -43,7 +43,13 @@
 - **`OPT-1` Intel `HIGH` taban ölçümü (`102a9c6`/`901c1fe`, `1920x1080`, `fpsLimit=60`, `15` aktif overlay):** [`summary.json`](final/kanit/RC/review29/opt-agy18/summary.json) — `vsync=true` `ch1 static` GL `57,04` / FX `53,74` / GPU `9,61 ms`, `ch1 orbit` `59,99` / `58,64` / `7,34 ms`, `ch5 static` `59,99` / `59,74` / `7,62 ms`, `ch5 orbit` `59,99` / `58,74` / `7,86 ms`; `vsync=false` `ch1 orbit` & `ch5` `FPS_CAPPED_OK` (GPU `7,21–7,49 ms`, FX p95 `17,31–17,41 ms`). GC (`>10 s`): `vsync=on` 1 Young GC (`1,958 ms`), `vsync=off` 2 Young GC (`5,452` / `6,799 ms`).
 - **Kalan `T1` / `T3` notu:** [`t1-opt-intel.json`](final/kanit/RC/review29/t1-opt-intel.json) 6 aktif overlay açıkken ölçüldü (`ch1 orbit` VSync açık `FX 56,79`, VSync kapalı `ch1 static` `FX 59,89`); `T1` ve `T3` (`soakA575_intelFull` `KP41`) dürüstçe açık.
 
-## `v7.8` Backlog (`BUG-1` + `OPT-1` Önerisi)
+## `v7.8` Tamamlananlar (`bbdd58b` / `20261229T211800Z`)
+- **Ana tema ve marka temizliği:** `OriginalAmbientAudio` (`0,28→0,56`, `startFromLead`, mono→stereo yedek, `FX_STARTUP_AUDIO_MS=2470`) ve tüm üçüncü taraf oyun atıflarının kod/UI/CSS/belge/`v7.0.0-M4` notlarından temizlenmesi (`0` kalan eşleşme, negatif test hariç).
+- **`twin23` Intel `HIGH` optimizasyonu:** Bloke edici `slackNs` denemesi geri alındı; periyot eşleşmeli `phaseAlignedDeadlineNs` (`±1,5 ms` ölü bant) ve `OTTOMAN_GRAND` `0,65×` orman bütçesiyle `vsync=false` **`8/8 FPS_CAPPED_OK`**, `stale=0`, `ch1 fxP95 31,7→17,2 ms`, `tris -28,4%`; `vsync=true` `8/8 GL 60,03`, `low1 57,76–59,02`, `over50Ms=0`.
+- **`BUG1-01..10` ve [DIGITAL_TWIN.md](final/raporlar/DIGITAL_TWIN.md):** Tüm 10 bulgu düzeltildi (`ch3/` ve `ch5/` farkı `0` satır, `amasyaRiver buriedUnderDem=0/72`, `quadsOverWaterCell=0`, `sahara=0`, `arabia=0`, `south30=0`, `ch4 minSpruceLat=37,11°K`, `en_ch5.json ConvertFrom-Json: PASS`, `364/364` TR/EN).
+- **Kalan dış/insan kapılar:** İmzalı EXE (`Windows 4551` / `CodeIntegrity 3077`), katmansız `T1`, `T3` (`KP41`), `A1`/`A4`, `G4`/`G5`, `N2`/`N5`/`N7`, `V3`/`V6`, `T7`, `C1`/`C2`/`C6`.
+
+## `v7.7` Backlog Arşivi (`v7.8` ile Kapatıldı)
 - **`OPT-1` sonraki tek-yama önerisi:** `LwjglOffscreenRenderer.java` sınırlı PBO in-flight derinliği (`2–3`) ve `glFlush` sonrası boşluk-penceresi fence beklemesi.
 - **`BUG-1` salt okunur denetim ([BUG1_REPORT.md](final/kanit/RC/review29/bug-agy18/BUG1_REPORT.md)):** Kuzey Afrika/Sahra kar maskesi **TEMİZ** (`minSnowLat=34.53°N`, `winterCells=0`, `highCells=0`); düzeltilecek **10 mevcut bulgu**:
   - `BUG1-01 [KRİTİK | ch3, ch5]`: `VatanFxApplication.java:3799` rota bazlı tarihleri yoksayıyor (`ch3` 13 olay / 50 dispatch, `ch5` 2 olay / 6; Sarıkamış `ch3_17` ve `ch3_63` karsız, alakasız rotalarda `WINTER`).

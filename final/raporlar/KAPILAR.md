@@ -1,6 +1,6 @@
 # Yerel kabul denetimi • 29 Aralık 2026
 
-**DÜZELT** · [KABUL](../KABUL.md) esas alındı. Yayımlı güncel **`v7.0.0-M4`** sürümü **`102a9c6`** ([`20261229T131232Z`](../kanit/RC/packages/102a9c6/SHA256SUMS.txt) — GitHub Release, Google Drive ve `origin/main`). Önceki ara sürümler `46710f7`, `a575ceb`, `8627b0f`, `22acbd0`. `K32–K34` ile `G2`/`G6` tasarım kararları kaydedildi. İkinci bağımsız denetçi ve kör oyun kabulü yok. Puan verilmedi.
+**DÜZELT** · [KABUL](../KABUL.md) esas alındı. Yayımlı güncel **`v7.8`** sürümü **`bbdd58b`** ([`20261229T211800Z`](../kanit/RC/packages/bbdd58b/SHA256SUMS-v7.8.txt) — GitHub Release `Latest`, Google Drive `18` dosya ve `origin/main`). Önceki sürümler `0c9739b` (`v7.7`), `102a9c6` (`v7.0.0-M4`), `46710f7`, `a575ceb`, `8627b0f`, `22acbd0` korundu. **`v7.8` ile `364/364` TR/EN, ana tema erken açılış (`2.470 ms`, `+6,02 dB`, `startFromLead("menu")`), `0` üçüncü taraf oyun atfı, `twin23` Intel `HIGH` `vsync=false` `8/8 FPS_CAPPED_OK` (`stale=0`) ve `BUG1-01..10` ([DIGITAL_TWIN.md](DIGITAL_TWIN.md)) tamamlandı.** `K32–K34` ile `G2`/`G6` tasarım kararları kaydedildi. İkinci bağımsız denetçi ve kör oyun kabulü yok. Puan verilmedi.
 [Kararlar](GL.md) · [Akıcılık ve dayanıklılık](GP.md) · [Dağıtım](RC.md) · [Ölçülen veriler](../kanit/index.html) · [Kaynak kontrolü](../kanit/evidence-b996fd3.json)
 
 | Kimlik | Sonuç | Gözlem ve yeniden kontrol |

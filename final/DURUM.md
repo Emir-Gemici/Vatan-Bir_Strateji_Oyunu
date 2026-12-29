@@ -1,11 +1,21 @@
 # VATAN • 29 Aralık 2026 • main
 
-**Yayımlı sürüm `v7.7` (`0c9739b`)** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
-Yayımlı **`0c9739b`** (`20261229T161638Z`): GitHub Release `v7.7` (`Latest`), Google Drive (`14` dosya) ve `origin/main` güncellendi; `359/359` TR/EN (`354+5` Clean/Demo), `CH3_CH5_DIFF_LINES=0`, `NON_WIN_COUNT=0`, `TerrainIndices`, `OPT-2` (`0/1809` merkez, `0/21708` yan, `reappeared=0`), `Historical3DAssetBuilder` ilkel depolama, gizli `subScene` atlaması, sıralı `smoothstep` ve `ReadingPane` tamamlandı. `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` `102a9c6` olarak korundu.
+**Yayımlı sürüm `v7.8` (`bbdd58b`)** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Dijital İkiz](raporlar/DIGITAL_TWIN.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
+Yayımlı **`bbdd58b`** (`20261229T211800Z`): GitHub Release `v7.8` (`Latest`), Google Drive (`18` dosya) ve `origin/main` güncellendi; `364/364` TR/EN (`0` hata), `ch3/` & `ch5/` farkı `0`, `NON_WIN_COUNT=0`, `retired=0`, ana tema erken açılış (`2.470 ms`, `+6,02 dB`, `startFromLead("menu")`), sıfır üçüncü taraf oyun atfı (`v7.0.0-M4` notu dahil temiz), `twin23` Intel `HIGH` `vsync=false` `8/8 FPS_CAPPED_OK` (`stale=0`, `ch1 fxP95 31,7→17,2 ms`, `tris -28,4%`) ve `BUG1-01..10` tamamlandı.
 
 ## Tamamlananlar
 
-- **29 Aralık yayımlı `v7.7` (`0c9739b`, GitHub Release `Latest` + Google Drive + `origin/main`)** ·
+- **30 Aralık yayımlı `v7.8` (`bbdd58b`, GitHub Release `Latest` + Google Drive + `origin/main`)** ·
+  - Ana tema & marka temizliği: `OriginalAmbientAudio` (`0,28→0,56`, `startFromLead("menu")`, mono→stereo yedek, soğuk JVM `2.470 ms`) + `VatanFxApplication` erken başlatma ve `"Rastgele (Çoklu Liste)"`; tüm yetkisiz üçüncü taraf oyun adları kod/CSS/yorum/belge/`v7.0.0-M4` notundan kaldırıldı.
+  - [`packages/bbdd58b/`](kanit/RC/packages/bbdd58b/SHA256SUMS-v7.8.txt) (`20261229T211800Z`, imzasız, `NON_WIN_COUNT=0`, `retired=0`):
+    - `Full` `43ae21ef3cd203f41475552e0017389719a39781eb050b743c65b6aa99451ab0` (`149.980.672` B, `143,03 MiB`, `244` dosya, `546` MP3) · [Drive](https://drive.google.com/file/d/11FHy2U0F0UhRen2AJ0-qTDGQxwdRScM-/view?usp=drivesdk)
+    - `CommercialClean` `50a830a9dbbfc5105d623fff8e8599c4e4023a851001351c57bde502b22de715` (`66.509.824` B, `63,43 MiB`, `243` dosya, `MP3=0`, `LGPL=0`) · [Drive](https://drive.google.com/file/d/1W4pf22alzLGa6lpztVwZMd9htYADYEZ7/view?usp=drivesdk)
+    - `Demo` `6b147f70b293eaad030382c2abadd4bb2d6a2d637e021f134fd517e272669ea7` (`57.700.352` B, `55,03 MiB`, `243` dosya, yalnız Ch1, `129` ortak birim, `264` sınıf tarandı, `MP3=0`, `LGPL=0`) · [Drive](https://drive.google.com/file/d/1nXaLKVkm3I6twyRGxdwfRocVcCDEYmPh/view?usp=drivesdk)
+    - `SHA256SUMS-v7.8.txt` (`383` B) · [Drive](https://drive.google.com/file/d/1eekJjd-6otvufTIGR4dZaF7hB1i6Aj9T/view?usp=drivesdk) · [GitHub Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.8)
+  - `twin23` Intel `HIGH` (`1920×1080`, `2×30 s`): `base_off` → `post_off` (`8/8 FPS_CAPPED_OK`, `stale=0`, `ch1 fxP95 31,67/30,88→17,46/17,22 ms`, `tris -28,4%`), `base_on` → `post_on` (`8/8 GL 60,03`, `low1 57,76–59,02`, `over50Ms 3→0`). Görsel `menu`, `tr1`, `tr4`, `tr5` PNG'ler incelendi.
+  - `BUG1-01..10` tamamlandı ve [DIGITAL_TWIN.md](raporlar/DIGITAL_TWIN.md) eklendi (`amasyaRiver buriedUnderDem=0/72`, `quadsOverWaterCell=0`, `sahara=0`, `arabia=0`, `south30=0`, `ch4 minSpruceLat=37,11°K`, `en_ch5.json ConvertFrom-Json: PASS`).
+
+- **29 Aralık önceki yayımlı `v7.7` (`0c9739b`, arşiv — korundu)** ·
   - Kapsam (`5de09eb` + `0c9739b`): `TerrainIndices` LOD dikiş kapatma (`16→4` ortak tampon, `-74%` GPU indeks bayt, `-97%` heap, `-91–95%` yükleme), `OPT-2` Ch5 Kule 6 projektör (`24` adım + 4-çapraz anti-diyagonal `0.50` / R8 tepe `0.40`, taps `-7.8%`, pows `-21%`), `Historical3DAssetBuilder` ilkel `Attribute` depolaması (`-44%` heap), `WarMap3DView` gizli `subScene` atlaması (`4800→0`), GLSL sıralı `smoothstep` UB düzeltmeleri, `ChapterOneImage.java` sıralı `smoothstep` Demo uyumu, `.github/workflows/release.yml` `workflow_dispatch:` ve `ReadingPane` sayfalama iyileştirmesi.
   - [`packages/0c9739b/`](kanit/RC/packages/0c9739b/SHA256SUMS-v7.7.txt) (`20261229T161638Z`, imzasız, `NON_WIN_COUNT=0`):
     - `Full` `ca2b77355ca287aaf10a1969fbca7a4d16df79aceab02d3f891feeb697030f71` (`149.969.920` B, `143,02 MiB`, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3) · [Drive](https://drive.google.com/file/d/1Elt7iHztk-A3th7qWhOeRR6zlRApB4Jg/view?usp=drivesdk)

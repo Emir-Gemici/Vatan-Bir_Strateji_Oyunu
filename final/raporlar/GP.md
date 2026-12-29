@@ -93,3 +93,20 @@
 | Intel HIGH · ch5 hareketli | kapalı | 59,99 | 59,78 | 17,35 | 30,66 | 7,65 | `+0,13 ms (+1,71%)` | `-0,19` | 0/0/0 |
 
 - **KALDI T1** · Wave 2 `ch1 static` GPU süresini VSync açıkta `%38,01` (`11,48→7,12 ms`, `FX +6,71`), `ch1 orbit` GPU süresini `%17,51` (`10,02→8,27 ms`, `FX +2,54`) ve VSync kapalı `ch1 static` `fx95`’i `-14,08 ms` (`31,36→17,28 ms`) iyileştirdi; ancak 6 overlay aktifken tüm tekrarların `FX` ortalaması hâlâ 60,00’ın altındadır (`ch1 orbit` VSync açık `56,79`, 3. tur `fxOver50=11`). Overlay’siz tekrar ölçümü bekliyor.
+
+## Ek deney • `v7.8` `twin23` Intel HIGH (30 Aralık 2026 · `bbdd58b` vs `0c9739b` · 1920×1080 · `fpsLimit=60` · `2×30 s`)
+
+[Taban `vsync=false`](../kanit/RC/review29/twin23/base_off/report.json) · [Sonrası `vsync=false`](../kanit/RC/review29/twin23/post_off/report.json) · [Taban `vsync=true`](../kanit/RC/review29/twin23/base_on/report.json) · [Sonrası `vsync=true`](../kanit/RC/review29/twin23/post_on/report.json) · **Not:** Ölçüm sırasında kullanıcı katmanları (`RTSS`, `MSIAfterburner`, `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay`) aktifti; kapatılmadı ve RTX koşusu yapılmadı.
+
+| Koşul | VSync | `v7.7` GL / FX | `v7.8` GL / FX | `v7.7 → v7.8` FX p95 (ms) | `stale` | `maxStall` (ms) | `tris` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `ch1 static` (t1/t2) | kapalı | 59,59/59,71 · 58,59/59,38 | **60,03/60,03 · 59,80/60,00** | 31,67/30,88 → **17,46/17,22** | 14/3 → **0/0** | 2,19/2,20 → **0,01/0,03** | 297.644 → **213.254** |
+| `ch1 orbit` (t1/t2) | kapalı | 59,20/59,22 · 58,66/58,01 | **60,03/60,03 · 60,03/59,93** | 31,30/31,83 → **17,41/17,34** | 6/16 → **0/0** | 2,15/2,17 → **0,02/0,01** | 295.400 → **213.254** |
+| `ch5 static` (t1/t2) | kapalı | 58,50/60,03 · 56,90/59,83 | **60,03/60,03 · 59,96/59,90** | 31,92/17,30 → **17,26/17,22** | 29/0 → **0/0** | 2,18/0,02 → **0,01/0,03** | 249.216 → 249.180 |
+| `ch5 orbit` (t1/t2) | kapalı | 60,03/60,03 · 59,96/59,93 | **60,03/60,03 · 59,96/60,00** | 17,21/17,11 → **17,32/17,25** | 0/0 → **0/0** | 0,02/0,01 → **0,02/0,01** | 250.698 → 250.662 |
+| `ch1 static` (t1/t2) | açık | 60,03/59,74 · 59,90/59,57 | **60,03/60,03** · 59,59/59,59 | 30,02/30,88 → 30,35/30,42 | 2/4 → **1/0** | 0,04/2,10 → **0,06/0,01** | 297.644 → **213.254** |
+| `ch1 orbit` (t1/t2) | açık | 60,03/60,03 · 58,86/58,93 | **60,03/60,03** · 58,99/58,68 | 30,85/30,86 → 31,05/31,03 | 34/30 → 29/40 | 0,06/0,01 → **0,01/0,01** | 297.644 → **213.254** |
+| `ch5 static` (t1/t2) | açık | 60,03/58,37 · 59,96/55,63 | **60,03/60,03 · 60,00/59,96** | 30,15/32,07 → 30,25/30,24 | 2/48 → **0/0** | 0,01/2,12 → **0,01/0,01** | 249.216 → 249.180 |
+| `ch5 orbit` (t1/t2) | açık | 60,03/60,03 · 59,46/59,76 | **60,03/60,03** · 59,66/59,53 | 29,98/30,11 → 30,01/30,42 | 14/9 → 11/13 | 0,12/0,02 → **0,01/0,01** | 250.698 → 250.662 |
+
+- **Özet:** `vsync=false` altında `8/8 FPS_CAPPED_OK`, `stale=0`, `over50Ms=0`; `vsync=true` altında `8/8 GL 60,03`, `low1 57,76–59,02` (`base_on`: `26,17–58,45`), `over50Ms 3→0`. Katmansız `T1` hâlâ açıktır. (İlk denemede bloke edici `glClientWaitSync(slackNs)` `ch1` GPU'yu `12,5 ms`'ye çıkardığı için geri alındı: [`post_off_attempt1`](../kanit/RC/review29/twin23/post_off_attempt1/report.json).)
