@@ -80,6 +80,8 @@ class MapSnowTest {
     @Test
     void surfaceAndMovingSnowShareTheSameTerrainMask() {
         assertTrue(LivingWorldShaders.PBR_FS.contains(MapSnow.GLSL));
+        assertTrue(LivingWorldShaders.PBR_INST_VS.contains(MapSnow.GLSL));
+        assertTrue(LivingWorldShaders.PBR_INST_VS.contains("snowCoverage(ground, textureLod("));
         assertTrue(LivingWorldShaders.PARTICLE_VS.contains(MapSnow.GLSL));
         assertTrue(LivingWorldShaders.PARTICLE_VS.contains("textureLod(uHeightMap, ground"));
         assertTrue(LivingWorldShaders.PARTICLE_VS.contains("snowCoverage(ground, dem.r"));

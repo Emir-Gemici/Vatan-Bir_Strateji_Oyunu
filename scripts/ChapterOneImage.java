@@ -420,6 +420,14 @@ public final class ChapterOneImage {
             if (!type.equals("LivingWorldShaders") || !(n.getValue() instanceof String shader)
                     || !shader.contains("uniform int") || !shader.contains("uEraId")) return super.visitLiteral(n,v);
             String s=raw(n).replaceAll("(?m)^\\h*//.*$","");
+            // The particle and foliage vertex shaders now use the same snow mask.
+            // They have no terrain palette. Keep the rejection of unknown era branches.
+            if (shader.contains("snowCoverage(ground,") && !shader.contains("computeProceduralBiome(")) {
+                String fixed = s.replace(", uEraId, uHighSnow)", ", 1, uHighSnow)")
+                        .replace("uniform int uEraId;", "");
+                if (fixed.contains("uEraId")) throw new IllegalStateException("Review snow shader branches");
+                return replace(n, fixed);
+            }
             for (String key : List.of("lowland","steppe","rockCol","snowCol")) {
                 int begin=s.indexOf("vec3 "+key+" = ");
                 int stop=s.indexOf(";",begin);
@@ -429,7 +437,8 @@ public final class ChapterOneImage {
                 if (!key.equals("snowCol")) value=value.substring(0,value.length()-1);
                 s=s.substring(0,begin)+"vec3 "+key+" = "+value+s.substring(stop);
             }
-            s=s.replaceAll("(?s)if \\(uEraId == 4\\) \\{[^{}]*}\\s*(?:else if \\(uEraId == 5\\) \\{[^{}]*}\\s*)?else \\{","{")
+            s=s.replaceAll("(?s)if \\(uEraId == 4 && uSnowIntensity > 0\\.0\\) \\{[^{}]*}\\s*(?:else if \\(uEraId == 5\\) \\{[^{}]*}\\s*)?else \\{","{")
+               .replaceAll("(?s)if \\(uEraId == 4 && uSnowIntensity > 0\\.0\\) \\{[^{}]*}","")
                .replaceAll("(?s)if \\(uEraId == 5 && uMaterialMode == 1\\) \\{[^{}]*}","")
                .replaceAll("(?m)\\(uEraId != 5\\) \\? (smoothstep.*) : 0\\.0;","$1;")
                .replace(" && uEraId != 4","").replace(" && uEraId != 5","")

@@ -1354,6 +1354,9 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniform1f(pbrInstLocs.metallic, 0.0f);
                     glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, activeShadowSize > 0 ? shadowTex : 0);
                     glUniform1i(pbrInstLocs.shadowMap, 1);
+                    glActiveTexture(GL_TEXTURE4);
+                    glBindTexture(GL_TEXTURE_2D, terrainHeightTex);
+                    glUniform1i(pbrInstLocs.heightMap, 4);
                     for (InstancedForestGpu fg : forestSpeciesMeshes.values()) {
                         glBindVertexArray(fg.vao);
                         glDrawElementsInstanced(GL_TRIANGLES, fg.indexCount, GL_UNSIGNED_INT, 0, fg.instanceCount);

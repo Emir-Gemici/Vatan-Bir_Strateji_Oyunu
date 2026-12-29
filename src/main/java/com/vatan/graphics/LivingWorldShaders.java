@@ -68,6 +68,11 @@ public final class LivingWorldShaders {
 
     public static final String PBR_INST_VS = """
             #version 330 core
+            """ + MapSnow.GLSL + """
+            uniform int uEraId;
+            uniform bool uHighSnow;
+            uniform float uSnowIntensity;
+            uniform sampler2D uHeightMap;
             layout(location=0) in vec3 aPos;
             layout(location=1) in vec3 aNrm;
             layout(location=2) in vec2 aUv;
@@ -98,7 +103,18 @@ public final class LivingWorldShaders {
                 vNrm = normalize(rn);
                 vUv = aUv;
                 float tint = 0.86 + h * 0.24;
-                vCol = clamp(aCol * vec3(tint * 0.96, tint, tint * 0.92), 0.0, 1.0);
+                // Cold-era meshes also have pale tips on ordinary pines and oaks.
+                // Evaluate at the trunk, so wind and camera movement cannot move the snow line.
+                vec3 foliage = aCol;
+                float frost = smoothstep(0.27, 0.44, aCol.b);
+                if (frost > 0.0) {
+                    vec2 ground = aInst.xz / vec2(140.0, 88.0) + 0.5;
+                    float cover = uSnowIntensity > 0.0
+                            ? snowCoverage(ground, textureLod(uHeightMap, ground, 0.0).r, uEraId, uHighSnow)
+                            : 0.0;
+                    foliage = mix(aCol, vec3(0.16, 0.31, 0.19), frost * (1.0 - cover));
+                }
+                vCol = clamp(foliage * vec3(tint * 0.96, tint, tint * 0.92), 0.0, 1.0);
                 // Subtle contact AO darkening around trunk base / lower crown
                 vInstAo = mix(0.62, 1.0, clamp(aPos.y / 1.10, 0.0, 1.0));
                 vLightPos = uLightSpace * vec4(wp, 1.0);
