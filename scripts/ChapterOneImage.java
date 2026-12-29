@@ -311,7 +311,11 @@ public final class ChapterOneImage {
             if (type.equals("VatanFxApplication") && Set.of("activeCheatAction","miCheat","extendedCb").contains(name)) return drop(n);
             if (type.equals("ModalOverlayController") && name.equals("body") && raw(n).contains("Pamukoğlu")) {
                 String init=raw(n.getInitializer());
-                return replace(n.getInitializer(),init.substring(0,init.indexOf("\"Seslendirme"))+init.substring(init.indexOf("\"Coğrafi")));
+                int enStart=init.indexOf("\"Voice Cast"), enEnd=init.indexOf("\"Geographic Data");
+                if (enStart>=0 && enEnd>enStart) init=init.substring(0,enStart)+init.substring(enEnd);
+                int trStart=init.indexOf("\"Seslendirme"), trEnd=init.indexOf("\"Coğrafi");
+                if (trStart>=0 && trEnd>trStart) init=init.substring(0,trStart)+init.substring(trEnd);
+                return replace(n.getInitializer(),init);
             }
             if (type.equals("SaveData") && name.matches("ch[35]State")) return drop(n);
             if (type.equals("ClassicNarrativeOverlay") && name.matches("CH[35]_.*")) return drop(n);
