@@ -350,5 +350,45 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <id>windows-x64</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-shade-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>shade</goal>
+                                </goals>
+                                <configuration>
+                                    <filters>
+                                        <filter>
+                                            <artifact>*:*</artifact>
+                                            <excludes>
+                                                <exclude>META-INF/*.SF</exclude>
+                                                <exclude>META-INF/*.DSA</exclude>
+                                                <exclude>META-INF/*.RSA</exclude>
+                                                <exclude>*.so</exclude>
+                                                <exclude>*.dylib</exclude>
+                                                <exclude>linux/**</exclude>
+                                                <exclude>macos/**</exclude>
+                                                <exclude>org/fusesource/jansi/internal/native/Linux/**</exclude>
+                                                <exclude>org/fusesource/jansi/internal/native/Mac/**</exclude>
+                                                <exclude>org/fusesource/jansi/internal/native/FreeBSD/**</exclude>
+                                                <exclude>org/fusesource/jansi/internal/native/Windows/arm64/**</exclude>
+                                                <exclude>org/fusesource/jansi/internal/native/Windows/x86/**</exclude>
+                                            </excludes>
+                                        </filter>
+                                    </filters>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>

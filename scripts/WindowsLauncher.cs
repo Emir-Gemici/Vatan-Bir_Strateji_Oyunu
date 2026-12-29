@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -22,6 +23,7 @@ class WindowsLauncher {
     [STAThread]
     static int Main(string[] args) {
         bool verify = args.Length == 2 && args[0] == "--extract";
+        bool en = IsEnglish(args);
         string staging = null;
         try {
             var assembly = Assembly.GetExecutingAssembly();
@@ -31,16 +33,16 @@ class WindowsLauncher {
             string folderKey = "v" + safeVer + "-" + zipSha12;
             string rawRoot = verify
                 ? Path.GetFullPath(args[1])
-                : Path.Combine(Isolated() ? Path.Combine(ProfileDirectory(), "runtime")
+                : Path.Combine(Isolated() ? Path.Combine(ProfileDirectory(en), "runtime")
                     : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VATAN"), folderKey);
             string root = rawRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             string gameDiscrete = Path.Combine(root, "VATAN.exe");
             string gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
 
-            // Never remove an existing directory, even after a failed first launch.
-            if (verify && Directory.Exists(root)) throw new IOException("Hedef klasör zaten var: " + root);
+            // Never remove an existing active directory, even after a failed first launch.
+            if (verify && Directory.Exists(root)) throw new IOException(L(en, "Hedef klasör zaten var: ", "Target folder already exists: ") + root);
             for (int i = 1; !verify && Directory.Exists(root) && !HasRuntime(root); i++) {
-                if (i > 32) throw new IOException("Eksik kurulumlar bulundu: " + rawRoot);
+                if (i > 32) throw new IOException(L(en, "Eksik kurulumlar bulundu: ", "Incomplete installations found: ") + rawRoot);
                 root = rawRoot + ".r" + i;
                 gameDiscrete = Path.Combine(root, "VATAN.exe");
                 gamePowerSave = Path.Combine(root, "VATAN-PowerSave.exe");
@@ -50,9 +52,11 @@ class WindowsLauncher {
                 Directory.CreateDirectory(staging);
 
                 using (var stream = assembly.GetManifestResourceStream("game.zip")) {
-                    if (stream == null) throw new InvalidDataException("Gömülü game.zip kaynağı bulunamadı.");
+                    if (stream == null) throw new InvalidDataException(L(en, "Gömülü game.zip kaynağı bulunamadı.", "Embedded game.zip resource was not found."));
                     using (var progress = new Form {
-                        Text = "VATAN v" + infoVer + "  •  Oyun dosyaları hazırlanıyor",
+                        Text = L(en,
+                            "VATAN v" + infoVer + "  •  Oyun dosyaları hazırlanıyor",
+                            "VATAN v" + infoVer + "  •  Preparing game files"),
                         StartPosition = FormStartPosition.CenterScreen,
                         Width = 440, Height = 90,
                         ControlBox = false, FormBorderStyle = FormBorderStyle.FixedDialog
@@ -65,13 +69,13 @@ class WindowsLauncher {
                         const int maxEntries = 2000;
                         const long maxTotalBytes = 1024L * 1024L * 1024L;
                         if (archive.Entries.Count > maxEntries)
-                            throw new InvalidDataException("Arşiv giriş sınırı aşıldı.");
+                            throw new InvalidDataException(L(en, "Arşiv giriş sınırı aşıldı.", "Archive entry limit exceeded."));
                         long totalExtracted = 0;
                         byte[] copyBuf = new byte[65536];
                         foreach (var entry in archive.Entries) {
                             string file = Path.GetFullPath(Path.Combine(staging, entry.FullName));
                             if (!file.StartsWith(stagingPrefix, StringComparison.OrdinalIgnoreCase))
-                                throw new InvalidDataException("Geçersiz arşiv yolu: " + entry.FullName);
+                                throw new InvalidDataException(L(en, "Geçersiz arşiv yolu: ", "Invalid archive path: ") + entry.FullName);
                             Directory.CreateDirectory(Path.GetDirectoryName(file));
                             if (entry.Name.Length > 0) {
                                 using (var src = entry.Open())
@@ -80,7 +84,7 @@ class WindowsLauncher {
                                     while ((nRead = src.Read(copyBuf, 0, copyBuf.Length)) > 0) {
                                         totalExtracted += nRead;
                                         if (totalExtracted > maxTotalBytes)
-                                            throw new InvalidDataException("Arşiv boyut sınırı aşıldı.");
+                                            throw new InvalidDataException(L(en, "Arşiv boyut sınırı aşıldı.", "Archive size limit exceeded."));
                                         dst.Write(copyBuf, 0, nRead);
                                     }
                                 }
@@ -91,7 +95,7 @@ class WindowsLauncher {
                     }
                 }
 
-                if (!HasRuntime(staging)) throw new InvalidDataException("Paket çalışma zamanı eksik.");
+                if (!HasRuntime(staging)) throw new InvalidDataException(L(en, "Paket çalışma zamanı eksik.", "Package runtime is incomplete."));
                 bool moved = false;
                 Exception lastErr = null;
                 for (int attempt = 0; attempt < 5; attempt++) {
@@ -113,9 +117,13 @@ class WindowsLauncher {
                 if (!moved && lastErr != null) throw lastErr;
             }
 
+            if (!verify && !Isolated() && HasRuntime(root)) {
+                PruneStaleRuntimeFolders(root);
+            }
+
             if (!File.Exists(gameDiscrete)) throw new FileNotFoundException(gameDiscrete);
             if (!verify) {
-                bool usePowerSave = ShouldUsePowerSaveHost(args);
+                bool usePowerSave = ShouldUsePowerSaveHost(args, en);
                 string targetExe = (usePowerSave && File.Exists(gamePowerSave)) ? gamePowerSave : gameDiscrete;
                 var psi = new ProcessStartInfo(targetExe) {
                     WorkingDirectory = root,
@@ -125,21 +133,79 @@ class WindowsLauncher {
                     using (Process.Start(psi)) { }
                 } catch (System.ComponentModel.Win32Exception error) {
                     string detail = Path.GetFileName(targetExe) + " (Windows " + error.NativeErrorCode + ")\n"
-                        + error.Message + "\n\nUygulama Denetimi engeli varsa cihaz yöneticisine "
-                        + "bu dosya adını ve hata kodunu iletin. Windows günlükleri: "
-                        + "Microsoft-Windows-CodeIntegrity/Operational (3077).";
+                        + error.Message + "\n\n"
+                        + L(en,
+                            "Uygulama Denetimi engeli varsa cihaz yöneticisine bu dosya adını ve hata kodunu iletin. Windows günlükleri: Microsoft-Windows-CodeIntegrity/Operational (3077).",
+                            "If blocked by Windows App Control, provide this file name and error code to the device administrator. Windows logs: Microsoft-Windows-CodeIntegrity/Operational (3077).");
                     throw new InvalidOperationException(detail, error);
                 }
             }
             return 0;
         } catch (Exception e) {
-            if (!verify && !Isolated()) MessageBox.Show(e.Message, "VATAN başlatılamadı");
+            if (!verify && !Isolated()) MessageBox.Show(e.Message, L(en, "VATAN başlatılamadı", "VATAN could not start"));
             else Console.Error.WriteLine(e.Message);
             return 1;
         } finally {
             if (!string.IsNullOrEmpty(staging) && Directory.Exists(staging)) {
                 try { Directory.Delete(staging, true); } catch { }
             }
+        }
+    }
+
+    static string L(bool en, string tr, string enText) {
+        return en ? enText : tr;
+    }
+
+    static bool IsEnglish(string[] args) {
+        if (args != null) {
+            foreach (var raw in args) {
+                if (raw == null) continue;
+                if (raw.StartsWith("--lang=", StringComparison.OrdinalIgnoreCase) || raw.StartsWith("-lang=", StringComparison.OrdinalIgnoreCase)) {
+                    string val = raw.Substring(raw.IndexOf('=') + 1).Trim();
+                    if (string.Equals(val, "en", StringComparison.OrdinalIgnoreCase)) return true;
+                    if (string.Equals(val, "tr", StringComparison.OrdinalIgnoreCase)) return false;
+                }
+            }
+        }
+        try {
+            string profilePath = Path.Combine(ProfileDirectory(false), "profile.json");
+            if (File.Exists(profilePath)) {
+                string json = File.ReadAllText(profilePath, Encoding.UTF8);
+                var mLang = Regex.Match(json, "\"language\"\\s*:\\s*\"([^\"]+)\"");
+                if (mLang.Success) {
+                    string val = mLang.Groups[1].Value.Trim();
+                    if (string.Equals(val, "en", StringComparison.OrdinalIgnoreCase)) return true;
+                    if (string.Equals(val, "tr", StringComparison.OrdinalIgnoreCase)) return false;
+                }
+            }
+        } catch {
+            // Fall back safely to Windows UI culture
+        }
+        return !string.Equals(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, "tr", StringComparison.OrdinalIgnoreCase);
+    }
+
+    static void PruneStaleRuntimeFolders(string activeRoot) {
+        try {
+            string fullActive = Path.GetFullPath(activeRoot).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string parent = Path.GetDirectoryName(fullActive);
+            if (string.IsNullOrEmpty(parent) || !Directory.Exists(parent)) return;
+            DateTime cutoff = DateTime.UtcNow.AddMinutes(-10);
+            var versionedPattern = new Regex(@"^v[0-9].*-[0-9a-f]{12}(\.r\d+)?$", RegexOptions.IgnoreCase);
+            var legacyGuidPattern = new Regex(@"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", RegexOptions.IgnoreCase);
+            foreach (var dir in Directory.GetDirectories(parent)) {
+                try {
+                    string fullDir = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                    if (string.Equals(fullDir, fullActive, StringComparison.OrdinalIgnoreCase)) continue;
+                    string name = Path.GetFileName(fullDir);
+                    if (!versionedPattern.IsMatch(name) && !legacyGuidPattern.IsMatch(name)) continue;
+                    if (Directory.GetLastWriteTimeUtc(fullDir) >= cutoff) continue;
+                    Directory.Delete(fullDir, true);
+                } catch {
+                    // Skip locked or currently running runtime folders safely.
+                }
+            }
+        } catch {
+            // Pruning is best-effort and must never block launching the game.
         }
     }
 
@@ -155,25 +221,25 @@ class WindowsLauncher {
                              "true", StringComparison.OrdinalIgnoreCase);
     }
 
-    static string ProfileDirectory() {
+    static string ProfileDirectory(bool en) {
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string custom = Environment.GetEnvironmentVariable("VATAN_PROFILE_DIR");
         if (!String.IsNullOrWhiteSpace(custom)) {
-            if (!Path.IsPathRooted(custom)) throw new IOException("Mutlak profil yolu gerekli.");
+            if (!Path.IsPathRooted(custom)) throw new IOException(L(en, "Mutlak profil yolu gerekli.", "An absolute profile path is required."));
             string dir = Path.GetFullPath(custom).TrimEnd(Path.DirectorySeparatorChar);
             if (Isolated()) {
                 foreach (string name in new [] { ".vatan", ".vatan-demo" }) {
                     string user = Path.Combine(home, name) + Path.DirectorySeparatorChar;
                     if ((dir + Path.DirectorySeparatorChar).StartsWith(user, StringComparison.OrdinalIgnoreCase))
-                        throw new IOException("Yalıtılmış profil gerçek kayıt dizinini kullanamaz.");
+                        throw new IOException(L(en, "Yalıtılmış profil gerçek kayıt dizinini kullanamaz.", "Isolated profile cannot use the real save directory."));
                 }
                 for (var node = new DirectoryInfo(dir); node != null; node = node.Parent)
                     if (node.Exists && (node.Attributes & FileAttributes.ReparsePoint) != 0)
-                        throw new IOException("Yalıtılmış profil bağlantı içeremez.");
+                        throw new IOException(L(en, "Yalıtılmış profil bağlantı içeremez.", "Isolated profile cannot contain reparse points."));
             }
             return dir;
         }
-        if (Isolated()) throw new IOException("VATAN_PROFILE_DIR gerekli.");
+        if (Isolated()) throw new IOException(L(en, "VATAN_PROFILE_DIR gerekli.", "VATAN_PROFILE_DIR is required."));
 #if DEMO
         return Path.Combine(home, ".vatan-demo");
 #else
@@ -212,7 +278,7 @@ class WindowsLauncher {
         return string.IsNullOrEmpty(cleaned) ? "7.0.0" : cleaned;
     }
 
-    static bool ShouldUsePowerSaveHost(string[] args) {
+    static bool ShouldUsePowerSaveHost(string[] args, bool en) {
         foreach (var raw in args) {
             if (raw != null && raw.StartsWith("--gpu-mode=", StringComparison.OrdinalIgnoreCase)) {
                 string mode = raw.Substring("--gpu-mode=".Length).Trim().ToUpperInvariant();
@@ -225,7 +291,7 @@ class WindowsLauncher {
             }
         }
         try {
-            string profilePath = Path.Combine(ProfileDirectory(), "profile.json");
+            string profilePath = Path.Combine(ProfileDirectory(en), "profile.json");
             if (File.Exists(profilePath)) {
                 string json = File.ReadAllText(profilePath, Encoding.UTF8);
                 var mPref = Regex.Match(json, "\"gpuPreference\"\\s*:\\s*\"([^\"]+)\"");

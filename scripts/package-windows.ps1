@@ -78,17 +78,25 @@ if ($SkipTests) { $mvnProps += "-DskipTests" }
 
 if ($CommercialClean) {
     if ($SkipTests) {
-        .\mvnw.cmd -B -Pcommercial-clean @mvnProps clean package
+        .\mvnw.cmd -B '-Pcommercial-clean,windows-x64' @mvnProps clean package
     } else {
-        .\mvnw.cmd -B -Pcommercial-clean @mvnProps clean test package
+        .\mvnw.cmd -B '-Pcommercial-clean,windows-x64' @mvnProps clean test package
     }
 } else {
-    .\mvnw.cmd -B @mvnProps clean package
+    .\mvnw.cmd -B '-Pwindows-x64' @mvnProps clean package
 }
 if ($LASTEXITCODE) { throw "Maven failed" }
 
 New-Item -ItemType Directory -Force -Path $inputDir | Out-Null
 $jar = "$($pom.project.artifactId)-$ver.jar"
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zNative = [IO.Compression.ZipFile]::OpenRead("$PWD\target\$jar")
+$nonWinCnt = ($zNative.Entries | Where-Object { $_.FullName -match '\.(so|dylib)$|^(linux|macos)/' }).Count
+$zNative.Dispose()
+Write-Output "WINDOWS_X64_NATIVE_CHECK NON_WIN_COUNT=$nonWinCnt"
+if ($nonWinCnt -ne 0) {
+    throw "windows-x64 profile violation: NON_WIN_COUNT=$nonWinCnt"
+}
 if ($CommercialClean) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $z = [IO.Compression.ZipFile]::OpenRead("$PWD\target\$jar")

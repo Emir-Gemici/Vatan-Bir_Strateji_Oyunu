@@ -264,6 +264,15 @@ class M4NarrativeAndLocalizationAcceptanceTest {
                 "WindowsLauncher must use deterministic zip SHA-256 + version folder, never random ModuleVersionId");
         assertTrue(launcher.contains("ComputeEmbeddedZipSha12"));
         assertTrue(launcher.contains("AssemblyInformationalVersion"));
+        assertTrue(launcher.contains("IsEnglish")
+                && launcher.contains("Preparing game files")
+                && launcher.contains("VATAN could not start"),
+                "WindowsLauncher must localize progress and error UI for TR/EN");
+        assertTrue(launcher.contains("PruneStaleRuntimeFolders"),
+                "WindowsLauncher must safely prune stale runtime folders outside isolated/verify modes");
+        String pom = Files.readString(Path.of("pom.xml"));
+        assertTrue(pom.contains("<id>windows-x64</id>"),
+                "pom.xml must provide windows-x64 profile to strip foreign native binaries");
     }
 
     private static void scanNodeForTurkishWords(String pack, String path, JsonNode node, List<String> hits) {

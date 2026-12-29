@@ -66,4 +66,32 @@ class ResourceIntegrityTest {
             assertEquals(0, pyCount, "resources altında .py dosyası bulunmamalı");
         }
     }
+
+    @Test
+    void tumDijitalIkizHaritaVeDemKaynaklariMevcutVeGecerli() throws IOException {
+        Path geoRoot = Path.of("src", "main", "resources", "geo");
+        assertTrue(Files.isDirectory(geoRoot), "geo klasörü bulunamadı");
+        String[] maps = {
+                "ottoman_ch1_1553.png", "ottoman_ch2_1878.png",
+                "ottoman_ch3_1914.png", "ottoman_ch4_1920.png", "hakkari_ch5_1993.png"
+        };
+        for (String name : maps) {
+            byte[] header = new byte[4];
+            try (var in = Files.newInputStream(geoRoot.resolve(name))) {
+                assertEquals(4, in.read(header), name + " başlığı okunamadı");
+            }
+            assertEquals((byte) 0x89, header[0], name + " PNG değil");
+            assertEquals((byte) 'P', header[1], name + " PNG değil");
+            assertEquals((byte) 'N', header[2], name + " PNG değil");
+            assertEquals((byte) 'G', header[3], name + " PNG değil");
+        }
+        for (String dem : new String[]{"ottoman_dem.bin.gz", "hakkari_dem.bin.gz"}) {
+            byte[] header = new byte[2];
+            try (var in = Files.newInputStream(geoRoot.resolve(dem))) {
+                assertEquals(2, in.read(header), dem + " başlığı okunamadı");
+            }
+            assertEquals((byte) 0x1F, header[0], dem + " GZIP değil");
+            assertEquals((byte) 0x8B, header[1], dem + " GZIP değil");
+        }
+    }
 }

@@ -4556,7 +4556,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     Platform.runLater(() -> {
                         try {
                             String mTxt = modalLayer != null && modalLayer.isVisible() ? collectLabelsText(modalLayer) : "";
-                            String mUp = mTxt.toUpperCase(new Locale("tr", "TR"));
+                            String mUp = mTxt.toUpperCase(Locale.forLanguageTag("tr-TR"));
                             if (modalLayer != null && modalLayer.isVisible()
                                     && (mUp.contains("POLİTİK YÜKSELİŞ") || mUp.contains("POLITIK YUKSELIS")
                                     || mUp.contains("FİNAL RAPORU") || mUp.contains("FINAL REPORT")
@@ -4603,7 +4603,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     } finally { snapL.countDown(); }
                 });
                 snapL.await(5, java.util.concurrent.TimeUnit.SECONDS);
-                String mUpFinal = modalTxt[0].toUpperCase(new Locale("tr", "TR"));
+                String mUpFinal = modalTxt[0].toUpperCase(Locale.forLanguageTag("tr-TR"));
                 boolean reached = mUpFinal.contains("POLİTİK YÜKSELİŞ")
                         || modalTxt[0].toUpperCase(Locale.ROOT).contains("POLITIK YUKSELIS");
                 java.util.Map<String, Object> outObj = new java.util.LinkedHashMap<>();
