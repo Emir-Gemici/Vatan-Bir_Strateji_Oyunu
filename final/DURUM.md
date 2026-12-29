@@ -5,6 +5,10 @@ Son yerel aday `f5d13ef` (`20261228T223440Z`). [Ses, bölüm ve arşiv denetimi]
 
 ## Tamamlananlar
 
+- 29 Aralık ses düzeltmesi · Kullanıcının onayıyla önceki 546 kaydı `O:\Vatan\VATAN-Sesli-28\yedek-f5d13ef\sesler-546.zip` içinde koruduk. ZIP ve her sesin özeti doğrulandı. AGY altı paralel grupta [546 konuşmayı](kanit/RC/review29/agy-audio/SUMMARY.md) yapay zekâ ile inceledi. İnsan dinlemesi yapılmadı.
+- [77 yeniden okuma adayından 57’si](kanit/RC/review29/selection.json) teknik ve içerik kontrolünden geçti. Ch1 7, Ch2 17, Ch3 14, Ch4 15 ve Ch5 4 kayıt. Ses düzeyi −17,5 ile −17,2 LUFS, tepe en çok −1,9 dBTP. İki dil kayması, Naci Bey, telgraf ve MİT okunuşu dahil. [20 belirsiz kayıtta](kanit/RC/review29/unresolved.json) eski dosya korundu. 47 kapanış, müzik ve senaryo akışı aynı.
+- [A6 cihaz deneyi](kanit/RC/review29/device-all.csv) · Ana tema, beş bölüm, yedi rota, seçim, yenilgi, çatışma, mühür ve iki son akoru etkin ses hattında ilerledi. Her birinin sonunda açık hat sıfır. Efekt ve ana ses kapalıyken çıkış yok.
+
 - A5 · [Gerçek ses çıkışı ve düğmeler](kanit/RC/review29/audio-controls.json). Sessizde Tekrar Dinle etkin kalıyordu. Ana ses kapalıyken ve konuşma seviyesi sıfırdayken düğmeler devre dışı kalıyor. Ch1, Ch2 ve Ch4 Türkçe tekrar dinleme, ses kapatma, geri açma, temiz müzik seçimi ve Ch2 İngilizce düğme gizleme doğrulandı. 322/322 test geçti.
 
 - N1/N2 · Dört Türkçe ve İngilizce grafik arayüz koşusunda harita adları yanlış dilden geliyordu. Kayıt anahtarları ve özgün metinler korunarak etiket, balon, bilgi kartı, mesafe, harekât listesi ve 28 eksik İngilizce yer notu düzeltildi. [Yeniden oynanan Ch3 ve Ch5](kanit/RC/review29/map-language.json) 65 ve 17. tura iki dilde ulaştı. Son 237 ekran metninde aranan hatalı etiketler sıfır. Ters JVM dili, tek Windows kurulumu. TR ve EN JDK 21 testleri ayrı ayrı 322/322.

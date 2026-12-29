@@ -11,23 +11,37 @@
     - Sürücü mesajı: `NVIDIA OpenGL Driver: Unable to recover from a kernel exception. Error code: 3 (subcode 2) (pid=25104 tid=19512)`.
     - Kanıt klasörü: `final/kanit/RC/lab/soakE2ea1h/`.
 - **Siyah ekran mekanizması:** `nvlddmkm` sıfırlanınca **`NVIDIA GeForce Overlay DT`** (`CEF-OSC-WIDGET`, `1706×1067`, `WS_EX_TOPMOST | WS_EX_TOOLWINDOW`) saydamlığını kaybedip tüm masaüstünü siyah örtüyor (görev çubuğu, Başlat, Alt-Tab önizlemesi ve NVIDIA sayaçları görünmeye devam ediyor). `Stop-Process -Name 'NVIDIA Overlay' -Force` ile anında düzeldi.
-- **Aktif 3’lü overlay ortamı:** `NVIDIA Overlay` + `RTSS / MSIAfterburner` + `IntelGraphicsSoftware.Overlay`.
+- **Aktif 4’lü overlay/hook ortamı (29 Aralık doğrulaması):** `NVIDIA Overlay` (`nvspcap64.dll 11.0.9.603`, `23:56:24`’te yeniden başladı), `RTSS / MSIAfterburner`, `IntelGraphicsSoftware.Overlay` ve `OBS` (`graphics-hook64.dll 1.8.7.0`).
+- **Makine/sürücü kanıtı (yalnız VATAN değil):**
+  - Son 7 günde **32** `nvlddmkm` olayı: `24 Ara 13:42:20` (`ID 14 PF FLR` + `LiveKernelEvent 141`), `28 Ara 21:05:08–21:07:50` (`23` hata, `ID 14 PF FLR`, `soakScore28` 20:07’de bitmişti), `28 Ara 23:45:47` (`soakE2ea1h`). Ayrıca `15 Ara 23:13/23:31` `ForzaHorizon5.exe` çöküşleri ve `WATCHDOG` (`1a8/1b8`).
+  - `621.47` (`32.0.16.2147`, 28 Kasım 2026) RTX 50 serisi sürücü dalında bilinen siyah ekran / overlay / `PF FLR` kararsızlıkları bulunuyor.
 
-### Kalıcı Düzeltme ve Doğrulama Adımları
-1. **Ayrıştırılmış yeniden üretim (kök neden tespiti):**
-   - `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay` ve `RTSS` kapalıyken `soak=24,150` (1 saat) koş → çökme kesiliyor mu?
+### VATAN içinde uygulanan korumalar (29 Aralık 2026)
+- **GLSL UB / NaN temizliği:** `LivingWorldShaders.WATER_FS` içindeki negatif tabanlı `pow(across - spread, 2.0)` → `dd * dd`; `PBR_FS`/`WATER_FS`/`SEARCHLIGHT_FS` Fresnel/rim `pow(max(0.0, ...))`; `toCam`, `V+L` ve `toL` sıfır vektör korumaları; `PostProcessHdrPass` (`BRIGHT_EXTRACT_FS`, `COMPOSITE_FS`) içinde `isnan`/`isinf` temizliği.
+- **Texture unit durumu & resize güvenliği:** `LwjglOffscreenRenderer` (`rebuildRenderTargets`, `uploadEraResources` ve 4 doku yardımcısı), `PostProcessHdrPass.ensureTargets` ve `PlanarReflectionPass.ensureSize` başında `glActiveTexture(GL_TEXTURE0)`; resize/MSAA değişiminde `glFinish()` ile uçuş hâlindeki PBO/FBO okumalarının tamamlanması; `copyPbo` `mapped == null` unbind; `glFenceSync == 0` kontrolü.
+- **Sürücü sürümü bazlı shader cache anahtarı:** `loadedRendererHint = actualRenderer + "|" + actualGlVersion` (eski sürücü `.bin` program ikilileri artık yüklenmez).
+- **NVML GL thread ayrıştırması:** `NvmlTelemetryBridge.poll()` artık `vatan-gl-renderer` üzerinde değil ayrı `vatan-nvml-telemetry` daemon thread’inde (`1 s`, `-Dvatan.nvml.disable=true` ile kapatılabilir) çalışıyor.
+- **Bağlam kaybı fallback’i ve tanılama:** `GL_ARB_robustness` (`glGetGraphicsResetStatusARB`) + kısıtlı `glGetError()` logu (`-Dvatan.gl.debug=true` ile ayrıntılı); GL döngüsü durursa `WarMap3DView` otomatik olarak `JavaFX 3D`’ye düşüyor (donmuş siyah/son kare kalmıyor).
+- **Overlay/hook tespiti ve uyarı:** `Vatan.detectActiveOverlays()` + `Vatan.logOverlayWarningIfPresent(...)` (`RTSS`, `MSIAfterburner`, `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay`, `OBS`); `prism.dirtyopts` davranışı korundu.
+- **Test sonucu:** `GlStabilityHardeningTest` (+4) dahil varsayılan ve `tr-TR` locale’de **`321/321`** yeşil.
+
+### Yerel doğrulama
+
+- `3f5a550` · Intel üzerinde GL çalışanı uygulama içinden kontrollü durduruldu. [Önceki boş arazi](final/kanit/RC/review29/glOld5R29/after.png), [düzeltilen Ch5](final/kanit/RC/review29/glFix5R29/after.png) ve [Ch3](final/kanit/RC/review29/glFix3R29/after.png). Geçiş sırasında arazi, ışık, seçim ve odak geri geliyor. Yerel sürücü hatasıyla tüm sürecin kapanması hâlâ mümkün.
+- `6e15037` · Ch3 ve Ch5 için İngilizce harita etiketleri ve bölge bilgisi düzeltildi. `47d9330` ile ses kapatıldığında tekrar dinleme de devre dışı.
+- Ch3 64. tur telgrafı Türkçe Ahmet sesiyle güncellendi. İkinci okumada hitap ve tren cümlesi doğrulandı.
+
+### Kalan Dış / Doğrulama Adımları
+1. **Kullanıcı onayı gereken sistem tarafı:** `NVIDIA Overlay`’in NVIDIA App’ten kalıcı kapatılması; sürücü `621.47` yerine kararlı WHQL sürücüye dönüş (ör. `617.42` temiz kurulum / DDU). Sistem ayarı/sürücü otomatik değiştirilmez.
+2. **Yeni EXE + ayrıştırılmış `T3` 1 saatlik soak (`intelFull29` bittikten sonra):**
+   - Bu düzeltmeleri yeni Commit/EXE’ye paketle.
+   - `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay`, `OBS` ve `RTSS` kapalıyken `soak=24,150` (1 saat) koş → çökme kesiliyor mu?
    - Sadece `RTSS` açıkken (`Application detection level: Low` ve `None`) tekrar dene.
-   - Sürücü `621.47` (`32.0.16.2147`) yerine güncel / bir önceki WHQL sürücüyle karşılaştır.
-2. **VATAN OpenGL / LWJGL kodu denetimi (`vatan-yazilim-denetcisi`):**
-   - `soakE2ea1h` döngü `3/24` sonrası (`home` / `Ch4` → `menu` geçişi) `glDelete*`, `VBO`/`VAO`/`FBO`/`Texture` yaşam döngüsü, `glfwMakeContextCurrent` ve thread-sahipliği denetimi.
-   - `WarMap3DView` / `Lwjgl` arka planında `glGetError()` + bağlam kaybı / sürücü istisnasında temiz JavaFX 3D fallback.
-   - `RTSS` hook algılandığında (`Vatan.java` `configureOverlayCompatibilityProperties` / `--rtss-compat`) güvenli OpenGL bayrağı ve kullanıcı uyarısı.
-3. **Kabul kriteri:** `e2ea32a` (veya düzeltilmiş yeni commit) üzerinde **`soak=24,150`** koşusunun `audit_one_hour.py` + `rotation_audit.py` + `longnmt1h.py` ile **`nvlddmkm=0`, `exit.txt=0`, `measurement1h=True`** vermesi (`T3`).
+3. **Kabul kriteri:** **`soak=24,150`** koşusunun `audit_one_hour.py` + `rotation_audit.py` + `longnmt1h.py` ile **`nvlddmkm=0`, `exit.txt=0`, `measurement1h=True`** vermesi (`T3`).
 
 ## Diğer Açık Maddeler (Kayıtlı)
 - `G2` / `G6`: Osman tasarım kararı bekleniyor (denge/eşik değiştirilmeyecek).
 - `A1` / `A4`: Dış dağıtım hak doğrulaması ve insan dinleme incelemesi.
 - `T1`: Intel HIGH 60 FPS donanım bütçesi (`final/raporlar/GP.md`).
 - Kod imzalama: Geniş dağıtım öncesi Authenticode sertifikası (SmartScreen / App Control).
-- Kozmetik kast notu: `6/Chapter3_64.mp3` (Stalin telgrafı) `Emel` → `Ahmet` (isteğe bağlı).
 - Yayın komutları (`T3` kapandıktan sonra kullanıcı onayıyla): `git push origin main`, `rclone copy ... drive:Vatan/`, `gh release upload v7.0.0-M4 ... --clobber`.
