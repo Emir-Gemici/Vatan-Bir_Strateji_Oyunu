@@ -434,15 +434,17 @@ public final class LivingWorldShaders {
                     albedoLin = vec3(0.50) * contactAo; // Pure lighting diagnostic mode
                 }
 
-                vec3 V = normalize(uCamPos - vWorldPos);
+                vec3 toCam = uCamPos - vWorldPos;
+                vec3 V = dot(toCam, toCam) > 1e-6 ? normalize(toCam) : vec3(0.0, 1.0, 0.0);
                 vec3 L = normalize(uSunDir);
-                vec3 H = normalize(V + L);
+                vec3 hv = V + L;
+                vec3 H = dot(hv, hv) > 1e-6 ? normalize(hv) : N;
 
                 float NdL = max(dot(N, L), 0.0);
                 float NdV = max(dot(N, V), 0.001);
                 float NdH = max(dot(N, H), 0.0);
                 vec3 F0 = mix(vec3(0.04), albedoLin, metallic);
-                vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0);
+                vec3 F = F0 + (1.0 - F0) * pow(max(0.0, 1.0 - max(dot(H, V), 0.0)), 5.0);
                 float D = ggx(NdH, max(0.08, rough));
                 vec3 spec = (D * F) / max(4.0 * NdV * NdL, 0.05);
                 vec3 diff = (1.0 - F) * (1.0 - metallic) * albedoLin / 3.14159265;
@@ -474,13 +476,13 @@ public final class LivingWorldShaders {
 
                 // Wet puddle Fresnel sky/environment reflection (single reflection source — zero double counting!)
                 if (!isClay && puddleMask > 0.02) {
-                    float pFres = pow(1.0 - NdV, 3.2);
+                    float pFres = pow(max(0.0, 1.0 - NdV), 3.2);
                     vec3 reflSky = mix(vec3(0.28, 0.36, 0.46), pow(max(uFogColor, 0.001), vec3(2.2)) * 1.65, 0.65);
                     col = mix(col, reflSky, clamp(puddleMask * (0.38 + 0.60 * pFres), 0.0, 0.88));
                 }
 
                 // Subtle rim backlight separating silhouettes & Ch5 ridges from dark haze
-                float rim = pow(1.0 - NdV, 3.6) * smoothstep(-0.1, 0.75, N.y);
+                float rim = pow(max(0.0, 1.0 - NdV), 3.6) * smoothstep(-0.1, 0.75, N.y);
                 col += keyLight * rim * (isClay ? 0.04 : (uEraId == 5 ? 0.22 : 0.09));
 
                 // Dynamic campfires, depot lanterns, telegraph lamps & Hakkari tactical beacons
@@ -489,7 +491,7 @@ public final class LivingWorldShaders {
                         if (i >= uPointLightCount) break;
                         vec3 toL = uPointLightPos[i] - vWorldPos;
                         float dist2 = dot(toL, toL) + 3.2;
-                        vec3 pl = normalize(toL);
+                        vec3 pl = toL * inversesqrt(max(dot(toL, toL), 1e-6));
                         float atten = 1.0 / (1.0 + 0.028 * dist2);
                         float pNdL = max(dot(N, pl), 0.16);
                         col += albedoLin * uPointLightCol[i] * pNdL * atten;
@@ -626,12 +628,14 @@ public final class LivingWorldShaders {
                 float nAmp = isRiver ? 0.032 : 0.042;
                 vec3 N = normalize(vec3((w1 + w2 + w3) * nAmp, 1.0, (w1 - w2 + w3) * nAmp));
 
-                vec3 V = normalize(uCamPos - vWorldPos);
+                vec3 toCam = uCamPos - vWorldPos;
+                vec3 V = dot(toCam, toCam) > 1e-6 ? normalize(toCam) : vec3(0.0, 1.0, 0.0);
                 vec3 L = normalize(uSunDir);
-                vec3 H = normalize(V + L);
+                vec3 hv = V + L;
+                vec3 H = dot(hv, hv) > 1e-6 ? normalize(hv) : N;
                 // Physical Schlick Fresnel (F0 = 0.02 for clear water)
                 float NdV = max(dot(N, V), 0.001);
-                float fresnel = 0.02 + 0.98 * pow(1.0 - NdV, 5.0);
+                float fresnel = 0.02 + 0.98 * pow(max(0.0, 1.0 - NdV), 5.0);
                 float spec = pow(max(dot(N, H), 0.0), 132.0);
                 float cShadow = cloudShadow(vWorldPos, L);
 
@@ -648,7 +652,8 @@ public final class LivingWorldShaders {
                         float across = abs(dot(d, right));
                         if (along > 0.15 && along < 3.4) {
                             float spread = 0.22 + along * 0.26;
-                            float edge = exp(-pow(across - spread, 2.0) * 24.0);
+                            float dd = across - spread;
+                            float edge = exp(-(dd * dd) * 24.0);
                             float fade = 1.0 - smoothstep(0.4, 3.4, along);
                             wake += edge * fade * 0.48;
                         }
@@ -803,7 +808,7 @@ public final class LivingWorldShaders {
             in float vDist;
             out vec4 FragColor;
             void main() {
-                float fade = pow(1.0 - vDist, 2.6);
+                float fade = pow(max(0.0, 1.0 - vDist), 2.6);
                 FragColor = vec4(0.94, 0.98, 0.80, fade * 0.24);
             }
             """;

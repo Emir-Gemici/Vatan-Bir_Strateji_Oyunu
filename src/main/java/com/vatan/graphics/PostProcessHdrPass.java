@@ -36,6 +36,7 @@ public final class PostProcessHdrPass {
             uniform float uThreshold;
             void main() {
                 vec3 c = texture(uHdrTex, vUv).rgb;
+                if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0);
                 float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
                 float knee = max(0.0, lum - uThreshold);
                 float weight = knee / max(lum, 0.0001);
@@ -90,6 +91,7 @@ public final class PostProcessHdrPass {
             void main() {
                 vec2 uv = uFlipY == 1 ? vec2(vUv.x, 1.0 - vUv.y) : vUv;
                 vec3 col = texture(uHdrTex, uv).rgb;
+                if (any(isnan(col)) || any(isinf(col))) col = vec3(0.0);
 
                 // Optional subtle camera-velocity motion blur ONLY during cinematic approach
                 if (uMotionBlurStrength > 0.002 && dot(uMotionVel, uMotionVel) > 0.000001) {
@@ -239,6 +241,7 @@ public final class PostProcessHdrPass {
         bloomW = Math.max(160, nw / 2);
         bloomH = Math.max(100, nh / 2);
 
+        glActiveTexture(GL_TEXTURE0);
         hdrTex = targetReg.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, hdrTex);
         int intFmt = hdrFloatSupported ? GL_RGBA16F : GL_RGBA8;

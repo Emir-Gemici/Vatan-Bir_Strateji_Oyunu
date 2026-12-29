@@ -1,9 +1,13 @@
 # VATAN • 29 Aralık 2026 • main
 
 **Yerel karar DÜZELT** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
-Son yerel aday `f5d13ef` (`20261228T223440Z`). [Ses, bölüm ve arşiv denetimi](kanit/RC/voice28/verified-f5d13ef/audio-summary.json). Güncel CI çalışmadı. Son yeşil CI `e2ea32a` kaynağında. G2/G6 tasarım kararları, A1/A4 dağıtım ve dinleme, T1 performans ve T3 dayanıklılık açık.
+Son yerel aday `f5d13ef` (`20261228T223440Z`). [Ses, bölüm ve arşiv denetimi](kanit/RC/voice28/verified-f5d13ef/audio-summary.json). Aynı ürün kodunu içeren `1526679` CI geçti. G2/G6 tasarım kararları, A1/A4 dağıtım ve dinleme, T1 performans ve T3 dayanıklılık açık.
 
 ## Tamamlananlar
+
+- 29 Aralık devam · AGY beş commit’i `1526679` dahil main’e fast-forward gönderdi. [Windows ve Ubuntu](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52414635068) ve [iş kimlikleri](kanit/RC/review29/ci-1526679.json) doğrulandı. Etiket ve dağıtım yok.
+- [T3 karşılaştırması](kanit/RC/review29/d2.json) · Önceki bir saatlik kaydın boşta bölümü analiz başlamadan bitmişti. Aynı EXE, Intel ve ses açıkken ısınmanın ardından 310 saniyede 63 yeni örnek alındı. Java yığını, ayrılan kapasite ve GC sayısı sabitken özel bellek 10,9 MiB, çalışma kümesi 17,9 MiB arttı. Etkin oyunun son yarım saatinde özel bellek 9,7 MiB arttı. Bunun 3,5 MiB’ı JVM kodu. Bu veri tek başına sızıntı kanıtlamaz. D2 sınırları korunuyor.
+- T3 · AGY’nin grafik korumalarıyla yapılan [ilk kontrollü durdurmada](kanit/RC/review29/glOld5R29/run.txt) açık JavaFX sahnesinde arazi yoktu. Güncel arazi ve ışığı geri kurduk. [Ch5 EN](kanit/RC/review29/glFix5R29/run.txt) ve [Ch3 TR](kanit/RC/review29/glFix3R29/run.txt) geçişinde harita ve karar korunup bir sonraki tura geçildi. NVML kapanışında örnekleme kilit altında duruyor. Düzeltme İngilizce profilde 321/321. Bu deneme yerel sürücü çökmesini taklit etmez.
 
 - 29 Aralık · `f5d13ef` [Intel Full](kanit/RC/lab/intelGain29/audit.json) 1280×720 güç tasarrufunda 3.600,353 saniye kesintisiz çalıştı. Çıkış 0. 24/24 kayıt dönüşü ve 24/24 ses geçişi. 25 defa aynı sahne ve 205 GL kaynağı. Ayrı testte [47/47 kapanış](kanit/RC/voice28/verified-f5d13ef/tails.csv) son ses karesine ulaştı, menü müziği sürdü. [Kapanış](SON_DURUM.md).
 
@@ -53,7 +57,7 @@ Son yerel aday `f5d13ef` (`20261228T223440Z`). [Ses, bölüm ve arşiv denetimi]
 
 ## GL kalan maddeler
 
-- Codex · [28 Aralık kararları](SORULAR.md) geçerli. `e2ea32a` Windows ve Ubuntu CI yeşil. Yerel `f5d13ef` için uzak CI yok. Bu görevde push, yayın ve silme yapılmaz.
+- Codex · 29 Aralık izniyle gönderimi AGY yaptı. Dış dağıtım ve sürücü değişikliği ayrı karardır.
 - Grafik ve JVM denetimi · Intel HIGH 60 FPS ve RTX ULTRA bütçesi açık. [Son saatlik karşılaştırmada](kanit/RC/lab/intelGain29/paired-nmt.csv) özel bellek −457,1 MiB, çalışma kümesi +39,7 MiB, kullanılan yığın −89,9 MiB, ayrılan yığın −528 MiB, paylaşılan GPU belleği −4,3 MiB. Son yarım saatte özel bellek +9,7 MiB. D2 üstünde ardışık örnekler var. T3 açık, kalıcı sızıntı kanıtlanmadı. Önceki sürücü çökmesi nedeniyle bu adayda RTX testi yapılmadı.
 - Tasarım · [GQ](raporlar/GQ.md) bağımsız tohumla dengeli politika Ch1/2/4 %68,96 / %62,70 / %69,38. Seçenekler için yeni karar olmadan dengeyi değiştirme. Yalnız Kurt için kurmay en az 10, koşul ≤8. GUI 41/42 ve CLI 40/42 kural yolu. Klasik koşul, olay veya puan değişikliği için Osman kararı gerekiyor.
 - Dil ve erişim · Klasik terminalde Türkçe kalan yanıtlar, iki fiziksel Windows yereli, odak sırası, DPI, gamepad ve temiz Windows standart hesabı açık. TR/EN editörleri ve tarihçi onayı bekleniyor. [Oyuncu formu](OYUNCU_TESTI.md) hazır. Dış oyuncularla temas kurulmadı.

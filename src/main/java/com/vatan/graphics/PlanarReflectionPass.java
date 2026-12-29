@@ -67,6 +67,7 @@ public final class PlanarReflectionPass {
         width = rw;
         height = rh;
 
+        org.lwjgl.opengl.GL13.glActiveTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);
         colorTex = registry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, colorTex);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, (ByteBuffer) null);

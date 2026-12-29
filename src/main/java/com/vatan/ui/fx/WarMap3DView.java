@@ -299,6 +299,15 @@ public class WarMap3DView extends StackPane {
                     lastTickNs = now;
                     return;
                 }
+                if (glActive && glBackend != null && !glBackend.isInitialized()) {
+                    String reason = glBackend.getInitFailureReason();
+                    String msg = UiI18n.isEnglish()
+                            ? "OpenGL stopped. Switched to JavaFX 3D compatibility mode."
+                            : "OpenGL durdu. JavaFX 3D uyumluluk moduna geçildi.";
+                    System.err.println("[VATAN-3D] " + msg + (reason == null || reason.isBlank() ? "" : " " + reason));
+                    disableGlBackend(msg);
+                    labelsDirty = true;
+                }
                 long minIntervalNs = 1_000_000_000L / Math.max(15, quality.getTargetFps());
                 if (lastTickNs != 0 && (now - lastTickNs) < (long) (minIntervalNs * 0.85)) {
                     return;
@@ -372,9 +381,9 @@ public class WarMap3DView extends StackPane {
         if (preferGl) {
             ensureGlBackend();
         } else {
-            disableGlBackend(wanted == RendererBackendType.JAVAFX_COMPAT
-                    ? "Kullanıcı JavaFX 3D uyumluluk modunu seçti."
-                    : "Uyumluluk / Potato profili için güvenli JavaFX 3D modu etkin.");
+            disableGlBackend(UiI18n.isEnglish()
+                    ? "JavaFX 3D compatibility mode is active."
+                    : "JavaFX 3D uyumluluk modu etkin.");
         }
         if (glActive && glBackend != null) {
             glBackend.applySettings(settings);
@@ -403,7 +412,8 @@ public class WarMap3DView extends StackPane {
                 syncGlSceneState();
             } else {
                 glFallbackReason = candidate.getInitFailureReason().isBlank()
-                        ? "LWJGL OpenGL 3.3 başlatılamadı; JavaFX 3D uyumluluk moduna düşüldü."
+                        ? (UiI18n.isEnglish() ? "OpenGL 3.3 could not start. Using JavaFX 3D."
+                                             : "OpenGL 3.3 başlatılamadı. JavaFX 3D kullanılıyor.")
                         : candidate.getInitFailureReason();
                 candidate.dispose();
                 glActive = false;
@@ -413,6 +423,7 @@ public class WarMap3DView extends StackPane {
     }
 
     private void disableGlBackend(String reason) {
+        boolean restoreMap = glActive && !disposed;
         this.glFallbackReason = reason == null ? "" : reason;
         if (glBackend != null) {
             javafx.scene.image.ImageView view = glBackend.getOutputView();
@@ -421,6 +432,13 @@ public class WarMap3DView extends StackPane {
             glBackend = null;
         }
         glActive = false;
+        if (restoreMap) {
+            // GL chapter changes detach the JavaFX terrain. Pins and routes stay current.
+            double crisis = lastCrisisLevel;
+            rebuildTerrain(currentChapterId, currentProfile, currentTheme);
+            updateLighting(currentTheme, crisis);
+            lastProjVpValid = false;
+        }
         if (subScene != null) subScene.setVisible(true);
     }
 

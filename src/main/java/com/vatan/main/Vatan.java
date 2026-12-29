@@ -114,18 +114,38 @@ public class Vatan {
         return chapter5;
     }
 
-    public static boolean isRtssProcessRunning() {
+    public static List<String> detectActiveOverlays() {
+        List<String> found = new ArrayList<>();
         try {
-            return ProcessHandle.allProcesses()
-                    .map(ph -> ph.info().command().orElse(""))
-                    .anyMatch(cmd -> {
-                        String low = cmd.toLowerCase(java.util.Locale.ROOT);
-                        return low.endsWith("rtss.exe") || low.endsWith("rtsshooksloader64.exe")
-                                || low.endsWith("msiafterburner.exe");
-                    });
-        } catch (Throwable ignored) {
-            return false;
+            boolean rtss = false, afterburner = false, nvOverlay = false, intelOverlay = false, obs = false;
+            for (ProcessHandle ph : ProcessHandle.allProcesses().toList()) {
+                String cmd = ph.info().command().orElse("").toLowerCase(java.util.Locale.ROOT);
+                if (cmd.endsWith("rtss.exe") || cmd.endsWith("rtsshooksloader64.exe")) rtss = true;
+                if (cmd.endsWith("msiafterburner.exe")) afterburner = true;
+                if (cmd.endsWith("nvidia overlay.exe")) nvOverlay = true;
+                if (cmd.endsWith("intelgraphicssoftware.overlay.exe")) intelOverlay = true;
+                if (cmd.endsWith("obs64.exe") || cmd.endsWith("obs32.exe")) obs = true;
+            }
+            if (rtss) found.add("RTSS");
+            if (afterburner) found.add("MSIAfterburner");
+            if (nvOverlay) found.add("NVIDIA Overlay");
+            if (intelOverlay) found.add("IntelGraphicsSoftware.Overlay");
+            if (obs) found.add("OBS");
+        } catch (Throwable ignored) { }
+        return found;
+    }
+
+    public static void logOverlayWarningIfPresent(List<String> overlays) {
+        if (overlays == null || overlays.isEmpty()) return;
+        System.err.println("[VATAN-OVERLAY] Active overlay/hook processes detected: " + String.join(", ", overlays));
+        if (overlays.contains("NVIDIA Overlay")) {
+            System.err.println("[VATAN-OVERLAY] Warning: NVIDIA Overlay can render a solid black screen after an nvlddmkm driver reset. Disable it in NVIDIA App if black screens occur.");
         }
+    }
+
+    public static boolean isRtssProcessRunning() {
+        List<String> overlays = detectActiveOverlays();
+        return overlays.contains("RTSS") || overlays.contains("MSIAfterburner");
     }
 
     public static void configureOverlayCompatibilityProperties() {
@@ -160,9 +180,12 @@ public class Vatan {
         }
         if (!forceCli && !java.awt.GraphicsEnvironment.isHeadless()) {
             try {
+                List<String> overlays = detectActiveOverlays();
+                logOverlayWarningIfPresent(overlays);
+                boolean rtssActive = overlays.contains("RTSS") || overlays.contains("MSIAfterburner");
                 configureOverlayCompatibilityProperties(rtssCompatArg
                         || Boolean.parseBoolean(System.getProperty("vatan.overlay.compat", "false"))
-                        || isRtssProcessRunning());
+                        || rtssActive);
                 com.vatan.ui.fx.VatanFxApplication.launchApp(args);
                 return;
             } catch (Throwable t) {

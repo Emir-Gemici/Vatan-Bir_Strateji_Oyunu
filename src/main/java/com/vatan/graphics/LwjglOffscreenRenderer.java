@@ -317,6 +317,14 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private int activePointLightCount = 0;
     private volatile GpuDiscoveryService.GpuSelectionPlan selectionPlan;
     private String actualVendor = "Unknown", actualRenderer = "Unknown", actualGlVersion = "Unknown";
+    private volatile NvmlTelemetryBridge.NvmlSample cachedNvmlSample = null;
+    private Thread nvmlThread;
+    private final AtomicBoolean nvmlRunning = new AtomicBoolean(false);
+    private boolean arbRobustnessSupported = false;
+    private int glErrorLogCount = 0;
+    private static final int MAX_GL_ERROR_LOGS = 16;
+    private static final boolean GL_DEBUG_LOGS = Boolean.parseBoolean(System.getProperty("vatan.gl.debug", "false"));
+    private static final boolean NVML_DISABLED = Boolean.parseBoolean(System.getProperty("vatan.nvml.disable", "false"));
 
     private record PendingEra(String chapterId, WarMapLayout.MapProfile profile, EraTheme theme,
                               TerrainGrid grid, String textureResource) {}
@@ -637,7 +645,16 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             actualVendor = safeStr(glGetString(GL_VENDOR));
             actualRenderer = safeStr(glGetString(GL_RENDERER));
             actualGlVersion = safeStr(glGetString(GL_VERSION));
-            loadedRendererHint = actualRenderer;
+            // Include driver/GL version so shader binaries are invalidated on driver upgrades or rollbacks.
+            loadedRendererHint = actualRenderer + "|" + actualGlVersion;
+            try {
+                arbRobustnessSupported = GL.getCapabilities().GL_ARB_robustness;
+            } catch (Throwable ignored) {
+                arbRobustnessSupported = false;
+            }
+            System.err.println("[VATAN-GL] Context initialized: " + actualRenderer + " | " + actualGlVersion
+                    + " | arbRobustness=" + arbRobustnessSupported);
+            startNvmlSamplerIfNvidia();
 
             glEnable(GL_DEPTH_TEST);
             glEnable(GL_CULL_FACE);
@@ -980,6 +997,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
                 // PASS 1: Shadow Map (gated on gxFeatureMask bit 1; staggered even frames; LOD2 cuts tris 4x!)
                 glFrameCounter++;
+                if ((glFrameCounter % 60L) == 0L) {
+                    checkContextResetOrThrow("frame-start");
+                    drainGlErrors("frame-" + glFrameCounter);
+                }
                 if (activeShadowSize > 0 && (gxFeatureMask & 2) != 0 && !terrainChunks.isEmpty()
                         && (!shadowMapRenderedOnce || (glFrameCounter & 1L) == 0L)) {
                     shadowMapRenderedOnce = true;
@@ -1601,9 +1622,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             }
         } catch (Throwable t) {
             initFailureReason = t.getClass().getSimpleName() + ": " + t.getMessage();
+            System.err.println("[VATAN-GL] Renderer stopped, falling back to JavaFX 3D: " + initFailureReason);
             t.printStackTrace(System.err);
             initLatch.countDown();
         } finally {
+            stopNvmlSampler();
             com.vatan.ui.fx.GamepadBridge.setGlfwActive(false);
             try {
                 trialTimer.dispose();
@@ -1821,8 +1844,13 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private void rebuildRenderTargets(int w, int h) {
         pboWidth = clampDim(w);
         pboHeight = clampDim(h);
+        glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        // Drain in-flight reads before deleting PBO/FBO handles on resize or MSAA change.
+        try { glFinish(); } catch (Throwable ignored) { }
         deletePboFences();
         disposeRegistry(targetRegistry);
+        glActiveTexture(GL_TEXTURE0);
         colorFbo = 0; colorTex = 0; depthRbo = 0;
         msaaFbo = 0; msaaColorRbo = 0; msaaDepthRbo = 0;
         java.util.Arrays.fill(pboIds, 0);
@@ -1981,7 +2009,13 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             glBindBuffer(GL_PIXEL_PACK_BUFFER, pboIds[free]);
             glReadPixels(0, 0, pboWidth, pboHeight, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, 0L);
             pboFlipped[free] = pboAlreadyFlipped;
-            pboFences[free] = org.lwjgl.opengl.GL32.glFenceSync(org.lwjgl.opengl.GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+            long fence = org.lwjgl.opengl.GL32.glFenceSync(org.lwjgl.opengl.GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+            if (fence == 0L) {
+                checkContextResetOrThrow("glFenceSync");
+                drainGlErrors("glFenceSync");
+                throw new IllegalStateException("OpenGL glFenceSync returned 0 (context/driver error)");
+            }
+            pboFences[free] = fence;
             pboIndex = (free + 1) % ring;
         }
         trialTimer.end();
@@ -2003,6 +2037,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         ByteBuffer mapped = org.lwjgl.opengl.GL30.glMapBufferRange(
                 GL_PIXEL_PACK_BUFFER, 0L, byteLen, org.lwjgl.opengl.GL30.GL_MAP_READ_BIT);
         if (mapped == null) {
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
             ft.mailbox().release(target);
             return;
         }
@@ -2069,6 +2104,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         terrainChunks.clear();
         activeGrid = era.grid;
 
+        glActiveTexture(GL_TEXTURE0);
         if (era.textureResource != null) {
             terrainTex = loadResourceTexture(era.textureResource);
         }
@@ -2101,6 +2137,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         uploadForestSpecies(era, scene.forestInstancesBySpecies());
         lastReactiveKey = null;
         uploadedDecision = null;
+        drainGlErrors("uploadEra:" + era.chapterId);
     }
 
     private void rebuildReactiveProps(WorldDecisionVisualState frameDecision, WarMapLayout.MapProfile profile) {
@@ -2317,6 +2354,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 }
             }
             buf.flip();
+            glActiveTexture(GL_TEXTURE0);
             int tex = eraRegistry.trackTexture(glGenTextures());
             glBindTexture(GL_TEXTURE_2D, tex);
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -2380,6 +2418,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 }
             }
             buf.flip();
+            glActiveTexture(GL_TEXTURE0);
             int tex = eraRegistry.trackTexture(glGenTextures());
             glBindTexture(GL_TEXTURE_2D, tex);
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -2406,6 +2445,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 }
             }
             buf.flip();
+            glActiveTexture(GL_TEXTURE0);
             int tex = eraRegistry.trackTexture(glGenTextures());
             glBindTexture(GL_TEXTURE_2D, tex);
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -2441,6 +2481,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     }
                 }
                 buf.flip();
+                glActiveTexture(GL_TEXTURE0);
                 int tex = eraRegistry.trackTexture(glGenTextures());
                 glBindTexture(GL_TEXTURE_2D, tex);
                 glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, buf);
@@ -2493,11 +2534,73 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glVertexAttribPointer(loc, size, GL_FLOAT, false, 0, 0L);
     }
 
-    private void updateGpuContextReport() {
-        NvmlTelemetryBridge.NvmlSample nvml = null;
-        if (actualVendor.toUpperCase(Locale.ROOT).contains("NVIDIA") || actualRenderer.toUpperCase(Locale.ROOT).contains("NVIDIA")) {
-            nvml = NvmlTelemetryBridge.poll();
+    private void checkContextResetOrThrow(String stage) {
+        if (!arbRobustnessSupported) return;
+        try {
+            int status = org.lwjgl.opengl.ARBRobustness.glGetGraphicsResetStatusARB();
+            if (status != GL_NO_ERROR) {
+                throw new IllegalStateException("OpenGL graphics context lost at " + stage + " (status=0x"
+                        + Integer.toHexString(status) + ")");
+            }
+        } catch (IllegalStateException e) {
+            throw e;
+        } catch (Throwable ignored) {
+            arbRobustnessSupported = false;
         }
+    }
+
+    private void drainGlErrors(String stage) {
+        for (int i = 0; i < 8; i++) {
+            int err = glGetError();
+            if (err == GL_NO_ERROR) return;
+            if (GL_DEBUG_LOGS || glErrorLogCount < MAX_GL_ERROR_LOGS) {
+                glErrorLogCount++;
+                System.err.println("[VATAN-GL] glGetError=0x" + Integer.toHexString(err) + " at " + stage);
+            }
+        }
+    }
+
+    private void startNvmlSamplerIfNvidia() {
+        if (NVML_DISABLED || nvmlThread != null) return;
+        boolean isNvidia = actualVendor.toUpperCase(Locale.ROOT).contains("NVIDIA")
+                || actualRenderer.toUpperCase(Locale.ROOT).contains("NVIDIA");
+        if (!isNvidia) return;
+        nvmlRunning.set(true);
+        // Poll NVML off the GL render thread so nvml.dll calls never stall or lock GL command submission.
+        Thread t = new Thread(() -> {
+            while (nvmlRunning.get() && running.get()) {
+                try {
+                    // poll and isAvailable both initialize the native library. Check the
+                    // owner's lifetime under the same monitor as shutdown, even after a GL timeout.
+                    synchronized (NvmlTelemetryBridge.class) {
+                        if (!running.get() || !nvmlRunning.get()) return;
+                        cachedNvmlSample = NvmlTelemetryBridge.poll();
+                        if (cachedNvmlSample == null && !NvmlTelemetryBridge.isAvailable()) return;
+                    }
+                    Thread.sleep(1000L);
+                } catch (InterruptedException ie) {
+                    return;
+                } catch (Throwable ignored) {
+                    return;
+                }
+            }
+        }, "vatan-nvml-telemetry");
+        t.setDaemon(true);
+        nvmlThread = t;
+        t.start();
+    }
+
+    private void stopNvmlSampler() {
+        nvmlRunning.set(false);
+        Thread t = nvmlThread;
+        nvmlThread = null;
+        if (t != null && t.isAlive()) {
+            t.interrupt();
+        }
+    }
+
+    private void updateGpuContextReport() {
+        NvmlTelemetryBridge.NvmlSample nvml = cachedNvmlSample;
         GpuDiscoveryService.GpuSelectionPlan plan = selectionPlan;
         String reqName = plan == null ? "Auto" : plan.targetAdapter().name();
         String reqPref = plan == null ? "AUTO_DGPU" : plan.preference().name();
