@@ -4,19 +4,55 @@ import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * %100 özgün, harici örnek içermeyen, ticari ve yayıncı (YouTube/Twitch/Steam) dostu
- * prosedürel dönem atmosfer müziği sentezleyicisi (16-bit 22.05 kHz döngüsel PCM).
+ * prosedürel dönem atmosfer müziği sentezleyicisi ve HOI4 tarzı çoklu parça çalma motoru
+ * (16-bit 22.05 kHz döngüsel PCM).
  */
 public final class OriginalAmbientAudio {
+    /** HOI4 tarzı arka plan müzik çalma sırası modu. */
+    public enum PlaylistMode {
+        SHUFFLE,
+        SEQUENTIAL;
+
+        public static PlaylistMode fromString(String raw) {
+            if (raw != null && raw.trim().equalsIgnoreCase("SEQUENTIAL")) {
+                return SEQUENTIAL;
+            }
+            return SHUFFLE;
+        }
+    }
+
     private static final float LOOP_SAMPLE_RATE = 22050.0f;
     private static final int CHUNK_SAMPLES = 2048;
+    private static final int ROUTE_TRANSITION_FRAMES = (int) (LOOP_SAMPLE_RATE * 0.32);
+    private static final int PLAYLIST_TRANSITION_FRAMES = (int) (LOOP_SAMPLE_RATE * 1.2);
+
+    private static final Set<String> AVAILABLE_SCORE_KEYS = Set.of(VatanScore.keys());
+
+    private static final List<String> MENU_PLAYLIST = List.of("menu", "menu:divan", "menu:atlas");
+    private static final List<String> CH1_PLAYLIST = List.of("ch1", "ch1:amasya", "ch1:sefer", "ch1:ege");
+    private static final List<String> CH2_PLAYLIST = List.of("ch2", "ch2:yildiz", "ch2:hicaz", "ch2:denge");
+    private static final List<String> CH3_PLAYLIST = List.of("ch3", "ch3:harbiye", "ch3:canakkale", "ch3:kafkas");
+    private static final List<String> CH4_PLAYLIST = List.of("ch4", "ch4:erzurum", "ch4:sark", "ch4:istiklal");
+    private static final List<String> CH5_PLAYLIST = List.of("ch5", "ch5:cilo", "ch5:devriye", "ch5:tugay");
 
     private static final AtomicInteger SESSION_GEN = new AtomicInteger(0);
+    private static final AtomicInteger SKIP_GEN = new AtomicInteger(0);
     private static volatile String activeChapter = null;
+    private static volatile String currentTrackKey = null;
+    private static volatile PlaylistMode playlistMode = PlaylistMode.SHUFFLE;
     private static volatile boolean menuPending;
     private static final MuzikKutusu narrator = new MuzikKutusu();
     private static volatile boolean running = false;
@@ -30,6 +66,150 @@ public final class OriginalAmbientAudio {
         synchronized (MUTE_LOCK) {
             MUTE_LOCK.notifyAll();
         }
+    }
+
+    public static void setPlaylistMode(PlaylistMode mode) {
+        playlistMode = mode == null ? PlaylistMode.SHUFFLE : mode;
+    }
+
+    public static PlaylistMode getPlaylistMode() {
+        return playlistMode;
+    }
+
+    public static String getCurrentTrackKey() {
+        return currentTrackKey;
+    }
+
+    /** İstemci/UI isteğiyle bir sonraki parçaya yumuşak geçiş (1.2 s crossfade) başlatır. */
+    public static void skipToNextTrack() {
+        if (!running) return;
+        String active = activeChapter;
+        if (active == null || isOneShotCue(active)) return;
+        SKIP_GEN.incrementAndGet();
+        synchronized (MUTE_LOCK) {
+            MUTE_LOCK.notifyAll();
+        }
+    }
+
+    /** Verilen ipucu (bölüm, menü veya rota) için aktif sürümde mevcut çalma listesini döndürür. */
+    public static List<String> getPlaylistFor(String cue) {
+        return getPlaylistFor(cue, AVAILABLE_SCORE_KEYS);
+    }
+
+    static List<String> getPlaylistFor(String cue, Set<String> availableKeys) {
+        String norm = (cue == null || cue.isBlank()) ? "menu" : cue.trim().toLowerCase(Locale.ROOT);
+        if (isOneShotCue(norm)) {
+            return availableKeys.contains(norm) ? List.of(norm) : List.of();
+        }
+        List<String> raw;
+        if (norm.startsWith("route:")) {
+            List<String> routeList = new ArrayList<>(1 + CH3_PLAYLIST.size());
+            routeList.add(norm);
+            routeList.addAll(CH3_PLAYLIST);
+            raw = routeList;
+        } else if ("ch1".equals(norm) || norm.startsWith("ch1:")) {
+            raw = CH1_PLAYLIST;
+        } else if ("ch2".equals(norm) || norm.startsWith("ch2:")) {
+            raw = CH2_PLAYLIST;
+        } else if ("ch3".equals(norm) || norm.startsWith("ch3:")) {
+            raw = CH3_PLAYLIST;
+        } else if ("ch4".equals(norm) || norm.startsWith("ch4:")) {
+            raw = CH4_PLAYLIST;
+        } else if ("ch5".equals(norm) || norm.startsWith("ch5:")) {
+            raw = CH5_PLAYLIST;
+        } else {
+            raw = MENU_PLAYLIST;
+        }
+        List<String> filtered = filterAvailable(raw, availableKeys);
+        if (filtered.isEmpty()) {
+            filtered = filterAvailable(MENU_PLAYLIST, availableKeys);
+        }
+        if (filtered.isEmpty() && availableKeys.contains(norm)) {
+            return List.of(norm);
+        }
+        return filtered;
+    }
+
+    private static List<String> filterAvailable(List<String> candidates, Set<String> availableKeys) {
+        Set<String> out = new LinkedHashSet<>();
+        for (String key : candidates) {
+            if (availableKeys.contains(key)) {
+                out.add(key);
+            }
+        }
+        return Collections.unmodifiableList(new ArrayList<>(out));
+    }
+
+    static boolean isOneShotCue(String cue) {
+        if (cue == null) return false;
+        String lower = cue.trim().toLowerCase(Locale.ROOT);
+        return lower.startsWith("ending:") || lower.startsWith("fx:");
+    }
+
+    /**
+     * HOI4 tarzı torba-karıştırma (bag-shuffle) ve sıralı çalma yöneticisi.
+     * - Başlangıçta her zaman istenen ilk parçayla başlar.
+     * - SHUFFLE modunda tüm parçalar çalınmadan liste yeniden karıştırılmaz ve art arda tekrar olmaz.
+     * - SEQUENTIAL modunda mevcut parçadan sonraki parçaya sararak ilerler.
+     */
+    static final class PlaylistRotation {
+        private final List<String> tracks;
+        private final Random rng;
+        private final Deque<String> shuffleBag = new ArrayDeque<>();
+        private String current;
+
+        PlaylistRotation(List<String> tracks, String startTrack, Random rng) {
+            if (tracks == null || tracks.isEmpty()) {
+                throw new IllegalArgumentException("Playlist tracks must not be empty");
+            }
+            this.tracks = List.copyOf(tracks);
+            this.rng = rng == null ? new Random() : rng;
+            this.current = (startTrack != null && this.tracks.contains(startTrack))
+                    ? startTrack
+                    : this.tracks.get(0);
+        }
+
+        String current() {
+            return current;
+        }
+
+        String next(PlaylistMode mode) {
+            if (tracks.size() == 1) {
+                current = tracks.get(0);
+                return current;
+            }
+            PlaylistMode effective = mode == null ? PlaylistMode.SHUFFLE : mode;
+            if (effective == PlaylistMode.SEQUENTIAL) {
+                shuffleBag.clear();
+                int idx = tracks.indexOf(current);
+                current = tracks.get((idx + 1) % tracks.size());
+                return current;
+            }
+            if (shuffleBag.isEmpty()) {
+                refillShuffleBag();
+            }
+            current = shuffleBag.removeFirst();
+            return current;
+        }
+
+        private void refillShuffleBag() {
+            List<String> pool = new ArrayList<>(tracks);
+            if (pool.size() > 1 && shuffleBag.isEmpty()) {
+                // İlk torbada başlangıç parçası zaten çalınmıştır; tekrar çalmaması için çıkar.
+                if (firstCycle) {
+                    pool.remove(current);
+                    firstCycle = false;
+                }
+            }
+            Collections.shuffle(pool, rng);
+            if (pool.size() > 1 && pool.get(0).equals(current)) {
+                int swapIdx = 1 + rng.nextInt(pool.size() - 1);
+                Collections.swap(pool, 0, swapIdx);
+            }
+            shuffleBag.addAll(pool);
+        }
+
+        private boolean firstCycle = true;
     }
 
     public static double computeEffectiveGain(boolean soundEnabled, double musicVolume, boolean voicePlaying) {
@@ -130,7 +310,7 @@ public final class OriginalAmbientAudio {
     }
 
     public static void start(String chapterId) {
-        String normalized = chapterId == null || chapterId.isBlank() ? "menu" : chapterId.trim();
+        String normalized = chapterId == null || chapterId.isBlank() ? "menu" : chapterId.trim().toLowerCase(Locale.ROOT);
         SourceDataLine oldLine;
         Thread prev;
         int myGen;
@@ -179,6 +359,7 @@ public final class OriginalAmbientAudio {
             SESSION_GEN.incrementAndGet();
             running = false;
             activeChapter = null;
+            currentTrackKey = null;
             menuPending = false;
             oldLine = activeLine;
             activeLine = null;
@@ -222,13 +403,17 @@ public final class OriginalAmbientAudio {
     private static void runLoop(int myGen, String chapterId) {
         final float loopRate = LOOP_SAMPLE_RATE;
         VatanScore current = null;
-        String playing = null;
+        String playingGroup = null;
+        String playingTrack = null;
+        PlaylistRotation rotation = null;
         VatanScore previous = null;
         short[] samples = new short[CHUNK_SAMPLES];
         short[] tail = new short[CHUNK_SAMPLES];
         int remaining = 0;
         long rendered = 0;
-        final int transition = (int) (loopRate * 0.32);
+        int seenSkipGen = SKIP_GEN.get();
+        int activeTransition = ROUTE_TRANSITION_FRAMES;
+        Random rng = new Random();
 
         AudioFormat fmt = new AudioFormat(loopRate, 16, 1, true, false);
         SourceDataLine line = null;
@@ -261,12 +446,33 @@ public final class OriginalAmbientAudio {
                     }
                     continue;
                 }
-                if (!requested.equals(playing)) {
+                int latestSkipGen = SKIP_GEN.get();
+                boolean skipRequested = latestSkipGen != seenSkipGen;
+                if (skipRequested) {
+                    seenSkipGen = latestSkipGen;
+                }
+                if (!requested.equals(playingGroup)) {
+                    boolean oneShot = isOneShotCue(requested);
+                    List<String> playlist = getPlaylistFor(requested);
+                    String startKey = oneShot ? requested : (!playlist.isEmpty() ? playlist.get(0) : requested);
+                    rotation = (!oneShot && playlist.size() > 1) ? new PlaylistRotation(playlist, startKey, rng) : null;
                     previous = current;
-                    current = new VatanScore(requested);
-                    playing = requested;
+                    current = new VatanScore(startKey);
+                    playingGroup = requested;
+                    playingTrack = startKey;
+                    currentTrackKey = startKey;
                     rendered = 0;
-                    remaining = previous == null ? 0 : transition;
+                    activeTransition = ROUTE_TRANSITION_FRAMES;
+                    remaining = previous == null ? 0 : activeTransition;
+                } else if (rotation != null && (skipRequested || rendered >= current.loopFrames())) {
+                    String nextKey = rotation.next(playlistMode);
+                    previous = current;
+                    current = new VatanScore(nextKey);
+                    playingTrack = nextKey;
+                    currentTrackKey = nextKey;
+                    rendered = 0;
+                    activeTransition = PLAYLIST_TRANSITION_FRAMES;
+                    remaining = activeTransition;
                 }
                 current.render(samples, CHUNK_SAMPLES);
                 if (previous != null) previous.render(tail, Math.min(remaining, CHUNK_SAMPLES));
@@ -275,7 +481,7 @@ public final class OriginalAmbientAudio {
                     smoothGain += (targetVol - smoothGain) * 0.0015;
                     double mixed = samples[i];
                     if (remaining > 0) {
-                        mixed += (tail[i] - mixed) * (remaining / (double) transition);
+                        mixed += (tail[i] - mixed) * (remaining / (double) activeTransition);
                         if (--remaining == 0) previous = null;
                     }
                     short pcm = smoothGain <= 0.0001 ? 0 : (short) (mixed * smoothGain * fadeIn);
@@ -286,7 +492,7 @@ public final class OriginalAmbientAudio {
                 rendered += CHUNK_SAMPLES;
                 if (menuPending && rendered >= current.loopFrames()
                         && !narrator.isPreparingVoice() && !MuzikKutusu.isVoicePlaying()) {
-                    finishEnding(myGen, playing);
+                    finishEnding(myGen, playingTrack);
                 }
             }
         } catch (LineUnavailableException | IllegalArgumentException | SecurityException ignored) {
@@ -297,6 +503,7 @@ public final class OriginalAmbientAudio {
                 if (SESSION_GEN.get() == myGen) {
                     running = false;
                     workerThread = null;
+                    currentTrackKey = null;
                     if (line == null) activeChapter = null;
                 }
             }

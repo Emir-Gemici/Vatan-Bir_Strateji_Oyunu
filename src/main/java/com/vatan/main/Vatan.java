@@ -156,8 +156,10 @@ public class Vatan {
                 return List.of();
             }
             reader.join(500L);
-            // Non-ASCII OEM/CP857 status lines (e.g. INFO:/BILGI:) never start with '"'; all tracked EXE names are ASCII.
-            return detectOverlaysFromTasklistCsv(out.toString(StandardCharsets.UTF_8));
+            if (proc.exitValue() != 0) {
+                return List.of();
+            }
+            return detectOverlaysFromTasklistCsv(decodeTasklistBytes(out.toByteArray()));
         } catch (InterruptedException ie) {
             Thread.currentThread().interrupt();
             if (proc != null) proc.destroyForcibly();
@@ -166,6 +168,11 @@ public class Vatan {
             if (proc != null) proc.destroyForcibly();
             return List.of();
         }
+    }
+
+    public static String decodeTasklistBytes(byte[] raw) {
+        // Lossless single-byte decoding preserves Windows OEM/CP857 bytes without U+FFFD while keeping ASCII CSV intact.
+        return raw == null ? "" : new String(raw, StandardCharsets.ISO_8859_1);
     }
 
     public static List<String> detectOverlaysFromTasklistCsv(String csvOutput) {

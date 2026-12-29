@@ -11,6 +11,9 @@ package com.vatan.core;
 final class VatanScoreCh3 implements VatanScoreCore.ChapterBank {
     private static final String[] KEYS = {
             "ch3",
+            "ch3:harbiye",
+            "ch3:canakkale",
+            "ch3:kafkas",
             "route:music3cumhuriyet",
             "route:music3komunist",
             "route:music3parcalanma",
@@ -53,6 +56,9 @@ final class VatanScoreCh3 implements VatanScoreCore.ChapterBank {
     public VatanScoreCore.Score build(String key) {
         return switch (key) {
             case "ch3" -> themeCh3();
+            case "ch3:harbiye" -> themeHarbiye();
+            case "ch3:canakkale" -> themeCanakkale();
+            case "ch3:kafkas" -> themeKafkas();
             case "route:music3cumhuriyet" -> routeCumhuriyet();
             case "route:music3komunist" -> routeKomunist();
             case "route:music3parcalanma" -> routeParcalanma();
@@ -114,6 +120,143 @@ final class VatanScoreCh3 implements VatanScoreCore.ChapterBank {
                 new double[]{2.0, 1.5, 1.5, 2.0, 2.0, 1.5, 1.5, 3.5},
                 new double[]{0.28, 0.26, 0.28, 0.30, 0.28, 0.24, 0.22, 0.20},
                 VatanScoreCore.INST_NEY, 0.50);
+        return b.build();
+    }
+
+    /** ch3:harbiye — 48.0 s War Ministry command room urgency in D Phrygian / Kurdi (16 bars × 3.0 s). */
+    private static VatanScoreCore.Score themeHarbiye() {
+        double d2 = 73.42;
+        double d3 = 146.83;
+        double[] ph = VatanScoreCore.SCALE_PHRYGIAN;
+        double[] ku = VatanScoreCore.SCALE_KURDI;
+        VatanScoreCore.ScoreBuilder b = new VatanScoreCore.ScoreBuilder(48.0, true, 0.34, 0.72, 0.90);
+
+        for (int bar = 0; bar < 16; bar++) {
+            String pat = switch (bar % 4) {
+                case 0 -> "D..t.t..";
+                case 1 -> "D.t.d.t.";
+                case 2 -> "D.t.T.t.";
+                default -> (bar == 15) ? "D...t..." : "D.d.T.TT";
+            };
+            b.percBar(bar * 3.0, 0.375, pat, bar < 2 || bar >= 14 ? 0.17 : 0.26);
+            double[] sc = (bar >= 6 && bar < 12) ? ku : ph;
+            if (bar >= 2 && bar < 14) {
+                b.arp(bar * 3.0 + 0.06, 0.375, 0.95, d3, sc,
+                        new int[]{0, 4, 1, 0, 3, 1, 0, 4},
+                        0.135, VatanScoreCore.INST_UD, 0.58);
+            }
+        }
+
+        b.chord(0.0, 6.2, d2, ph, new int[]{0, 1, 4}, 0.24, VatanScoreCore.INST_CELLO, 0.38);
+        b.chord(6.0, 6.2, d2, ph, new int[]{0, 3, 4}, 0.25, VatanScoreCore.INST_STRINGS, 0.46);
+        b.chord(12.0, 6.2, d2, ph, new int[]{0, 1, 4}, 0.26, VatanScoreCore.INST_STRINGS, 0.50);
+        b.chord(18.0, 6.2, d2, ku, new int[]{0, 4, 7}, 0.27, VatanScoreCore.INST_STRINGS, 0.52);
+        b.chord(24.0, 6.2, d2, ku, new int[]{1, 4, 6}, 0.27, VatanScoreCore.INST_CHOIR, 0.38);
+        b.chord(30.0, 6.2, d2, ku, new int[]{0, 4, 7}, 0.26, VatanScoreCore.INST_STRINGS, 0.50);
+        b.chord(36.0, 6.2, d2, ph, new int[]{0, 1, 4}, 0.24, VatanScoreCore.INST_CELLO, 0.42);
+        b.chord(42.0, 6.0, d2, ph, new int[]{0, 4}, 0.22, VatanScoreCore.INST_CELLO, 0.34);
+
+        b.phrase(1.2 / 0.50, 0.50, d3, ph,
+                new int[]{0, 1, 0, 3, 4, 1, 0, -1, 0},
+                new double[]{1.6, 1.1, 1.2, 1.6, 2.2, 1.4, 1.6, 1.4, 2.8},
+                new double[]{0.32, 0.34, 0.30, 0.36, 0.40, 0.34, 0.31, 0.28, 0.25},
+                VatanScoreCore.INST_HORN, 0.62);
+        b.phrase(19.0 / 0.50, 0.50, d3 * 2, ku,
+                new int[]{4, 3, 2, 1, 0, 2, 1, 0},
+                new double[]{1.6, 1.2, 1.4, 1.4, 2.0, 1.4, 1.5, 3.0},
+                new double[]{0.27, 0.25, 0.28, 0.26, 0.25, 0.24, 0.21, 0.19},
+                VatanScoreCore.INST_NEY, 0.48);
+        b.phrase(31.0 / 0.50, 0.50, d3, ph,
+                new int[]{4, 3, 1, 0, 1, -1, 0},
+                new double[]{1.8, 1.2, 1.6, 2.0, 1.4, 1.6, 3.4},
+                new double[]{0.30, 0.28, 0.31, 0.29, 0.26, 0.23, 0.20},
+                VatanScoreCore.INST_CELLO, 0.40);
+        return b.build();
+    }
+
+    /** ch3:canakkale — 52.0 s Dardanelles sea wind & solemn heroic elegy in A Huseyni / Nihavend (13 bars × 4.0 s). */
+    private static VatanScoreCore.Score themeCanakkale() {
+        double a2 = 110.00;
+        double a3 = 220.00;
+        double a4 = 440.00;
+        double[] hu = VatanScoreCore.SCALE_HUSEYNI;
+        double[] ni = VatanScoreCore.SCALE_NIHAVEND;
+        VatanScoreCore.ScoreBuilder b = new VatanScoreCore.ScoreBuilder(52.0, true, 0.42, 0.78, 0.89);
+
+        b.note(0.0, 14.0, 280.0, 0.08, VatanScoreCore.INST_WIND, 0.38, 0, 0);
+        b.note(38.0, 14.0, 280.0, 0.08, VatanScoreCore.INST_WIND, 0.38, 0, 0);
+
+        // Deep distant naval/artillery pulse
+        for (int bar = 0; bar < 13; bar++) {
+            if (bar >= 2 && bar < 11) {
+                b.percBar(bar * 4.0, 0.50, bar >= 6 && bar < 9 ? "D..d..T." : "D...d...", bar >= 6 && bar < 9 ? 0.26 : 0.19);
+            }
+        }
+
+        b.chord(0.0, 8.2, a2, hu, new int[]{0, 4}, 0.22, VatanScoreCore.INST_CELLO, 0.34);
+        b.chord(8.0, 8.2, a2, hu, new int[]{0, 4, 7}, 0.24, VatanScoreCore.INST_STRINGS, 0.46);
+        b.chord(16.0, 8.2, a2, ni, new int[]{0, 2, 4}, 0.25, VatanScoreCore.INST_STRINGS, 0.50);
+        b.chord(24.0, 8.2, a2, hu, new int[]{0, 4, 7}, 0.27, VatanScoreCore.INST_CHOIR, 0.46);
+        b.chord(32.0, 8.2, a2, ni, new int[]{3, 5, 7}, 0.25, VatanScoreCore.INST_STRINGS, 0.44);
+        b.chord(40.0, 12.0, a2, hu, new int[]{0, 4}, 0.21, VatanScoreCore.INST_CELLO, 0.30);
+
+        b.phrase(1.4 / 0.58, 0.58, a4, hu,
+                new int[]{4, 2, 1, 0, 2, 4, 5, 4, 2, 0},
+                new double[]{1.8, 1.3, 1.4, 2.0, 1.3, 1.8, 1.4, 1.5, 1.4, 3.0},
+                new double[]{0.27, 0.25, 0.24, 0.23, 0.26, 0.30, 0.29, 0.26, 0.23, 0.20},
+                VatanScoreCore.INST_NEY, 0.46);
+        b.phrase(20.0 / 0.52, 0.52, a3, hu,
+                new int[]{0, 2, 4, 5, 7, 5, 4, 2, 4},
+                new double[]{1.6, 1.2, 1.8, 1.4, 2.6, 1.4, 1.6, 1.4, 3.0},
+                new double[]{0.32, 0.35, 0.39, 0.37, 0.42, 0.36, 0.34, 0.30, 0.28},
+                VatanScoreCore.INST_HORN, 0.60);
+        b.arp(24.5, 0.42, 2.6, a3, hu, new int[]{0, 2, 4, 2, 0}, 0.13, VatanScoreCore.INST_UD, 0.48);
+        b.phrase(39.0 / 0.62, 0.62, a3, hu,
+                new int[]{4, 2, 1, 0, -1, 0},
+                new double[]{2.0, 1.6, 1.8, 2.2, 1.6, 4.0},
+                new double[]{0.24, 0.22, 0.20, 0.18, 0.15, 0.13},
+                VatanScoreCore.INST_CELLO, 0.32);
+        return b.build();
+    }
+
+    /** ch3:kafkas — 44.0 s Sarıkamış winter ridge wind & endurance in C# Kurdi / Phrygian (11 bars × 4.0 s). */
+    private static VatanScoreCore.Score themeKafkas() {
+        double cs2 = 69.30;
+        double cs3 = 138.59;
+        double cs4 = 277.18;
+        double[] ku = VatanScoreCore.SCALE_KURDI;
+        double[] ph = VatanScoreCore.SCALE_PHRYGIAN;
+        VatanScoreCore.ScoreBuilder b = new VatanScoreCore.ScoreBuilder(44.0, true, 0.43, 0.79, 0.88);
+
+        // Sweeping winter wind bed across the entire piece
+        b.note(0.0, 22.0, 390.0, 0.11, VatanScoreCore.INST_WIND, 0.46, 0, 0);
+        b.note(22.0, 22.0, 360.0, 0.11, VatanScoreCore.INST_WIND, 0.44, 0, 0);
+
+        b.chord(0.0, 8.2, cs2, ku, new int[]{0, 4}, 0.22, VatanScoreCore.INST_CELLO, 0.32);
+        b.chord(8.0, 8.2, cs2, ph, new int[]{0, 1, 4}, 0.23, VatanScoreCore.INST_STRINGS, 0.36);
+        b.chord(16.0, 8.2, cs2, ku, new int[]{0, 4, 7}, 0.24, VatanScoreCore.INST_STRINGS, 0.42);
+        b.chord(24.0, 8.2, cs2, ph, new int[]{0, 3, 4}, 0.23, VatanScoreCore.INST_CHOIR, 0.28);
+        b.chord(32.0, 12.0, cs2, ku, new int[]{0, 4}, 0.21, VatanScoreCore.INST_CELLO, 0.28);
+
+        for (int bar = 2; bar < 9; bar++) {
+            b.percBar(bar * 4.0, 0.50, bar % 2 == 0 ? "D...d..." : "D..t..d.", bar >= 4 && bar < 7 ? 0.23 : 0.17);
+        }
+
+        b.phrase(1.6 / 0.58, 0.58, cs3, ku,
+                new int[]{0, 1, 3, 4, 3, 1, 0, -1},
+                new double[]{2.0, 1.4, 1.6, 2.4, 1.5, 1.5, 2.2, 3.0},
+                new double[]{0.29, 0.28, 0.32, 0.34, 0.29, 0.26, 0.24, 0.20},
+                VatanScoreCore.INST_CELLO, 0.36);
+        b.phrase(14.5 / 0.56, 0.56, cs3, ph,
+                new int[]{4, 3, 1, 0, 1, 0},
+                new double[]{2.0, 1.4, 1.8, 2.2, 1.6, 3.4},
+                new double[]{0.28, 0.30, 0.29, 0.27, 0.24, 0.21},
+                VatanScoreCore.INST_HORN, 0.46);
+        b.phrase(26.5 / 0.60, 0.60, cs4, ku,
+                new int[]{3, 1, 0, 2, 1, 0, -1, 0},
+                new double[]{2.0, 1.4, 1.8, 1.4, 1.5, 1.8, 1.6, 3.2},
+                new double[]{0.24, 0.22, 0.20, 0.21, 0.19, 0.17, 0.15, 0.12},
+                VatanScoreCore.INST_NEY, 0.40);
         return b.build();
     }
 

@@ -186,7 +186,9 @@ public final class LivingWorldShaders {
                 return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
             }
             float hash21(vec2 p) {
-                return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+                p = fract(p * vec2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return fract(p.x * p.y);
             }
             float vnoise(vec2 p) {
                 vec2 i = floor(p);
@@ -224,7 +226,8 @@ public final class LivingWorldShaders {
                 float projDist = 28.0 / max(L.y, 0.14);
                 vec2 cPos = wp.xz + L.xz * projDist;
                 vec2 drift = uWindDir * (uTime * (0.48 + uWindSpeed * 0.35));
-                float n = fbm((cPos - drift) * 0.042);
+                vec2 cp = (cPos - drift) * 0.042;
+                float n = 0.50 * vnoise(cp) + 0.25 * vnoise(cp * 2.07 + vec2(3.1, 5.7)) + 0.0625;
                 float mask = smoothstep(0.92 - uCloudCov * 0.62, 1.18 - uCloudCov * 0.55, n);
                 return mix(1.0, 0.48, mask * clamp(uCloudCov * 1.1, 0.0, 1.0));
             }
@@ -268,7 +271,7 @@ public final class LivingWorldShaders {
                 float nCoarse = useMicro ? triFbm(wp, N, 0.12) : 0.5;
                 float nFine = useMicro ? fbm2(wp.xz * 0.58) : 0.5;
                 // Organic multi-scale crag variation (ZERO height-sinus zebra banding!)
-                float nRock = useMicro ? fbm2(wp.xz * 0.24 + vec2(nCoarse * 1.4, -nCoarse * 1.1)) : 0.5;
+                float nRock = (useMicro && slope > 0.06) ? fbm2(wp.xz * 0.24 + vec2(nCoarse * 1.4, -nCoarse * 1.1)) : 0.5;
                 float eastMask = smoothstep(-2.0, 26.0, wp.x);
                 // Wind-exposed slope vs sheltered drift pocket (FAZ 2 Erzurum snow realism!)
                 float windExposure = clamp(dot(normalize(vec2(N.x, N.z) + vec2(0.0001)), -uWindDir), -1.0, 1.0);
@@ -350,6 +353,16 @@ public final class LivingWorldShaders {
                     landMask = smoothstep(0.38, 0.56, hm.g);
                     bakedLocalAo = mix(0.68, 1.0, hm.b);
                     reliefHatch = hm.a;
+                    // Deep offshore seabed sits behind 95-98% opaque ocean surface: skip heavy biome/PCF/point lights
+                    if (!isClay && uRenderMode == 0 && hm.g < 0.25 && hNorm < 0.005) {
+                        vec3 seaLin = vec3(0.0077, 0.0203, 0.0322);
+                        vec3 Lsea = normalize(uSunDir);
+                        float NdLsea = max(dot(N, Lsea), 0.0);
+                        vec3 seaCol = (seaLin / 3.14159265) * uSunColor * NdLsea * 0.65
+                                    + seaLin * mix(uAmbientGround, uAmbientSky, N.y * 0.5 + 0.5) * 0.94;
+                        FragColor = vec4(finalizeColor(seaCol), 1.0);
+                        return;
+                    }
                     if (uUseNormalMap == 1 && uEffectStage >= 3) {
                         vec3 mn = texture(uNormalMap, vUv).rgb * 2.0 - 1.0;
                         vec3 mapped = normalize(vec3(mn.x, max(0.22, mn.z), mn.y));
@@ -469,9 +482,12 @@ public final class LivingWorldShaders {
                 vec3 spec = (D * F) / max(4.0 * NdV * NdL, 0.05);
                 vec3 diff = (1.0 - F) * (1.0 - metallic) * albedoLin / 3.14159265;
 
-                float shadow = computeShadow(vLightPos, N, L);
-                float cShadow = isClay ? 1.0 : cloudShadow(vWorldPos, L);
-                float combinedShadow = shadow * cShadow;
+                float combinedShadow = 1.0;
+                if (NdL > 0.001 || (!isClay && uEffectStage >= 4 && uThinTranslucency > 0.01)) {
+                    float shadow = computeShadow(vLightPos, N, L);
+                    float cShadow = isClay ? 1.0 : cloudShadow(vWorldPos, L);
+                    combinedShadow = shadow * cShadow;
+                }
 
                 vec3 keyLight = isClay ? vec3(1.18, 1.15, 1.10) : uSunColor;
                 vec3 skyFill = isClay ? vec3(0.32, 0.34, 0.37) : uAmbientSky;
@@ -581,7 +597,11 @@ public final class LivingWorldShaders {
             uniform int uNeutralClay, uGxFeatureMask;
             uniform vec3 uShipPos[8]; // xz = world pos, y = heading radians
 
-            float hash21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+            float hash21(vec2 p) {
+                p = fract(p * vec2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return fract(p.x * p.y);
+            }
             float vnoise(vec2 p) {
                 vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
                 return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
@@ -596,7 +616,8 @@ public final class LivingWorldShaders {
                 if (uEffectStage < 2 || (uGxFeatureMask & 2) == 0 || uCloudCov < 0.05 || L.y < 0.06) return 1.0;
                 vec2 cPos = wp.xz + L.xz * (28.0 / max(L.y, 0.14));
                 vec2 drift = uWindDir * (uTime * (0.48 + uWindSpeed * 0.35));
-                float n = fbm((cPos - drift) * 0.042);
+                vec2 cp = (cPos - drift) * 0.042;
+                float n = 0.50 * vnoise(cp) + 0.25 * vnoise(cp * 2.1 + vec2(2.7, 5.1)) + 0.0625;
                 float mask = smoothstep(0.92 - uCloudCov * 0.62, 1.18 - uCloudCov * 0.55, n);
                 return mix(1.0, 0.50, mask * clamp(uCloudCov * 1.1, 0.0, 1.0));
             }
@@ -629,11 +650,13 @@ public final class LivingWorldShaders {
                     float shoreDist = hm.g;
                     float shallowExp = exp(-max(0.0, (0.52 - shoreDist) * 7.5));
                     coastal = clamp(shallowExp * 0.88 + hm.r * 0.14, 0.0, 1.0);
-                    float breakNoise = fbm(vWorldPos.xz * 1.15 + vec2(uTime * 0.12, -uTime * 0.08));
-                    float waveBeat = 0.55 + 0.45 * sin(uTime * 1.8 + vWorldPos.x * 1.4 + vWorldPos.z * 1.1);
-                    // Thin organic shoreline surf only along SDF coast edge (zero thick white halo!)
-                    foam = smoothstep(0.36, 0.49, shoreDist) * (1.0 - smoothstep(0.51, 0.62, shoreDist))
-                            * smoothstep(0.34, 0.78, breakNoise) * waveBeat;
+                    float shoreBand = smoothstep(0.36, 0.49, shoreDist) * (1.0 - smoothstep(0.51, 0.62, shoreDist));
+                    if (shoreBand > 0.001) {
+                        float breakNoise = fbm(vWorldPos.xz * 1.15 + vec2(uTime * 0.12, -uTime * 0.08));
+                        float waveBeat = 0.55 + 0.45 * sin(uTime * 1.8 + vWorldPos.x * 1.4 + vWorldPos.z * 1.1);
+                        // Thin organic shoreline surf only along SDF coast edge (zero thick white halo!)
+                        foam = shoreBand * smoothstep(0.34, 0.78, breakNoise) * waveBeat;
+                    }
                 } else if (isRiver) {
                     float edge = abs(vUv.x - 0.5) * 2.0;
                     foam = smoothstep(0.84, 0.99, edge) * (0.22 + 0.22 * sin(uTime * 2.1 + vWorldPos.x * 3.8));
@@ -661,10 +684,11 @@ public final class LivingWorldShaders {
 
                 // Ship wake V-foam ripples (scaled cleanly to realistic vessel sizes!)
                 float wake = 0.0;
-                if (!isRiver) {
+                if (!isRiver && insideDem && uShipCount > 0) {
                     for (int i = 0; i < 8; i++) {
                         if (i >= uShipCount) break;
                         vec2 d = vWorldPos.xz - uShipPos[i].xz;
+                        if (dot(d, d) > 16.0) continue;
                         float ang = uShipPos[i].y;
                         vec2 fwd = vec2(cos(ang), -sin(ang));
                         vec2 right = vec2(-fwd.y, fwd.x);

@@ -129,6 +129,22 @@ class GlStabilityHardeningTest {
     }
 
     @Test
+    void tasklistByteDecoderHandlesRawCp857BytesWithoutDroppingOverlays() {
+        // Simulated Turkish Windows OEM/CP857 output: "BİLGİ:" uses 0x98/0x9E non-UTF-8 bytes.
+        byte[] cp857Prefix = new byte[]{'B', (byte) 0x98, 'L', 'G', (byte) 0x98, ':', ' ', 'y', 'o', 'k', '\r', '\n'};
+        byte[] csvTail = "\"RTSS.exe\",\"1234\",\"Console\",\"1\",\"12.000 K\"\r\n\"NVIDIA Overlay.exe\",\"5678\",\"Console\",\"1\",\"80.000 K\"\r\n"
+                .getBytes(StandardCharsets.US_ASCII);
+        byte[] combined = new byte[cp857Prefix.length + csvTail.length];
+        System.arraycopy(cp857Prefix, 0, combined, 0, cp857Prefix.length);
+        System.arraycopy(csvTail, 0, combined, cp857Prefix.length, csvTail.length);
+
+        String decoded = Vatan.decodeTasklistBytes(combined);
+        assertFalse(decoded.contains("\uFFFD"), "Lossless single-byte decode must not emit U+FFFD");
+        assertEquals(List.of("RTSS", "NVIDIA Overlay"), Vatan.detectOverlaysFromTasklistCsv(decoded));
+        assertEquals("", Vatan.decodeTasklistBytes(null));
+    }
+
+    @Test
     void ambientAudioStopIsIdempotentAndDoesNotDeadlock() {
         assertDoesNotThrow(() -> {
             com.vatan.core.OriginalAmbientAudio.stop();

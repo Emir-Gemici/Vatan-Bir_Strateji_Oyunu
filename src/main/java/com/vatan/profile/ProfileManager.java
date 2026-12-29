@@ -308,6 +308,16 @@ public class ProfileManager {
         save(p);
     }
 
+    public synchronized String getMusicPlaylistMode() {
+        return load().getMusicPlaylistMode();
+    }
+
+    public synchronized void setMusicPlaylistMode(String mode) {
+        PlayerProfile p = load();
+        p.setMusicPlaylistMode(mode);
+        save(p);
+    }
+
     public synchronized String getDisplayResolution() { return load().getDisplayResolution(); }
     public synchronized void setDisplayResolution(String res) { PlayerProfile p = load(); p.setDisplayResolution(res); save(p); }
 

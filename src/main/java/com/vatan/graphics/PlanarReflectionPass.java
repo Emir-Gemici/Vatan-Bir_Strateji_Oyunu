@@ -57,11 +57,16 @@ public final class PlanarReflectionPass {
         return registry.activeResourceCount();
     }
 
-    public void ensureSize(int mainW, int mainH) {
-        int rw = Math.max(160, Math.min(MAX_REFL_W, mainW / 2));
-        int rh = Math.max(90, Math.min(MAX_REFL_H, mainH / 2));
+    public boolean ensureSize(int mainW, int mainH) {
+        return ensureSize(mainW, mainH, 2);
+    }
+
+    public boolean ensureSize(int mainW, int mainH, int divisor) {
+        int div = Math.max(2, Math.min(4, divisor));
+        int rw = Math.max(160, Math.min(MAX_REFL_W, mainW / div));
+        int rh = Math.max(90, Math.min(MAX_REFL_H, mainH / div));
         if (fbo > 0 && rw == width && rh == height) {
-            return;
+            return false;
         }
         dispose();
         width = rw;
@@ -70,7 +75,8 @@ public final class PlanarReflectionPass {
         org.lwjgl.opengl.GL13.glActiveTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);
         colorTex = registry.trackTexture(glGenTextures());
         glBindTexture(GL_TEXTURE_2D, colorTex);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, (ByteBuffer) null);
+        // Prefer packed 32-bit HDR float (GL_R11F_G11F_B10F: 50% less DRAM bandwidth than RGBA16F; WATER_FS reads .rgb only)
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_R11F_G11F_B10F, width, height, 0, GL_RGB, GL_UNSIGNED_INT_10F_11F_11F_REV, (ByteBuffer) null);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -85,14 +91,18 @@ public final class PlanarReflectionPass {
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colorTex, 0);
         glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthRbo);
         if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-            // Fallback gracefully to RGBA8 if RGBA16F FBO attachment unsupported
             glBindTexture(GL_TEXTURE_2D, colorTex);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, (ByteBuffer) null);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, (ByteBuffer) null);
             if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-                dispose();
+                glBindTexture(GL_TEXTURE_2D, colorTex);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, (ByteBuffer) null);
+                if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+                    dispose();
+                }
             }
         }
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        return true;
     }
 
     public void dispose() {

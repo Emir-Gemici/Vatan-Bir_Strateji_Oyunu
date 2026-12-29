@@ -164,6 +164,7 @@ public final class PostProcessHdrPass {
 
     private final GpuResourceRegistry globalReg = new GpuResourceRegistry();
     private final GpuResourceRegistry targetReg = new GpuResourceRegistry();
+    private final GpuResourceRegistry bloomReg = new GpuResourceRegistry();
 
     private int quadVao = 0;
     private int extractProg = 0, blurProg = 0, compositeProg = 0;
@@ -198,7 +199,7 @@ public final class PostProcessHdrPass {
     }
 
     public int activeResourceCount() {
-        return globalReg.activeResourceCount() + targetReg.activeResourceCount();
+        return globalReg.activeResourceCount() + targetReg.activeResourceCount() + bloomReg.activeResourceCount();
     }
 
     public void initShaders(ShaderProgramCache cache, String rendererHint) {
@@ -234,16 +235,23 @@ public final class PostProcessHdrPass {
     }
 
     public boolean ensureTargets(int w, int h) {
+        return ensureTargets(w, h, true);
+    }
+
+    public boolean ensureTargets(int w, int h, boolean needBloom) {
         int nw = Math.max(320, w);
         int nh = Math.max(200, h);
         if (hdrFbo > 0 && nw == width && nh == height) {
+            if (needBloom && bloomFbo[0] == 0) {
+                allocateBloomTargets(nw, nh);
+            } else if (!needBloom && bloomFbo[0] != 0) {
+                disposeBloomTargets();
+            }
             return true;
         }
         disposeTargets();
         width = nw;
         height = nh;
-        bloomW = Math.max(160, nw / 2);
-        bloomH = Math.max(100, nh / 2);
 
         glActiveTexture(GL_TEXTURE0);
         hdrTex = targetReg.trackTexture(glGenTextures());
@@ -276,23 +284,64 @@ public final class PostProcessHdrPass {
             }
         }
 
-        // Half-res ping-pong bloom targets
+        if (needBloom) {
+            allocateBloomTargets(width, height);
+        }
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        return true;
+    }
+
+    private void allocateBloomTargets(int nw, int nh) {
+        disposeBloomTargets();
+        bloomW = Math.max(160, nw / 2);
+        bloomH = Math.max(100, nh / 2);
+        glActiveTexture(GL_TEXTURE0);
         for (int i = 0; i < 2; i++) {
-            bloomTex[i] = targetReg.trackTexture(glGenTextures());
+            bloomTex[i] = bloomReg.trackTexture(glGenTextures());
             glBindTexture(GL_TEXTURE_2D, bloomTex[i]);
-            glTexImage2D(GL_TEXTURE_2D, 0, hdrFloatSupported ? GL_RGBA16F : GL_RGBA8,
-                    bloomW, bloomH, 0, GL_RGBA, hdrFloatSupported ? GL_FLOAT : GL_UNSIGNED_BYTE, (ByteBuffer) null);
+            if (hdrFloatSupported) {
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_R11F_G11F_B10F, bloomW, bloomH, 0, GL_RGB, GL_UNSIGNED_INT_10F_11F_11F_REV, (ByteBuffer) null);
+            } else {
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, bloomW, bloomH, 0, GL_RGBA, GL_UNSIGNED_BYTE, (ByteBuffer) null);
+            }
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-            bloomFbo[i] = targetReg.trackFramebuffer(glGenFramebuffers());
+            bloomFbo[i] = bloomReg.trackFramebuffer(glGenFramebuffers());
             glBindFramebuffer(GL_FRAMEBUFFER, bloomFbo[i]);
             glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, bloomTex[i], 0);
+            if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+                glBindTexture(GL_TEXTURE_2D, bloomTex[i]);
+                glTexImage2D(GL_TEXTURE_2D, 0, hdrFloatSupported ? GL_RGBA16F : GL_RGBA8,
+                        bloomW, bloomH, 0, GL_RGBA, hdrFloatSupported ? GL_FLOAT : GL_UNSIGNED_BYTE, (ByteBuffer) null);
+                if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+                    glBindTexture(GL_TEXTURE_2D, bloomTex[i]);
+                    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, bloomW, bloomH, 0, GL_RGBA, GL_UNSIGNED_BYTE, (ByteBuffer) null);
+                    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+                        disposeBloomTargets();
+                        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+                        return;
+                    }
+                }
+            }
         }
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        return true;
+    }
+
+    private void disposeBloomTargets() {
+        bloomFbo[0] = 0; bloomFbo[1] = 0;
+        bloomTex[0] = 0; bloomTex[1] = 0;
+        bloomW = 0; bloomH = 0;
+        bloomReg.disposeAll(
+                id -> glDeleteVertexArrays(id),
+                id -> glDeleteBuffers(id),
+                id -> glDeleteTextures(id),
+                id -> glDeleteFramebuffers(id),
+                id -> glDeleteRenderbuffers(id),
+                id -> glDeleteProgram(id)
+        );
     }
 
     /** Executes bloom extract + 2-pass blur + single-pass ACES composite into {@code dstFbo}. */
@@ -310,7 +359,8 @@ public final class PostProcessHdrPass {
         glDisable(GL_CULL_FACE);
         glBindVertexArray(quadVao);
 
-        if (bloomEnabled && bloomFbo[0] > 0) {
+        boolean runBloom = bloomEnabled && bloomFbo[0] > 0 && bloomFbo[1] > 0;
+        if (runBloom) {
             glViewport(0, 0, bloomW, bloomH);
             // Bright extract
             glBindFramebuffer(GL_FRAMEBUFFER, bloomFbo[0]);
@@ -344,11 +394,11 @@ public final class PostProcessHdrPass {
         glBindTexture(GL_TEXTURE_2D, hdrTex);
         glUniform1i(uCompHdr, 0);
         glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, bloomTex[0]);
+        glBindTexture(GL_TEXTURE_2D, runBloom ? bloomTex[0] : 0);
         glUniform1i(uCompBloom, 1);
         glUniform1f(uCompExposure, exposure);
         glUniform1f(uCompBloomStr, bloomStrength);
-        glUniform1i(uCompBloomOn, bloomEnabled ? 1 : 0);
+        glUniform1i(uCompBloomOn, runBloom ? 1 : 0);
         glUniform1i(uCompVolOn, volumetricEnabled ? 1 : 0);
         glUniform2f(uCompSunUv, sunU, sunV);
         glUniform1f(uCompSunVis, sunVisibility);
@@ -369,9 +419,8 @@ public final class PostProcessHdrPass {
     }
 
     private void disposeTargets() {
+        disposeBloomTargets();
         hdrFbo = 0; hdrTex = 0; hdrDepthRbo = 0;
-        bloomFbo[0] = 0; bloomFbo[1] = 0;
-        bloomTex[0] = 0; bloomTex[1] = 0;
         width = 0; height = 0;
         targetReg.disposeAll(
                 id -> glDeleteVertexArrays(id),

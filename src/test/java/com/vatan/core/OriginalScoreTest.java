@@ -91,8 +91,19 @@ class OriginalScoreTest {
 
     @Test void realPcmIsDistinctUnclippedAndChunkIndependent() {
         Set<Long> hashes = new HashSet<>();
-        assertEquals(63, VatanScore.keys().length);
+        assertEquals(80, VatanScore.keys().length);
         assertEquals(84 * 22050, new VatanScore("menu").loopFrames());
+        for (String extraMenu : List.of("menu:divan", "menu:atlas")) {
+            assertTrue(new VatanScore(extraMenu).loopFrames() >= 40 * 22050, extraMenu);
+        }
+        for (String extraTrack : List.of(
+                "ch1:amasya", "ch1:sefer", "ch1:ege",
+                "ch2:yildiz", "ch2:hicaz", "ch2:denge",
+                "ch3:harbiye", "ch3:canakkale", "ch3:kafkas",
+                "ch4:erzurum", "ch4:sark", "ch4:istiklal",
+                "ch5:cilo", "ch5:devriye", "ch5:tugay")) {
+            assertTrue(new VatanScore(extraTrack).loopFrames() >= 40 * 22050, extraTrack);
+        }
         for (String key : VatanScore.keys()) {
             VatanScore whole = new VatanScore(key);
             short[] buffer = new short[whole.loopFrames()];

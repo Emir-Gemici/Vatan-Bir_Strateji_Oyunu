@@ -24,6 +24,7 @@ public class PlayerProfile {
     private boolean tutorialCompleted = false;
     private Set<String> unlockedCodexIds = new LinkedHashSet<>();
     private boolean cleanAudioOnly = false;
+    private String musicPlaylistMode = "SHUFFLE";
     private String displayResolution = "AUTO";
     private String windowMode = "WINDOWED";
     private String uiScaleMode = "AUTO";
@@ -152,6 +153,11 @@ public class PlayerProfile {
 
     public boolean isCleanAudioOnly() { return cleanAudioOnly; }
     public void setCleanAudioOnly(boolean cleanAudioOnly) { this.cleanAudioOnly = cleanAudioOnly; }
+
+    public String getMusicPlaylistMode() { return musicPlaylistMode; }
+    public void setMusicPlaylistMode(String musicPlaylistMode) {
+        this.musicPlaylistMode = com.vatan.core.OriginalAmbientAudio.PlaylistMode.fromString(musicPlaylistMode).name();
+    }
 
     public String getDisplayResolution() { return displayResolution; }
     public void setDisplayResolution(String displayResolution) {

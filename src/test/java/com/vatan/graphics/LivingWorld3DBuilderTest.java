@@ -131,6 +131,37 @@ class LivingWorld3DBuilderTest {
     }
 
     @Test
+    void ch5FobTentsSitOnGroundedMountainTerracesWithoutTallCanvasColumns() {
+        TerrainGrid grid = DigitalTwinTerrainLoader.load(WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
+        assertNotNull(grid);
+        String[][] fobs = {
+                {"Hakkari", "5.8", "4.2"},
+                {"Yuksekova", "-5.6", "3.6"},
+                {"Cukurca", "5.2", "-3.4"}
+        };
+        for (String[] spec : fobs) {
+            WarMapLayout.RegionCoord rc = WarMapLayout.coordFor(WarMapLayout.MapProfile.HAKKARI_MOUNTAINS, spec[0]);
+            assertNotNull(rc, spec[0] + " coord missing");
+            float cx = EraWorldBuilder.worldXFromNx(rc.nx()) + Float.parseFloat(spec[1]);
+            float cz = EraWorldBuilder.worldZFromNz(rc.nz()) + Float.parseFloat(spec[2]);
+            float fallbackY = LivingWorldSceneBuilder.lowestCornerY(grid, WarMapLayout.MapProfile.HAKKARI_MOUNTAINS, cx, cz, 1.8f, 1.8f);
+            for (int i = 0; i < 3; i++) {
+                float tx = cx + (float) Math.cos(i * 2.1) * 1.45f;
+                float tz = cz + (float) Math.sin(i * 2.1) * 1.35f;
+                float[] g = Historical3DAssetBuilder.computeFobTentGrounding(grid, WarMapLayout.MapProfile.HAKKARI_MOUNTAINS, tx, tz, fallbackY);
+                float padBottom = g[0];
+                float padTop = g[1];
+                float wallBottom = g[2];
+                float wallTop = g[3];
+                float minCornerY = g[4];
+                assertTrue(padBottom <= minCornerY - 0.20f, spec[0] + " tent " + i + " pad not grounded below min corner");
+                assertTrue(padTop >= wallBottom, spec[0] + " tent " + i + " wall floating above terrace pad");
+                assertTrue(wallTop - wallBottom <= 0.46f, spec[0] + " tent " + i + " canvas wall stretched too tall: " + (wallTop - wallBottom));
+            }
+        }
+    }
+
+    @Test
     void bottomOverlayClampAndPitchZoomCouplingWorkCleanly() {
         assertEquals(732.0, WarMap3DView.clampLabelYForBottomOverlay(950.0, 1080.0, 320.0), 0.1);
         assertEquals(62.0, WarMap3DView.clampLabelYForBottomOverlay(-50.0, 1080.0, 320.0), 0.1);

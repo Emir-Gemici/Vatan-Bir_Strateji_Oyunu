@@ -173,7 +173,7 @@
         },
         {
           "text": "Issue the charter in my own name and place madrasa and guilds directly under my wing.",
-          "resultTitle": "PATRON OF MANİSA",
+          "resultTitle": "PATRON OF MANISA",
           "resultText": "Prayers rose from every stall in the bazaar, yet inspectors muttered that the prince acted too much like a reigning sultan."
         }
       ]
@@ -357,7 +357,7 @@
     },
     "ch1_02_yeniceri_mektup": {
       "title": "Secret Letter from the Janissary Corps",
-      "speaker": "Janissary Çorbacı",
+      "speaker": "Janissary Commander",
       "historicalDate": "1542",
       "historicalNote": "Prince Mustafa's justice and discipline won deep affection among Janissaries and sipahis, unsettling rivals at the imperial court.",
       "text": "My Prince, a courier disguised as a dervish brought an unsealed missive at midnight: 'The Corps speaks only your name; at one sign Istanbul turns to you!' Shall we extinguish this ember now, or guard its glow?",
@@ -443,7 +443,7 @@
         },
         {
           "text": "Since Manisa stands vacant, discreetly ask to be returned to my former sanjak.",
-          "resultTitle": "LONGING FOR MANİSA",
+          "resultTitle": "LONGING FOR MANISA",
           "resultText": "The letter arrived in the darkest hour of grief; the court read it coldly and whispers spun faster than ever."
         }
       ]
@@ -1682,7 +1682,7 @@
         },
         {
           "text": "Hold solemn prayers in Aleppo and guard the relics destined for Bursa's Muradiye tomb.",
-          "resultTitle": "TRUST OF MURADİYE",
+          "resultTitle": "TRUST OF MURADIYE",
           "resultText": "Brotherly grief stirred tears across Syria as the final trust rode north toward Bursa."
         }
       ],

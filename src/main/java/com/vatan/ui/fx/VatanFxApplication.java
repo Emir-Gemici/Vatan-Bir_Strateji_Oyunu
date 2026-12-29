@@ -291,6 +291,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         UiSoundEffects.setSfxVolume(profileManager.getSfxVolume());
         MuzikKutusu.setMusicVolume(profileManager.getMusicVolume());
         MuzikKutusu.setVoiceVolume(profileManager.getVoiceVolume());
+        OriginalAmbientAudio.setPlaylistMode(
+                OriginalAmbientAudio.PlaylistMode.fromString(profileManager.getMusicPlaylistMode()));
         boolean cleanAudioArg = rawArgs.contains("--clean-audio") || "true".equalsIgnoreCase(getParameters().getNamed().get("clean-audio"));
         MuzikKutusu.setCleanAudioOnly(profileManager.isCleanAudioOnly() || cleanAudioArg);
         mapView = new WarMap3DView();
@@ -5681,6 +5683,27 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 }, profileManager::setVoiceVolume);
         Slider sfxSlider = makeVolumeSlider(profileManager.getSfxVolume(),
                 UiSoundEffects::setSfxVolume, profileManager::setSfxVolume);
+        String shuffleOpt = UiI18n.t("Rastgele (HOI4)", "Shuffle (HOI4)");
+        String seqOpt = UiI18n.t("Sıralı", "Sequential");
+        ComboBox<String> playlistBox = new ComboBox<>();
+        playlistBox.getItems().addAll(shuffleOpt, seqOpt);
+        playlistBox.setValue(OriginalAmbientAudio.getPlaylistMode() == OriginalAmbientAudio.PlaylistMode.SEQUENTIAL ? seqOpt : shuffleOpt);
+        playlistBox.setOnAction(e -> {
+            OriginalAmbientAudio.PlaylistMode nextMode = seqOpt.equals(playlistBox.getValue())
+                    ? OriginalAmbientAudio.PlaylistMode.SEQUENTIAL
+                    : OriginalAmbientAudio.PlaylistMode.SHUFFLE;
+            OriginalAmbientAudio.setPlaylistMode(nextMode);
+            profileManager.setMusicPlaylistMode(nextMode.name());
+        });
+        Button nextTrackBtn = new Button(UiI18n.t("Sonraki Parça", "Next Track"));
+        nextTrackBtn.getStyleClass().add("vatan-btn-ghost");
+        nextTrackBtn.setOnAction(e -> {
+            if (MuzikKutusu.isSesEtkin()) {
+                OriginalAmbientAudio.skipToNextTrack();
+            }
+        });
+        HBox playlistRow = labeledRow(UiI18n.t("Müzik Sırası:", "Music Order:"), playlistBox);
+        playlistRow.getChildren().add(nextTrackBtn);
         if (MuzikKutusu.isCommercialCleanBuild()) {
             voiceSlider.setDisable(true);
             Label cleanVoiceNote = new Label(UiI18n.t(
@@ -5691,12 +5714,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
             audioPane.getChildren().addAll(masterCb, cleanAudioCb, cleanVoiceNote,
                     labeledRow(UiI18n.t("Müzik Seviyesi:", "Music Volume:"), musicSlider),
                     labeledRow(UiI18n.t("Seslendirme:", "Voice Volume:"), voiceSlider),
-                    labeledRow(UiI18n.t("Arayüz Efektleri:", "SFX Volume:"), sfxSlider));
+                    labeledRow(UiI18n.t("Arayüz Efektleri:", "SFX Volume:"), sfxSlider),
+                    playlistRow);
         } else {
             audioPane.getChildren().addAll(masterCb, cleanAudioCb,
                     labeledRow(UiI18n.t("Müzik Seviyesi:", "Music Volume:"), musicSlider),
                     labeledRow(UiI18n.t("Seslendirme:", "Voice Volume:"), voiceSlider),
-                    labeledRow(UiI18n.t("Arayüz Efektleri:", "SFX Volume:"), sfxSlider));
+                    labeledRow(UiI18n.t("Arayüz Efektleri:", "SFX Volume:"), sfxSlider),
+                    playlistRow);
         }
 
         // --- TAB 4: ERİŞİLEBİLİRLİK & TUŞLAR ---

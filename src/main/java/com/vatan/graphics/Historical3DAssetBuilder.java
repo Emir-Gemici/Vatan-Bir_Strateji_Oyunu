@@ -848,6 +848,22 @@ public final class Historical3DAssetBuilder {
         return mb.build();
     }
 
+    static float[] computeFobTentGrounding(TerrainGrid grid, WarMapLayout.MapProfile profile,
+                                           float tx, float tz, float fallbackY) {
+        float ty = sampleY(grid, profile, tx, tz, fallbackY);
+        float c1 = sampleY(grid, profile, tx - 0.44f, tz - 0.34f, ty);
+        float c2 = sampleY(grid, profile, tx + 0.44f, tz - 0.34f, ty);
+        float c3 = sampleY(grid, profile, tx - 0.44f, tz + 0.34f, ty);
+        float c4 = sampleY(grid, profile, tx + 0.44f, tz + 0.34f, ty);
+        float minY = Math.min(ty, Math.min(Math.min(c1, c2), Math.min(c3, c4)));
+        float maxY = Math.max(ty, Math.max(Math.max(c1, c2), Math.max(c3, c4)));
+        float padBottom = Math.min(minY - 0.25f, ty - 0.14f);
+        float padTop = Math.max(ty, maxY - 0.04f) + 0.02f;
+        float wallBottom = padTop - 0.04f;
+        float wallTop = padTop + 0.38f;
+        return new float[]{padBottom, padTop, wallBottom, wallTop, minY, maxY};
+    }
+
     /** Adds an imperial Otağ-ı Hümayun pavilion + soldier tent cluster + campfire ring + artillery/crates. */
     public static void addArmyCamp(MeshBuilder mb, float x, float y, float z, boolean modernFob,
                                    boolean imperialOtag, Random rnd,
@@ -860,12 +876,12 @@ public final class Historical3DAssetBuilder {
             for (int i = 0; i < 3; i++) {
                 float tx = x + (float) Math.cos(i * 2.1) * 1.45f;
                 float tz = z + (float) Math.sin(i * 2.1) * 1.35f;
-                float ty = sampleY(grid, profile, tx, tz, y);
-                float skirtLow = ty - 0.85f;
-                float wallTop = ty + 0.41f;
-                float wallH = wallTop - skirtLow;
-                mb.box(tx, skirtLow + wallH * 0.5f, tz, 0.82f, wallH, 0.62f, 0.36f, 0.40f, 0.29f);
-                mb.pitchedRoof(tx, ty + 0.40f, tz, 0.85f, 0.26f, 0.66f, i * 0.6f, 0.31f, 0.36f, 0.26f);
+                float[] g = computeFobTentGrounding(grid, profile, tx, tz, y);
+                float padH = g[1] - g[0];
+                mb.box(tx, g[0] + padH * 0.5f, tz, 0.98f, padH, 0.78f, 0.42f, 0.40f, 0.34f);
+                float wallH = g[3] - g[2];
+                mb.box(tx, g[2] + wallH * 0.5f, tz, 0.82f, wallH, 0.62f, 0.36f, 0.40f, 0.29f);
+                mb.pitchedRoof(tx, g[3] - 0.01f, tz, 0.85f, 0.26f, 0.66f, i * 0.6f, 0.31f, 0.36f, 0.26f);
             }
             // Supply crates & communication dish
             mb.box(x + 1.05f, y + 0.22f, z - 0.85f, 0.45f, 0.34f, 0.38f, 0.56f, 0.46f, 0.28f);

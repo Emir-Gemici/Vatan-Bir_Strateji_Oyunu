@@ -25,6 +25,8 @@ public final class VatanScore {
 
     private static final String[] BASE_KEYS = {
             "menu",
+            "menu:divan",
+            "menu:atlas",
             "fx:conflict",
             "fx:defeat",
             "fx:choice"
@@ -46,6 +48,10 @@ public final class VatanScore {
         String k = key.trim().toLowerCase(Locale.ROOT);
         if ("menu".equals(k)) {
             this.score = MenuTheme.build();
+        } else if ("menu:divan".equals(k)) {
+            this.score = MenuTheme.buildDivan();
+        } else if ("menu:atlas".equals(k)) {
+            this.score = MenuTheme.buildAtlas();
         } else if ("fx:conflict".equals(k)) {
             this.score = buildFxConflict();
         } else if ("fx:defeat".equals(k)) {

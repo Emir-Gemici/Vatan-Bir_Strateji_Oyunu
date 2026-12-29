@@ -119,7 +119,7 @@ public final class AdvisorCouncil {
                             UiI18n.t("Şair & Halkın Vicdanı", "Poet & Voice of the People"),
                             "PEOPLE", "Taslicali Yahya Bey"),
                     new AdvisorDef(
-                            UiI18n.t("Yeniçeri Çorbacısı", "Janissary Çorbacı"),
+                            UiI18n.t("Yeniçeri Çorbacısı", "Janissary Commander"),
                             UiI18n.t("Ocak Temsilcisi", "Representative of the Corps"),
                             "MILITARY", "Yeniceri Corbacisi Ocak")
             );

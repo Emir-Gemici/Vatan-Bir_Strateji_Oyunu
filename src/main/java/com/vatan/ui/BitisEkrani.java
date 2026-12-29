@@ -145,7 +145,7 @@ public class BitisEkrani implements RenkliYazici {
         yesilYaz("-> Yunus Emir Gemici\n");
         bekle(1200);
 
-        morYaz("\nMustafa Kamal Atatürk");
+        morYaz("\nMustafa Kemal Atatürk");
         bekle(800);
         yesilYaz("-> Yunus Emir Gemici\n");
         bekle(1200);
@@ -175,7 +175,7 @@ public class BitisEkrani implements RenkliYazici {
         yesilYaz("-> Emir Yiğit Ünleyen\n");
         bekle(1200);
 
-        morYaz("\nKültür Bakanlığı Müşteşarlığı");
+        morYaz("\nKültür Bakanlığı Müsteşarlığı");
         bekle(800);
         yesilYaz("-> Emir Yiğit Ünleyen\n");
         bekle(1200);
@@ -190,7 +190,7 @@ public class BitisEkrani implements RenkliYazici {
         yesilYaz("-> Emir Yiğit Ünleyen\n");
         bekle(1200);
 
-        morYaz("\nGenel Kurmay Başkanı");
+        morYaz("\nGenelkurmay Başkanı");
         bekle(800);
         yesilYaz("-> Emir Yiğit Ünleyen\n");
         bekle(1200);
@@ -240,12 +240,12 @@ public class BitisEkrani implements RenkliYazici {
         yesilYaz("-> Emir Yiğit Ünleyen\n");
         bekle(1200);
 
-        morYaz("\nMaaliye Nazırı");
+        morYaz("\nMaliye Nazırı");
         bekle(800);
         yesilYaz("-> Emir Yiğit Ünleyen\n");
         bekle(1200);
 
-        morYaz("\nAhlak Zabıtı Reisi");
+        morYaz("\nAhlak Zabıtası Reisi");
         bekle(800);
         yesilYaz("-> Emir Yiğit Ünleyen\n");
         bekle(1200);
@@ -295,7 +295,7 @@ public class BitisEkrani implements RenkliYazici {
         yesilYaz("-> Emir Yiğit Ünleyen\n");
         bekle(1200);
 
-        morYaz("\nVali Mehmet Lütfullah Bilgin:");
+        morYaz("\nVali Mehmet Lütfullah Bilgin");
         bekle(800);
         yesilYaz("-> Emir Yiğit Ünleyen\n");
         bekle(1200);

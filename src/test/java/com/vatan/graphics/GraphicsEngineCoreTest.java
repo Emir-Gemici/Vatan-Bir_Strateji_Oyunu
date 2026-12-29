@@ -30,6 +30,70 @@ class GraphicsEngineCoreTest {
         assertTrue(GraphicsQuality.HIGH.getFoliageTrees() < GraphicsQuality.ULTRA.getFoliageTrees());
         assertTrue(GraphicsQuality.ULTRA.getShadowResolution() < GraphicsQuality.CINEMATIC.getShadowResolution());
         assertTrue(GraphicsQuality.CINEMATIC.isBloomEnabled());
+        assertFalse(GraphicsQuality.HIGH.isBloomEnabled());
+    }
+
+    @Test
+    void hdrBloomAndVolumetricRaysAreGatedToUltraAndCinematic() {
+        for (GraphicsQuality q : new GraphicsQuality[]{
+                GraphicsQuality.POTATO, GraphicsQuality.LOW, GraphicsQuality.MEDIUM, GraphicsQuality.HIGH
+        }) {
+            assertFalse(LwjglOffscreenRenderer.shouldEnableHdrBloom(q), q + " should skip HDR bloom");
+            assertFalse(LwjglOffscreenRenderer.shouldEnableVolumetricRays(q), q + " should skip volumetric rays");
+        }
+        assertTrue(LwjglOffscreenRenderer.shouldEnableHdrBloom(GraphicsQuality.ULTRA));
+        assertTrue(LwjglOffscreenRenderer.shouldEnableVolumetricRays(GraphicsQuality.ULTRA));
+        assertTrue(LwjglOffscreenRenderer.shouldEnableHdrBloom(GraphicsQuality.CINEMATIC));
+        assertTrue(LwjglOffscreenRenderer.shouldEnableVolumetricRays(GraphicsQuality.CINEMATIC));
+        assertFalse(LwjglOffscreenRenderer.shouldEnableHdrBloom(null));
+        assertFalse(LwjglOffscreenRenderer.shouldEnableVolumetricRays(null));
+    }
+
+    @Test
+    void worldLockedShadowAndPlanarReflectionCadencePreserveUltraAndSaveHighWork() {
+        // World-locked shadow map: dirty or sun change ALWAYS triggers immediately
+        assertTrue(LwjglOffscreenRenderer.shouldUpdateShadowMap(true, false, false, false, 0, GraphicsQuality.HIGH));
+        assertTrue(LwjglOffscreenRenderer.shouldUpdateShadowMap(false, false, false, true, 0, GraphicsQuality.HIGH));
+        // Static Ch5 (no moving ships): never re-renders once clean
+        assertFalse(LwjglOffscreenRenderer.shouldUpdateShadowMap(false, false, false, false, 1000, GraphicsQuality.HIGH));
+        assertFalse(LwjglOffscreenRenderer.shouldUpdateShadowMap(false, false, false, false, 1000, GraphicsQuality.ULTRA));
+        // Fixed-time deterministic captures never churn after initial render
+        assertFalse(LwjglOffscreenRenderer.shouldUpdateShadowMap(false, true, true, false, 1000, GraphicsQuality.ULTRA));
+        // Ch1-Ch4 slow naval ships: 15-frame cadence on HIGH, 6-frame cadence on ULTRA/CINEMATIC
+        assertFalse(LwjglOffscreenRenderer.shouldUpdateShadowMap(false, true, false, false, 14, GraphicsQuality.HIGH));
+        assertTrue(LwjglOffscreenRenderer.shouldUpdateShadowMap(false, true, false, false, 15, GraphicsQuality.HIGH));
+        assertFalse(LwjglOffscreenRenderer.shouldUpdateShadowMap(false, true, false, false, 5, GraphicsQuality.ULTRA));
+        assertTrue(LwjglOffscreenRenderer.shouldUpdateShadowMap(false, true, false, false, 6, GraphicsQuality.ULTRA));
+        assertTrue(LwjglOffscreenRenderer.shouldUpdateShadowMap(false, true, false, false, 6, GraphicsQuality.CINEMATIC));
+
+        // Planar reflection divisor preserves 1/2-res on ULTRA/CINEMATIC and uses 1/3-res on HIGH/MEDIUM
+        assertEquals(2, LwjglOffscreenRenderer.reflectionDivisorFor(GraphicsQuality.ULTRA));
+        assertEquals(2, LwjglOffscreenRenderer.reflectionDivisorFor(GraphicsQuality.CINEMATIC));
+        assertEquals(3, LwjglOffscreenRenderer.reflectionDivisorFor(GraphicsQuality.HIGH));
+        assertEquals(3, LwjglOffscreenRenderer.reflectionDivisorFor(GraphicsQuality.MEDIUM));
+
+        // Planar reflection cadence: immediate on invalid/state change; slower when camera stationary
+        assertTrue(LwjglOffscreenRenderer.shouldUpdatePlanarReflection(false, false, false, false, 0, GraphicsQuality.HIGH));
+        assertTrue(LwjglOffscreenRenderer.shouldUpdatePlanarReflection(true, true, false, false, 0, GraphicsQuality.HIGH));
+        assertFalse(LwjglOffscreenRenderer.shouldUpdatePlanarReflection(true, false, true, true, 100, GraphicsQuality.ULTRA));
+        assertFalse(LwjglOffscreenRenderer.shouldUpdatePlanarReflection(true, false, true, false, 2, GraphicsQuality.HIGH));
+        assertTrue(LwjglOffscreenRenderer.shouldUpdatePlanarReflection(true, false, true, false, 3, GraphicsQuality.HIGH));
+        assertTrue(LwjglOffscreenRenderer.shouldUpdatePlanarReflection(true, false, true, false, 2, GraphicsQuality.ULTRA));
+        assertFalse(LwjglOffscreenRenderer.shouldUpdatePlanarReflection(true, false, false, false, 7, GraphicsQuality.HIGH));
+        assertTrue(LwjglOffscreenRenderer.shouldUpdatePlanarReflection(true, false, false, false, 8, GraphicsQuality.HIGH));
+        assertTrue(LwjglOffscreenRenderer.shouldUpdatePlanarReflection(true, false, false, false, 4, GraphicsQuality.ULTRA));
+    }
+
+    @Test
+    void zeroAllocProjectPointIntoMatchesComputeProjectedPoint() {
+        float[] vp = LwjglOffscreenRenderer.buildViewProjection(0f, 1.5f, 0f, 12f, -35f, 52f, 16f / 9f, false);
+        double[] expected = LwjglOffscreenRenderer.computeProjectedPoint(vp, 5.0, 2.0, -3.0, 1920.0, 1080.0);
+        assertNotNull(expected);
+        double[] scratch = new double[2];
+        assertTrue(LwjglOffscreenRenderer.projectPointInto(vp, 5.0, 2.0, -3.0, 1920.0, 1080.0, scratch));
+        assertEquals(expected[0], scratch[0], 1e-9);
+        assertEquals(expected[1], scratch[1], 1e-9);
+        assertFalse(LwjglOffscreenRenderer.projectPointInto(vp, 0.0, 0.0, 0.0, 0.0, 1080.0, scratch));
     }
 
     @Test
