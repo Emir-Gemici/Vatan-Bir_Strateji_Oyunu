@@ -35,9 +35,9 @@ public final class LivingWorldSceneBuilder {
     public static final float SEARCHLIGHT_VERT_RATIO = 0.40f;
     public static final float SEARCHLIGHT_TURRET_CLEARANCE = 0.55f;
     public static final float SEARCHLIGHT_BLEND_END = 0.85f;
-    public static final int SEARCHLIGHT_RAY_STEPS = 20;
-    public static final float SEARCHLIGHT_OCCLUSION_MIN_CLEAR = -0.08f;
-    public static final float SEARCHLIGHT_OCCLUSION_MAX_CLEAR = 0.34f;
+    public static final int SEARCHLIGHT_RAY_STEPS = 32;
+    public static final float SEARCHLIGHT_OCCLUSION_MIN_CLEAR = 0.02f;
+    public static final float SEARCHLIGHT_OCCLUSION_MAX_CLEAR = 0.40f;
 
     public record ShipActor(
             Historical3DAssetBuilder.ShipKind kind,
@@ -719,31 +719,51 @@ public final class LivingWorldSceneBuilder {
         if (segLen <= SEARCHLIGHT_TURRET_CLEARANCE) {
             return 1.0f;
         }
-        float minClear = 1e6f;
+        float invSeg = 1.0f / segLen;
+        float dirX = dx * invSeg;
+        float dirY = dy * invSeg;
+        float dirZ = dz * invSeg;
         float marchSpan = (SEARCHLIGHT_LENGTH + 0.40f) - SEARCHLIGHT_TURRET_CLEARANCE;
-        for (int i = 0; i < SEARCHLIGHT_RAY_STEPS; i++) {
-            float uStep = i / (float) (SEARCHLIGHT_RAY_STEPS - 1);
-            float d = SEARCHLIGHT_TURRET_CLEARANCE + marchSpan * (0.4f * uStep + 0.6f * uStep * uStep);
-            boolean atEnd = (d >= segLen) || (i == SEARCHLIGHT_RAY_STEPS - 1);
-            float f = atEnd ? 1.0f : (d / segLen);
-            float px = apexX + dx * f;
-            float py = apexY + dy * f;
-            float pz = apexZ + dz * f;
-            double u = Math.max(0.0, Math.min(1.0, px / (double) EraWorldBuilder.MAP_W + 0.5));
-            double v = Math.max(0.0, Math.min(1.0, pz / (double) EraWorldBuilder.MAP_D + 0.5));
-            double nx = u * 2.0 - 1.0;
-            double nz = v * 2.0 - 1.0;
-            float hn = (float) Math.max(0.0, Math.min(1.0, grid.sampleHeightNormalized(nx, nz)));
-            float terrY = (float) Math.pow(Math.max(hn, 1e-5f), 0.90) * maxTerrainH;
-            minClear = Math.min(minClear, py - terrY);
-            if (atEnd) {
+        float prevD = SEARCHLIGHT_TURRET_CLEARANCE;
+        float prevMin = sampleSearchlightClearanceAt(grid, maxTerrainH, apexX, apexY, apexZ, dirX, dirY, dirZ, prevD);
+        float minClear = prevMin;
+        for (int i = 1; i < SEARCHLIGHT_RAY_STEPS; i++) {
+            if (prevMin <= SEARCHLIGHT_OCCLUSION_MIN_CLEAR) {
+                minClear = prevMin;
                 break;
             }
+            float uStep = i / (float) (SEARCHLIGHT_RAY_STEPS - 1);
+            float d = SEARCHLIGHT_TURRET_CLEARANCE + marchSpan * uStep;
+            float nextMin = Math.min(prevMin,
+                    sampleSearchlightClearanceAt(grid, maxTerrainH, apexX, apexY, apexZ, dirX, dirY, dirZ, d));
+            if (d >= segLen || i == SEARCHLIGHT_RAY_STEPS - 1) {
+                float alpha = Math.max(0.0f, Math.min(1.0f, (segLen - prevD) / Math.max(d - prevD, 1e-4f)));
+                minClear = prevMin + (nextMin - prevMin) * alpha;
+                break;
+            }
+            prevD = d;
+            prevMin = nextMin;
+            minClear = prevMin;
         }
         float rawOcc = smoothstep(SEARCHLIGHT_OCCLUSION_MIN_CLEAR, SEARCHLIGHT_OCCLUSION_MAX_CLEAR, minClear);
         float rayWeight = smoothstep(SEARCHLIGHT_TURRET_CLEARANCE, SEARCHLIGHT_BLEND_END, segLen);
         float occ = 1.0f + (rawOcc - 1.0f) * rayWeight;
         return occ <= 0.001f ? 0.0f : occ;
+    }
+
+    private static float sampleSearchlightClearanceAt(TerrainGrid grid, float maxTerrainH,
+                                                      float apexX, float apexY, float apexZ,
+                                                      float dirX, float dirY, float dirZ, float dist) {
+        float px = apexX + dirX * dist;
+        float py = apexY + dirY * dist;
+        float pz = apexZ + dirZ * dist;
+        double u = Math.max(0.0, Math.min(1.0, px / (double) EraWorldBuilder.MAP_W + 0.5));
+        double v = Math.max(0.0, Math.min(1.0, pz / (double) EraWorldBuilder.MAP_D + 0.5));
+        double nx = u * 2.0 - 1.0;
+        double nz = v * 2.0 - 1.0;
+        float hn = (float) Math.max(0.0, Math.min(1.0, grid.sampleHeightNormalized(nx, nz)));
+        float terrY = (float) Math.pow(Math.max(hn, 1e-5f), 0.90) * maxTerrainH;
+        return py - terrY;
     }
 
     private static float smoothstep(float edge0, float edge1, float x) {

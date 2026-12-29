@@ -236,13 +236,19 @@ class LivingWorld3DBuilderTest {
             assertNotEquals(yawT0, yawT1, 1e-3f, place.key() + " searchlight yaw should sweep over time");
             assertNotEquals(yawT1, yawAlert, 1e-3f, place.key() + " searchlight sweep should respond to alert level");
 
-            for (float yaw : new float[]{yawT0, yawT1, yawAlert}) {
+            for (float yaw : new float[]{
+                    yawT0,
+                    yawT1,
+                    yawAlert,
+                    cone.baseYawRad() - cone.sweepAmpRad(),
+                    cone.baseYawRad() + cone.sweepAmpRad()
+            }) {
                 float[] tip = LivingWorldSceneBuilder.transformSearchlightLocalPoint(
                         cone, yaw, 0f, LivingWorldSceneBuilder.SEARCHLIGHT_END_DROP, LivingWorldSceneBuilder.SEARCHLIGHT_LENGTH);
                 float prevOcc = 1.0f;
                 boolean occluded = false;
-                for (int step = 1; step <= 20; step++) {
-                    float frac = step / 20.0f;
+                for (int step = 1; step <= 40; step++) {
+                    float frac = step / 40.0f;
                     float px = cone.x() + (tip[0] - cone.x()) * frac;
                     float py = cone.y() + (tip[1] - cone.y()) * frac;
                     float pz = cone.z() + (tip[2] - cone.z()) * frac;
@@ -251,13 +257,13 @@ class LivingWorld3DBuilderTest {
                             cone.x(), cone.y(), cone.z(), px, py, pz);
                     assertTrue(occ >= 0.0f && occ <= 1.0f && Float.isFinite(occ));
                     if (frac * LivingWorldSceneBuilder.SEARCHLIGHT_LENGTH >= LivingWorldSceneBuilder.SEARCHLIGHT_BLEND_END) {
-                        assertTrue(occ <= prevOcc + 0.01f,
+                        assertTrue(occ <= prevOcc + 1e-3f,
                                 place.key() + " searchlight reappeared behind terrain obstacle at frac=" + frac);
                         prevOcc = Math.min(prevOcc, occ);
                         if (occ <= 0.001f) {
                             occluded = true;
                         } else if (occluded) {
-                            assertTrue(occ < 0.005f,
+                            assertTrue(occ < 0.001f,
                                     place.key() + " searchlight reappeared after full occlusion at frac=" + frac + " occ=" + occ);
                         }
                     }

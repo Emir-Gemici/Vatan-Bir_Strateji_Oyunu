@@ -878,26 +878,41 @@ public final class LivingWorldShaders {
             uniform sampler2D uHeightMap;
             uniform float uMaxTerrainH;
             out vec4 FragColor;
+            float searchlightClearance(vec3 apex, vec3 dir, float dist) {
+                vec3 p = apex + dir * dist;
+                vec2 uv = clamp(p.xz / vec2(140.0, 88.0) + 0.5, 0.0, 1.0);
+                float hn = textureLod(uHeightMap, uv, 0.0).r;
+                float terrY = pow(max(hn, 1e-5), 0.90) * uMaxTerrainH;
+                return p.y - terrY;
+            }
             void main() {
                 vec3 toFrag = vWorldPos - vApex;
                 float segLen = length(toFrag);
                 float occ = 1.0;
                 if (segLen > 0.55) {
-                    const int STEPS = 20;
-                    float minClear = 1e6;
-                    for (int i = 0; i < STEPS; i++) {
+                    vec3 dir = toFrag / segLen;
+                    const int STEPS = 32;
+                    float prevD = 0.55;
+                    float prevMin = searchlightClearance(vApex, dir, prevD);
+                    float minClear = prevMin;
+                    for (int i = 1; i < STEPS; i++) {
+                        if (prevMin <= 0.02) {
+                            minClear = prevMin;
+                            break;
+                        }
                         float u = float(i) / float(STEPS - 1);
-                        float d = 0.55 + 10.35 * (0.4 * u + 0.6 * u * u);
-                        bool atEnd = (d >= segLen) || (i == STEPS - 1);
-                        float f = atEnd ? 1.0 : (d / segLen);
-                        vec3 p = vApex + toFrag * f;
-                        vec2 uv = p.xz / vec2(140.0, 88.0) + 0.5;
-                        float hn = textureLod(uHeightMap, uv, 0.0).r;
-                        float terrY = pow(max(hn, 1e-5), 0.90) * uMaxTerrainH;
-                        minClear = min(minClear, p.y - terrY);
-                        if (atEnd) break;
+                        float d = 0.55 + 10.35 * u;
+                        float nextMin = min(prevMin, searchlightClearance(vApex, dir, d));
+                        if (d >= segLen || i == STEPS - 1) {
+                            float alpha = clamp((segLen - prevD) / max(d - prevD, 1e-4), 0.0, 1.0);
+                            minClear = mix(prevMin, nextMin, alpha);
+                            break;
+                        }
+                        prevD = d;
+                        prevMin = nextMin;
+                        minClear = prevMin;
                     }
-                    float rawOcc = smoothstep(-0.08, 0.34, minClear);
+                    float rawOcc = smoothstep(0.02, 0.40, minClear);
                     occ = mix(1.0, rawOcc, smoothstep(0.55, 0.85, segLen));
                     if (occ <= 0.001) discard;
                 }
