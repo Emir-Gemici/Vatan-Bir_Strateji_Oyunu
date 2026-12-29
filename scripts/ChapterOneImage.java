@@ -285,6 +285,7 @@ public final class ChapterOneImage {
 
         @Override public Void visitVariable(VariableTree n,Void v) {
             String name=n.getName().toString();
+            if (type.equals("OriginalAmbientAudio") && name.matches("CH[2-5]_PLAYLIST")) return drop(n);
             if (type.equals("Historical3DAssetBuilder") && name.matches("IRONCLAD|SUPPLY_SHIP")) {
                 int last=end(n);
                 replace(start(n),last+(text.charAt(last)==','?1:0),"");
@@ -361,6 +362,7 @@ public final class ChapterOneImage {
                 return replace(n,"if "+c+" "+raw(first.getThenStatement()));
             }
             if (c.equals("(!com.vatan.core.GameVersion.isDemoBuild())")
+                    || (type.equals("OriginalAmbientAudio") && c.equals("(norm.startsWith(\"route:\"))"))
                     || c.startsWith("(isCh5StatusDumpLine(") || c.startsWith("(eraId == 5 && searchlightMesh")
                     || (type.equals("PortraitLibrary") && (c.contains("\"hafiye\"") || c.contains("\"talat\"")))
                     || (type.equals("RegionFocusDetector") && c.contains("\"kars\""))

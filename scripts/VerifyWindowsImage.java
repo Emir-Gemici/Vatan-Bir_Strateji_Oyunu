@@ -165,10 +165,18 @@ public final class VerifyWindowsImage {
         }
         inspect(path,demo,clean);
         Set<String> score = Set.of(VatanScore.keys());
-        require(score.size() == (demo ? 11 : 63), "score cue count");
+        require(score.size() == (demo ? 16 : 80), "score cue count");
         require(score.stream().filter(k -> k.startsWith("ending:")).count() == (demo ? 6 : 47), "finale music");
+        for (int i = 0; i <= (demo ? 1 : 5); i++) {
+            String group = i == 0 ? "menu" : "ch" + i;
+            List<String> tracks = OriginalAmbientAudio.getPlaylistFor(group);
+            require(tracks.size() == (i == 0 ? 3 : 4) && group.equals(tracks.getFirst())
+                    && Set.copyOf(tracks).size() == tracks.size() && score.containsAll(tracks)
+                    && tracks.stream().skip(1).allMatch(k -> k.startsWith(group + ":")), "playlist " + group);
+        }
         if (demo) require(score.stream().noneMatch(k -> k.startsWith("route:") ||
-                k.startsWith("ending:") && !k.startsWith("ending:ch1:")), "demo music scope");
+                k.startsWith("ending:") && !k.startsWith("ending:ch1:") ||
+                k.matches("ch[2-5](?::.*)?")), "demo music scope");
         for (String key : score) {
             var cue = new VatanScore(key);
             require(cue.loopFrames() > 0, "empty cue "+key);
