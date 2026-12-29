@@ -105,14 +105,13 @@ public final class LivingWorldShaders {
                 float tint = 0.86 + h * 0.24;
                 // Cold-era meshes also have pale tips on ordinary pines and oaks.
                 // Evaluate at the trunk, so wind and camera movement cannot move the snow line.
-                vec3 foliage = aCol;
                 float frost = smoothstep(0.27, 0.44, aCol.b);
-                if (frost > 0.0) {
+                vec3 foliage = mix(aCol, vec3(0.16, 0.31, 0.19), frost);
+                if (uSnowIntensity > 0.0 && (frost > 0.0 || aPos.y > 1.0)) {
                     vec2 ground = aInst.xz / vec2(140.0, 88.0) + 0.5;
-                    float cover = uSnowIntensity > 0.0
-                            ? snowCoverage(ground, textureLod(uHeightMap, ground, 0.0).r, uEraId, uHighSnow)
-                            : 0.0;
-                    foliage = mix(aCol, vec3(0.16, 0.31, 0.19), frost * (1.0 - cover));
+                    float cover = snowCoverage(ground, textureLod(uHeightMap, ground, 0.0).r, uEraId, uHighSnow);
+                    vec3 tip = mix(vec3(0.64, 0.72, 0.76), aCol, frost);
+                    foliage = mix(foliage, tip, cover * max(frost, smoothstep(1.0, 1.55, aPos.y)));
                 }
                 vCol = clamp(foliage * vec3(tint * 0.96, tint, tint * 0.92), 0.0, 1.0);
                 // Subtle contact AO darkening around trunk base / lower crown
@@ -313,7 +312,8 @@ public final class LivingWorldShaders {
                 if (uSnowIntensity > 0.35 && uEraId != 4 && uEraId != 5) {
                     snowGate = max(snowGate, smoothstep(0.24, 0.52, hNorm - slope * 0.20 + (nCoarse - 0.5) * 0.10) * uSnowIntensity * 0.78);
                 }
-                snowGate *= snowCoverage(vUv, hNorm, uEraId, uHighSnow) * landMask;
+                // Elevation determines where snow can settle, never whether it is snowing.
+                snowGate *= uSnowIntensity > 0.0 ? snowCoverage(vUv, hNorm, uEraId, uHighSnow) * landMask : 0.0;
                 col = mix(col, snowCol * (0.93 + nFine * 0.10), snowGate * (1.0 - smoothstep(0.44, 0.64, slope)));
                 outRough = mix(outRough, 0.92, snowGate);
 
@@ -418,6 +418,15 @@ public final class LivingWorldShaders {
                         } else if (base.b > base.r + 0.05 && base.r < 0.5) { rough = 0.44; metallic = 0.45; } // Lead dome/metal
                         else if (max(base.r, max(base.g, base.b)) < 0.36) { rough = 0.86; metallic = 0.0; } // Timber/basalt
                         else { rough = 0.82; metallic = 0.0; }                   // Carved stone/plaster
+                    }
+                    // The same fort stays in the scene across dates. Only exposed tops collect snow.
+                    if (uEraId == 4 && uSnowIntensity > 0.0) {
+                        vec2 uv = vWorldPos.xz / vec2(140.0, 88.0) + 0.5;
+                        float cover = snowCoverage(uv, texture(uHeightMap, uv).r, uEraId, uHighSnow);
+                        cover *= smoothstep(0.38, 0.83, N.y) * (1.0 - step(0.01, uThinTranslucency));
+                        base = mix(base, vec3(0.86, 0.90, 0.95), cover);
+                        rough = mix(rough, 0.92, cover);
+                        metallic *= 1.0 - cover;
                     }
                 }
 

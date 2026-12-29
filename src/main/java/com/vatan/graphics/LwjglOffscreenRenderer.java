@@ -2399,7 +2399,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
     private void uploadForestSpecies(PendingEra era, Map<Historical3DAssetBuilder.TreeSpecies, float[]> speciesMap) {
         if (speciesMap == null || speciesMap.isEmpty()) return;
-        EraWorldBuilder.EraLighting lit = EraWorldBuilder.lightingFor(era.chapterId, era.theme, crisisLevel, seasonOverride, timeOfDay);
+        // The mesh persists across event dates. The shader applies the current weather per tree.
+        EraWorldBuilder.EraLighting lit = EraWorldBuilder.lightingFor(era.chapterId, era.theme, crisisLevel, null, timeOfDay);
         for (Map.Entry<Historical3DAssetBuilder.TreeSpecies, float[]> e : speciesMap.entrySet()) {
             float[] instances = e.getValue();
             int placed = instances == null ? 0 : instances.length / 4;

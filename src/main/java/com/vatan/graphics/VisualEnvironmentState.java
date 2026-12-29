@@ -36,6 +36,13 @@ public record VisualEnvironmentState(
         SNOW,
         NIGHT;
 
+        /** Shared with the JavaFX fallback so debug weather always overrides the calendar. */
+        public String snowSeason(String calendar) {
+            if (this == SNOW) return "WINTER";
+            if (this != DEFAULT || !MapSnow.cold(calendar)) return null;
+            return "HIGHLANDS".equalsIgnoreCase(calendar) ? "HIGHLANDS" : "WINTER";
+        }
+
         public static WeatherMode fromString(String raw) {
             if (raw == null || raw.isBlank()) return DEFAULT;
             return switch (raw.trim().toLowerCase(Locale.ROOT)) {
@@ -70,9 +77,8 @@ public record VisualEnvironmentState(
     ) {
         String ch = chapterId == null ? "ch1" : chapterId.trim().toLowerCase(Locale.ROOT);
         WeatherMode wm = weatherOverride == null ? WeatherMode.DEFAULT : weatherOverride;
-        boolean winter = wm == WeatherMode.SNOW
-                || (MapSnow.cold(seasonOverride) && wm == WeatherMode.DEFAULT);
-        boolean highOnly = wm == WeatherMode.DEFAULT && "HIGHLANDS".equals(seasonOverride);
+        String snowSeason = wm.snowSeason(seasonOverride);
+        boolean winter = snowSeason != null;
         boolean night = wm == WeatherMode.NIGHT || ("ch5".equals(ch) && wm == WeatherMode.DEFAULT);
         boolean rain = wm == WeatherMode.RAIN;
 
@@ -123,7 +129,7 @@ public record VisualEnvironmentState(
 
         return new VisualEnvironmentState(
                 wm,
-                highOnly ? "HIGHLANDS" : winter ? "WINTER" : (night ? "NIGHT" : "TEMPERATE"),
+                winter ? snowSeason : (night ? "NIGHT" : "TEMPERATE"),
                 tod,
                 vis,
                 wx,

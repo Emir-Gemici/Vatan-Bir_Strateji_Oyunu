@@ -65,6 +65,39 @@ class MapSnowTest {
         assertNull(MapSnow.season("Kısa bir süre sonra"));
         assertEquals("WINTER", MapSnow.season(StoryLocalization.translateEventForced("ch3", "ch3_03").historicalDate()));
         assertEquals("WINTER", MapSnow.season(StoryLocalization.translateEventForced("ch2", "ch2_01b_tersane_hazirlik").historicalDate()));
+        var igdir = StoryLocalization.translateEventForced("ch4", "ch4_09b_igdir_nahcivan");
+        assertEquals("14 November 1920", igdir.historicalDate());
+        assertEquals("HIGHLANDS", MapSnow.season(igdir.historicalDate()));
+    }
+
+    @Test
+    void calendarAndOverridesAgreeAcrossRenderersWhenDatesChange() {
+        for (var mode : WeatherMode.values()) {
+            for (String date : new String[]{"12 Mart 1918", "Haziran 1918", "Winter 1919", null}) {
+                String fx = mode.snowSeason(MapSnow.season(date));
+                for (int i = 1; i <= 5; i++) {
+                    var gl = scene("ch" + i, date, mode);
+                    assertEquals(fx != null, gl.snowIntensity() > 0);
+                    if (fx != null) assertEquals(fx, gl.season());
+                }
+            }
+        }
+        assertNull(WeatherMode.CLEAR.snowSeason("HIGHLANDS"));
+        assertNull(WeatherMode.RAIN.snowSeason("WINTER"));
+        assertEquals("WINTER", WeatherMode.SNOW.snowSeason(null));
+    }
+
+    @Test
+    void basaltFortressDoesNotBakeSnowIntoTheSummerMesh() {
+        var builder = new Historical3DAssetBuilder.MeshBuilder();
+        Historical3DAssetBuilder.buildEasternBasaltFortress(builder, 0, 2, 0, true, "Erzurum",
+                new java.util.Random(42), null, WarMapLayout.MapProfile.OTTOMAN_GRAND);
+        float[] colors = builder.build().col();
+        assertTrue(colors.length > 0);
+        for (int i = 0; i < colors.length; i += 3) {
+            assertFalse(colors[i] > 0.70f && colors[i + 1] > 0.75f && colors[i + 2] > 0.80f,
+                    "Snow should follow the date and the DEM");
+        }
     }
 
     @Test
@@ -80,6 +113,8 @@ class MapSnowTest {
     @Test
     void surfaceAndMovingSnowShareTheSameTerrainMask() {
         assertTrue(LivingWorldShaders.PBR_FS.contains(MapSnow.GLSL));
+        assertTrue(LivingWorldShaders.PBR_FS.contains("snowGate *= uSnowIntensity > 0.0 ? snowCoverage("));
+        assertTrue(LivingWorldShaders.PBR_FS.contains("float cover = snowCoverage(uv, texture(uHeightMap, uv)"));
         assertTrue(LivingWorldShaders.PBR_INST_VS.contains(MapSnow.GLSL));
         assertTrue(LivingWorldShaders.PBR_INST_VS.contains("snowCoverage(ground, textureLod("));
         assertTrue(LivingWorldShaders.PARTICLE_VS.contains(MapSnow.GLSL));

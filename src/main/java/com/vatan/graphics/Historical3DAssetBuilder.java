@@ -577,13 +577,13 @@ public final class Historical3DAssetBuilder {
         }
     }
 
-    /** Ch4 Winter Eastern Anatolian dark basalt fortress (Erzurum/Kars/Sarıkamış/Trabzon/Van/Batum). */
+    /** Eastern Anatolian basalt fortress. The surface shader adds snow for the current date. */
     public static void buildEasternBasaltFortress(MeshBuilder mb, float x, float y, float z,
                                                   boolean isHq, String key, Random rnd,
                                                   TerrainGrid grid, WarMapLayout.MapProfile profile) {
         float s = isHq ? 1.06f : 0.82f;
         float basaltR = 0.26f, basaltG = 0.28f, basaltB = 0.33f;
-        float snowR = 0.86f, snowG = 0.90f, snowB = 0.95f;
+        float roofR = 0.39f, roofG = 0.34f, roofB = 0.30f;
 
         mb.box(x, y - 0.72f, z, 4.4f * s, 1.65f, 3.9f * s, 0.21f, 0.23f, 0.27f);
         float hw = 2.02f * s, hd = 1.78f * s;
@@ -591,17 +591,17 @@ public final class Historical3DAssetBuilder {
         for (int i = 0; i < 4; i++) {
             float[] a = wc[i], b = wc[(i + 1) % 4];
             addCurtainWall(mb, x + a[0], y, z + a[1], x + b[0], y, z + b[1], 1.18f * s, 0.42f * s,
-                    basaltR, basaltG, basaltB, true);
+                    basaltR, basaltG, basaltB, false);
             addRoundTower(mb, x + a[0], y, z + a[1], 0.50f * s, 1.85f * s,
-                    basaltR * 1.05f, basaltG * 1.05f, basaltB * 1.05f, snowR, snowG, snowB, true);
+                    basaltR * 1.05f, basaltG * 1.05f, basaltB * 1.05f, roofR, roofG, roofB, false);
         }
-        // Central stone citadel & snow-capped Seljuk/Ottoman barracks
+        // Central stone citadel and barracks
         mb.box(x - 0.4f * s, y + 0.98f * s, z - 0.2f * s, 1.75f * s, 1.95f * s, 1.45f * s, 0.36f, 0.38f, 0.42f);
-        mb.pitchedRoof(x - 0.4f * s, y + 1.94f * s, z - 0.2f * s, 1.85f * s, 0.62f * s, 1.55f * s, 0f, snowR, snowG, snowB);
-        // Distinct Erzurum/Kars minaret & snow-dusted dome silhouette
+        mb.pitchedRoof(x - 0.4f * s, y + 1.94f * s, z - 0.2f * s, 1.85f * s, 0.62f * s, 1.55f * s, 0f, roofR, roofG, roofB);
+        // Minaret and lead dome
         float mx = x + 0.85f * s, mz = z + 0.55f * s;
         mb.box(mx, y + 0.58f * s, mz, 1.05f * s, 1.16f * s, 1.05f * s, 0.58f, 0.52f, 0.44f);
-        mb.trueDome(mx, y + 1.16f * s, mz, 0.50f * s, 0.52f * s, 10, 4, 0.72f, 0.78f, 0.84f, true);
+        mb.trueDome(mx, y + 1.16f * s, mz, 0.50f * s, 0.52f * s, 10, 4, 0.35f, 0.39f, 0.43f, true);
         addMinaret(mb, mx + 0.56f * s, y + 0.08f, mz - 0.46f * s, 2.55f * s, 0.12f * s, 1, 0.68f, 0.56f, 0.43f);
 
         int houses = isHq ? 7 : 5;
@@ -612,7 +612,7 @@ public final class Historical3DAssetBuilder {
             float hy = sampleY(grid, profile, hx, hz, y);
             if (hy < 0.09f) continue;
             addOttomanHouse(mb, hx, hy, hz, 0.78f, 0.74f, 0.66f, (float) ang,
-                    0.56f, 0.54f, 0.52f, snowR, snowG, snowB);
+                    0.56f, 0.54f, 0.52f, roofR, roofG, roofB);
         }
     }
 

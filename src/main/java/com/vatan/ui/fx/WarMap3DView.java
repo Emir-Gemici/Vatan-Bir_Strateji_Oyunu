@@ -10,6 +10,7 @@ import com.vatan.graphics.EraWorldBuilder;
 import com.vatan.graphics.LwjglOffscreenRenderer;
 import com.vatan.graphics.MapRendererBackend;
 import com.vatan.graphics.MapSnow;
+import com.vatan.graphics.VisualEnvironmentState.WeatherMode;
 import com.vatan.graphics.RenderStats;
 import com.vatan.graphics.RendererBackendType;
 import com.vatan.graphics.WorldDecisionVisualState;
@@ -38,6 +39,7 @@ import javafx.scene.SubScene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
+import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.Pane;
@@ -141,6 +143,8 @@ public class WarMap3DView extends StackPane {
     private boolean renderingPaused = false;
     private boolean disposed = false;
     private String seasonOverride = null;
+    private String fxSnowSeason;
+    private final Map<Box, WarMapLayout.RegionCoord> fortRoofs = new HashMap<>();
     private GraphicsQuality quality = GraphicsQuality.HIGH;
     private Consumer<String> onRegionClicked;
     private final List<RegionPin3D> orderedPins = new ArrayList<>();
@@ -477,6 +481,8 @@ public class WarMap3DView extends StackPane {
         this.debugFixedTimeSec = fixedTimeSec;
         if (glActive && glBackend instanceof LwjglOffscreenRenderer lr) {
             lr.setRenderDebugOptions(debugMode, debugSplitRatio, debugEffectStage, debugCityStage, debugWeather, debugFixedTimeSec);
+        } else {
+            updateLighting(currentTheme, lastCrisisLevel);
         }
     }
 
@@ -850,6 +856,7 @@ public class WarMap3DView extends StackPane {
         bumpCache.clear();
         meshCache.clear();
         materialPool.clear();
+        fortRoofs.clear();
         pins.clear();
         orderedPins.clear();
         particles.clear();
@@ -1099,7 +1106,7 @@ public class WarMap3DView extends StackPane {
             seaPlane.setVisible(profile != WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
 
             mapGroup.getChildren().addAll(terrainView, seaPlane);
-            rebuildEnvironmentalProps(chapterId, profile);
+            rebuildEnvironmentalProps(profile);
             rebuildHistoricalRoads(chapterId, profile);
         }
         labelsDirty = true;
@@ -1110,12 +1117,11 @@ public class WarMap3DView extends StackPane {
         syncGlSceneState();
     }
 
-    private void rebuildEnvironmentalProps(String chapterId, WarMapLayout.MapProfile profile) {
+    private void rebuildEnvironmentalProps(WarMapLayout.MapProfile profile) {
         propGroup.getChildren().clear();
         if (glActive || currentGrid == null || quality == GraphicsQuality.LOW || quality == GraphicsQuality.POTATO) return;
         int maxTrees = quality == GraphicsQuality.HIGH ? 75 : 32;
-        boolean snowy = "ch5".equalsIgnoreCase(chapterId) && MapSnow.cold(seasonOverride);
-        String cacheKey = "trees:" + profile.name() + ":" + quality.name() + ":" + snowy;
+        String cacheKey = "trees:" + profile.name() + ":" + quality.name();
         TriangleMesh treeMesh = meshCache.computeIfAbsent(cacheKey, k -> {
             List<double[]> cityAvoid = new ArrayList<>();
             for (WarMapLayout.RegionCoord rc : WarMapLayout.coordsFor(profile).values()) {
@@ -1125,7 +1131,10 @@ public class WarMap3DView extends StackPane {
             double maxH = currentMaxHeight();
             TriangleMesh mesh = new TriangleMesh();
             float[] pts = new float[maxTrees * 5 * 3];
-            float[] uvs = new float[]{0.5f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
+            // Store both snow masks as UVs. Only the material changes when an event changes date.
+            float[] uvs = new float[(maxTrees + 1) * 2];
+            uvs[0] = uvs[1] = 0.25f;
+            boolean regional = profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS;
             int[] faces = new int[maxTrees * 4 * 6];
             int pIdx = 0;
             int fIdx = 0;
@@ -1148,6 +1157,9 @@ public class WarMap3DView extends StackPane {
                 float r = (float) (3.2 + rnd.nextDouble() * 1.8);
                 float th = (float) (8.5 + rnd.nextDouble() * 5.0);
                 int vBase = placed * 5;
+                int tip = placed + 1;
+                uvs[2 * tip] = (float) (0.25 + 0.5 * MapSnow.coverage(nx, nz, h, regional, false));
+                uvs[2 * tip + 1] = (float) (0.25 + 0.5 * MapSnow.coverage(nx, nz, h, regional, true));
                 // Apex + 4 taban köşesi (tek çizim çağrısında tüm orman!)
                 pts[pIdx++] = wx; pts[pIdx++] = ty - th; pts[pIdx++] = wz;
                 pts[pIdx++] = wx - r; pts[pIdx++] = ty + 0.4f; pts[pIdx++] = wz - r;
@@ -1158,9 +1170,9 @@ public class WarMap3DView extends StackPane {
                 int b1 = vBase + 1, b2 = vBase + 2, b3 = vBase + 3, b4 = vBase + 4;
                 int[][] tris = {{a, b1, b2}, {a, b2, b3}, {a, b3, b4}, {a, b4, b1}};
                 for (int[] tri : tris) {
-                    faces[fIdx++] = tri[0]; faces[fIdx++] = 0;
-                    faces[fIdx++] = tri[1]; faces[fIdx++] = 1;
-                    faces[fIdx++] = tri[2]; faces[fIdx++] = 2;
+                    faces[fIdx++] = tri[0]; faces[fIdx++] = tip;
+                    faces[fIdx++] = tri[1]; faces[fIdx++] = 0;
+                    faces[fIdx++] = tri[2]; faces[fIdx++] = 0;
                 }
                 placed++;
             }
@@ -1171,12 +1183,36 @@ public class WarMap3DView extends StackPane {
             return mesh;
         });
         if (treeMesh == null) return;
-        PhongMaterial mat = pooledMaterial(snowy ? "treeBatchSnow" : "treeBatchPine",
-                snowy ? Color.web("#556e6b") : Color.web("#1f3d26"), null, 0);
         MeshView mv = new MeshView(treeMesh);
-        mv.setMaterial(mat);
+        mv.setMaterial(treeMaterial());
         mv.setCullFace(CullFace.NONE);
         propGroup.getChildren().add(mv);
+    }
+
+    private PhongMaterial treeMaterial() {
+        Color pine = Color.web("#1f3d26");
+        if (fxSnowSeason == null) return pooledMaterial("treeBatchPine", pine, null, 0);
+        PhongMaterial mat = pooledMaterial("trees:" + fxSnowSeason, Color.WHITE, null, 0);
+        if (mat.getDiffuseMap() == null) {
+            boolean high = "HIGHLANDS".equals(fxSnowSeason);
+            Color snow = Color.web("#bdcfd4");
+            WritableImage palette = new WritableImage(2, 2);
+            var pixels = palette.getPixelWriter();
+            pixels.setColor(0, 0, pine);
+            pixels.setColor(1, 0, high ? pine : snow);
+            pixels.setColor(0, 1, high ? snow : pine);
+            pixels.setColor(1, 1, snow);
+            mat.setDiffuseMap(palette);
+        }
+        return mat;
+    }
+
+    private void updateFortRoof(Box roof, WarMapLayout.RegionCoord coord) {
+        boolean snowy = fxSnowSeason != null && MapSnow.coverage(coord.nx(), coord.nz(),
+                currentGrid.sampleHeightNormalized(coord.nx(), coord.nz()), false,
+                "HIGHLANDS".equals(fxSnowSeason)) > 0.5;
+        roof.setMaterial(snowy ? pooledMaterial("fortSnowCap", Color.web("#d9e3eb"), null, 0)
+                : pooledMaterial("fortSlate", Color.web("#3a322a"), null, 0));
     }
 
     private void rebuildHistoricalRoads(String chapterId, WarMapLayout.MapProfile profile) {
@@ -1451,7 +1487,17 @@ public class WarMap3DView extends StackPane {
         crisisLight.setLightOn(c >= 0.35);
         crisisLight.setColor(Color.web("#ff3b30").interpolate(Color.web(theme.getAccentHex()), 1.0 - c * 0.78));
 
-        Color particleColor = MapSnow.cold(seasonOverride)
+        String season = WeatherMode.fromString(debugWeather).snowSeason(seasonOverride);
+        if (!java.util.Objects.equals(season, fxSnowSeason)) {
+            fxSnowSeason = season;
+            if (!glActive && currentGrid != null) {
+                for (var node : propGroup.getChildren()) {
+                    if (node instanceof MeshView tree) tree.setMaterial(treeMaterial());
+                }
+                fortRoofs.forEach(this::updateFortRoof);
+            }
+        }
+        Color particleColor = fxSnowSeason != null
                 ? Color.web("#eaf6ff", 0.72)
                 : switch (theme.getParticleKind()) {
                     case GOLD_DUST -> Color.web("#f5d77f", 0.55);
@@ -1466,6 +1512,7 @@ public class WarMap3DView extends StackPane {
         pinGroup.getChildren().clear();
         labelOverlay.getChildren().clear();
         pins.clear();
+        fortRoofs.clear();
         if (regions == null || currentGrid == null) {
             return;
         }
@@ -1673,8 +1720,8 @@ public class WarMap3DView extends StackPane {
                 double towerHeight = (isCh3 ? 8.0 : 10.5) + snap.ratio() * (isCh3 ? 9.0 : 14.0);
                 String stoneKey = isCh4 ? "fortBasalt" : (isCh2 ? "fortYildiz" : (isCh3 ? "fortTabya" : "fortStone"));
                 Color stoneCol = isCh4 ? Color.web("#4c5157") : (isCh2 ? Color.web("#c8b89d") : (isCh3 ? Color.web("#8a7968") : Color.web("#a99a82")));
-                String roofKey = isCh4 ? "fortSnowCap" : (isCh2 ? "fortCopper" : "fortSlate");
-                Color roofCol = isCh4 ? Color.web("#d9e3eb") : (isCh2 ? Color.web("#3b4d49") : Color.web("#3a322a"));
+                String roofKey = isCh2 ? "fortCopper" : "fortSlate";
+                Color roofCol = isCh2 ? Color.web("#3b4d49") : Color.web("#3a322a");
                 PhongMaterial stoneMat = pooledMaterial(stoneKey, stoneCol, Color.web("#4c4034"), 14);
                 PhongMaterial roofMat = pooledMaterial(roofKey, roofCol, null, 0);
                 PhongMaterial bronzeMat = pooledMaterial("fortBronze", Color.web("#a88644"), Color.WHITE, 38);
@@ -1683,6 +1730,10 @@ public class WarMap3DView extends StackPane {
                 tower.setTranslateY(-towerHeight * 0.5);
                 Box crown = new Box(isCh3 ? 13.0 : 10.0, 2.8, isCh3 ? 13.0 : 10.0);
                 crown.setMaterial(roofMat);
+                if (isCh4 && !glActive) {
+                    fortRoofs.put(crown, coord);
+                    updateFortRoof(crown, coord);
+                }
                 crown.setTranslateY(-towerHeight - 1.0);
                 if (quality == GraphicsQuality.HIGH) {
                     Box keep = new Box(isCh2 ? 9.4 : 6.8, isCh2 ? 6.2 : 4.6, isCh2 ? 7.2 : 6.8);
@@ -1940,7 +1991,7 @@ public class WarMap3DView extends StackPane {
 
         if (particleGroup.isVisible()) {
             int limit = Math.min(particles.size(), quality.getParticleCount());
-            boolean fallDown = MapSnow.cold(seasonOverride);
+            boolean fallDown = fxSnowSeason != null;
             boolean snowTheme = currentTheme.getParticleKind() == EraTheme.ParticleKind.SNOW;
             for (int i = 0; i < limit; i++) {
                 Particle3D p = particles.get(i);
@@ -1951,7 +2002,7 @@ public class WarMap3DView extends StackPane {
                     double nz = -2 * p.node.getTranslateZ() / MAP_DEPTH;
                     p.node.setOpacity(MapSnow.coverage(nx, nz, currentGrid.sampleHeightNormalized(nx, nz),
                             currentProfile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS,
-                            "HIGHLANDS".equals(seasonOverride)));
+                            "HIGHLANDS".equals(fxSnowSeason)));
                 } else {
                     p.node.setOpacity(snowTheme || fallDown ? 0 : 1);
                 }
