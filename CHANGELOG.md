@@ -1,6 +1,14 @@
 # VATAN • Değişiklikler
 
-**29 Aralık 2026 · Yerel aday `a575ceb` · `20261229T063939Z` *(yayımlanmadı · push yok)***
+**29 Aralık 2026 · `main` `22acbd0` · `20261229T111926Z` *(`origin/main` pushlandı · GitHub Release/Drive hâlâ `46710f7`)***
+
+Wave 2 Intel `HIGH` GPU optimizasyonları (`ch1 static` GPU `-38,01%`, `11,48→7,12 ms`, `FX 53,18→59,89`), **80** cue HOI4 çoklu arka plan müziği rotasyonu (`b5579b5`), `Demo` Bölüm 1 çalma listesi izolasyonu (`f47aaf6`), zirve/çatı/mevsim kar senkronizasyonu (`8627b0f`), Ch5 Hakkâri gözetleme kulelerinin yerel zemine oturtulması ve **32 adımlı sabit-ızgara tekdüze (monotonic) LOD0 projektör kesimi** (`0e0dbf2` + `22acbd0`: `beam-check.csv` `9/9` kule `+1,85..+2,21`, `reappears=0`; Codex `BeamCheck.java` `reappeared=0/1809`) tamamlandı. `Full` (`tr-TR`, `en-US`) **`354/354`**, `CommercialClean`/`Demo` **`349+5`**. `cli_22acbd0` `4/4`, `playlist-device` (`0` açık hat), `v_probes_22acbd0` `4/4` + `demo1` (`60,20 FPS`), `map29_22acbd0` `6/6` (`Intel(R) Graphics`, görsel onaylı) geçti. `T1` (6 aktif overlay, `ch1 orbit` `FX 56,79`) ve `T3` açık.
+
+- `CommercialClean` (`67.628.544` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `80`/`47` cue, `349+5`) · SHA-256 `c90a4ce90b530a92b532f063eaff31e5c96eb02d6cc251b8a6df3b7ea5153eb6`
+- `Demo` (`57.808.384` B, `243` dosya, `13` lisans, yalnız Ch1, `260` sınıf, `0` `Pamukoğlu`, `16`/`6` cue, `MP3=0`, `LGPL=0`, `349+5`) · SHA-256 `35eb3471a77e79521bf0a39f08fec6eb50370f168a15995c1475c9d1c8bb2654`
+- `Full` (`151.099.392` B, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3 `46710f7` ile bayt-özdeş, `lgpl=190/162/187`, `80`/`47` cue, `354/354` TR/EN) · SHA-256 `4848476c95fc81dc97afdaefaab4d24862c267b3495b046f26bcb34a8163f250`
+
+**29 Aralık 2026 · Yerel aday `a575ceb` · `20261229T063939Z` *(arşiv)***
 
 Kar örtüsü soğuk tarih ve yüksek kesimlerle sınırlandı (`ce11be7`); ağaç tepeleri yerel kar örtüsüne göre gölgelendi ve `Demo` için gölgelendirici `uEraId` projeksiyonu eklendi (`a575ceb`). `Full` (`tr-TR`, `en-US`) **`334/334`**, `CommercialClean`/`Demo` **`329+5`**. `cli_a575ceb` `4/4`, canlı GUI `5/5` (`glErr=0`), `map29_a575ceb` `6/6` (`glErr=0`) geçti. `T1` (`3×60 s`, 0 overlay, HDR açık, `nvlddmkm=0`) [`t1-a575ceb.json`](final/kanit/RC/review29/t1-a575ceb.json) içinde (`RTX CINEMATIC` `FX 59,66`; `RTX ULTRA` `3.` deneme `88 °C` kesiciyle durdu; `T1` açık). `soak46710f7_rtxClean_noOv` (1 sa RTX, 0 overlay) `3.600,339 s` / `nvlddmkm=0` / maks `61,06 °C` geçti; `soakA575_intelFull` `34,92 dk` (`11` döngü, `0` uygulama hatası) noktasında harici `Kernel-Power 41` ile kesildi (kullanıcı tekrarı istemedi; `T3` açık).
 

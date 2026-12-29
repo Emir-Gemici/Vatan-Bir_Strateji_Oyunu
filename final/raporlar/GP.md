@@ -76,3 +76,20 @@
 
 - **[`soak46710f7_rtxClean_noOv`](../kanit/RC/lab/soak46710f7_rtxClean_noOv/audit.json)** (1 sa RTX 5080 `621.47`, **0 overlay**, alt `java.exe` PID `19160`, `CommercialClean` `46710f7`): **`3.600,339 s`**, `exit=0`, `nvlddmkm=0`, `display=0`, `whea=0`, `appErr=0`, `24/24` geri yükleme/ses, `gl=212`, maks `61,06 °C`, `private 1.590,45→1.071,48 MiB`, `workingSet 911,20→780,09`, `committed 832→288`, `direct 23,44→12,15`, `dedicated 154,27→163,85` (2–25. örnek platosu `163,34–166,48`, dar D2 bandı `0,008`). Not: `08:05:53–08:07:10` arasında iki kısa `4957ab2` CPU derlemesi çakıştı; boşta performans ölçümü sayılmaz.
 - **[`soakA575_intelFull`](../kanit/RC/lab/soakA575_intelFull/partial-summary.json)** (Intel `Full` `a575ceb`, `1280×720`): **`34,92 dk` (`2.095,13 s`)**, **`11` döngü**, **`11/11` bayt-özdeş geri yükleme**, `gl=212`, **`0` uygulama hatası**, `dedicated=0,26 MiB`, `ws=935,7 MiB`, `private=957,8 MiB`, `NMT Total 506.224→509.235 KB` (`5→10`, `Code` dışı `-0,12 MiB`). `10:55:07`’de harici yük sırasında RTX sıcaklığı `44→82 °C` sıçrayınca sistem **`Kernel-Power 41 (Bugcheck=0)`** ile kesildi (minidump yok, `nvlddmkm=0`, `resources.txt` sonunda `44` NUL bayt; açılışta Intel DTT `10111`, 3 Intel IPF sağlayıcı `Degraded`, Kasım’dan beri 16 `KP41`). Kullanıcı 1 saat tekrarı istemedi; **T3 KALDI** olarak korunuyor.
+
+## Ek deney • Wave 2 Intel HIGH (29 Aralık 2026 · HDR açık · 6 aktif overlay · 3×60 s)
+
+[Ham özet](../kanit/RC/review29/t1-opt-intel.json) · Wave 2 Intel `HIGH` GPU optimizasyonları + 80 cue HOI4 BGM rotasyonu (`b5579b5` temeli, `22acbd0` içine alındı). Her koşul `1920×1080`, `fpsLimit=60`, `Intel(R) Graphics` (`32.0.101.8860`), `3×60 s` ortanca (`HDR=true`, `thermalAborted=false`). **Uyarı:** Yeniden başlatma sonrasında 6 overlay (`RTSS`, `MSIAfterburner`, `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay`, `PresentMonService/PresentMon_x64`, `AsusOSD`) aktifti; kapatılmadı ve RTX koşusu yapılmadı.
+
+| Profil · bölüm | VSync | GL | FX | FX p95 | FX alt %1 | GPU (ms) | ΔGPU vs `a575` | ΔFX vs `a575` | WM |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Intel HIGH · ch1 sabit | açık | 59,99 | 59,89 | 30,06 | 29,33 | 7,12 | `-4,36 ms (-38,01%)` | `+6,71` | 4/6/4 |
+| Intel HIGH · ch1 hareketli | açık | 58,98 | 56,79 | 31,93 | 22,41 | 8,27 | `-1,76 ms (-17,51%)` | `+2,54` | 60/101/141 |
+| Intel HIGH · ch5 sabit | açık | 60,01 | 59,86 | 29,98 | 29,96 | 7,52 | `-0,01 ms (-0,10%)` | `-0,03` | 9/3/3 |
+| Intel HIGH · ch5 hareketli | açık | 59,99 | 59,07 | 30,84 | 26,00 | 8,00 | `+0,18 ms (+2,27%)` | `-0,42` | 40/55/46 |
+| Intel HIGH · ch1 sabit | kapalı | 59,99 | 59,89 | 17,28 | 30,61 | 7,11 | `-1,34 ms (-15,84%)` | `+1,07` | 0/2/0 |
+| Intel HIGH · ch1 hareketli | kapalı | 59,64 | 59,28 | 31,09 | 29,03 | 7,40 | `-0,66 ms (-8,17%)` | `-0,67` | 8/1/63 |
+| Intel HIGH · ch5 sabit | kapalı | 60,00 | 59,96 | 17,27 | 30,82 | 7,61 | `+0,11 ms (+1,47%)` | `+0,04` | 0/0/0 |
+| Intel HIGH · ch5 hareketli | kapalı | 59,99 | 59,78 | 17,35 | 30,66 | 7,65 | `+0,13 ms (+1,71%)` | `-0,19` | 0/0/0 |
+
+- **KALDI T1** · Wave 2 `ch1 static` GPU süresini VSync açıkta `%38,01` (`11,48→7,12 ms`, `FX +6,71`), `ch1 orbit` GPU süresini `%17,51` (`10,02→8,27 ms`, `FX +2,54`) ve VSync kapalı `ch1 static` `fx95`’i `-14,08 ms` (`31,36→17,28 ms`) iyileştirdi; ancak 6 overlay aktifken tüm tekrarların `FX` ortalaması hâlâ 60,00’ın altındadır (`ch1 orbit` VSync açık `56,79`, 3. tur `fxOver50=11`). Overlay’siz tekrar ölçümü bekliyor.

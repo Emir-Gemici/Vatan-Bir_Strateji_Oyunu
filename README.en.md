@@ -48,7 +48,7 @@ This pre-release updates HDR, frame presentation, tent placement in Chapter 5 an
 - **PE32+ `.vgpu` Dual-Host GPU Routing:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (verified Java-free across all 3 RC EXEs).
 - **Primary LWJGL 3.3.4 / OpenGL 3.3 Core 3D Engine:** Soft billboard particles, grounded 6-era architecture, 3-tier root-seated pine forests, 12-tap Poisson PCF shadows, ACES coastal-foam water, North-up SRTM alignment (**0 sea trees**), and safe JavaFX 3D fallback.
 - **Chapter 3 and 5 voices.** The current local build uses newly synthesized Turkish dialogue. The earlier human recordings remain in Git history.
-- **6 Graphics Tiers (`POTATO` → `CINEMATIC`)**, **Living 3D World** (camera-ray sky dome, seamless horizon skirt, domed Istanbul/4 minarets, walled towns, kadırga/ironclad fleets, waving banners, modern Ch5 Hakkari karakols/helipads/radar/searchlights, sapphire bathymetric water, `geo/*.png` relief — note: `hakkari_ch5_1993.png` and `ottoman_ch3_1914.png` still contain baked Turkish labels, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), **277 Events** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Turkish synthetic voices** (`195` scenario + `304` classic + `47` closing; `CommercialClean`/`Demo` `MP3=0`), **63 original cues**, **60/30/10 HUD UX** (Miller `6+drawer` Ch3, `124px` portrait, contextual Turn 1–3 tip), **full TR/EN localization**, and **published `46710f7` `329/329` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `324+5` skipped) JUnit 5 tests** (historical `v6.0.0` baseline was `208/208`; local unreleased `main` `a575ceb` adds snow/tree-crown fixes with `334/334`).
+- **6 Graphics Tiers (`POTATO` → `CINEMATIC`)**, **Living 3D World** (camera-ray sky dome, seamless horizon skirt, domed Istanbul/4 minarets, walled towns, kadırga/ironclad fleets, waving banners, modern Ch5 Hakkari karakols/helipads/radar/searchlights, sapphire bathymetric water, `geo/*.png` relief — note: `hakkari_ch5_1993.png` and `ottoman_ch3_1914.png` still contain baked Turkish labels, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), **277 Events** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Turkish synthetic voices** (`195` scenario + `304` classic + `47` closing; `CommercialClean`/`Demo` `MP3=0`), **63 original cues** (`main` `22acbd0`: 80-cue HOI4 multi-track BGM rotation), **60/30/10 HUD UX** (Miller `6+drawer` Ch3, `124px` portrait, contextual Turn 1–3 tip), **full TR/EN localization**, and **published `46710f7` `329/329` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `324+5` skipped) JUnit 5 tests** (historical `v6.0.0` baseline was `208/208`; current `main` `22acbd0` adds Wave 2 GPU opt, 80-cue HOI4 BGM, snow/roof sync, and Ch5 watchtower searchlight occlusion with `354/354`).
 
 ---
 
@@ -77,7 +77,7 @@ This pre-release updates HDR, frame presentation, tent placement in Chapter 5 an
 | Discrete GPU Routing | None | None | None | PE32+ `.vgpu` Dual-Host | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
 | Ch3/Ch5 Audio Quality | Raw (`35 LU` spread, 274 clip) | Raw | Raw | Remastered | **Remastered (`2.72 LU`, `0` clip, `0.30×` ducking)** |
 | Graphics Profiles | None | 3 | 3 | 6 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K shadows, 3,600 trees |
-| Automated Tests | 0 | 72 | 152 | 208 | **`329 / 329` (published `46710f7`; `origin/main` `31c9aaa` CI green; local `a575ceb` `334/334`)** |
+| Automated Tests | 0 | 72 | 152 | 208 | **`329 / 329` (published `46710f7`; `origin/main` `22acbd0`: `354/354`)** |
 
 ---
 

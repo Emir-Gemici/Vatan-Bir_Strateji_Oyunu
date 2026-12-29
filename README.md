@@ -46,7 +46,7 @@ Bu ön sürümde HDR, kare sunumu, Ch5 çadırlarının zeminle birleşimi ve se
 - **PE32+ `.vgpu` Çift-Ana Bilgisayar GPU Yönlendirmesi:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (Java'sız 3 RC EXE'nin tamamında doğrulandı).
 - **Birincil LWJGL 3.3.4 / OpenGL 3.3 Core 3D Motor:** Billboard parçacıklar, temel etekli 6 dönem mimarisi, 3 katmanlı köklü çamlar, 12 noktalı Poisson PCF gölge, ACES kıyı köpüklü su, kuzey-yukarı SRTM hizalaması (**0 deniz ağacı**) ve güvenli JavaFX 3D fallback.
 - **Ch3 ve Ch5 konuşmaları.** Güncel yerel sürümde Türkçe replikler yeniden seslendirildi. Önceki insan kayıtları Git geçmişinde korundu.
-- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **Yaşayan 3D Dünya** (ters-VP atmosferik gökyüzü, ufuk eteği, kubbeli İstanbul/4 minare, surlu şehirler, kadırga/zırhlı filolar, dalgalanan sancaklar, modern Ch5 Hakkâri karakol/helipad/radar/projektör, safir batimetrik su, `geo/*.png` kabartma — not: `hakkari_ch5_1993.png` ve `ottoman_ch3_1914.png` içinde gömülü Türkçe etiketler hâlâ mevcuttur, bkz. [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), **277 Olay** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Türkçe sentetik seslendirme** (`195` senaryo + `304` klasik + `47` kapanış; `CommercialClean`/`Demo` `MP3=0`), **63 özgün müzik/efekt**, **60/30/10 HUD UX** (Miller `6+çekmece` Ch3, `124px` portre, bağlamsal Tur 1–3 ipucu), **Tam TR/EN yerelleştirme** ve **yayımlı `46710f7` için `329/329` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `324+5` atlama) JUnit 5 testi** (eski `v6.0.0` döneminde `208/208` idi; yayımlanmamış yerel `a575ceb` kar/ağaç düzeltmeleriyle `334/334`).
+- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **Yaşayan 3D Dünya** (ters-VP atmosferik gökyüzü, ufuk eteği, kubbeli İstanbul/4 minare, surlu şehirler, kadırga/zırhlı filolar, dalgalanan sancaklar, modern Ch5 Hakkâri karakol/helipad/radar/projektör, safir batimetrik su, `geo/*.png` kabartma — not: `hakkari_ch5_1993.png` ve `ottoman_ch3_1914.png` içinde gömülü Türkçe etiketler hâlâ mevcuttur, bkz. [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), **277 Olay** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Türkçe sentetik seslendirme** (`195` senaryo + `304` klasik + `47` kapanış; `CommercialClean`/`Demo` `MP3=0`), **63 özgün müzik/efekt** (`main` `22acbd0`: 80 cue HOI4 çoklu BGM rotasyonu), **60/30/10 HUD UX** (Miller `6+çekmece` Ch3, `124px` portre, bağlamsal Tur 1–3 ipucu), **Tam TR/EN yerelleştirme** ve **yayımlı `46710f7` için `329/329` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `324+5` atlama) JUnit 5 testi** (eski `v6.0.0` döneminde `208/208` idi; güncel `main` `22acbd0` Wave 2 GPU opt, 80 cue HOI4 BGM, kar/çatı senkronizasyonu ve Ch5 projektör arazi kesimiyle `354/354`).
 
 ---
 
@@ -75,7 +75,7 @@ Bu ön sürümde HDR, kare sunumu, Ch5 çadırlarının zeminle birleşimi ve se
 | Harici GPU Yönlendirme | Yok | Yok | Yok | PE32+ `.vgpu` Dual-Host | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
 | Ch3/Ch5 Ses Kalitesi | Ham (`35 LU` fark, 274 clip) | Ham | Ham | Remaster | **Remaster (`2,72 LU`, `0` clip, `0,30×` ducking)** |
 | Grafik Profilleri | Yok | 3 | 3 | 6 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K gölge, 3.600 ağaç |
-| Otomatik Testler | 0 | 72 | 152 | 208 | **`329 / 329` (yayımlı `46710f7`; `origin/main` `31c9aaa` CI yeşil; yerel `a575ceb` `334/334`)** |
+| Otomatik Testler | 0 | 72 | 152 | 208 | **`329 / 329` (yayımlı `46710f7`; `origin/main` `22acbd0`: `354/354`)** |
 
 ---
 

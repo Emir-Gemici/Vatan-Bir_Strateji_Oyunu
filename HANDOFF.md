@@ -1,6 +1,16 @@
 # VATAN — Zero-Context Geliştirici Devir Kılavuzu (`HANDOFF.md`)
 
-## 29 Aralık 2026 · Yerel aday `a575ceb` *(yayımlanmadı · push yok)*
+## 29 Aralık 2026 · `main` `22acbd0` *(Release/Drive `46710f7`’de)*
+
+- **`main` (`origin/main` pushlandı):** `22acbd0` (`b5579b5` → `f47aaf6` → `8627b0f` → `0e0dbf2` → `22acbd0`, `BUILD_ID=20261229T111926Z`) + bu belge commit'i. **`orijinal-v3`:** `b9b9fe5` (dokunulmaz). **GitHub Release `v7.0.0-M4` & Google Drive** onay alınana kadar `46710f7` (`20261229T042040Z`) üzerinde kalır.
+- **Paketler (`final/kanit/RC/packages/22acbd0/`, `11` eski MP3 = `0`, imzasız):**
+  - `CommercialClean` (`67.628.544` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `80`/`47` cue, `349+5`) · SHA-256 `c90a4ce90b530a92b532f063eaff31e5c96eb02d6cc251b8a6df3b7ea5153eb6`
+  - `Demo` (`57.808.384` B, `243` dosya, `13` lisans, yalnız Ch1, `260` sınıf, `0` `Pamukoğlu`, `16`/`6` cue, yansıma: `PBR_INST_VS`/`PARTICLE_VS` `uEraId=false`, `MP3=0`, `LGPL=0`, `349+5`) · SHA-256 `35eb3471a77e79521bf0a39f08fec6eb50370f168a15995c1475c9d1c8bb2654`
+  - `Full` (`151.099.392` B, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3 `46710f7` ile bayt-özdeş, `lgpl=190/162/187`, `80`/`47` cue, `354/354` TR/EN) · SHA-256 `4848476c95fc81dc97afdaefaab4d24862c267b3495b046f26bcb34a8163f250`
+- **Doğrulama:** `beam-check.csv` `9/9` kule zeminin üstünde (`+1,845..+2,205`), `reappears=0`; Codex `beamcheck-codex.csv` `reappeared=0/1809` (`maxRecovery<=0,000041`, Kule 6 `geomMiss=1` — 44/48 adımda da aynı); `snow-cells.csv` `southernNonZero=0, seaNonZero=0`; `playlist-device-{full,demo}.csv` `0` açık hat; `cli_22acbd0` `4/4` (`en3=66, en5=18, tr3=66, tr5=18`, `err=false`); `v_probes_22acbd0` `4/4` + `demo1` (`60,20 FPS`, `Intel(R) Graphics`); `map29_22acbd0` `6/6` görsel onaylı. `T1` (`t1-opt-intel.json`, 6 overlay) `ch1 static` GPU `-38,01%`, ama `T1` ve `T3` açık.
+- **Temizlik & koruma:** `8,32 GiB` geçici derleme/ev silindi (`C:` `451,28 GB`, `O:` `355,99 GB` boş); `packages/{46710f7,a575ceb,8627b0f,22acbd0}`, `O:\Vatan\VATAN-Sesli-28\`, `ch3`/`ch5` (`0` diff) ve `%USERPROFILE%\.vatan` (`200` dosya, `profile.json` `623C91BC...F41BF0`) dokunulmadı.
+
+## 29 Aralık 2026 · Yerel aday `a575ceb` *(arşiv)*
 
 - **`main` (yerel):** `a575ceb` (`ce11be7` + `a575ceb`, `20261229T063939Z`). **`origin/main`:** `31c9aaa` (`46710f7` belgeleri, [CI `52449956263`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52449956263) yeşil). **`orijinal-v3`:** `b9b9fe5` (dokunulmaz). Push, etiket, Release ve Drive güncellemesi yapılmadı.
 - **Yerel paketler (`final/kanit/RC/packages/a575ceb/`, `11` eski MP3 = `0`, imzasız):**
