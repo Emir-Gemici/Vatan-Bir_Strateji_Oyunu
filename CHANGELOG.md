@@ -1,5 +1,19 @@
 # VATAN • Değişiklikler
 
+**29 Aralık 2026 · `v7.7` · `0c9739b` · `20261229T161638Z` *(GitHub Release `Latest` + Google Drive + `main`)* **
+
+[GitHub Release `v7.7`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.7) · [Google Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [Toplu SHA-256](https://drive.google.com/file/d/1mDiUnaWsN1MIjYHaXp5ZBYNJPiW0Lewh/view?usp=drivesdk)
+
+- **`TerrainIndices` (LOD dikiş kapatma & paylaşılan indeks tamponları):** Uzak arazi LOD sınırlarındaki siyah üçgen yarıkları kenar yelpazesiyle kapatıldı (`16→4` ortak indeks tamponu, GPU indeks bayt `-74%`, heap `-97%`, yükleme süresi `-91–95%`).
+- **`OPT-2` Ch5 projektör kesimi (`geomMiss=1→0`):** `SEARCHLIGHT_RAY_STEPS` `32→24` ve `0.02 < clear < 0.65` aralığında 4-çapraz anti-diyagonal (`0.50`) + R8 tepe (`0.40`) düzeltmesi (`9/9` kulede CPU & R8 `0/1809` merkez, `0/21708` yan kaçırma, `reappeared=0`, taps/kare `-7.8%`, pows/kare `-21%`).
+- **Bellek ve sahne verimliliği:** `Historical3DAssetBuilder` ilkel `Attribute` depolaması (`-44%` heap, `-61–84%` inşa süresi, bit-özdeş CRC); `WarMap3DView` gizli `subScene` parçacık yazım atlaması (`4800→0`).
+- **GLSL sıralı `smoothstep`, `ReadingPane` ve paketleme uyumu:** `AtmosphericSkyPass`, `LivingWorldShaders` ve `PostProcessHdrPass` ters `smoothstep` UB düzeltmeleri; `ChapterOneImage.java` sıralı `smoothstep` Demo projeksiyonu; `ReadingPane` (`Sayfa X / Y` / `Page X / Y`, `Devamını oku ›` / `Read on ›`, araç ipucu & erişilebilirlik); `.github/workflows/release.yml` manuel `workflow_dispatch:`.
+- **Doğrulama:** `Full` (`tr-TR`, `en-US`) **`359/359`** (`0` atlama), `CommercialClean`/`Demo` **`354+5`**, `CH3_CH5_DIFF_LINES=0`, `NON_WIN_COUNT=0`. `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` `102a9c6` olarak korundu.
+
+- `CommercialClean` (`66.498.560` B, `63,42 MiB`, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `nonWinNativeCount=0`, `354+5`) · SHA-256 `65d1c6bef979c8d6b076b57722839b25fed9eb772337abb65df805d9c07383a2` · [Google Drive](https://drive.google.com/file/d/1nNzHrte-YPxsiWGWOxlc28HiY6Rx14-e/view?usp=drivesdk)
+- `Demo` (`57.694.720` B, `55,02 MiB`, `243` dosya, `13` lisans, yalnız Ch1, `129` ortak birim, `264` sınıf tarandı, `MP3=0`, `LGPL=0`, `nonWinNativeCount=0`, `354+5`) · SHA-256 `14398bd48724dceba9440894bce11d049c303ce5fbe258900bba087b2bd60067` · [Google Drive](https://drive.google.com/file/d/1Hl5clgC-6fdvyYJtTzRNMOtOKcQPU6O1/view?usp=drivesdk)
+- `Full` (`149.969.920` B, `143,02 MiB`, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3 `46710f7` ile bayt-özdeş, `nonWinNativeCount=0`, `359/359` TR/EN) · SHA-256 `ca2b77355ca287aaf10a1969fbca7a4d16df79aceab02d3f891feeb697030f71` · [Google Drive](https://drive.google.com/file/d/1Elt7iHztk-A3th7qWhOeRR6zlRApB4Jg/view?usp=drivesdk)
+
 **29 Aralık 2026 · `v7.0.0-M4` · `102a9c6` · `20261229T131232Z` *(GitHub Release + Google Drive + `main`)* **
 
 [GitHub Release `v7.0.0-M4`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [Google Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [Toplu SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=drivesdk)
