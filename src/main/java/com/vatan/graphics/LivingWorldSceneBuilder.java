@@ -634,7 +634,7 @@ public final class LivingWorldSceneBuilder {
                 target = h > 0.30 ? snowSpruce : pine;
             } else if ("ch4".equals(ch)) {
                 // Trabzon coast (low elev) stays green pine/oak; snow spruce ONLY on high eastern plateau!
-                boolean easternHigh = h > 0.28 && nx > 0.20;
+                boolean easternHigh = nx > 0.20 && MapSnow.coverage(nx, nz, h, false, true) > 0.5;
                 target = easternHigh ? snowSpruce : (h < 0.16 && rnd.nextFloat() < 0.45f ? oak : pine);
             } else {
                 if (nearCity && rnd.nextFloat() < 0.55f) {

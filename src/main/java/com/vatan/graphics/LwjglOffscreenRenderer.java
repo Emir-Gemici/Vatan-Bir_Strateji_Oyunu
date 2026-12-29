@@ -230,7 +230,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                            int albedoTex, int shadowMap, int normalMap, int roughMap, int heightMap,
                            int time, int materialMode, int eraId,
                            int hdrPipeline, int renderMode, int splitRatio, int viewportW, int effectStage,
-                           int cloudCov, int windDir, int windSpeed, int wetness, int rainInt, int snowInt,
+                           int cloudCov, int windDir, int windSpeed, int wetness, int rainInt, int snowInt, int highSnow,
                            int thinTrans, int clipEnabled, int clipPlane, int neutralClay, int gxFeatureMask) {}
     private record WaterLocs(int vp, int camPos, int sunDir, int sunColor, int deep, int shallow,
                              int fogColor, int skyHor, int fogDensity, int time, int exposure,
@@ -240,7 +240,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                              int hdrPipeline, int renderMode, int waterMode,
                              int neutralClay, int gxFeatureMask,
                              int shipCount, int shipPos) {}
-    private record ParticleLocs(int vp, int camRight, int camUp, int time, int windDir, int windSpeed, int kind) {}
+    private record ParticleLocs(int vp, int camRight, int camUp, int time, int windDir, int windSpeed, int kind,
+                                int heightMap, int eraId, int highSnow) {}
     private record SmokeLocs(int vp, int camRight, int camUp, int origin, int time, int windDir, int windSpeed, int scale, int speed, int darkness) {}
 
     private int shadowFbo, shadowTex, activeShadowSize = 0;
@@ -749,7 +750,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glGetUniformLocation(particleProg, "uTime"),
                     glGetUniformLocation(particleProg, "uWindDir"),
                     glGetUniformLocation(particleProg, "uWindSpeed"),
-                    glGetUniformLocation(particleProg, "uKind"));
+                    glGetUniformLocation(particleProg, "uKind"),
+                    glGetUniformLocation(particleProg, "uHeightMap"),
+                    glGetUniformLocation(particleProg, "uEraId"),
+                    glGetUniformLocation(particleProg, "uHighSnow"));
             smokeLocs = new SmokeLocs(
                     glGetUniformLocation(smokeProg, "uVP"),
                     glGetUniformLocation(smokeProg, "uCamRight"),
@@ -1486,6 +1490,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
 
                 // Soft atmospheric billboard particles (gold dust / embers / varied snow; unified wind!)
                 int activeParticles = env.renderMode().isClayCompare() ? 0 : gs.effectiveParticleCount();
+                boolean snowfall = env.snowIntensity() > 0.0f;
+                if (!snowfall && lit.particleKind() >= 2) activeParticles = 0;
                 if (activeParticles > 0 && env.rainIntensity() < 0.3f) {
                     glEnable(GL_BLEND);
                     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE, GL_ZERO, GL_ONE);
@@ -1497,7 +1503,14 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glUniform1f(particleLocs.time, timeSec);
                     glUniform2f(particleLocs.windDir, env.windDirX(), env.windDirZ());
                     glUniform1f(particleLocs.windSpeed, env.windSpeed());
-                    glUniform1i(particleLocs.kind, env.snowIntensity() > 0.4f ? 2 : lit.particleKind());
+                    glUniform1i(particleLocs.kind, snowfall ? (eraId == 5 ? 3 : 2) : lit.particleKind());
+                    if (snowfall) {
+                        glActiveTexture(GL_TEXTURE4);
+                        glBindTexture(GL_TEXTURE_2D, terrainHeightTex);
+                        glUniform1i(particleLocs.heightMap, 4);
+                        glUniform1i(particleLocs.eraId, eraId);
+                        glUniform1i(particleLocs.highSnow, "HIGHLANDS".equals(env.season()) ? 1 : 0);
+                    }
                     glBindVertexArray(particleVao);
                     glDrawArraysInstanced(GL_TRIANGLES, 0, 6, activeParticles);
                     glDepthMask(true);
@@ -1721,6 +1734,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 glGetUniformLocation(prog, "uWetness"),
                 glGetUniformLocation(prog, "uRainIntensity"),
                 glGetUniformLocation(prog, "uSnowIntensity"),
+                glGetUniformLocation(prog, "uHighSnow"),
                 glGetUniformLocation(prog, "uThinTranslucency"),
                 glGetUniformLocation(prog, "uClipEnabled"),
                 glGetUniformLocation(prog, "uClipPlane"),
@@ -1761,6 +1775,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glUniform1f(loc.wetness, env.wetness());
         glUniform1f(loc.rainInt, env.rainIntensity());
         glUniform1f(loc.snowInt, env.snowIntensity());
+        glUniform1i(loc.highSnow, "HIGHLANDS".equals(env.season()) ? 1 : 0);
         glUniform1f(loc.thinTrans, thinTranslucency);
         glUniform1i(loc.clipEnabled, clipEnabled);
         glUniform4f(loc.clipPlane, clipNx, clipNy, clipNz, clipD);

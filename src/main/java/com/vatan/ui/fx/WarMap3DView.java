@@ -9,6 +9,7 @@ import com.vatan.gpu.GpuDiscoveryService;
 import com.vatan.graphics.EraWorldBuilder;
 import com.vatan.graphics.LwjglOffscreenRenderer;
 import com.vatan.graphics.MapRendererBackend;
+import com.vatan.graphics.MapSnow;
 import com.vatan.graphics.RenderStats;
 import com.vatan.graphics.RendererBackendType;
 import com.vatan.graphics.WorldDecisionVisualState;
@@ -724,18 +725,8 @@ public class WarMap3DView extends StackPane {
     }
 
     public void applySeasonHint(String historicalDate) {
-        if (historicalDate == null || historicalDate.isBlank()) {
-            this.seasonOverride = null;
-        } else {
-            String low = WarMapLayout.normalize(historicalDate);
-            if (low.contains("aralik") || low.contains("ocak") || low.contains("subat")
-                    || low.contains("kasim") || low.contains("kis")) {
-                this.seasonOverride = "WINTER";
-            } else {
-                this.seasonOverride = null;
-            }
-        }
-        updateLighting(currentTheme, 0.25);
+        seasonOverride = MapSnow.season(historicalDate);
+        updateLighting(currentTheme, lastCrisisLevel);
     }
 
     public void beginFrameTrial() {
@@ -877,6 +868,7 @@ public class WarMap3DView extends StackPane {
     }
 
     public void loadAtlasEra(String chapterId) {
+        seasonOverride = null;
         this.atlasMode = true;
         applyDecisionState(WorldDecisionVisualState.EMPTY);
         EraTheme theme = EraTheme.forChapter(chapterId);
@@ -907,6 +899,7 @@ public class WarMap3DView extends StackPane {
     }
 
     public void previewChapter(String chapterId, EraTheme theme) {
+        seasonOverride = null;
         this.atlasMode = false;
         applyDecisionState(WorldDecisionVisualState.EMPTY);
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(chapterId);
@@ -1121,7 +1114,7 @@ public class WarMap3DView extends StackPane {
         propGroup.getChildren().clear();
         if (glActive || currentGrid == null || quality == GraphicsQuality.LOW || quality == GraphicsQuality.POTATO) return;
         int maxTrees = quality == GraphicsQuality.HIGH ? 75 : 32;
-        boolean snowy = "ch4".equalsIgnoreCase(chapterId) || "ch5".equalsIgnoreCase(chapterId) || "WINTER".equals(seasonOverride);
+        boolean snowy = "ch5".equalsIgnoreCase(chapterId) && MapSnow.cold(seasonOverride);
         String cacheKey = "trees:" + profile.name() + ":" + quality.name() + ":" + snowy;
         TriangleMesh treeMesh = meshCache.computeIfAbsent(cacheKey, k -> {
             List<double[]> cityAvoid = new ArrayList<>();
@@ -1458,7 +1451,7 @@ public class WarMap3DView extends StackPane {
         crisisLight.setLightOn(c >= 0.35);
         crisisLight.setColor(Color.web("#ff3b30").interpolate(Color.web(theme.getAccentHex()), 1.0 - c * 0.78));
 
-        Color particleColor = "WINTER".equals(seasonOverride)
+        Color particleColor = MapSnow.cold(seasonOverride)
                 ? Color.web("#eaf6ff", 0.72)
                 : switch (theme.getParticleKind()) {
                     case GOLD_DUST -> Color.web("#f5d77f", 0.55);
@@ -1947,11 +1940,21 @@ public class WarMap3DView extends StackPane {
 
         if (particleGroup.isVisible()) {
             int limit = Math.min(particles.size(), quality.getParticleCount());
-            boolean fallDown = "WINTER".equals(seasonOverride) || currentTheme.getParticleKind() == EraTheme.ParticleKind.SNOW;
+            boolean fallDown = MapSnow.cold(seasonOverride);
+            boolean snowTheme = currentTheme.getParticleKind() == EraTheme.ParticleKind.SNOW;
             for (int i = 0; i < limit; i++) {
                 Particle3D p = particles.get(i);
                 double y = p.node.getTranslateY() + (fallDown ? p.speed * dt : -p.speed * dt * 0.5);
                 double x = p.node.getTranslateX() + Math.sin(elapsedSec * 0.75 + p.phase) * dt * 7.0;
+                if (fallDown && currentGrid != null) {
+                    double nx = 2 * x / MAP_WIDTH;
+                    double nz = -2 * p.node.getTranslateZ() / MAP_DEPTH;
+                    p.node.setOpacity(MapSnow.coverage(nx, nz, currentGrid.sampleHeightNormalized(nx, nz),
+                            currentProfile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS,
+                            "HIGHLANDS".equals(seasonOverride)));
+                } else {
+                    p.node.setOpacity(snowTheme || fallDown ? 0 : 1);
+                }
                 if (fallDown && y > -10) y = -220;
                 else if (!fallDown && y < -225) y = -22;
                 p.node.setTranslateY(y);

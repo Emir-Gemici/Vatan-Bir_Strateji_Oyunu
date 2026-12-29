@@ -2909,7 +2909,8 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 activeHistoricalDate = displayDate;
                 activeHistoricalNote = displayNote;
                 activeFocusRegionName = focus == null ? "" : focus;
-                final String seasonHint = activeHistoricalDate;
+                // Weather follows the scenario, independent of the interface language.
+                final String seasonHint = ev.getHistoricalDate();
                 Platform.runLater(() -> mapView.applySeasonHint(seasonHint));
                 if (focus != null && !focus.isBlank() && !preparedRegionName.isBlank()
                         && focus.toLowerCase(Locale.ROOT).equals(preparedRegionName.toLowerCase(Locale.ROOT))) {
@@ -3789,6 +3790,12 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         }
         // Eski terminal sınıflarındaki "Cevap 1 için 1'e..." satırlarını kaynak kodu değiştirmeden temizle
         resolvedText = resolvedText.replaceAll("(?im)^\\s*Cevap\\s+\\d+\\s+i[çc]in[^\\r\\n]*\\R?", "").strip();
+        if (mapView != null && ("ch3".equals(activeChapterId) || "ch5".equals(activeChapterId))) {
+            int turn = lastSnapshot != null ? lastSnapshot.turn() : Math.max(1, activeTurnTracked);
+            String eventId = activeChapterId + "_" + String.format(Locale.ROOT, "%02d", turn);
+            var climateEvent = StoryLocalization.translateEventForced(activeChapterId, eventId);
+            mapView.applySeasonHint(climateEvent == null ? null : climateEvent.historicalDate());
+        }
         // The classic event already supplied its route-specific briefing. Replacing
         // it by turn number would silently restore another route's date and story.
         if (UiI18n.isEnglish() && ("ch3".equals(activeChapterId) || "ch5".equals(activeChapterId))) {

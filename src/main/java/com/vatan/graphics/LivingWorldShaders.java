@@ -142,6 +142,8 @@ public final class LivingWorldShaders {
 
     public static final String PBR_FS = """
             #version 330 core
+            """ + MapSnow.GLSL + """
+            uniform bool uHighSnow;
             in vec3 vWorldPos, vNrm, vCol;
             in vec2 vUv;
             in vec4 vLightPos;
@@ -280,7 +282,7 @@ public final class LivingWorldShaders {
                 outRough = mix(outRough, 0.86, rockMask);
 
                 float snowGate = 0.0;
-                if (uEraId == 4) {
+                if (uEraId == 4 && uSnowIntensity > 0.0) {
                     // Erzurum: wind-exposed steep ridges stay dark basalt rock, sheltered pockets collect deep snow drifts!
                     float driftPocket = (0.5 - windExposure * 0.22) * (1.0 - smoothstep(0.24, 0.52, slope));
                     snowGate = smoothstep(0.26, 0.44, hNorm + eastMask * 0.15 + driftPocket * 0.15 - slope * 0.28 + (nCoarse - 0.5) * 0.14);
@@ -292,6 +294,7 @@ public final class LivingWorldShaders {
                 if (uSnowIntensity > 0.35 && uEraId != 4 && uEraId != 5) {
                     snowGate = max(snowGate, smoothstep(0.24, 0.52, hNorm - slope * 0.20 + (nCoarse - 0.5) * 0.10) * uSnowIntensity * 0.78);
                 }
+                snowGate *= snowCoverage(vUv, hNorm, uEraId, uHighSnow) * landMask;
                 col = mix(col, snowCol * (0.93 + nFine * 0.10), snowGate * (1.0 - smoothstep(0.44, 0.64, slope)));
                 outRough = mix(outRough, 0.92, snowGate);
 
@@ -355,13 +358,14 @@ public final class LivingWorldShaders {
                     // Compacted road / cobble / winter packed snow track (strong material contrast vs fresh snow!)
                     float n = uEffectStage >= 1 ? triFbm(vWorldPos, N, 2.4) : 0.5;
                     float rut = sin(vWorldPos.x * 5.0 + vWorldPos.z * 5.0) * 0.04;
-                    if (uEraId == 4) {
-                        // Compacted Erzurum snowy wheel-track road: darker & slightly smoother than fresh powder!
-                        base = mix(vec3(0.32, 0.28, 0.23), vec3(0.58, 0.62, 0.66), 0.35 + n * 0.35 + rut);
-                        rough = 0.60;
-                    } else {
-                        base = vCol * (0.82 + n * 0.32 + rut);
-                        rough = 0.86;
+                    base = vCol * (0.82 + n * 0.32 + rut);
+                    rough = 0.86;
+                    if (uEraId == 4 && uSnowIntensity > 0.0) {
+                        vec2 uv = vWorldPos.xz / vec2(140.0, 88.0) + 0.5;
+                        float mask = snowCoverage(uv, texture(uHeightMap, uv).r, uEraId, uHighSnow);
+                        vec3 packedSnow = mix(vec3(0.32, 0.28, 0.23), vec3(0.58, 0.62, 0.66), 0.35 + n * 0.35 + rut);
+                        base = mix(base, packedSnow, mask);
+                        rough = mix(rough, 0.60, mask);
                     }
                     metallic = 0.0;
                 } else if (uMaterialMode == 2) {
@@ -706,6 +710,10 @@ public final class LivingWorldShaders {
 
     public static final String PARTICLE_VS = """
             #version 330 core
+            """ + MapSnow.GLSL + """
+            uniform bool uHighSnow;
+            uniform int uEraId;
+            uniform sampler2D uHeightMap;
             uniform mat4 uVP;
             uniform vec3 uCamRight, uCamUp;
             uniform float uTime, uWindSpeed;
@@ -730,6 +738,11 @@ public final class LivingWorldShaders {
                 vec3 worldPt = center + uCamRight * (uv.x * sz) + uCamUp * (uv.y * sz);
                 float hFade = smoothstep(1.4, 4.0, ry) * (1.0 - smoothstep(24.0, 29.4, ry));
                 vAlpha = (0.38 + 0.28 * sin(uTime * 1.9 + id * 1.7)) * hFade;
+                if (uKind == 2 || uKind == 3) {
+                    vec2 ground = center.xz / vec2(140.0, 88.0) + 0.5;
+                    vec2 dem = textureLod(uHeightMap, ground, 0.0).rg;
+                    vAlpha *= snowCoverage(ground, dem.r, uEraId, uHighSnow) * smoothstep(0.38, 0.56, dem.g);
+                }
                 gl_Position = uVP * vec4(worldPt, 1.0);
             }
             """;

@@ -71,8 +71,8 @@ public record VisualEnvironmentState(
         String ch = chapterId == null ? "ch1" : chapterId.trim().toLowerCase(Locale.ROOT);
         WeatherMode wm = weatherOverride == null ? WeatherMode.DEFAULT : weatherOverride;
         boolean winter = wm == WeatherMode.SNOW
-                || ("WINTER".equalsIgnoreCase(seasonOverride) && wm == WeatherMode.DEFAULT)
-                || ("ch4".equals(ch) && wm == WeatherMode.DEFAULT);
+                || (MapSnow.cold(seasonOverride) && wm == WeatherMode.DEFAULT);
+        boolean highOnly = wm == WeatherMode.DEFAULT && "HIGHLANDS".equals(seasonOverride);
         boolean night = wm == WeatherMode.NIGHT || ("ch5".equals(ch) && wm == WeatherMode.DEFAULT);
         boolean rain = wm == WeatherMode.RAIN;
 
@@ -81,7 +81,7 @@ public record VisualEnvironmentState(
 
         float rainInt = rain ? 0.88f : 0.0f;
         float snowInt = winter ? ("ch4".equals(ch) ? 0.72f : ("ch5".equals(ch) ? 0.55f : 0.45f))
-                : (night && "ch5".equals(ch) ? 0.35f : 0.0f);
+                : 0.0f;
 
         // Progressive wetting when raining, gradual drying when clear (never instant pop!)
         float targetWet = rain ? 1.0f : (snowInt > 0.4f ? 0.14f : 0.0f);
@@ -123,7 +123,7 @@ public record VisualEnvironmentState(
 
         return new VisualEnvironmentState(
                 wm,
-                winter ? "WINTER" : (night ? "NIGHT" : "TEMPERATE"),
+                highOnly ? "HIGHLANDS" : winter ? "WINTER" : (night ? "NIGHT" : "TEMPERATE"),
                 tod,
                 vis,
                 wx,
