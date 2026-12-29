@@ -4,27 +4,19 @@
 
 > **"Tarihi sadece okumayın, kararları siz verin."**
 
-**Windows x64 için v7.0.0-M4 indir (Ön-Sürüm)** · [Full — Sesli (184,82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64,40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Bölüm 1 (55,08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
+**VATAN v7.0.0-M4 · Windows x64 ön sürümü** · [Tam oyun · Türkçe sesli (144,07 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-46710f7-20261229T042040Z-Windows-x64.exe) · [Tam oyun · Seslendirmesiz (64,47 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-46710f7-20261229T042040Z-Windows-x64.exe) · [Demo · Bölüm 1 (55,11 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-46710f7-20261229T042040Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
-**Yerel / Güncel Windows adayları** · **`46710f7`** · `20261229T042040Z` (`origin/main`: `9eddb04` → `46710f7` pushlanıyor; önceki `4957ab2` CI [`52419245020`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52419245020) yeşil)
+**Oyun sürümü** `46710f7` · `20261229T042040Z` · [Windows ve Ubuntu testleri](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52449956263) geçti. Üç EXE de Java içerir ve imzasızdır. [İmza planı](CHANGELOG.md).
 
-Ana tema 84 saniye sürüyor. Oyunun ürettiği 63 parça (`Demo`: 11) arasında 42 puan raporu, üç erken bitiş ve Ch3’ün 60. turundaki iki karar için ayrı müzikler var. `Full` sürümünde 304 klasik sahne, 195 senaryo olayı ve 47 kapanış için 546 Türkçe sentetik konuşma kaydı bulunuyor (`pass3`: `20` belirsiz klipten `15`’i yenilendi, `72/77` çözüldü, `5` klip korundu; medyan `−16,4 LUFS`, en yüksek tepe `−1,4 dBTP`, `47/47` kapanış kuyruğu tamam). On bir eski müzik ve efekt kaydının hiçbiri üç pakette de yok. `CommercialClean` ve `Demo` müzik içerir, MP3 ve LGPL-2.1 içermez (`Full` özgün `LGPL-2.1.txt` dosyasını içerir; `196` girdi / `162` `.class`, `^(javazoom|org/tritonus)/` = `187`).
+`Full` beş bölüm ve 546 Türkçe ses kaydı içerir. 72 hatalı okuma yenilendi. Beş kayıtta telaffuz sorunu sürdüğü için önceki ses korundu. Oyunda 84 saniyelik ana tema dahil 63 özgün parça var. 47 farklı kapanışın kendi müziği var. `CommercialClean` beş bölümü, `Demo` yalnız ilk bölümü içerir. İkisinde de müzik var, MP3 ve LGPL bileşenleri yok.
 
-- `CommercialClean` (`67.597.312` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `324+5` atlama) · SHA-256 `0271b65dc5ccd1a72a9e4bca359518a724e108e2eefb391ed5ce885dcf06f113`
-- `Demo` (`57.791.488` B, `243` dosya, `13` lisans, yalnız Ch1, `MP3=0`, `LGPL=0`, `324+5` atlama, `Pamukoğlu` taraması `0`) · SHA-256 `822757359c3b558a2fea1d10b0e69d6b1dc332251ecebdbd53cbada3ba466a1f`
-- `Full` (`151.068.160` B, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3, `329/329` TR/EN) · SHA-256 `c324e3585c93026cd39a5a36c72649333aaa0d90b6a557564cf2950fe12d59a2`
+- `CommercialClean` · SHA-256 `0271b65dc5ccd1a72a9e4bca359518a724e108e2eefb391ed5ce885dcf06f113`
+- `Demo` · SHA-256 `822757359c3b558a2fea1d10b0e69d6b1dc332251ecebdbd53cbada3ba466a1f`
+- `Full` · SHA-256 `c324e3585c93026cd39a5a36c72649333aaa0d90b6a557564cf2950fe12d59a2`
 
-Wave 4 (`46710f7`): ölü HDR kapısı açıldı (`-Dvatan.hdr.disable=true`), `AnimationTimer` VSync tüketimi (`Intel HIGH FX 42,76→59,59`, `RTX CINEMATIC FX 43,10→59,39`, `RTX ULTRA FX 72,14`, `fx95 17,22 ms`), Ch5 çadır eteği, `Janissary Commander`, `Mustafa Kemal`, `OriginalAmbientAudio.start()` join, `LGPL-2.1.txt` ve `K32–K34` eklendi. Önceki `235d5ac` `soak235d5ac_intelFull` **`3.600,338 s`**, `exit=0`, `nvlddmkm=0`, `24/24`, `gl=205` (başlatıcı stub `33864` izlendi; yeni `run_soak_childpid.ps1` hazır). Overlay’siz **RTX 1 saatlik soak**, insan dinlemesi ve dış dağıtım/imza incelemesi açık. Aktif `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` hâlâ `f5d13ef` sürümüdür. [Kanıt ve açık konular](YAPILACAKLAR.md) · [Değişiklikler](CHANGELOG.md). Aşağıdaki `f5d13ef`, `9c1294a`/`c64c902` ve `v6.0.0` satırları geçmiş arşiv kayıtlarıdır.
+Bu ön sürümde HDR, kare sunumu, Ch5 çadırlarının zeminle birleşimi ve ses geçişleri güncellendi. [Değişiklikler](CHANGELOG.md) · [Bilinen sorunlar](YAPILACAKLAR.md) · [Kabul durumu](final/SON_DURUM.md)
 
-*Önceki yerel aday (arşiv):* `f5d13ef` · `20261228T223440Z` — `CommercialClean` `ffd3144ee09b8a5c0e3580049ca726c332d280fe2b1b08f6050e24d4e2cfe97a`, `Demo` `d8c23214998b4f1fb048e80e45f15df4c91741a424f24255cc52f10a5c3aa9aa`, `Full` `a1c03afa4a9e70bcfd0eb4102b68e7f88a7eb8d64fad149cc9f1dd45725a9e88`.
-
-*Önceki GitHub ön-sürüm bağlantıları (arşiv):* **28 Aralık 2026 · Ön-sürüm** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c64c902` (`Full`, `Canakkale` düzeltmeli; yapı `20261228T144410Z`)
-
-Üç imzasız paket gömülü Java çalışma zamanını içerir. `CommercialClean` beş bölümü, `Demo` yalnız ilk bölümü içerir (`MP3=0`, `LGPL=0`). `Full` beş bölümü ve `508` MP3 + `LGPL-2.1` bileşenlerini içerir (dosya adı korundu, iç `BUILD.json` kaynağı `c64c902`; dosya bazlı ses yeniden dağıtım doğrulaması yapılmadı). Ayrıntılar: [CHANGELOG.md](CHANGELOG.md). Kararlı `Latest` sürüm [v6.0.0](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) olarak korunur.
-
-- `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
-- `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
-- `Full` · SHA-256 `03dbb90c47cc0806aee0d33d2e55a1a586746ee22b1b059f7152edbee7c59762`
+[Önceki yapıların özetleri ve sürüm geçmişi](CHANGELOG.md)
 
 **VATAN**, Türk tarihinin kırılma noktalarını konu alan, kararlarınızla olayların seyrine, karakter psikolojisine ve dünya dengelerine yön verdiğiniz tarihsel strateji simülasyonudur. **Orijinal `Beta V3.0` sürümü hiç yapay zekâ kullanılmadan el emeğiyle Java'da yazılmış ve 5 yıldız almıştır**; tek bir byte değiştirilmeden **`orijinal-v3`** dalı, **`v3.0-orijinal`** etiketi ve `VATAN-v3.0-orijinal-BetaV3.0.exe` arşivinde anı olarak korunmaktadır. Depoda (yerel ve `origin`) **kalıcı 2-dal kuralı** geçerlidir: yalnızca **`main`** (en güncel sürüm) ve **`orijinal-v3`** dalları tutulur.
 
@@ -33,12 +25,13 @@ Wave 4 (`46710f7`): ölü HDR kapısı açıldı (`-Dvatan.hdr.disable=true`), `
 ## İndirme Bağlantıları (Windows x64 — Java Kurulumu Gerekmez)
 
 - [GitHub Releases](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
-- [Google Drive sürüm arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o)
+- [Google Drive sürüm arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [Özetler · GitHub](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt) · [Özetler · Drive](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=drivesdk)
 
 | Sürüm | Tür | GitHub Releases | Google Drive | Not |
 |---|---|---|---|---|
-| `v7.0.0-M4` (`Full`) | `c64c902` (`20261228T144410Z`, `Canakkale` düzeltmeli; dosya adı korundu) · 5 bölüm + `508` MP3 + `LGPL-2.1` (imzasız) | [Release (`v7.0.0-M4`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) | [EXE (184,82 MiB)](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `312/312` test, `243` dosya, `03dbb90c` |
-| `v7.0.0-M4` (`Clean`/`Demo`) | `9c1294a` · `CommercialClean` (`64,40 MiB`) ve `Demo` (`55,08 MiB`), `MP3=0`, `LGPL=0`, imzasız | [Clean EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) | [Clean EXE](https://drive.google.com/file/d/1q3uj2WX8oarbC04T2W68rjDiW3xDrcqq/view?usp=sharing) · [Demo EXE](https://drive.google.com/file/d/1JBhWndhd1pWXiN4ZkDkRd6ss6jWgKxYw/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | TR ve EN ayrı ayrı `312/312` test geçti. |
+| `v7.0.0-M4 Full` | Beş bölüm · 546 Türkçe ses · LGPL-2.1 | [EXE · 144,07 MiB](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-46710f7-20261229T042040Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1z5FB-TyJGiJh_7AlmmKqdEA6YFdWB0Ud/view?usp=drivesdk) | İmzasız · `c324e358…` |
+| `v7.0.0-M4 CommercialClean` | Beş bölüm · MP3 yok | [EXE · 64,47 MiB](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-46710f7-20261229T042040Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1Cg9L_J3ev8AOu5k2a3J8MWuw3kbdpunk/view?usp=drivesdk) | İmzasız · `0271b65d…` |
+| `v7.0.0-M4 Demo` | Yalnız Bölüm 1 · MP3 yok | [EXE · 55,11 MiB](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-46710f7-20261229T042040Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1vNtncIiBQgdIzUT6qPEoXg87nBwvA50K/view?usp=drivesdk) | İmzasız · `82275735…` |
 | `v6.0.0` (`RC` / `RC2-final`) | Yaşayan 3D + 277 olay (`MP3=0` public / `Definitive` yerel) | [Tam oyun EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) · [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | Önceki sürüm (`RC2-final` yerelde arşivli) |
 | `v5.2.0 Director's Cut` | JavaFX 3D + Sahne Yönetmeni | [İndir (`v5.2.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v5.2.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `211,7 MB`, `4a3e6d66` |
 | `v4.8.0 3D` | JavaFX 3D kararlı sürüm | [İndir (`v4.8.0`)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v4.8.0) | [Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) | `210,7 MB`, `eae0c089` |
@@ -53,7 +46,7 @@ Wave 4 (`46710f7`): ölü HDR kapısı açıldı (`-Dvatan.hdr.disable=true`), `
 - **PE32+ `.vgpu` Çift-Ana Bilgisayar GPU Yönlendirmesi:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (Java'sız 3 RC EXE'nin tamamında doğrulandı).
 - **Birincil LWJGL 3.3.4 / OpenGL 3.3 Core 3D Motor:** Billboard parçacıklar, temel etekli 6 dönem mimarisi, 3 katmanlı köklü çamlar, 12 noktalı Poisson PCF gölge, ACES kıyı köpüklü su, kuzey-yukarı SRTM hizalaması (**0 deniz ağacı**) ve güvenli JavaFX 3D fallback.
 - **Ch3 ve Ch5 konuşmaları.** Güncel yerel sürümde Türkçe replikler yeniden seslendirildi. Önceki insan kayıtları Git geçmişinde korundu.
-- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **Yaşayan 3D Dünya** (ters-VP atmosferik gökyüzü, ufuk eteği, kubbeli İstanbul/4 minare, surlu şehirler, kadırga/zırhlı filolar, dalgalanan sancaklar, modern Ch5 Hakkâri karakol/helipad/radar/projektör, safir batimetrik su, `geo/*.png` kabartma — not: `hakkari_ch5_1993.png` ve `ottoman_ch3_1914.png` içinde gömülü Türkçe etiketler hâlâ mevcuttur, bkz. [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), **277 Olay** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Türkçe sentetik seslendirme** (`195` senaryo + `304` klasik + `47` kapanış; `CommercialClean`/`Demo` `MP3=0`), **63 özgün müzik/efekt**, **60/30/10 HUD UX** (Miller `6+çekmece` Ch3, `124px` portre, bağlamsal Tur 1–3 ipucu), **Tam TR/EN yerelleştirme** ve **`235d5ac` için `329/329` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `324+5` atlama) JUnit 5 testi** (eski `v6.0.0` döneminde `208/208` idi).
+- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **Yaşayan 3D Dünya** (ters-VP atmosferik gökyüzü, ufuk eteği, kubbeli İstanbul/4 minare, surlu şehirler, kadırga/zırhlı filolar, dalgalanan sancaklar, modern Ch5 Hakkâri karakol/helipad/radar/projektör, safir batimetrik su, `geo/*.png` kabartma — not: `hakkari_ch5_1993.png` ve `ottoman_ch3_1914.png` içinde gömülü Türkçe etiketler hâlâ mevcuttur, bkz. [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), **277 Olay** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Türkçe sentetik seslendirme** (`195` senaryo + `304` klasik + `47` kapanış; `CommercialClean`/`Demo` `MP3=0`), **63 özgün müzik/efekt**, **60/30/10 HUD UX** (Miller `6+çekmece` Ch3, `124px` portre, bağlamsal Tur 1–3 ipucu), **Tam TR/EN yerelleştirme** ve **yayımlı `46710f7` için `329/329` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `324+5` atlama) JUnit 5 testi** (eski `v6.0.0` döneminde `208/208` idi; yayımlanmamış yerel `a575ceb` kar/ağaç düzeltmeleriyle `334/334`).
 
 ---
 
@@ -82,7 +75,7 @@ Wave 4 (`46710f7`): ölü HDR kapısı açıldı (`-Dvatan.hdr.disable=true`), `
 | Harici GPU Yönlendirme | Yok | Yok | Yok | PE32+ `.vgpu` Dual-Host | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
 | Ch3/Ch5 Ses Kalitesi | Ham (`35 LU` fark, 274 clip) | Ham | Ham | Remaster | **Remaster (`2,72 LU`, `0` clip, `0,30×` ducking)** |
 | Grafik Profilleri | Yok | 3 | 3 | 6 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K gölge, 3.600 ağaç |
-| Otomatik Testler | 0 | 72 | 152 | 208 | **`329 / 329` (`235d5ac` TR/EN; temiz/demo `324+5` atlama; `origin/main` `4957ab2` CI yeşil)** |
+| Otomatik Testler | 0 | 72 | 152 | 208 | **`329 / 329` (yayımlı `46710f7`; `origin/main` `31c9aaa` CI yeşil; yerel `a575ceb` `334/334`)** |
 
 ---
 
@@ -105,7 +98,7 @@ Raporlar: [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) · [PERFORMANCE_FINAL
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
-# Çift yerel ayarlı testler (default ve tr-TR — 235d5ac: 329/329)
+# Çift yerel ayarlı testler (default ve tr-TR — yayımlı 46710f7: 329/329, yerel a575ceb: 334/334)
 .\mvnw.cmd -B clean test "-Dfile.encoding=UTF-8"
 .\mvnw.cmd -B test "-Dfile.encoding=UTF-8" "-Duser.language=tr" "-Duser.country=TR"
 
@@ -121,6 +114,6 @@ $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
 ## Dürüst Yayın ve Lisans Sınırları
 - **EXE dosyaları kod imzasızdır** (EV/OV Authenticode sertifikası gerektirir).
-- **`-Pcommercial-clean` ve `-DemoBuild`** eski `.mp3`/`voice/**` dosyalarını ve LGPL-2.1 MP3 kütüphanelerini (`mp3spi`/`jlayer`/`tritonus-share`) tamamen çıkarır (`MP3=0`, `LGPL=0`). **`Full`** sürümünde bu üç kütüphane (`196` toplam / `162` `.class` girdi; belgelerdeki eski `187` notu uzlaştırılmalıdır) yer alır ve dış dağıtımdan önce `scripts/licenses/LGPL-2.1.txt` eklenmelidir.
+- **`-Pcommercial-clean` ve `-DemoBuild`** eski `.mp3`/`voice/**` dosyalarını ve LGPL-2.1 MP3 kütüphanelerini (`mp3spi`/`jlayer`/`tritonus-share`) tamamen çıkarır (`MP3=0`, `LGPL=0`). **`Full`** sürümünde bu üç kütüphane (`196` girdi / `162` `.class` / `187` alt küme) ile özgün **`LGPL-2.1.txt`** yer alır (`244` dosya, `14` lisans).
 - **C2 (Bölüm 5 gerçek kişi kuralı):** Oyun içinde Chapter 5 gerçek adı ve alternatif tarih korunur (portre yalnızca yerel adayda kabul edildi); kişinin adı, benzerliği ve sesi mağaza/tanıtım metinlerinde kullanılmaz ([SORULAR.md](final/SORULAR.md), [ASSET_LICENSES.md](docs/ASSET_LICENSES.md)).
-- **Henüz yapılmayan dış doğrulamalar:** Harici insan kapalı beta, 546 ses için insan dinlemesi, canlı Steamworks native SDK, fiziksel 4K monitör, canlı Linux/AMD GPU, katmansız RTX 1 saatlik soak ve sürmekte olan `soak235d5ac_intelFull` sonucu ([KNOWN_ISSUES.md](KNOWN_ISSUES.md), [YAPILACAKLAR.md](YAPILACAKLAR.md)).
+- **Henüz yapılmayan dış doğrulamalar:** Harici insan kapalı beta, 546 ses için insan dinlemesi, canlı Steamworks native SDK, fiziksel 4K monitör, canlı Linux/AMD GPU ve kod imzalama (`soak46710f7_rtxClean_noOv` 1 sa RTX `nvlddmkm=0` geçti; yerel `a575ceb` henüz yayımlanmadı — bkz. [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [YAPILACAKLAR.md](YAPILACAKLAR.md)).

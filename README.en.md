@@ -4,27 +4,19 @@
 
 > **"Don't just read history — make the decisions yourself."**
 
-**Download v7.0.0-M4 for Windows x64 (Pre-release)** · [Full — With Audio (184.82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64.40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Chapter 1 (55.08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
+**VATAN v7.0.0-M4 · Windows x64 pre-release** · [Full · Turkish voices (144.07 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-46710f7-20261229T042040Z-Windows-x64.exe) · [Full · No voice-over (64.47 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-46710f7-20261229T042040Z-Windows-x64.exe) · [Demo · Chapter 1 (55.11 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-46710f7-20261229T042040Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
-**Latest Windows builds** · **`46710f7`** · `20261229T042040Z` (`origin/main`: `9eddb04` → `46710f7`; earlier `4957ab2` CI [`52419245020`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52419245020) green)
+**Game build** `46710f7` · `20261229T042040Z` · [Windows and Ubuntu tests](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52449956263) passed. All three executables bundle Java and are unsigned. [Signing plan](CHANGELOG.md).
 
-The game renders 63 original cues (`Demo`: 11), including an 84-second menu theme and 47 ending scores. `Full` includes 546 Turkish synthetic voice lines (`pass3`: `15/20` unresolved clips replaced, `72/77` resolved, `5` held unchanged; median `−16.4 LUFS`, max peak `−1.4 dBTP`, `47/47` closing tails complete). All builds exclude the eleven retired recordings. `CommercialClean` and `Demo` contain zero MP3 and zero LGPL-2.1 (`Full` ships authentic `LGPL-2.1.txt`; `196` JAR entries / `162` `.class`, `^(javazoom|org/tritonus)/` = `187`).
+`Full` includes all five chapters and 546 Turkish voice recordings. We replaced 72 faulty readings and kept the earlier recordings for five lines with unresolved pronunciation issues. The game has 63 original cues, including an 84-second theme and 47 distinct ending scores. `CommercialClean` contains all five chapters. `Demo` contains only Chapter 1. Both include music and omit MP3 files and LGPL components.
 
-- `CommercialClean` (`67,597,312` B, `243` files, `13` licenses, `MP3=0`, `LGPL=0`, `324+5` skipped) · SHA-256 `0271b65dc5ccd1a72a9e4bca359518a724e108e2eefb391ed5ce885dcf06f113`
-- `Demo` (`57,791,488` B, `243` files, `13` licenses, Chapter 1 only, `MP3=0`, `LGPL=0`, `324+5` skipped, `Pamukoğlu` hits = `0`) · SHA-256 `822757359c3b558a2fea1d10b0e69d6b1dc332251ecebdbd53cbada3ba466a1f`
-- `Full` (`151,068,160` B, `244` files, `14` licenses incl. `LGPL-2.1.txt`, `546` MP3s, `329/329` TR/EN) · SHA-256 `c324e3585c93026cd39a5a36c72649333aaa0d90b6a557564cf2950fe12d59a2`
+- `CommercialClean` · SHA-256 `0271b65dc5ccd1a72a9e4bca359518a724e108e2eefb391ed5ce885dcf06f113`
+- `Demo` · SHA-256 `822757359c3b558a2fea1d10b0e69d6b1dc332251ecebdbd53cbada3ba466a1f`
+- `Full` · SHA-256 `c324e3585c93026cd39a5a36c72649333aaa0d90b6a557564cf2950fe12d59a2`
 
-Wave 4 (`46710f7`): dead HDR gate enabled (`-Dvatan.hdr.disable=true` kill-switch), `AnimationTimer` VSync presentation (`Intel HIGH FX 42.76→59.59`, `RTX CINEMATIC FX 43.10→59.39`, `RTX ULTRA FX 72.14`, `fx95 17.22 ms`), Ch5 tent skirts, `Janissary Commander`, `Mustafa Kemal`, `OriginalAmbientAudio.start()` join, `LGPL-2.1.txt`, and `K32–K34`. Prior `235d5ac` `soak235d5ac_intelFull` ran `3,600.338 s` (`exit=0`, `nvlddmkm=0`, `24/24`, `gl=205`; watcher polled stub `33864`; fixed `run_soak_childpid.ps1` ready). Overlay-free 1-hour RTX soak, human listening, and external rights/signing remain open. Active `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` is still `f5d13ef`. [Evidence and open issues](YAPILACAKLAR.md) · [Changes](CHANGELOG.md). Below blocks are historical archives.
+This pre-release updates HDR, frame presentation, tent placement in Chapter 5 and audio transitions. [Changes](CHANGELOG.md) · [Known issues](YAPILACAKLAR.md) · [Test status](final/SON_DURUM.md)
 
-*Earlier local archive:* `f5d13ef` · `20261228T223440Z` — `CommercialClean` `ffd3144ee09b8a5c0e3580049ca726c332d280fe2b1b08f6050e24d4e2cfe97a`, `Demo` `d8c23214998b4f1fb048e80e45f15df4c91741a424f24255cc52f10a5c3aa9aa`, `Full` `a1c03afa4a9e70bcfd0eb4102b68e7f88a7eb8d64fad149cc9f1dd45725a9e88`.
-
-*Earlier GitHub pre-release links (archive):* **Pre-release · 28 December 2026** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c64c902` (`Full`, includes `Canakkale` fix; build `20261228T144410Z`)
-
-All three unsigned Windows builds bundle Java. `CommercialClean` includes all five chapters and `Demo` includes Chapter 1 (`MP3=0`, `LGPL=0`). `Full` includes all five chapters plus `508` MP3s and `LGPL-2.1` libraries (existing filename kept; internal `BUILD.json` records `c64c902`; file-by-file audio redistribution audit pending). See [build notes](CHANGELOG.md). [v6.0.0](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) remains marked `Latest`.
-
-- `CommercialClean` · SHA-256 `f114f78498a60bfb1ea5c68608acbb250ba0481b9ebee8d29430e7bb686da0d8`
-- `Demo` · SHA-256 `6e51d1aa03edee5eb6bfcaa3a9c07c795476a7e63a0a96254e40e0557908d97f`
-- `Full` · SHA-256 `03dbb90c47cc0806aee0d33d2e55a1a586746ee22b1b059f7152edbee7c59762`
+[Earlier build checksums and release history](CHANGELOG.md)
 
 **VATAN** is a historical strategy simulation exploring defining turning points of Turkish history where your choices reshape events, character psychology, and interconnected world dynamics. Its **original `Beta V3.0` release was hand-crafted in Java without any AI and earned 5 stars**; it remains preserved byte-for-byte in branch **`orijinal-v3`**, tag **`v3.0-orijinal`**, and `VatanBetaV3.0.exe`. The repository intentionally keeps only two branches: **`main`** (always the latest release) and **`orijinal-v3`**.
 
@@ -33,13 +25,13 @@ All three unsigned Windows builds bundle Java. `CommercialClean` includes all fi
 ## Downloads (Windows x64 — No Java Installation Required)
 
 - **GitHub Releases (`v7.0.0-M4` Pre-release & `v6.0.0` Latest):** [v7.0.0-M4 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [v6.0.0 Release](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) · [All Releases](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases)
-- **Google Drive Archive (`v3.0` – `v7.0.0-M4`):** [VATAN Drive Folder](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [`SHA256SUMS-v7.0.0-M4.txt`](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing)
+- [Drive archive](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [Checksums · GitHub](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt) · [Checksums · Drive](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=drivesdk)
 
 | Version | Type | Size | GitHub Releases | Google Drive | SHA-256 (First 8) |
 |---|---|---:|---|---|---|
-| **`v7.0.0-M4 Full`** *(unsigned)* | `c64c902` (`Canakkale` fix; filename kept) · 5 chapters + `508` MP3s + `LGPL-2.1` | `184.82 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1DtEg9T7N8lzbi53za2Utu6IUkVbW3IMx/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `03dbb90c` |
-| **`v7.0.0-M4 CommercialClean`** *(unsigned)* | `9c1294a` · 5 chapters (`MP3=0`, `LGPL=0`) | `64.40 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1q3uj2WX8oarbC04T2W68rjDiW3xDrcqq/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `f114f784` |
-| **`v7.0.0-M4 Demo`** *(unsigned)* | `9c1294a` · Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `55.08 MiB` | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1JBhWndhd1pWXiN4ZkDkRd6ss6jWgKxYw/view?usp=sharing) · [SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=sharing) | `6e51d1aa` |
+| `v7.0.0-M4 Full` *(unsigned)* | Five chapters · 546 Turkish recordings · LGPL-2.1 | 144.07 MiB | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-46710f7-20261229T042040Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1z5FB-TyJGiJh_7AlmmKqdEA6YFdWB0Ud/view?usp=drivesdk) | `c324e358` |
+| `v7.0.0-M4 CommercialClean` *(unsigned)* | Five chapters · No MP3 files | 64.47 MiB | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-46710f7-20261229T042040Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1Cg9L_J3ev8AOu5k2a3J8MWuw3kbdpunk/view?usp=drivesdk) | `0271b65d` |
+| `v7.0.0-M4 Demo` *(unsigned)* | Chapter 1 only · No MP3 files | 55.11 MiB | [EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-46710f7-20261229T042040Z-Windows-x64.exe) | [EXE](https://drive.google.com/file/d/1vNtncIiBQgdIzUT6qPEoXg87nBwvA50K/view?usp=drivesdk) | `82275735` |
 | **`v6.0.0-RC Definitive`** *(archive)* | Living 3D + **277 events** + **195/195 new voices** + 5 chapters | `182.7 MB` | — *(Drive only)* | [Drive](https://drive.google.com/file/d/1ZNN_kDN4gNd8c1nnJiuA8v1nCnbuTKGF/view?usp=sharing) | `d9f7e6e0` |
 | **`v6.0.0-RC CommercialClean`** | Living 3D + 277-event closed beta (`MP3=0`, `LGPL=0`) | `62.2 MiB` | [Full game EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-CommercialClean-RC-Windows-x64.exe) | [Drive (60.9 MiB)](https://drive.google.com/file/d/1gL0-VionN5C_6_m6lJ6wiyyvqRSSKK_h/view?usp=sharing) | `108963be` / `28ee4d84` |
 | **`v6.0.0-RC Demo`** | Free 65-event Chapter 1 Demo (`MP3=0`, `LGPL=0`) | `62.2 MiB` | [Demo EXE](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v6.0.0/VATAN-v6.0.0-Demo-RC-Windows-x64.exe) | — | `970c9d03` |
@@ -56,7 +48,7 @@ All three unsigned Windows builds bundle Java. `CommercialClean` includes all fi
 - **PE32+ `.vgpu` Dual-Host GPU Routing:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (verified Java-free across all 3 RC EXEs).
 - **Primary LWJGL 3.3.4 / OpenGL 3.3 Core 3D Engine:** Soft billboard particles, grounded 6-era architecture, 3-tier root-seated pine forests, 12-tap Poisson PCF shadows, ACES coastal-foam water, North-up SRTM alignment (**0 sea trees**), and safe JavaFX 3D fallback.
 - **Chapter 3 and 5 voices.** The current local build uses newly synthesized Turkish dialogue. The earlier human recordings remain in Git history.
-- **6 Graphics Tiers (`POTATO` → `CINEMATIC`)**, **Living 3D World** (camera-ray sky dome, seamless horizon skirt, domed Istanbul/4 minarets, walled towns, kadırga/ironclad fleets, waving banners, modern Ch5 Hakkari karakols/helipads/radar/searchlights, sapphire bathymetric water, `geo/*.png` relief — note: `hakkari_ch5_1993.png` and `ottoman_ch3_1914.png` still contain baked Turkish labels, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), **277 Events** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Turkish synthetic voices** (`195` scenario + `304` classic + `47` closing; `CommercialClean`/`Demo` `MP3=0`), **63 original cues**, **60/30/10 HUD UX** (Miller `6+drawer` Ch3, `124px` portrait, contextual Turn 1–3 tip), **full TR/EN localization**, and **`235d5ac` `329/329` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `324+5` skipped) JUnit 5 tests** (historical `v6.0.0` baseline was `208/208`).
+- **6 Graphics Tiers (`POTATO` → `CINEMATIC`)**, **Living 3D World** (camera-ray sky dome, seamless horizon skirt, domed Istanbul/4 minarets, walled towns, kadırga/ironclad fleets, waving banners, modern Ch5 Hakkari karakols/helipads/radar/searchlights, sapphire bathymetric water, `geo/*.png` relief — note: `hakkari_ch5_1993.png` and `ottoman_ch3_1914.png` still contain baked Turkish labels, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), **277 Events** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Turkish synthetic voices** (`195` scenario + `304` classic + `47` closing; `CommercialClean`/`Demo` `MP3=0`), **63 original cues**, **60/30/10 HUD UX** (Miller `6+drawer` Ch3, `124px` portrait, contextual Turn 1–3 tip), **full TR/EN localization**, and **published `46710f7` `329/329` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `324+5` skipped) JUnit 5 tests** (historical `v6.0.0` baseline was `208/208`; local unreleased `main` `a575ceb` adds snow/tree-crown fixes with `334/334`).
 
 ---
 
@@ -85,7 +77,7 @@ All three unsigned Windows builds bundle Java. `CommercialClean` includes all fi
 | Discrete GPU Routing | None | None | None | PE32+ `.vgpu` Dual-Host | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
 | Ch3/Ch5 Audio Quality | Raw (`35 LU` spread, 274 clip) | Raw | Raw | Remastered | **Remastered (`2.72 LU`, `0` clip, `0.30×` ducking)** |
 | Graphics Profiles | None | 3 | 3 | 6 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K shadows, 3,600 trees |
-| Automated Tests | 0 | 72 | 152 | 208 | **`329 / 329` (`235d5ac` TR/EN; Clean/Demo `324+5` skipped; `origin/main` `4957ab2` CI green)** |
+| Automated Tests | 0 | 72 | 152 | 208 | **`329 / 329` (published `46710f7`; `origin/main` `31c9aaa` CI green; local `a575ceb` `334/334`)** |
 
 ---
 
@@ -108,7 +100,7 @@ Reports: [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) · [PERFORMANCE_FINAL.
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
-# Dual-locale automated tests (default and tr-TR — 235d5ac: 329/329)
+# Dual-locale automated tests (default and tr-TR — published 46710f7: 329/329, local a575ceb: 334/334)
 .\mvnw.cmd -B clean test "-Dfile.encoding=UTF-8"
 .\mvnw.cmd -B test "-Dfile.encoding=UTF-8" "-Duser.language=tr" "-Duser.country=TR"
 
@@ -124,6 +116,7 @@ $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
 ## Honest Disclosures
 - Executables are **unsigned** (requires an EV/OV Authenticode certificate).
-- **`-Pcommercial-clean` and `-DemoBuild`** strip all legacy `.mp3`/`voice/**` assets and LGPL-2.1 MP3 libraries (`mp3spi`/`jlayer`/`tritonus-share`) (`MP3=0`, `LGPL=0`). **`Full`** includes those three libraries (`196` total / `162` `.class` entries; reconcile the older `187` doc count) and requires adding the authentic `scripts/licenses/LGPL-2.1.txt` before external distribution.
+- **`-Pcommercial-clean` and `-DemoBuild`** strip all legacy `.mp3`/`voice/**` assets and LGPL-2.1 MP3 libraries (`mp3spi`/`jlayer`/`tritonus-share`) (`MP3=0`, `LGPL=0`). **`Full`** includes those three libraries (`196` total / `162` `.class` / `187` subset entries) along with the authentic **`LGPL-2.1.txt`** (`244` files, `14` licenses).
 - **C2 (Chapter 5 real-person rule):** Chapter 5 real name and alternate history are preserved in-game (portrait accepted locally only); name, likeness, and voice are excluded from store/marketing copy ([SORULAR.md](final/SORULAR.md), [ASSET_LICENSES.md](docs/ASSET_LICENSES.md)).
+- **Note on local unreleased candidate:** `main` locally holds `a575ceb` (snow/tree-crown/shader projection fixes, `334/334` tests, `soak46710f7_rtxClean_noOv` 1h RTX `nvlddmkm=0`); the published downloads above remain `46710f7` ([KNOWN_ISSUES.md](KNOWN_ISSUES.md), [YAPILACAKLAR.md](YAPILACAKLAR.md)).
 - External human closed-beta testing, human listening on all 546 clips, native Steamworks SDK linking, physical **4K** monitor testing, live **Linux/AMD** GPU validation, overlay-free 1-hour RTX soak, and the in-progress `soak235d5ac_intelFull` run are **not** complete yet (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [YAPILACAKLAR.md](YAPILACAKLAR.md)).

@@ -52,3 +52,27 @@
 - **KALDI T3** · [D2](../KABUL.md) eşiğini en az üç dönüş üst üste aşanlar süreç özel belleği 969,02→1.115,67 MiB, JVM ayrılan yığın 208→240, ayrılmış GPU 137,29→163,55, paylaşılan GPU 63,91→74,30. Boşta aralık genişlikleri sırasıyla 4,09 / 0 / 4,13 / 14,24 MiB. Eski D2 bazının çözünürlüğü ve sürümü farklı. Eşikler değiştirilmedi.
 - Dört bölümlük altı grubun özel bellek ortancaları 1.043,15 / 1.065,70 / 1.068,68 / 1.076,66 / 1.079,95 / 1.100,00 MiB. Her bölümün altıncı örneği ilkinden yüksek. 142 toplama sonrası menüde 21 Java iş parçacığı, 1.480→1.394 Windows tanıtıcısı ve 31,62→11,65 MiB doğrudan tampon. GPU ayrılmış belleği son beş grupta yaklaşık 169 MiB. Bu veriler tek başına sızıntının kaynağını göstermiyor.
 - **DOĞRULANMADI** · Artışın nedeni. [Ayrı 16 çevrim](../kanit/RC/lab/liveB2/run.txt) b996fd3, RTX, aynı 720p ortamı. Dört bölümde bir çöp toplama isteği sonrasında önceki seçimlerin 32 düğmesinden hiçbiri zayıf başvuruda kalmadı. Kullanılan Java yığını 54,41 / 55,44 / 55,64 / 55,79 MiB. Sınıf dağılımı ve yerel bellek ayrıntısı için yönetim yöntemi çağrılamadı. İlk kısa deneme bu nedenle kesildi. İkinci denemede sayaçlar ve zayıf başvurular kullanıldı. Bu ek ölçüm T3 sonucunu değiştirmiyor.
+
+## Ek deney • a575ceb (29 Aralık 2026 · HDR açık · 0 overlay · 3×60 s)
+
+[Ham özet](../kanit/RC/review29/t1-a575ceb.json) · Yerel `a575ceb` (`20261229T063939Z`), boşta, **4 overlay kapalı**, HDR açık, `nvlddmkm=0`. Her koşulda 15 sn ısınma ve 3 × 60 sn ortanca (`a575_rtx_ultra_on` 3. denemesi `10,004 s`’de uygulama içi `88 °C` termal kesiciyle temiz durdu, `n=2`). `a575_rtx_high_off` 2 saatlik pencereyi korumak için atlandı.
+
+| Koşu / Profil · bölüm | VSync | n | GL | FX | FX p95 | FX alt %1 | GPU (ms) | WM | Sıcaklık (°C) |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| Intel HIGH · ch1 sabit | açık | 3 | 56,88 | 53,18 | 32,68 | 20,50 | 11,48 | 122/127/138 | — |
+| Intel HIGH · ch1 hareketli | açık | 3 | 58,13 | 54,26 | 32,54 | 21,98 | 10,02 | 149/100/156 | — |
+| Intel HIGH · ch5 sabit | açık | 3 | 59,99 | 59,89 | 30,13 | 30,70 | 7,53 | 0/0/0 | — |
+| Intel HIGH · ch5 hareketli | açık | 3 | 59,99 | 59,49 | 30,52 | 27,11 | 7,82 | 16/23/124 | — |
+| Intel HIGH · ch1 sabit | kapalı | 3 | 59,61 | 58,83 | 31,36 | 29,81 | 8,45 | 161/3/23 | — |
+| Intel HIGH · ch1 hareketli | kapalı | 3 | 59,99 | 59,94 | 17,35 | 30,76 | 8,06 | 0/0/0 | — |
+| Intel HIGH · ch5 sabit | kapalı | 3 | 59,99 | 59,93 | 17,31 | 30,86 | 7,50 | 0/0/0 | — |
+| Intel HIGH · ch5 hareketli | kapalı | 3 | 59,99 | 59,96 | 17,35 | 30,71 | 7,52 | 0/0/0 | — |
+| RTX CINEMATIC · ch1 sabit | açık | 3 | 60,01 | 59,66 | 29,91 | 30,74 | 2,28 | 0/0/0 | 53–54 |
+| RTX ULTRA · ch1 sabit (`fpsLimit=0`) | açık | 2 | 377,67 | 82,83 | 17,00 | 54,01 | 2,64 | 40/87/(12) | 85–88 |
+
+- **KALDI T1** · Intel `HIGH` VSync açık `ch1` koşularında `FX 53,18–54,26`, VSync kapalı `ch1 static`’te `FX 58,83` ile 60 FPS altında; `RTX CINEMATIC` 60 Hz kilitli (`FX 59,66`, `53–54 °C`). `RTX ULTRA` sınırsız FPS’te `88 °C` termal kesici beklenen şekilde çalıştı (`exit=0`, `GO_BENCH_SAVED`, `nvlddmkm=0`).
+
+## Ek dayanıklılık kayıtları • 46710f7 & a575ceb
+
+- **[`soak46710f7_rtxClean_noOv`](../kanit/RC/lab/soak46710f7_rtxClean_noOv/audit.json)** (1 sa RTX 5080 `621.47`, **0 overlay**, alt `java.exe` PID `19160`, `CommercialClean` `46710f7`): **`3.600,339 s`**, `exit=0`, `nvlddmkm=0`, `display=0`, `whea=0`, `appErr=0`, `24/24` geri yükleme/ses, `gl=212`, maks `61,06 °C`, `private 1.590,45→1.071,48 MiB`, `workingSet 911,20→780,09`, `committed 832→288`, `direct 23,44→12,15`, `dedicated 154,27→163,85` (2–25. örnek platosu `163,34–166,48`, dar D2 bandı `0,008`). Not: `08:05:53–08:07:10` arasında iki kısa `4957ab2` CPU derlemesi çakıştı; boşta performans ölçümü sayılmaz.
+- **[`soakA575_intelFull`](../kanit/RC/lab/soakA575_intelFull/partial-summary.json)** (Intel `Full` `a575ceb`, `1280×720`): **`34,92 dk` (`2.095,13 s`)**, **`11` döngü**, **`11/11` bayt-özdeş geri yükleme**, `gl=212`, **`0` uygulama hatası**, `dedicated=0,26 MiB`, `ws=935,7 MiB`, `private=957,8 MiB`, `NMT Total 506.224→509.235 KB` (`5→10`, `Code` dışı `-0,12 MiB`). `10:55:07`’de harici yük sırasında RTX sıcaklığı `44→82 °C` sıçrayınca sistem **`Kernel-Power 41 (Bugcheck=0)`** ile kesildi (minidump yok, `nvlddmkm=0`, `resources.txt` sonunda `44` NUL bayt; açılışta Intel DTT `10111`, 3 Intel IPF sağlayıcı `Degraded`, Kasım’dan beri 16 `KP41`). Kullanıcı 1 saat tekrarı istemedi; **T3 KALDI** olarak korunuyor.

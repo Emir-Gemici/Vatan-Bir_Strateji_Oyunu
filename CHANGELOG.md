@@ -1,6 +1,18 @@
 # VATAN • Değişiklikler
 
-**Güncel Windows adayları · `46710f7` · `20261229T042040Z`** (Wave 4: HDR ON + `-Dvatan.hdr.disable=true`, `AnimationTimer` VSync, Ch5 çadır eteği, `Janissary Commander`, `Mustafa Kemal`, `OriginalAmbientAudio.start()` join, özgün `LGPL-2.1.txt` `Full`-only [`26.920` B CRLF / `b14c366c...`, LF `26.419` B / `20e50fe7...`], `196`/`162`/`187` LGPL sayımı, `pass3` `15/20` ses [`72/77` çözüldü, `5` kaldı, `verified-46710f7` `-16,4 LUFS` / `-1,4 dBTP` / `47/47` kapanış], `K32–K34`).
+**29 Aralık 2026 · Yerel aday `a575ceb` · `20261229T063939Z` *(yayımlanmadı · push yok)***
+
+Kar örtüsü soğuk tarih ve yüksek kesimlerle sınırlandı (`ce11be7`); ağaç tepeleri yerel kar örtüsüne göre gölgelendi ve `Demo` için gölgelendirici `uEraId` projeksiyonu eklendi (`a575ceb`). `Full` (`tr-TR`, `en-US`) **`334/334`**, `CommercialClean`/`Demo` **`329+5`**. `cli_a575ceb` `4/4`, canlı GUI `5/5` (`glErr=0`), `map29_a575ceb` `6/6` (`glErr=0`) geçti. `T1` (`3×60 s`, 0 overlay, HDR açık, `nvlddmkm=0`) [`t1-a575ceb.json`](final/kanit/RC/review29/t1-a575ceb.json) içinde (`RTX CINEMATIC` `FX 59,66`; `RTX ULTRA` `3.` deneme `88 °C` kesiciyle durdu; `T1` açık). `soak46710f7_rtxClean_noOv` (1 sa RTX, 0 overlay) `3.600,339 s` / `nvlddmkm=0` / maks `61,06 °C` geçti; `soakA575_intelFull` `34,92 dk` (`11` döngü, `0` uygulama hatası) noktasında harici `Kernel-Power 41` ile kesildi (kullanıcı tekrarı istemedi; `T3` açık).
+
+- `CommercialClean` (`67.600.896` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `329+5`) · SHA-256 `cc10d3cc68db9ee70c45acaa016929166ec35f211767626487d7524c33f30b88`
+- `Demo` (`57.794.048` B, `243` dosya, `13` lisans, yalnız Ch1, `258` sınıf, `0` `Pamukoğlu`, `MP3=0`, `LGPL=0`, `329+5`) · SHA-256 `6b8884c56aa18f8f99b380136b76263be29eec6818b70393895dd657ada06e71`
+- `Full` (`151.072.256` B, `244` dosya, `14` lisans, `546` MP3 `46710f7` ile bayt-özdeş, `334/334` TR/EN) · SHA-256 `93e532b4e68f2bf0bd65c4f00e036cf0247de7c6eab4fc5ffb9d3fcd747fcaf2`
+
+**29 Aralık 2026 · `46710f7` · `20261229T042040Z` *(son yayımlı ön sürüm)***
+
+Kapanışlar dahil 546 Türkçe kayıt denetlendi. Onaylanan 72 yeni okuma kullanıldı. Beş belirsiz kayıtta eski ses korundu. HDR, kare sunumu, Ch5 çadırları, İngilizce yer adları ve ses geçişleri güncellendi. `Full` paketine `LGPL-2.1.txt` eklendi. [Ön sürüm](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [Drive arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [Windows ve Ubuntu testleri](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52449956263)
+
+**İmza planı** · Bu ön sürüm imzasız. Yetkili imza sağlandığında Windows başlatıcıları paketlemeden önce, dış EXE’ler paketlemeden sonra imzalanır. İmzalar, yeni SHA-256 özetleri ve hedef cihazda çalıştırma ayrıca doğrulanır. Sistem güvenlik ilkesi değiştirilmez.
 
 - `CommercialClean` (`67.597.312` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `324+5`) · SHA-256 `0271b65dc5ccd1a72a9e4bca359518a724e108e2eefb391ed5ce885dcf06f113`
 - `Demo` (`57.791.488` B, `243` dosya, `13` lisans, yalnız Ch1, `0` `Pamukoğlu`, `MP3=0`, `LGPL=0`, `324+5`) · SHA-256 `822757359c3b558a2fea1d10b0e69d6b1dc332251ecebdbd53cbada3ba466a1f`

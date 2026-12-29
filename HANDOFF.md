@@ -1,14 +1,25 @@
 # VATAN — Zero-Context Geliştirici Devir Kılavuzu (`HANDOFF.md`)
 
+## 29 Aralık 2026 · Yerel aday `a575ceb` *(yayımlanmadı · push yok)*
+
+- **`main` (yerel):** `a575ceb` (`ce11be7` + `a575ceb`, `20261229T063939Z`). **`origin/main`:** `31c9aaa` (`46710f7` belgeleri, [CI `52449956263`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52449956263) yeşil). **`orijinal-v3`:** `b9b9fe5` (dokunulmaz). Push, etiket, Release ve Drive güncellemesi yapılmadı.
+- **Yerel paketler (`final/kanit/RC/packages/a575ceb/`, `11` eski MP3 = `0`, imzasız):**
+  - `CommercialClean` (`67.600.896` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `329+5`) · SHA-256 `cc10d3cc68db9ee70c45acaa016929166ec35f211767626487d7524c33f30b88`
+  - `Demo` (`57.794.048` B, `243` dosya, `13` lisans, yalnız Ch1, `258` sınıf, `0` `Pamukoğlu`, `PBR_INST_VS`/`PARTICLE_VS` `uEraId=false`, `MP3=0`, `LGPL=0`, `329+5`) · SHA-256 `6b8884c56aa18f8f99b380136b76263be29eec6818b70393895dd657ada06e71`
+  - `Full` (`151.072.256` B, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3 `46710f7` ile bayt-özdeş, `lgpl=196/162/187`, `334/334` TR/EN) · SHA-256 `93e532b4e68f2bf0bd65c4f00e036cf0247de7c6eab4fc5ffb9d3fcd747fcaf2`
+- **Doğrulama:** `cli_a575ceb` `4/4`; `v_probes_a575ceb` `5/5` (`glErr=0`); `map29_a575ceb` `6/6` (`glErr=0`, görsel doğrulandı); [`t1-a575ceb.json`](final/kanit/RC/review29/t1-a575ceb.json) (`3×60 s`, 0 overlay, HDR açık, `nvlddmkm=0`: `Intel HIGH` VSync açık `ch1 53,18/54,26` `ch5 59,89/59,49`, VSync kapalı `ch1 58,83/59,94` `ch5 59,93/59,96`, `RTX CINEMATIC FX 59,66` `53–54 °C`, `RTX ULTRA n=2 GL 377,67 / FX 82,83`, 3. deneme `88 °C` kesiciyle durdu, `rtx_high_off` atlandı). `T1` açık.
+- **Dayanıklılık & PC adli bulgusu:** [`soak46710f7_rtxClean_noOv`](final/kanit/RC/lab/soak46710f7_rtxClean_noOv/audit.json) (1 sa RTX `621.47`, 0 overlay): `3.600,339 s`, `exit=0`, `nvlddmkm=0`, `24/24`, `gl=212`, maks `61,06 °C`, `dedicated 154,27→163,85 MiB` (iki kısa `4957ab2` CPU derlemesi çakıştı). [`soakA575_intelFull`](final/kanit/RC/lab/soakA575_intelFull/partial-summary.json) (Intel `Full`): `34,92 dk` (`11` döngü, `11/11`, `gl=212`, `0` uygulama hatası, `dedicated=0,26 MiB`) noktasında **`10:55:07` `Kernel-Power 41 (Bugcheck=0)`** ile kesildi (`resources.txt` sonunda `44` NUL bayt, harici yük sırasında RTX `44→82 °C`, açılışta Intel DTT `10111`, 3 Intel IPF sağlayıcı + `PawnIO` `Degraded`, Kasım’dan beri 16 `KP41`). Kullanıcı 1 sa tekrarı istemedi; `T3` açık. `%USERPROFILE%\.vatan` (`200` dosya, `profile.json` `623C91BC...F41BF0`) dokunulmadı.
+
 ## 29 Aralık 2026 · Önce bu kayıt (`46710f7` — Wave 4)
 
-- **`main`:** **`46710f7`** (`46710f7eba7de2f1045c556587d9bdaf9e0a7c28`), `BUILD_ID=20261229T042040Z` (`origin/main`: `9eddb04` → `46710f7`; önceki `4957ab2` CI `52419245020` yeşil).
+- Ürün `46710f7` (`20261229T042040Z`), belge güncellemesi `31c9aaa`. [Windows ve Ubuntu](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52449956263) geçti. [GitHub ön sürümü](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) ve [Drive arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) aynı üç dosya adını, boyutu ve özeti listeliyor.
 - **Paketler (`final/kanit/RC/packages/46710f7/`, `11` eski MP3 = `0`):**
   - `CommercialClean` (`67.597.312` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `324+5`) · SHA-256 `0271b65dc5ccd1a72a9e4bca359518a724e108e2eefb391ed5ce885dcf06f113`
   - `Demo` (`57.791.488` B, `243` dosya, `13` lisans, yalnız Ch1, `0` `Pamukoğlu`, `MP3=0`, `LGPL=0`, `324+5`) · SHA-256 `822757359c3b558a2fea1d10b0e69d6b1dc332251ecebdbd53cbada3ba466a1f`
   - `Full` (`151.068.160` B, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3, `329/329` TR/EN) · SHA-256 `c324e3585c93026cd39a5a36c72649333aaa0d90b6a557564cf2950fe12d59a2`
 - **Doğrulama:** `verified-46710f7/`: `pass3` `15/20` (`72/77` çözüldü, `5` kaldı), `546/546` PCM, `-16,4 LUFS` / `-1,4 dBTP`, **`47/47` kapanış**. Wave 4 perf (`20 s`, aktif overlay): `Intel HIGH FX 42,76→59,59` (`gpu 8,29 ms`, `wm=0`), `RTX CINEMATIC FX 43,10→59,39`, `RTX ULTRA GL 340,29 / FX 72,14 / fx95 17,22 ms`. `K32–K34` tasarım kararları `final/KARARLAR.md` içinde.
-- **Kalan:** `O:\Vatan\_qa27\run_soak_childpid.ps1` hazır; yükseltilmiş `MSIAfterburner`/`RTSS` ve NVIDIA App’ten yeniden başlayan `NVIDIA Overlay` kapatılınca **overlay’siz RTX 1 saatlik soak** ve boşta `3×60 s` `T1` ölçümü yapılacak (`621.47` değiştirilmedi). Aktif `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` hâlâ `f5d13ef`.
+- `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` ve `index.html` aynı 546 kaydı kullanıyor. [Karşılaştırmada](final/kanit/RC/review29/ses-karsilastir.html) 72 değişiklik ve ayrı tutulan beş deneme var. `yedek-f5d13ef` ile `yedek-4957ab2` saklanır. İlk yedekte 546, ikincide 20 kayıt var. Yeni ses üretimi başlatma.
+- EXE’ler imzasız. [İmza planını](CHANGELOG.md) ve [son ölçümleri](final/SON_DURUM.md) incele. Windows ilkelerini, sürücüyü ve ekran katmanlarını değiştirme. Eski test arşivleri gerektiğinde kayıtlı Git sürümünden yeniden üretilir.
 
 ### Arşiv · `235d5ac` (`origin/main`: `9eddb04`)
 
