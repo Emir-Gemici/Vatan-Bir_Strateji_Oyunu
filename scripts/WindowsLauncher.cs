@@ -12,11 +12,11 @@ using System.Threading;
 using System.Windows.Forms;
 
 #if !CUSTOM_ASSEMBLY_INFO
-[assembly: AssemblyTitle("VATAN 3D — v7.0.0-M4")]
+[assembly: AssemblyTitle("VATAN 3D — v7.7")]
 [assembly: AssemblyProduct("VATAN")]
-[assembly: AssemblyVersion("7.0.0.0")]
-[assembly: AssemblyFileVersion("7.0.0.0")]
-[assembly: AssemblyInformationalVersion("7.0.0-M4")]
+[assembly: AssemblyVersion("7.7.0.0")]
+[assembly: AssemblyFileVersion("7.7.0.0")]
+[assembly: AssemblyInformationalVersion("7.7.0")]
 #endif
 
 class WindowsLauncher {
@@ -253,7 +253,7 @@ class WindowsLauncher {
         if (attr != null && !string.IsNullOrWhiteSpace(attr.InformationalVersion)) {
             return attr.InformationalVersion.Trim();
         }
-        return "7.0.0-local";
+        return "7.7.0-local";
     }
 
     static string ComputeEmbeddedZipSha12(Assembly assembly) {
@@ -271,11 +271,11 @@ class WindowsLauncher {
     }
 
     static string SanitizeFolderToken(string value) {
-        if (string.IsNullOrWhiteSpace(value)) return "7.0.0";
+        if (string.IsNullOrWhiteSpace(value)) return "7.7.0";
         string cleaned = Regex.Replace(value.Trim(), @"[^A-Za-z0-9._-]", "-");
         cleaned = cleaned.Trim('-', '.');
         if (cleaned.Length > 48) cleaned = cleaned.Substring(0, 48).Trim('-', '.');
-        return string.IsNullOrEmpty(cleaned) ? "7.0.0" : cleaned;
+        return string.IsNullOrEmpty(cleaned) ? "7.7.0" : cleaned;
     }
 
     static bool ShouldUsePowerSaveHost(string[] args, bool en) {

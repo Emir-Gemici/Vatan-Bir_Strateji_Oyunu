@@ -1,7 +1,7 @@
 ﻿param(
     [string]$OutDir = "",
     [string]$ExeName = "",
-    [string]$Channel = "M4",
+    [string]$Channel = "Release",
     [string]$GitSha = "",
     [string]$BuildId = "",
     [string]$SigningThumbprint = "",
@@ -52,9 +52,9 @@ if ($Channel -notmatch '^[A-Za-z0-9_.-]{1,24}$' -or $GitSha -notmatch '^(local|[
     $BuildId -notmatch '^[A-Za-z0-9_-]{1,32}$') { throw "Invalid version metadata" }
 $profileName = if ($DemoBuild) { "Demo" } elseif ($CommercialClean) { "CommercialClean" } else { "Full" }
 $baseProfile = if ($CommercialClean) { "CommercialClean" } else { "Full" }
+$versionLabel = if ($Channel -eq 'Release') { $ver -replace '\.0$','' } else { "$ver-$Channel" }
 if (!$ExeName) {
-    $chanPart = if ($Channel) { "-$Channel" } else { "" }
-    $ExeName = "VATAN-v$ver$chanPart-$profileName-$GitSha-$BuildId-Windows-x64.exe"
+    $ExeName = "VATAN-v$versionLabel-$profileName-$GitSha-$BuildId-Windows-x64.exe"
 }
 if ($ExeName -ne [IO.Path]::GetFileName($ExeName) -or !$ExeName.EndsWith(".exe")) { throw "Invalid EXE name" }
 
@@ -227,7 +227,7 @@ $meta = [ordered]@{
         [ordered]@{ name = $_.Name; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
     })
     noticesSha256 = (Get-FileHash -LiteralPath $noticesSrc -Algorithm SHA256).Hash.ToLowerInvariant()
-    distribution = "local-qa"
+    distribution = $(if ($Channel -eq 'Release') { 'release' } else { 'local-qa' })
     launcherSigning = $(if ($certificate) { $certificate.Thumbprint } else { 'unsigned' })
 }
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -235,7 +235,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 $asmInfoPath = "$dest\AssemblyInfo.generated.cs"
 $asmInfo = @"
 using System.Reflection;
-[assembly: AssemblyTitle("VATAN 3D — v$ver-$Channel ($profileName)")]
+[assembly: AssemblyTitle("VATAN 3D — v$versionLabel ($profileName)")]
 [assembly: AssemblyProduct("VATAN")]
 [assembly: AssemblyVersion("$ver.0")]
 [assembly: AssemblyFileVersion("$ver.0")]

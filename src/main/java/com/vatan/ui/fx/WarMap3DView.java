@@ -1920,8 +1920,13 @@ public class WarMap3DView extends StackPane {
         if (idleOrbit && (cameraFlight == null || cameraFlight.getStatus() != Timeline.Status.RUNNING)) {
             camYaw.setAngle(Math.sin(elapsedSec * 0.16) * 18.0);
         }
+        if (flashTimer > 0) {
+            flashTimer = Math.max(0, flashTimer - dt);
+        }
         if (glActive && glBackend != null) {
             syncGlCamera();
+            // Only the hidden JavaFX world follows. Screen-space labels update in handle().
+            if (!subScene.isVisible()) return;
         }
         compassRing.setRotate(elapsedSec * 14.0);
 
@@ -1952,9 +1957,6 @@ public class WarMap3DView extends StackPane {
         }
 
         double pulse = 1.0 + Math.sin(elapsedSec * 3.8) * 0.14;
-        if (flashTimer > 0) {
-            flashTimer = Math.max(0, flashTimer - dt);
-        }
         double siegePulse = 1.0 + Math.sin(elapsedSec * 5.0) * 0.20;
         for (int i = 0; i < orderedPins.size(); i++) {
             RegionPin3D pin = orderedPins.get(i);

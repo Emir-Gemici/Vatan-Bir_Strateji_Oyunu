@@ -130,15 +130,15 @@ public final class PostProcessHdrPass {
                     float cell1 = floor(rUv1.x);
                     vec2 f1 = fract(rUv1);
                     float rnd1 = hash21(vec2(cell1, floor(rUv1.y) * 1.3));
-                    float s1 = smoothstep(0.14, 0.0, abs(f1.x - 0.5)) * step(0.45, rnd1)
-                             * smoothstep(0.0, 0.18, f1.y) * smoothstep(1.0, 0.35, f1.y);
+                    float s1 = (1.0 - smoothstep(0.0, 0.14, abs(f1.x - 0.5))) * step(0.45, rnd1)
+                             * smoothstep(0.0, 0.18, f1.y) * (1.0 - smoothstep(0.35, 1.0, f1.y));
 
                     vec2 rUv2 = vec2(uv.x * 112.0 + uv.y * 26.0 + 5.1, uv.y * 6.5 + uTime * 13.5);
                     float cell2 = floor(rUv2.x);
                     vec2 f2 = fract(rUv2);
                     float rnd2 = hash21(vec2(cell2 + 41.7, floor(rUv2.y) * 1.7));
-                    float s2 = smoothstep(0.16, 0.0, abs(f2.x - 0.5)) * step(0.52, rnd2)
-                             * smoothstep(0.0, 0.22, f2.y) * smoothstep(1.0, 0.42, f2.y);
+                    float s2 = (1.0 - smoothstep(0.0, 0.16, abs(f2.x - 0.5))) * step(0.52, rnd2)
+                             * smoothstep(0.0, 0.22, f2.y) * (1.0 - smoothstep(0.42, 1.0, f2.y));
 
                     // Cool overcast atmospheric storm grading + bright linear rain shafts (clearly survive ACES!)
                     float lum = dot(col, vec3(0.299, 0.587, 0.114));

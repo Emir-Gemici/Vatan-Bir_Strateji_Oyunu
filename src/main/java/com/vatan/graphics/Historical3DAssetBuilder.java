@@ -3,10 +3,14 @@ package com.vatan.graphics;
 import com.vatan.ui.model.TerrainGrid;
 import com.vatan.ui.model.WarMapLayout;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Random;
+import java.util.RandomAccess;
 
 /**
  * Multi-part, grounded, era-accurate 3D architectural, maritime, encampment, bridge,
@@ -30,11 +34,58 @@ public final class Historical3DAssetBuilder {
         SNOW_SPRUCE  // Dark alpine spruce with natural snow shelves ONLY on upper crowns
     }
 
+    /** Primitive vertex storage with a List view for existing box and cone builders. */
+    private static final class Attribute extends AbstractList<Float> implements RandomAccess {
+        private float[] values = new float[64];
+        private int size;
+
+        @Override public int size() { return size; }
+        @Override public Float get(int i) { return values[Objects.checkIndex(i, size)]; }
+
+        void append(float value) {
+            if (size == values.length) values = Arrays.copyOf(values, size * 2);
+            values[size++] = value;
+            modCount++;
+        }
+
+        @Override public boolean add(Float value) {
+            append(value);
+            return true;
+        }
+
+        @Override public void add(int i, Float value) {
+            Objects.checkIndex(i, size + 1);
+            append(value);
+            System.arraycopy(values, i, values, i + 1, size - 1 - i);
+            values[i] = value;
+        }
+
+        @Override public Float set(int i, Float value) {
+            float old = values[Objects.checkIndex(i, size)];
+            values[i] = value;
+            return old;
+        }
+
+        @Override public Float remove(int i) {
+            float old = values[Objects.checkIndex(i, size)];
+            System.arraycopy(values, i + 1, values, i, size - i - 1);
+            size--;
+            modCount++;
+            return old;
+        }
+
+        @Override public void clear() {
+            size = 0;
+            modCount++;
+        }
+
+        float[] snapshot() { return Arrays.copyOf(values, size); }
+    }
+
     public static final class MeshBuilder {
-        public final List<Float> p = new ArrayList<>();
-        public final List<Float> n = new ArrayList<>();
-        public final List<Float> u = new ArrayList<>();
-        public final List<Float> c = new ArrayList<>();
+        private final Attribute positions = new Attribute(), normals = new Attribute();
+        private final Attribute texCoords = new Attribute(), colors = new Attribute();
+        public final List<Float> p = positions, n = normals, u = texCoords, c = colors;
         public final List<Integer> idx = new ArrayList<>();
 
         public int vertexCount() {
@@ -42,7 +93,8 @@ public final class Historical3DAssetBuilder {
         }
 
         public EraWorldBuilder.MeshCpuData build() {
-            return new EraWorldBuilder.MeshCpuData(toF(p), toF(n), toF(u), toF(c), toI(idx));
+            return new EraWorldBuilder.MeshCpuData(positions.snapshot(), normals.snapshot(),
+                    texCoords.snapshot(), colors.snapshot(), toI(idx));
         }
 
         public void quad(float x0, float y0, float z0,
@@ -94,10 +146,10 @@ public final class Historical3DAssetBuilder {
 
         public void addV(float px, float py, float pz, float nx, float ny, float nz,
                          float uvx, float uvy, float r, float g, float b) {
-            p.add(px); p.add(py); p.add(pz);
-            n.add(nx); n.add(ny); n.add(nz);
-            u.add(uvx); u.add(uvy);
-            c.add(clamp01(r)); c.add(clamp01(g)); c.add(clamp01(b));
+            positions.append(px); positions.append(py); positions.append(pz);
+            normals.append(nx); normals.append(ny); normals.append(nz);
+            texCoords.append(uvx); texCoords.append(uvy);
+            colors.append(clamp01(r)); colors.append(clamp01(g)); colors.append(clamp01(b));
         }
 
         public void box(float cx, float cy, float cz, float sx, float sy, float sz,
@@ -977,12 +1029,6 @@ public final class Historical3DAssetBuilder {
 
     private static float clamp01(float v) {
         return Math.max(0f, Math.min(1f, v));
-    }
-
-    private static float[] toF(List<Float> l) {
-        float[] a = new float[l.size()];
-        for (int i = 0; i < l.size(); i++) a[i] = l.get(i);
-        return a;
     }
 
     private static int[] toI(List<Integer> l) {

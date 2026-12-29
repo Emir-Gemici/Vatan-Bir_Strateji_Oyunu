@@ -35,9 +35,12 @@ public final class LivingWorldSceneBuilder {
     public static final float SEARCHLIGHT_VERT_RATIO = 0.40f;
     public static final float SEARCHLIGHT_TURRET_CLEARANCE = 0.55f;
     public static final float SEARCHLIGHT_BLEND_END = 0.85f;
-    public static final int SEARCHLIGHT_RAY_STEPS = 32;
+    public static final int SEARCHLIGHT_RAY_STEPS = 24;
     public static final float SEARCHLIGHT_OCCLUSION_MIN_CLEAR = 0.02f;
     public static final float SEARCHLIGHT_OCCLUSION_MAX_CLEAR = 0.40f;
+    public static final float SEARCHLIGHT_RIDGE_GUARD_CLEAR = 0.65f;
+    public static final float SEARCHLIGHT_ANTI_DIAG_WEIGHT = 0.50f;
+    public static final float SEARCHLIGHT_CREST_WEIGHT = 0.40f;
 
     public record ShipActor(
             Historical3DAssetBuilder.ShipKind kind,
@@ -759,11 +762,33 @@ public final class LivingWorldSceneBuilder {
         float pz = apexZ + dirZ * dist;
         double u = Math.max(0.0, Math.min(1.0, px / (double) EraWorldBuilder.MAP_W + 0.5));
         double v = Math.max(0.0, Math.min(1.0, pz / (double) EraWorldBuilder.MAP_D + 0.5));
-        double nx = u * 2.0 - 1.0;
-        double nz = v * 2.0 - 1.0;
-        float hn = (float) Math.max(0.0, Math.min(1.0, grid.sampleHeightNormalized(nx, nz)));
-        float terrY = (float) Math.pow(Math.max(hn, 1e-5f), 0.90) * maxTerrainH;
-        return py - terrY;
+        float hn = sampleGridHeightNorm(grid, u, v);
+        float clear = py - searchlightTerrainY(hn, maxTerrainH);
+        if (clear > SEARCHLIGHT_OCCLUSION_MIN_CLEAR && clear < SEARCHLIGHT_RIDGE_GUARD_CLEAR) {
+            double du = 0.5 / Math.max(1, grid.getCols());
+            double dv = 0.5 / Math.max(1, grid.getRows());
+            float hNW = sampleGridHeightNorm(grid, u - du, v - dv);
+            float hNE = sampleGridHeightNorm(grid, u + du, v - dv);
+            float hSW = sampleGridHeightNorm(grid, u - du, v + dv);
+            float hSE = sampleGridHeightNorm(grid, u + du, v + dv);
+            float antiN = Math.max(0.0f, 0.5f * (hNE + hSW) - 0.5f * (hNW + hSE));
+            float lapN = Math.max(0.0f, hn - 0.25f * (hNW + hNE + hSW + hSE));
+            float delta = antiN * SEARCHLIGHT_ANTI_DIAG_WEIGHT + lapN * SEARCHLIGHT_CREST_WEIGHT;
+            if (delta > 1e-5f) {
+                clear = py - searchlightTerrainY(Math.min(1.0f, hn + delta), maxTerrainH);
+            }
+        }
+        return clear;
+    }
+
+    private static float sampleGridHeightNorm(TerrainGrid grid, double u, double v) {
+        double cu = Math.max(0.0, Math.min(1.0, u));
+        double cv = Math.max(0.0, Math.min(1.0, v));
+        return (float) Math.max(0.0, Math.min(1.0, grid.sampleHeightNormalized(cu * 2.0 - 1.0, cv * 2.0 - 1.0)));
+    }
+
+    private static float searchlightTerrainY(float hn, float maxTerrainH) {
+        return (float) Math.pow(Math.max(hn, 1e-5f), 0.90) * maxTerrainH;
     }
 
     private static float smoothstep(float edge0, float edge1, float x) {

@@ -288,7 +288,7 @@ public final class LivingWorldShaders {
 
                 vec3 col = mix(sand, lowland, smoothstep(0.025, 0.10, hNorm));
                 float plateauMix = smoothstep(0.16, 0.46, hNorm + (nCoarse - 0.5) * 0.22);
-                float blackSeaWet = (uEraId != 5) ? smoothstep(-6.0, -24.0, wp.z) * (1.0 - smoothstep(0.12, 0.28, hNorm)) : 0.0;
+                float blackSeaWet = (uEraId != 5) ? (1.0 - smoothstep(-24.0, -6.0, wp.z)) * (1.0 - smoothstep(0.12, 0.28, hNorm)) : 0.0;
                 col = mix(col, steppe, plateauMix * (1.0 - blackSeaWet * 0.78));
                 // Valley/foothill ambient occlusion darkening + subtle macro grain
                 float valleyAo = mix(0.88, 1.0, smoothstep(0.02, 0.22, hNorm));
@@ -878,12 +878,27 @@ public final class LivingWorldShaders {
             uniform sampler2D uHeightMap;
             uniform float uMaxTerrainH;
             out vec4 FragColor;
-            float searchlightClearance(vec3 apex, vec3 dir, float dist) {
+            float searchlightTerrainY(float hn) {
+                return pow(max(hn, 1e-5), 0.90) * uMaxTerrainH;
+            }
+            float searchlightClearance(vec3 apex, vec3 dir, float dist, vec2 texel) {
                 vec3 p = apex + dir * dist;
                 vec2 uv = clamp(p.xz / vec2(140.0, 88.0) + 0.5, 0.0, 1.0);
                 float hn = textureLod(uHeightMap, uv, 0.0).r;
-                float terrY = pow(max(hn, 1e-5), 0.90) * uMaxTerrainH;
-                return p.y - terrY;
+                float clear = p.y - searchlightTerrainY(hn);
+                if (clear > 0.02 && clear < 0.65) {
+                    float hNW = textureLod(uHeightMap, clamp(uv + vec2(-texel.x, -texel.y), 0.0, 1.0), 0.0).r;
+                    float hNE = textureLod(uHeightMap, clamp(uv + vec2( texel.x, -texel.y), 0.0, 1.0), 0.0).r;
+                    float hSW = textureLod(uHeightMap, clamp(uv + vec2(-texel.x,  texel.y), 0.0, 1.0), 0.0).r;
+                    float hSE = textureLod(uHeightMap, clamp(uv + vec2( texel.x,  texel.y), 0.0, 1.0), 0.0).r;
+                    float antiN = max(0.0, 0.5 * (hNE + hSW) - 0.5 * (hNW + hSE));
+                    float lapN = max(0.0, hn - 0.25 * (hNW + hNE + hSW + hSE));
+                    float delta = antiN * 0.50 + lapN * 0.40;
+                    if (delta > 1e-5) {
+                        clear = p.y - searchlightTerrainY(min(1.0, hn + delta));
+                    }
+                }
+                return clear;
             }
             void main() {
                 vec3 toFrag = vWorldPos - vApex;
@@ -891,9 +906,10 @@ public final class LivingWorldShaders {
                 float occ = 1.0;
                 if (segLen > 0.55) {
                     vec3 dir = toFrag / segLen;
-                    const int STEPS = 32;
+                    vec2 texel = 1.0 / vec2(textureSize(uHeightMap, 0));
+                    const int STEPS = 24;
                     float prevD = 0.55;
-                    float prevMin = searchlightClearance(vApex, dir, prevD);
+                    float prevMin = searchlightClearance(vApex, dir, prevD, texel);
                     float minClear = prevMin;
                     for (int i = 1; i < STEPS; i++) {
                         if (prevMin <= 0.02) {
@@ -902,7 +918,7 @@ public final class LivingWorldShaders {
                         }
                         float u = float(i) / float(STEPS - 1);
                         float d = 0.55 + 10.35 * u;
-                        float nextMin = min(prevMin, searchlightClearance(vApex, dir, d));
+                        float nextMin = min(prevMin, searchlightClearance(vApex, dir, d, texel));
                         if (d >= segLen || i == STEPS - 1) {
                             float alpha = clamp((segLen - prevD) / max(d - prevD, 1e-4), 0.0, 1.0);
                             minClear = mix(prevMin, nextMin, alpha);

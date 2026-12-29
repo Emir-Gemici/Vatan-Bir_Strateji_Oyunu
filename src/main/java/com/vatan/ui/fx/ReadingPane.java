@@ -6,6 +6,7 @@ import javafx.animation.Timeline;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
@@ -52,8 +53,8 @@ final class ReadingPane extends VBox {
 
     private final Label body = new Label();
     private final Label count = new Label();
-    private final Button back = new Button(UiI18n.t("‹ Önceki", "‹ Prev"));
-    private final Button next = new Button(UiI18n.t("Sonraki ›", "Next ›"));
+    private final Button back = new Button();
+    private final Button next = new Button();
     private final List<String> pages = new ArrayList<>();
     private final StackPane area = new StackPane(body);
     private final HBox controls = new HBox(12, back, count, next);
@@ -80,7 +81,10 @@ final class ReadingPane extends VBox {
         controls.setAlignment(Pos.CENTER_LEFT);
         count.setStyle("-fx-text-fill: #eacb89;");
         back.getStyleClass().add("toolbar-btn");
-        next.getStyleClass().add("toolbar-btn");
+        next.getStyleClass().addAll("toolbar-btn", "reading-next");
+        back.setTooltip(new Tooltip());
+        next.setTooltip(new Tooltip());
+        refreshLanguage();
         back.setOnAction(e -> move(-1));
         next.setOnAction(e -> move(1));
         getChildren().addAll(area, controls);
@@ -111,6 +115,8 @@ final class ReadingPane extends VBox {
         if (textColorOverride != null && !textColorOverride.isBlank()) {
             sb.append(" -fx-text-fill: ").append(textColorOverride).append("; -fx-effect: none;");
             count.setStyle("-fx-text-fill: #4f3518; -fx-font-weight: bold;");
+        } else {
+            count.setStyle("-fx-text-fill: #eacb89;");
         }
         body.setStyle(sb.toString());
     }
@@ -136,7 +142,16 @@ final class ReadingPane extends VBox {
 
     void refreshLanguage() {
         back.setText(UiI18n.t("‹ Önceki", "‹ Prev"));
-        next.setText(UiI18n.t("Sonraki ›", "Next ›"));
+        next.setText(UiI18n.t("Devamını oku ›", "Read on ›"));
+        back.getTooltip().setText(UiI18n.t("Önceki sayfa (Page Up)", "Previous page (Page Up)"));
+        next.getTooltip().setText(UiI18n.t("Sonraki sayfa (Page Down)", "Next page (Page Down)"));
+        if (!pages.isEmpty()) updatePageIndicator();
+    }
+
+    private void updatePageIndicator() {
+        count.setText(UiI18n.t("Sayfa ", "Page ") + (page + 1) + " / " + pages.size());
+        next.setAccessibleHelp(next.getTooltip().getText() + " · " + count.getText());
+        back.setAccessibleHelp(back.getTooltip().getText() + " · " + count.getText());
     }
 
     String getText() { return text; }
@@ -183,7 +198,7 @@ final class ReadingPane extends VBox {
         stopAnimations();
         page = Math.clamp(page + delta, 0, pages.size() - 1);
         String pageText = pages.get(page);
-        count.setText((page + 1) + " / " + pages.size());
+        updatePageIndicator();
         controls.setVisible(pages.size() > 1);
         controls.setManaged(pages.size() > 1);
         back.setDisable(page == 0);

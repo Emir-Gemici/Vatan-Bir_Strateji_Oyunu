@@ -17,6 +17,19 @@ import static org.junit.jupiter.api.Assertions.*;
 class GlStabilityHardeningTest {
 
     @Test
+    void climateSkyAndRainUseOrderedSmoothstepEdges() {
+        Pattern edges = Pattern.compile("smoothstep\\(\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)\\s*,");
+        for (String shader : List.of(LivingWorldShaders.PBR_FS, LivingWorldShaders.PARTICLE_VS,
+                AtmosphericSkyPass.SKY_FS, PostProcessHdrPass.COMPOSITE_FS)) {
+            var calls = edges.matcher(shader);
+            while (calls.find()) {
+                assertTrue(Double.parseDouble(calls.group(1)) < Double.parseDouble(calls.group(2)),
+                        "Undefined GLSL interpolation in " + calls.group());
+            }
+        }
+    }
+
+    @Test
     void waterAndPbrShadersAvoidNegativePowAndZeroNormalizeUb() {
         assertFalse(LivingWorldShaders.WATER_FS.contains("pow(across - spread"),
                 "Negative-base pow(across - spread, 2.0) is GLSL UB and can produce NaN");

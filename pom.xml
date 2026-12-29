@@ -6,7 +6,7 @@
 
     <groupId>com.vatan</groupId>
     <artifactId>vatan</artifactId>
-    <version>7.0.0</version>
+    <version>7.7.0</version>
     <packaging>jar</packaging>
 
     <name>VATAN: Tarihsel Strateji Simülasyonu</name>
@@ -26,7 +26,7 @@
         <lwjgl.version>3.3.4</lwjgl.version>
         <vatan.commercial.clean>false</vatan.commercial.clean>
         <vatan.demo.build>false</vatan.demo.build>
-        <vatan.build.channel>M4</vatan.build.channel>
+        <vatan.build.channel>Release</vatan.build.channel>
         <vatan.build.profile>Full</vatan.build.profile>
         <vatan.git.sha>local</vatan.git.sha>
         <vatan.build.id>dev</vatan.build.id>

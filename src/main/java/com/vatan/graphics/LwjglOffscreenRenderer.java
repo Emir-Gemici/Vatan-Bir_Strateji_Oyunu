@@ -30,6 +30,7 @@ import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -2439,6 +2440,11 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         float maxH = EraWorldBuilder.maxHeightFor(profile);
         float mapW = EraWorldBuilder.MAP_W, mapD = EraWorldBuilder.MAP_D;
 
+        // Chunks of the same dimensions have identical local indices, regardless of height.
+        // VAOs retain the element-buffer binding. Its sole owner is this era's registry.
+        record Shape(int columns, int rows) {}
+        record Elements(int id, int[] counts, int[] offsets) {}
+        Map<Shape, Elements> byShape = new HashMap<>();
         List<TerrainChunkGpu> out = new ArrayList<>(CHUNK_GRID * CHUNK_GRID);
         for (int cy = 0; cy < CHUNK_GRID; cy++) {
             int rStart = (cy * (rows - 1)) / CHUNK_GRID;
@@ -2485,46 +2491,30 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     }
                 }
 
-                int[] lod0 = buildChunkIndices(cw, ch, 1);
-                int[] lod1 = buildChunkIndices(cw, ch, 2);
-                int[] lod2 = buildChunkIndices(cw, ch, 4);
-                int[] allIdx = new int[lod0.length + lod1.length + lod2.length];
-                int[] counts = {lod0.length, lod1.length, lod2.length};
-                int[] offsets = {0, lod0.length, lod0.length + lod1.length};
-                System.arraycopy(lod0, 0, allIdx, offsets[0], lod0.length);
-                System.arraycopy(lod1, 0, allIdx, offsets[1], lod1.length);
-                System.arraycopy(lod2, 0, allIdx, offsets[2], lod2.length);
-
                 int vao = eraRegistry.trackVao(glGenVertexArrays());
                 glBindVertexArray(vao);
                 uploadAttrib(0, 3, pos, eraRegistry);
                 uploadAttrib(1, 3, nrm, eraRegistry);
                 uploadAttrib(2, 2, uv, eraRegistry);
                 uploadAttrib(3, 3, col, eraRegistry);
-                int ibo = eraRegistry.trackBuffer(glGenBuffers());
-                glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-                glBufferData(GL_ELEMENT_ARRAY_BUFFER, allIdx, GL_STATIC_DRAW);
+                Shape shape = new Shape(cw, ch);
+                Elements elements = byShape.get(shape);
+                if (elements == null) {
+                    TerrainIndices mesh = TerrainIndices.build(cw, ch);
+                    int id = eraRegistry.trackBuffer(glGenBuffers());
+                    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, id);
+                    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh.indices(), GL_STATIC_DRAW);
+                    elements = new Elements(id, mesh.counts(), mesh.offsets());
+                    byShape.put(shape, elements);
+                } else {
+                    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, elements.id());
+                }
                 glBindVertexArray(0);
-                out.add(new TerrainChunkGpu(vao, counts, offsets, minX, minY - 0.5f, minZ, maxX, maxY + 0.5f, maxZ,
+                out.add(new TerrainChunkGpu(vao, elements.counts(), elements.offsets(),
+                        minX, minY - 0.5f, minZ, maxX, maxY + 0.5f, maxZ,
                         (minX + maxX) * 0.5f, (minZ + maxZ) * 0.5f));
             }
         }
-        return out;
-    }
-
-    private static int[] buildChunkIndices(int cw, int ch, int stride) {
-        List<Integer> list = new ArrayList<>();
-        for (int r = 0; r < ch - 1; r += stride) {
-            int r2 = Math.min(ch - 1, r + stride);
-            for (int c = 0; c < cw - 1; c += stride) {
-                int c2 = Math.min(cw - 1, c + stride);
-                int a = r * cw + c, b = r * cw + c2, d = r2 * cw + c, e = r2 * cw + c2;
-                list.add(a); list.add(d); list.add(b);
-                list.add(b); list.add(d); list.add(e);
-            }
-        }
-        int[] out = new int[list.size()];
-        for (int i = 0; i < list.size(); i++) out[i] = list.get(i);
         return out;
     }
 

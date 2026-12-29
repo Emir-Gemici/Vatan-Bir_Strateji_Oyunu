@@ -90,6 +90,21 @@
     -fx-border-color: #f3d98f;
 }
 
+.toolbar-btn.reading-next {
+    -fx-background-color: #eacb89;
+    -fx-text-fill: #291b0d;
+    -fx-border-color: #f3d98f;
+}
+
+.toolbar-btn.reading-next:hover {
+    -fx-background-color: #ffdf99;
+}
+
+.toolbar-btn.reading-next:disabled {
+    -fx-background-color: #302318;
+    -fx-text-fill: #f4e2bc;
+}
+
 .hud-top-bar .toolbar-btn {
     -fx-font-size: 11px;
     -fx-padding: 5 8.5 5 8.5;

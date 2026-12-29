@@ -147,7 +147,7 @@ public final class AtmosphericSkyPass {
                     if (rnd > 0.935) {
                         float d = length(f - (vec2(hash21(cell + 7.1), hash21(cell + 13.7)) - 0.5) * 0.55);
                         float twinkle = 0.65 + 0.35 * sin(uTime * 2.6 + rnd * 90.0);
-                        float star = smoothstep(0.11, 0.01, d) * twinkle * smoothstep(0.02, 0.25, rd.y);
+                        float star = (1.0 - smoothstep(0.01, 0.11, d)) * twinkle * smoothstep(0.02, 0.25, rd.y);
                         col += vec3(0.88, 0.94, 1.0) * star * uStarInt * 1.4;
                     }
                 }
@@ -163,7 +163,7 @@ public final class AtmosphericSkyPass {
                     float fade = smoothstep(0.015, 0.18, rd.y) * (1.0 - smoothstep(0.75, 0.98, rd.y) * 0.25);
                     col = mix(col, cloudCol, cov * fade * 0.72);
                 } else {
-                    col = mix(uHor * 0.88, uTop * 0.28, smoothstep(-0.02, -0.35, rd.y));
+                    col = mix(uHor * 0.88, uTop * 0.28, 1.0 - smoothstep(-0.35, -0.02, rd.y));
                 }
 
                 vec3 lin = pow(max(col, 0.0001), vec3(2.2));
