@@ -1,6 +1,15 @@
 # VATAN — Zero-Context Geliştirici Devir Kılavuzu (`HANDOFF.md`)
 
-## 29 Aralık 2026 · `main` `22acbd0` *(Release/Drive `46710f7`’de)*
+## 29 Aralık 2026 · Yayımlı `v7.0.0-M4` (`102a9c6` — GitHub Release + Google Drive + `origin/main`)
+
+- **`main` (`origin/main`):** **`102a9c6`** (`20261229T131232Z`) + bu belge commit'i. **`orijinal-v3`:** `b9b9fe5` (dokunulmaz).
+- **Yayımlı Paketler (`final/kanit/RC/packages/102a9c6/`, GitHub Release `v7.0.0-M4` + Google Drive + `VATAN-Sesli-x64.exe`, `11` eski MP3 = `0`, `nonWinNativeCount=0`, imzasız):**
+  - `CommercialClean` (`66.491.904` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `80`/`47` cue, `350+5`) · SHA-256 `651093674eef9af144e3f84eb4d10c539db6eac97329c9dd37b10ed587c0a6f7` · [Drive](https://drive.google.com/file/d/15WAeIhOX62ZAODx8cQW8KhtqH0VsRYuw/view?usp=drivesdk)
+  - `Demo` (`57.689.600` B, `243` dosya, `13` lisans, yalnız Ch1, `260` sınıf, `0` `Pamukoğlu`, `16`/`6` cue, yansıma: `uEraId=false`, `MP3=0`, `LGPL=0`, `350+5`) · SHA-256 `cc6a87d95ed97d6922f6a93486785adc82ee57fb4541718b12ecab4bc00f9b0c` · [Drive](https://drive.google.com/file/d/1_VIvwpnWmx5jFpxIqoCK3JVCwU08yzF6/view?usp=drivesdk)
+  - `Full` (`149.962.752` B, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3 `46710f7` ile bayt-özdeş, `lgpl=190/162/187`, `80`/`47` cue, `355/355` TR/EN) · SHA-256 `22e830596e4b9214f543b456ef607d7cfc98da379615ca37fa00f4599ed8928e` · [Drive](https://drive.google.com/file/d/1_7KmbXdaLz_URpDfxHuNkbex7WY8r5VE/view?usp=drivesdk)
+- **Doğrulama:** `test-suites.json` `355/355` TR/EN (`350+5` Clean/Demo), `0` deprecation uyarısı, `beam-check.csv` `9/9` (`reappears=0`), `beamcheck-codex.csv` `reappeared=0/1809` (`geomMiss=1`), `snow-cells.csv` temiz, `playlist-device-{full,demo}.csv` `0` açık hat, `cli_102a9c6` `4/4`, `v_probes_102a9c6` `4/4` + `demo1`, `map29_102a9c6` `6/6` görsel onaylı. `ch3`/`ch5` (`0` diff), `%USERPROFILE%\.vatan` (`200` dosya, `623C91BC...F41BF0`), `yedek-*` korundu.
+
+## Arşiv · `22acbd0` (`20261229T111926Z`)
 
 - **`main` (`origin/main` pushlandı):** `22acbd0` (`b5579b5` → `f47aaf6` → `8627b0f` → `0e0dbf2` → `22acbd0`, `BUILD_ID=20261229T111926Z`) + bu belge commit'i. **`orijinal-v3`:** `b9b9fe5` (dokunulmaz). **GitHub Release `v7.0.0-M4` & Google Drive** onay alınana kadar `46710f7` (`20261229T042040Z`) üzerinde kalır.
 - **Paketler (`final/kanit/RC/packages/22acbd0/`, `11` eski MP3 = `0`, imzasız):**

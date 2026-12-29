@@ -1,6 +1,20 @@
 # VATAN • Değişiklikler
 
-**29 Aralık 2026 · `main` `22acbd0` · `20261229T111926Z` *(`origin/main` pushlandı · GitHub Release/Drive hâlâ `46710f7`)***
+**29 Aralık 2026 · `v7.0.0-M4` · `102a9c6` · `20261229T131232Z` *(GitHub Release + Google Drive + `main`)* **
+
+[GitHub Release `v7.0.0-M4`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v7.0.0-M4) · [Google Drive Arşivi](https://drive.google.com/drive/folders/1yPTsyQvVgUtgkVHdCqD-K2_JYv02He7o) · [Toplu SHA-256](https://drive.google.com/file/d/1yDAfBysuFOjsITApxa_lHFSvKMvilOL9/view?usp=drivesdk)
+
+- **`WindowsLauncher.cs` TR/EN & eski runtime temizliği:** CLI `--lang` / `profile.json` / Windows UI kültürüne göre tam TR/EN ilerleme ve hata mesajları; 10 dk'dan eski sürümlenmiş ve legacy GUID runtime klasörlerinin güvenli budanması (`PruneStaleRuntimeFolders`).
+- **`-Pwindows-x64` yabancı native temizliği:** `pom.xml` ve `package-windows.ps1` ile Linux/macOS/ARM64/x86 yabancı ikilileri Windows x64 JAR'larından temizlendi (`nonWinNativeCount=0`; Full/Clean `~1,14 MB` küçüldü).
+- **`VatanFxApplication.java` sıfır deprecation uyarısı:** `Locale.forLanguageTag("tr-TR")` güncellemesi; `ResourceIntegrityTest` `geo/` PNG/GZIP başlık doğrulaması ve `M4NarrativeAndLocalizationAcceptanceTest` launcher/`windows-x64` kontrolleri eklendi.
+- **Wave 2 + HOI4 BGM + Kar + Ch5 Projektör (`b5579b5..22acbd0` dahil):** Intel `HIGH` `ch1 static` GPU `-38,01%`, **80 cue** HOI4 çoklu BGM rotasyonu (`Demo` `16`/`6`), zirve/çatı/mevsim kar senkronizasyonu ve Ch5 gözetleme kuleleri + 32 adımlı sabit-ızgara tekdüze LOD0 projektör kesimi (`reappeared=0/1809`).
+- **Doğrulama:** `Full` (`tr-TR`, `en-US`) **`355/355`**, `CommercialClean`/`Demo` **`350+5`**, `cli_102a9c6` `4/4`, `playlist-device` (`0` açık hat), `v_probes_102a9c6` `4/4` + `demo1`, `map29_102a9c6` `6/6` (`Intel(R) Graphics`, görsel onaylı). `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` `102a9c6` ile güncellendi.
+
+- `CommercialClean` (`66.491.904` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `80`/`47` cue, `nonWinNativeCount=0`, `350+5`) · SHA-256 `651093674eef9af144e3f84eb4d10c539db6eac97329c9dd37b10ed587c0a6f7` · [Google Drive](https://drive.google.com/file/d/15WAeIhOX62ZAODx8cQW8KhtqH0VsRYuw/view?usp=drivesdk)
+- `Demo` (`57.689.600` B, `243` dosya, `13` lisans, yalnız Ch1, `260` sınıf, `0` `Pamukoğlu`, `16`/`6` cue, `MP3=0`, `LGPL=0`, `nonWinNativeCount=0`, `350+5`) · SHA-256 `cc6a87d95ed97d6922f6a93486785adc82ee57fb4541718b12ecab4bc00f9b0c` · [Google Drive](https://drive.google.com/file/d/1_VIvwpnWmx5jFpxIqoCK3JVCwU08yzF6/view?usp=drivesdk)
+- `Full` (`149.962.752` B, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3 `46710f7` ile bayt-özdeş, `lgpl=190/162/187`, `80`/`47` cue, `nonWinNativeCount=0`, `355/355` TR/EN) · SHA-256 `22e830596e4b9214f543b456ef607d7cfc98da379615ca37fa00f4599ed8928e` · [Google Drive](https://drive.google.com/file/d/1_7KmbXdaLz_URpDfxHuNkbex7WY8r5VE/view?usp=drivesdk)
+
+**29 Aralık 2026 · Arşiv · `22acbd0` · `20261229T111926Z`**
 
 Wave 2 Intel `HIGH` GPU optimizasyonları (`ch1 static` GPU `-38,01%`, `11,48→7,12 ms`, `FX 53,18→59,89`), **80** cue HOI4 çoklu arka plan müziği rotasyonu (`b5579b5`), `Demo` Bölüm 1 çalma listesi izolasyonu (`f47aaf6`), zirve/çatı/mevsim kar senkronizasyonu (`8627b0f`), Ch5 Hakkâri gözetleme kulelerinin yerel zemine oturtulması ve **32 adımlı sabit-ızgara tekdüze (monotonic) LOD0 projektör kesimi** (`0e0dbf2` + `22acbd0`: `beam-check.csv` `9/9` kule `+1,85..+2,21`, `reappears=0`; Codex `BeamCheck.java` `reappeared=0/1809`) tamamlandı. `Full` (`tr-TR`, `en-US`) **`354/354`**, `CommercialClean`/`Demo` **`349+5`**. `cli_22acbd0` `4/4`, `playlist-device` (`0` açık hat), `v_probes_22acbd0` `4/4` + `demo1` (`60,20 FPS`), `map29_22acbd0` `6/6` (`Intel(R) Graphics`, görsel onaylı) geçti. `T1` (6 aktif overlay, `ch1 orbit` `FX 56,79`) ve `T3` açık.
 
