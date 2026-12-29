@@ -23,6 +23,7 @@ Seçenek 1, 3A, V7c ve K25 sürdürüldü. G2 hedefi ve denge değişmez. 28 Ara
 - V1 · Osman bu sürüm için A sanat yönünü kabul etti. A varsayılan, B yalnız yerel kıyas. Yeni grafik geliştirmeleri sonraki sürüme kalır.
 - Bu görevde push yok. Plan veya tıkanma olduğunda Astra 6.3 Max için Osman’a haber ver. Türkiye saati 16.50 sonrası `agy-start` ile Helium xhigh bağlanırsa koordinasyon Codex’te kalır. High düzeyindeki işleri AGY’ye devret, Max gerektiren tanı ve kararları Codex üstlenir. Aynı anda tek yazar, ayrı alt ajan yok.
 - 28 Aralık güncellemesi · Osman 16.50’de `agy-start` yazmayı planlıyor. Öncesinde AGY çağırma. Bağlandığında Codex koordinasyonuyla inceleme yaptır. Yalnız bu görev için yeni tam CommercialClean Windows EXE’sini ve SHA-256 dosyasını yerel commit’e ekle. Demo ve diğer ikili çıktılar Git dışında. Push veya yayın yok.
+- 29 Aralık Madde 3 kararı (“3 karar senin” + `AGENTS.md` Ch5 koruma kuralı, bkz. [K32–K34](KARARLAR.md)) · `G6 ch5_politik_yukselis` **Seçenek A** (Ch5/EP korunur: `GUI=41/42`, `CLI=40/42`); `G6 ch5_yalniz_kurt` **Seçenek A** (Ch5 korunur, `min K=10` bilinen V3 sınırı); `G2 balanced_visible >= %70` için **V7c dengesi korunur** (`%68,96 / %62,70 / %69,38`, `effPaths 1659 / 519 / 298`; M3 tek-rota çöküşüne dönülmez, yalnız `G4/G5` dış oyuncu geri bildirimiyle yeniden değerlendirilir).
 
 ## Klasik bölümler için karşılaştırma
 

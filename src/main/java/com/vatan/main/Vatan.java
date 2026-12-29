@@ -156,6 +156,7 @@ public class Vatan {
                 return List.of();
             }
             reader.join(500L);
+            // Non-ASCII OEM/CP857 status lines (e.g. INFO:/BILGI:) never start with '"'; all tracked EXE names are ASCII.
             return detectOverlaysFromTasklistCsv(out.toString(StandardCharsets.UTF_8));
         } catch (InterruptedException ie) {
             Thread.currentThread().interrupt();

@@ -33,11 +33,15 @@ The Windows package includes licenses/ and the runtime/legal/ module notices.
    https://github.com/fusesource/jansi/blob/jansi-2.4.1/license.txt
 
 5. MP3SPI 1.9.5.4, JLayer 1.0.1.4 and Tritonus-Share 0.3.7.4, LGPL-2.1
-   Included in the Full build only (187 class entries). The CommercialClean and
-   Demo JARs exclude these libraries, MP3 files and voice resources. Ambient sound
-   and UI effects in these two profiles use in-process PCM synthesis without
-   recorded samples. External distribution of the Full build requires bundling the
-   authentic GNU LGPL-2.1 license text and honoring LGPL-2.1 source/relinking terms.
+   Included in the Full build only (in 235d5ac app/vatan.jar: 196 matching ZIP
+   entries = 162 .class files, 4 .ser tables, 6 Maven pom.{xml,properties} files
+   and 24 directories; the ^(javazoom|org/tritonus)/ subset is 187 entries =
+   162 .class + 4 .ser + 21 directories). The authentic GNU LGPL-2.1 license text
+   is bundled as licenses/LGPL-2.1.txt in the Full Windows image only
+   (CommercialClean and Demo exclude both these libraries, LGPL-2.1.txt, and all
+   MP3/voice resources). Ambient sound and UI effects in those two profiles use
+   in-process PCM synthesis without recorded samples. External distribution of
+   the Full build must honor LGPL-2.1 source/relinking terms.
 
 6. Geographical source credits
    Mapzen Terrarium elevation tiles via AWS (project records cite NASA SRTM and GEBCO).

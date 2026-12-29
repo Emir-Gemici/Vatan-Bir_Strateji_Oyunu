@@ -384,7 +384,7 @@ public final class CharacterPsychologyEngine {
                 "Senior Advisor of the Amasya Sanjak Council",
                 "Provincial counsel, courier inspection, and protocol", 76, 72,
                 Map.of("Taşlıcalı Yahya Bey", "Deep respect; values the poet's insight into public feeling.",
-                        "Janissary Çorbacı", "Cautious distance; knows Janissary fervor sparks suspicion at court.",
+                        "Janissary Commander", "Cautious distance; knows Janissary fervor sparks suspicion at court.",
                         "Sultan Süleyman", "Unconditional reverence and hesitant loyalty."),
                 Set.of("ch1_01_amasya_nakil", "ch1_02_yeniceri_mektup", "ch1_04_amasya_kitlik", "ch1_06_sahte_muhur", "ch1_11_eregli_istisare"),
                 Set.of("ocak_sadakat_emri", "gizli_ocak_agi", "sahte_mektup_bozuldu")

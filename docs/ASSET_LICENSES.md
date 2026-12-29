@@ -17,7 +17,7 @@ Bu kayıt, paketlerin içerdiği dosyaları ve henüz doğrulanmamış izinleri 
 
 ## Paketle birlikte verilen metinler
 
-`scripts/licenses/` içindeki belgeler Windows görüntüsünde `licenses/` dizinine kopyalanır. Yerel `BUILD.json` bu kopyaların dosya özetlerini taşır. Tablodaki özetler kaynak Git blob kimlikleridir. Satır sonları ve satır sonu boşlukları depoya uyarlanmıştır.
+`scripts/licenses/` içindeki belgeler Windows görüntüsünde `licenses/` dizinine kopyalanır (`CommercialClean`/`Demo`: 13 dosya; `Full`: `LGPL-2.1.txt` dahil 14 dosya). Yerel `BUILD.json` bu kopyaların dosya özetlerini taşır. Tablodaki özetler kaynak Git blob kimlikleridir. Satır sonları ve satır sonu boşlukları depoya uyarlanmıştır.
 
 | Metin ve alınan kaynak | Kaynak Git nesnesi |
 |---|---|
@@ -34,11 +34,12 @@ Bu kayıt, paketlerin içerdiği dosyaları ve henüz doğrulanmamış izinleri 
 | `Jackson-databind-NOTICE.txt` (`jackson-databind-2.18.2.jar` `META-INF/NOTICE`) | `738b11fda42c8a5b48e65e030ee10ee6a7bf171d` *(yerel)* |
 | `Jackson-core-FastDoubleParser-NOTICE.txt` (`jackson-core-2.18.2.jar` `META-INF/FastDoubleParser-NOTICE`) | `7562b8c1dc92ba5eae1567832921f0c005e296d7` *(yerel)* |
 | `Jackson-core-thirdparty-LICENSE.txt` (`jackson-core-2.18.2.jar` `META-INF/thirdparty-LICENSE`: `fast_float` MIT, `bigint` 2-clause BSD) | `aef467a2d56a453e9e61039d185a030815b06d87` *(yerel)* |
+| `LGPL-2.1.txt` (GNU LGPL v2.1, **yalnız `Full` derlemesi**; `SHA-256: 20e50fe7...555d95`) | `f6683e74e0f0130f246dbf7054f4cacc88ca84b0` *(yerel)* |
 
 - OpenJFX 21.0.5+1 sürümü, temel bileşenler ve kontroller, grafik (`FreeType`, `Marlin` dahil) ve yerel JavaFX kitaplıklarıyla kullanılır. Microsoft Build of OpenJDK 21.0.11 kaynaklı çalışma ortamının modül bildirimleri `runtime/legal/` altındadır. Kaynak kodunu sağlama yükümlülükleri ile Microsoft C/C++ çalışma zamanı bileşenlerinin yeniden dağıtımı yayın incelemesinde kalır.
 - LWJGL 3.3.4, GLFW, OpenGL ve Vulkan bağlayıcılarını içerir. GLFW Windows ikilisinin iç sürümü 3.5.0. 3.4 ve güncel ana dal lisans metinleri aynı. Vulkan başlıkları için Khronos Group, Apache-2.0 (yalnız başlıklar; yerel Vulkan çalışma zamanı gömülmez). Birleştirilmiş JAR ayrıca `pom.xml` üzerinden Linux/macOS/FreeBSD/ARM yerel bileşenlerini taşır.
 - Jansi 2.4.1 ve Jackson 2.18.2 Apache-2.0 metnini paylaşır. `Jackson-*.txt` dosyaları bu sürümün `jackson-core` ve `jackson-databind` JAR’larındaki `META-INF/NOTICE`, `FastDoubleParser-NOTICE`, `thirdparty-LICENSE` (`fast_float` MIT, `bigint` 2-clause BSD) girdilerinden alınmıştır. Annotations ve databind bildirimi aynı özete sahiptir. Böylece birleştirilmiş JAR’da (`maven-shade-plugin`) aynı adlı bildirimlerin gölgelenmesine karşı iki özgün içerik de saklanır.
-- MP3SPI, JLayer ve Tritonus-Share (LGPL-2.1) **`Full` paketinde yer alır** (`187` sınıf girdisi); temiz profiller (`CommercialClean`/`Demo`) bunları dışlar. `scripts/licenses/LGPL-2.1.txt` şu an depoda **bulunmuyor**; `Full` sürümünün dış dağıtımından önce özgün GNU LGPL-2.1 metni eklenmeli ve kaynak/yeniden bağlama yükümlülükleri karşılanmalıdır. Yayın öncesinde yerel ikililer ve üçüncü taraf hakları ayrıca teyit edilir.
+- MP3SPI, JLayer ve Tritonus-Share (LGPL-2.1) **`Full` paketinde yer alır** (`235d5ac` `app/vatan.jar` içinde `mp3spi|jlayer|javazoom|tritonus` toplam **`196` ZIP girdisi**: `162` `.class`, `4` `.ser`, `6` Maven `pom.{xml,properties}`, `24` dizin; yalnız `^(javazoom|org/tritonus)/` sayımı `187` girdi = `162` `.class` + `4` `.ser` + `21` dizin). Temiz profiller (`CommercialClean`/`Demo`) bu kitaplıkları ve `LGPL-2.1.txt` dosyasını dışlar. Özgün GNU **`scripts/licenses/LGPL-2.1.txt`** metni depoya eklenmiştir (`26.419` B, `SHA-256: 20E50FE7AAE3E56378EBF0417D9DE904F55A0E61E4DF315333E632A4D3555D95`) ve `scripts/package-windows.ps1` tarafından yalnız `Full` görüntüsünde `licenses/` altına kopyalanır; dış dağıtımda LGPL-2.1 kaynak/yeniden bağlama yükümlülükleri yine karşılanmalıdır. Yayın öncesinde yerel ikililer ve üçüncü taraf hakları ayrıca teyit edilir.
 
 ## Yapay zekâ beyan taslağı ve C2 kişi hakları kuralı
 

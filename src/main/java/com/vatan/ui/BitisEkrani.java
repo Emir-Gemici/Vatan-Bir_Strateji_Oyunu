@@ -83,7 +83,7 @@ public class BitisEkrani implements RenkliYazici {
                 "aziz vatanımız bölücü eşkıya PKK ve onun siyasi kuklalarının tehdidini hissediyor ve vatansever duyguları perçinleyici bir içerik üretmek istiyorduk.\n" +
                 "Bunun için de kararımızı memleketimizin üzerindeki terör gölgesinin en kesif olduğu dönemde Hakkari Dağ ve Komando Tugayı komutanı emekli General Osman Pamukoğlu'nun\n" +
                 "görev süresince vatanı müdafaa ederken yaşadıkları üzerinden yapmak istedik. \n" +
-                "Ulu Önder Mustafa Kamal Atatürk'ün emaneti Türkiye Cumhuriyeti'nin bölünmez bütünlüğü için mücadele ederken hayatlarını feda eden\n" +
+                "Ulu Önder Mustafa Kemal Atatürk'ün emaneti Türkiye Cumhuriyeti'nin bölünmez bütünlüğü için mücadele ederken hayatlarını feda eden\n" +
                 "asker, öğretmen, doktor, hemşire, savcı, kaymakam, polis, köy korucusu ve sivil şehitlerimize sesleniyoruz! Mukaddes hatıranızı unutturmayacağız.\n" +
                 "İsmini hatırladığımız Aybüke öğretmenimiz ve Necmettin öğretmenimiz, Şehit Savcımız Mehmet Selim Kiraz, kundakta bebekken katledilen Bedirhan Karakaya ve annesi Nurcan Karakaya,\n" +
                 "şehadetinden önce içimizi parçalayan görüntülerdeki Semih Özbey, Bingöl-Elazığ yolu üzerinde katledilen 33 neferimiz, Aktütün'de çevreleri sarılmasına rağmen \n" +

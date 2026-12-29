@@ -129,33 +129,45 @@ public final class OriginalAmbientAudio {
         if (menuPending && generation == SESSION_GEN.get() && playing.equals(activeChapter)) start("menu");
     }
 
-    public static synchronized void start(String chapterId) {
-        menuPending = false;
+    public static void start(String chapterId) {
         String normalized = chapterId == null || chapterId.isBlank() ? "menu" : chapterId.trim();
-        if (!normalized.equals(activeChapter)) {
-            narrator.durdur();
-            String path = ScoreCues.narration(normalized);
-            if (!path.isEmpty() && !MuzikKutusu.isCommercialCleanBuild() && !com.vatan.ui.UiI18n.isEnglish()) {
-                narrator.oynatTekSeferAsync(path, -3.0f);
+        SourceDataLine oldLine;
+        Thread prev;
+        int myGen;
+        synchronized (OriginalAmbientAudio.class) {
+            menuPending = false;
+            if (!normalized.equals(activeChapter)) {
+                narrator.durdur();
+                String path = ScoreCues.narration(normalized);
+                if (!path.isEmpty() && !MuzikKutusu.isCommercialCleanBuild() && !com.vatan.ui.UiI18n.isEnglish()) {
+                    narrator.oynatTekSeferAsync(path, -3.0f);
+                }
+            }
+            activeChapter = normalized;
+            if (running) return; // Swap cues on the audio worker, never close the device on a route change.
+            myGen = SESSION_GEN.incrementAndGet();
+            running = true;
+            oldLine = activeLine;
+            activeLine = null;
+            prev = workerThread;
+            workerThread = null;
+            if (prev != null) {
+                prev.interrupt();
+            }
+            synchronized (MUTE_LOCK) {
+                MUTE_LOCK.notifyAll();
             }
         }
-        activeChapter = normalized;
-        if (running) return; // Swap cues on the audio worker, never close the device on a route change.
-        int myGen = SESSION_GEN.incrementAndGet();
-        running = true;
-
-        SourceDataLine oldLine = activeLine;
-        activeLine = null;
-        if (oldLine != null) {
-            try { oldLine.stop(); oldLine.flush(); oldLine.close(); } catch (Exception ignored) { }
-        }
-        Thread prev = workerThread;
-        if (prev != null && prev.isAlive()) {
-            prev.interrupt();
-        }
+        // Release monitor before waiting so runLoop's finally block cannot deadlock on start().
+        stopLineAndJoin(oldLine, prev);
         Thread t = new Thread(() -> runLoop(myGen, normalized), "vatan-original-ambient-" + myGen);
         t.setDaemon(true);
-        workerThread = t;
+        synchronized (OriginalAmbientAudio.class) {
+            if (!running || SESSION_GEN.get() != myGen) {
+                return;
+            }
+            workerThread = t;
+        }
         t.start();
     }
 
@@ -180,6 +192,10 @@ public final class OriginalAmbientAudio {
             }
         }
         // Release monitor before waiting so runLoop's finally block cannot deadlock on stop().
+        stopLineAndJoin(oldLine, prev);
+    }
+
+    private static void stopLineAndJoin(SourceDataLine oldLine, Thread prev) {
         if (oldLine != null) {
             try { oldLine.stop(); oldLine.flush(); } catch (Exception ignored) { }
         }

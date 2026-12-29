@@ -73,3 +73,13 @@ Osman’ın “devam” mesajıyla tasarım çalışması açıldı. Ölçülen 
 **K30 · Önceki aday.** Ürün `b996fd3`, sürüm `7.0.0-M4`, yapı kimliği `20261227T181937Z`. Aynı kaynaktan yerel tam temiz ve Ch1 demo, [tek bildirim dosyası](kanit/RC/packages/b996fd3/SHA256SUMS.txt). Yeni rapor işlemleri paket kimliğini değiştirmez. İki çıktı da imzasız. Çalışma kopyası üzerindeki otomasyon dış oyuncu, editör, tarihçi veya temiz kurulum kabulü sağlamaz. `1b5e7d8` okuma kuyruğu sorununu giderdi. İngilizce finalde yanlış kişisel son görülünce `b996fd3` ile iki paket de yenilendi.
 
 **K31 · Güncel yerel aday.** Sinematik şık tıklamasında gerçekleşmemiş güven puanı gösterilmesi ve klavye ile fare yollarının ayrılması üzerine `14a5e03` uygulandı. Aynı 7.0.0-M4 sürümünde tek güncel yapı `20261228T005744Z` ve [özetleri](kanit/RC/packages/14a5e03/SHA256SUMS.txt). Yeni onay adımı görünür seçim sinyallerini kullanıyor. Karar kuralları aynı. K30’un uzun testleri kendi kaynak kimliğiyle korunuyor. Yayın kararı verilmedi.
+
+## Madde 3 Tasarım Kararı • 29 Aralık 2026
+
+Kullanıcının “3 karar senin” onayı ve `AGENTS.md` klasik bölüm koruma kuralı uyarınca `G2` ve `G6` açık tasarım maddeleri karara bağlandı (kod/denge değişikliği yok):
+
+| Kimlik | Karar | Gerekçe ve sınır |
+|---|---|---|
+| K32 | `G6` · `ch5_politik_yukselis` (`A>=18 && K>=18`) → **Seçenek A** (mevcut Ch5 ve EP kurallarını koru) | Klasik Ch5 sınıfları dokunulmaz (`GUI=41/42`, `CLI=40/42`). `CLI` eşitsizliği şeffaf biçimde açık/kayıtlı bırakılır. |
+| K33 | `G6` · `ch5_yalniz_kurt` (`K<=8 && A<=8`) → **Seçenek A** (mevcut Ch5’i koru) | 20.928 yaprak yolda `min kurmayDestegi = 10`; bilinen V3 sınırlaması olarak kayıtlıdır, Ch5 koşuluna dokunulmaz. |
+| K34 | `G2` · `balanced_visible >= %70` → **V7c dengesini koru** | `GQ` tohum `20290417`: Ch1 `%68,96`, Ch2 `%62,70`, Ch4 `%69,38` (`effPaths`: `1659 / 519 / 298`). M3 `%100` tek rotaya çöktüğü için geri dönülmez; yalnız dış oyuncu testi (`G4/G5`) geri bildirimi gelirse yeniden açılır. |

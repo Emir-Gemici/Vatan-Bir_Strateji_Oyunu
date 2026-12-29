@@ -185,6 +185,10 @@ public final class PostProcessHdrPass {
         return initialized && hdrFbo > 0;
     }
 
+    public boolean isShaderReady() {
+        return initialized && extractProg > 0 && blurProg > 0 && compositeProg > 0;
+    }
+
     public int hdrFramebuffer() {
         return hdrFbo;
     }

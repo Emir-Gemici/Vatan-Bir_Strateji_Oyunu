@@ -10,6 +10,7 @@ import com.vatan.ui.model.GraphicsSettings;
 import com.vatan.ui.model.HudSnapshot;
 import com.vatan.ui.model.TerrainGrid;
 import com.vatan.ui.model.WarMapLayout;
+import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelBuffer;
@@ -291,6 +292,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     }
 
     private record FrameTarget(PixelBuffer<IntBuffer> pb, IntBuffer fxBuf, FrameMailbox<IntBuffer> mailbox, int w, int h) {}
+    private static final boolean HDR_DISABLED = Boolean.parseBoolean(System.getProperty("vatan.hdr.disable", "false"));
+    private final AtomicReference<AnimationTimer> fxPresentTimerRef = new AtomicReference<>();
     private final AtomicReference<FrameTarget> frameTargetRef = new AtomicReference<>();
     private final Object pixelCopyLock = new Object();
 
@@ -610,7 +613,15 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         if (t != null && t.isAlive() && t != Thread.currentThread()) {
             try { t.join(2500); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
         }
-        Platform.runLater(() -> outputView.setImage(null));
+        Platform.runLater(() -> {
+            stopFxPresentTimer();
+            outputView.setImage(null);
+        });
+    }
+
+    private void stopFxPresentTimer() {
+        AnimationTimer prev = fxPresentTimerRef.getAndSet(null);
+        if (prev != null) prev.stop();
     }
 
     private void glLoop(CountDownLatch initLatch) {
@@ -973,8 +984,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 invVpBuf.clear(); invVpBuf.put(curInvVp).flip();
                 lsBuf.clear(); lsBuf.put(curLightSpace).flip();
 
-                boolean useHdr = gs.quality().ordinal() >= GraphicsQuality.LOW.ordinal()
-                        && hdrPass.isInitialized() && hdrPass.ensureTargets(pboWidth, pboHeight);
+                boolean useHdr = !HDR_DISABLED
+                        && gs.quality().ordinal() >= GraphicsQuality.LOW.ordinal()
+                        && hdrPass.isShaderReady()
+                        && hdrPass.ensureTargets(pboWidth, pboHeight);
                 int hdrFlag = useHdr ? 1 : 0;
 
                 float camRightX = curView[0], camRightY = curView[4], camRightZ = curView[8];
@@ -1516,12 +1529,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                             && !env.renderMode().isClayCompare()
                             && !neutralClayMode
                             && (gs.quality().isBloomEnabled() || gs.quality() == GraphicsQuality.ULTRA || gs.quality() == GraphicsQuality.HIGH);
-                    float bloomStr = gs.quality().isBloomEnabled() ? 0.28f : 0.18f;
+                    float bloomStr = gs.quality().isBloomEnabled() ? 0.22f : 0.12f;
 
                     hdrPass.renderComposite(
                             colorFbo, pboWidth, pboHeight,
                             lit.exposure(),
-                            allowBloom, 0.72f, bloomStr,
+                            allowBloom, 0.95f, bloomStr,
                             allowVol, sunU, sunV, sunVis, skyCfg.sunColor(),
                             approachBlurStrength, motionVelX, motionVelY,
                             env.renderMode() == RenderDebugMode.CLAY_SPLIT, env.splitRatio(),
@@ -1924,10 +1937,24 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         final int rw = pboWidth, rh = pboHeight;
         frameTargetRef.set(null);
         Platform.runLater(() -> {
+            stopFxPresentTimer();
             if (disposed.get()) return;
             PixelBuffer<IntBuffer> pb = new PixelBuffer<>(rw, rh, fxBuf, PixelFormat.getIntArgbPreInstance());
             outputView.setImage(new WritableImage(pb));
-            frameTargetRef.set(new FrameTarget(pb, fxBuf, buffers, rw, rh));
+            FrameTarget ft = new FrameTarget(pb, fxBuf, buffers, rw, rh);
+            frameTargetRef.set(ft);
+            AnimationTimer timer = new AnimationTimer() {
+                @Override
+                public void handle(long now) {
+                    if (disposed.get() || frameTargetRef.get() != ft) {
+                        stop();
+                        return;
+                    }
+                    presentFrame(ft);
+                }
+            };
+            fxPresentTimerRef.set(timer);
+            timer.start();
         });
     }
 
@@ -2072,11 +2099,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         readbackTotalNs += System.nanoTime() - start;
         readbackCount++;
         if (!valid) ft.mailbox().release(target);
-        else if (ft.mailbox().publish(target)) Platform.runLater(() -> presentFrame(ft));
+        else ft.mailbox().publish(target);
     }
 
     private void presentFrame(FrameTarget ft) {
         IntBuffer source = ft.mailbox().take();
+        if (source == null) return;
         try {
             if (disposed.get() || frameTargetRef.get() != ft) return;
             ft.pb().updateBuffer(buffer -> {
@@ -2099,8 +2127,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 fxPresentedFrames++;
             }
         } finally {
-            if (ft.mailbox().consumed(source) && !disposed.get() && frameTargetRef.get() == ft)
-                Platform.runLater(() -> presentFrame(ft));
+            ft.mailbox().consumed(source);
         }
     }
 

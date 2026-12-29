@@ -861,7 +861,10 @@ public final class Historical3DAssetBuilder {
                 float tx = x + (float) Math.cos(i * 2.1) * 1.45f;
                 float tz = z + (float) Math.sin(i * 2.1) * 1.35f;
                 float ty = sampleY(grid, profile, tx, tz, y);
-                mb.box(tx, ty + 0.20f, tz, 0.82f, 0.42f, 0.62f, 0.36f, 0.40f, 0.29f);
+                float skirtLow = ty - 0.85f;
+                float wallTop = ty + 0.41f;
+                float wallH = wallTop - skirtLow;
+                mb.box(tx, skirtLow + wallH * 0.5f, tz, 0.82f, wallH, 0.62f, 0.36f, 0.40f, 0.29f);
                 mb.pitchedRoof(tx, ty + 0.40f, tz, 0.85f, 0.26f, 0.66f, i * 0.6f, 0.31f, 0.36f, 0.26f);
             }
             // Supply crates & communication dish
