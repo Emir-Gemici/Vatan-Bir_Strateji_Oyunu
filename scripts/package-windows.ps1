@@ -202,6 +202,14 @@ foreach ($name in @(
     if ((Get-Item -LiteralPath $license).Length -lt 100) { throw "Invalid license notice: $name" }
     Copy-Item -LiteralPath $license -Destination $licenseDir
 }
+if (!$CommercialClean) {
+    $lgplLicense = Join-Path $PSScriptRoot "licenses\LGPL-2.1.txt"
+    if ((Test-Path -LiteralPath $lgplLicense) -and (Get-Item -LiteralPath $lgplLicense).Length -ge 100) {
+        Copy-Item -LiteralPath $lgplLicense -Destination $licenseDir
+    } else {
+        Write-Warning 'scripts\licenses\LGPL-2.1.txt is absent; Full bundles LGPL-2.1 audio libraries (mp3spi/jlayer/tritonus-share). Add the authentic GNU LGPL-2.1 text before external distribution.'
+    }
+}
 
 $infoVer = "$ver-$Channel-$profileName+$GitSha.$BuildId"
 $meta = [ordered]@{

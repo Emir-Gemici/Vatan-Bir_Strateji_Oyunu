@@ -1607,22 +1607,27 @@
   },
   "echoes": {
     "ch2_echo_anayasa": {
+      "speaker": "Foreign Ministry Undersecretary",
       "title": "Echoes in Foreign Capitals",
       "text": "Although the proclamation of the Kanun-ı Esasi drew praise in London and Paris, Russia refused to ease its pressure."
     },
     "ch2_echo_muharrem": {
+      "speaker": "Finance Minister Mehmed Münir Pasha",
       "title": "Ottoman Bonds on European Exchanges",
       "text": "Under the Decree of Muharrem, Ottoman bonds regained credibility; the first foreign bids for rail lines are arriving."
     },
     "ch2_echo_telgraf": {
+      "speaker": "Palace Secretary",
       "title": "First Wire Along the New Line",
       "text": "Thanks to telegraph lines reaching distant provinces, crisis dispatches now reach Yıldız in hours rather than weeks."
     },
     "ch2_echo_bagdat": {
+      "speaker": "Finance Minister",
       "title": "Railway Customs Revenue",
       "text": "As the first locomotives crossed central Anatolia, grain shipments and customs collections climbed visibly."
     },
     "ch2_echo_suikast": {
+      "speaker": "Foreign Ministry Undersecretary",
       "title": "European Press After the Bombing",
       "text": "The outcry over the harsh investigation and spy network lingered in foreign papers and Rumelia for years."
     }

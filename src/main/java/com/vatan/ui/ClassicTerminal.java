@@ -2,6 +2,7 @@ package com.vatan.ui;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.PrintStream;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -111,14 +112,16 @@ public final class ClassicTerminal extends PrintStream {
                     + " volunteer for the army. Women offer their animals to carry supplies.";
         }
         if (key.startsWith("UYARI: Stratejik haritada ") && key.endsWith(" bulunamadı.")) {
+            String loc = key.substring("UYARI: Stratejik haritada ".length(), key.length() - " bulunamadı.".length());
             return "Warning — location missing from the strategic map: "
-                    + key.substring("UYARI: Stratejik haritada ".length(), key.length() - " bulunamadı.".length());
+                    + StoryLocalization.englishDisplayTerm(loc);
         }
         if (!key.contains(":")) return key;
         return STATUS.matcher(key).replaceAll(part -> {
             String label = part.group(1).strip();
             String name = lines.path(label).asText(null);
-            if (name == null && label.endsWith(" HAKİMİYETİ")) {
+            if (name == null && label.contains(" ")
+                    && label.toUpperCase(Locale.forLanguageTag("tr-TR")).endsWith(" HAKİMİYETİ")) {
                 name = "Control of " + StoryLocalization.englishDisplayTerm(label.substring(0, label.lastIndexOf(' ')));
             }
             return Matcher.quoteReplacement(name == null ? part.group() : part.group(1).replace(label, name) + part.group(2));

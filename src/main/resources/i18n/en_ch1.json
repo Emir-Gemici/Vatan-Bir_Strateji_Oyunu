@@ -1815,18 +1815,22 @@
   },
   "echoes": {
     "ch1_echo_gecit": {
+      "speaker": "Confidential Scribe",
       "title": "Whispers in the Capital",
       "text": "Exaggerated reports of the cheering crowds along the Amasya road still linger in the palace corridors."
     },
     "ch1_echo_vakar": {
+      "speaker": "Lala Cafer Pasha",
       "title": "Echo of the Amasya Departure",
       "text": "The poise you showed leaving Manisa is still praised by the elder viziers of the Divan."
     },
     "ch1_echo_ocak_sadakat": {
+      "speaker": "Camp Treasurer",
       "title": "Discipline of the Corps",
       "text": "That unsealed letter cast into the brazier silenced seditious rumors inside the army for months."
     },
     "ch1_echo_muhur": {
+      "speaker": "Chief Companion",
       "title": "The Broken Seal Plot",
       "text": "Exposing the forged letter forced every dispatch traveling from Konya to the capital to be weighed anew."
     }

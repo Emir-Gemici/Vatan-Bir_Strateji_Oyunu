@@ -159,20 +159,39 @@ public final class OriginalAmbientAudio {
         t.start();
     }
 
-    public static synchronized void stop() {
-        narrator.durdur();
-        SESSION_GEN.incrementAndGet();
-        running = false;
-        activeChapter = null;
-        menuPending = false;
-        SourceDataLine oldLine = activeLine;
-        activeLine = null;
-        if (oldLine != null) {
-            try { oldLine.stop(); oldLine.flush(); oldLine.close(); } catch (Exception ignored) { }
-        }
-        if (workerThread != null) {
-            workerThread.interrupt();
+    public static void stop() {
+        Thread prev;
+        SourceDataLine oldLine;
+        synchronized (OriginalAmbientAudio.class) {
+            narrator.durdur();
+            SESSION_GEN.incrementAndGet();
+            running = false;
+            activeChapter = null;
+            menuPending = false;
+            oldLine = activeLine;
+            activeLine = null;
+            prev = workerThread;
             workerThread = null;
+            if (prev != null) {
+                prev.interrupt();
+            }
+            synchronized (MUTE_LOCK) {
+                MUTE_LOCK.notifyAll();
+            }
+        }
+        // Release monitor before waiting so runLoop's finally block cannot deadlock on stop().
+        if (oldLine != null) {
+            try { oldLine.stop(); oldLine.flush(); } catch (Exception ignored) { }
+        }
+        if (prev != null && prev != Thread.currentThread()) {
+            try {
+                prev.join(500L);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        if (oldLine != null && oldLine.isOpen()) {
+            try { oldLine.close(); } catch (Exception ignored) { }
         }
     }
 

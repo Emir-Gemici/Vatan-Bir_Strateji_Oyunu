@@ -67,8 +67,13 @@ class M2EJavaFxLifecycleAndModalEquivalenceTest {
         ModalOverlayController.CreditsContent en = ModalOverlayController.creditsContent(true);
 
         assertEquals("VATAN — YAPIM EKİBİ", tr.title());
-        assertEquals(tr.title(), en.title());
-        assertEquals(tr.body(), en.body());
+        assertEquals("VATAN — DEVELOPMENT TEAM", en.title());
+        assertNotEquals(tr.title(), en.title());
+        assertNotEquals(tr.body(), en.body());
+        assertTrue(en.body().contains("Project Lead"));
+        assertTrue(en.body().contains("Yunus Emir Gemici"));
+        assertTrue(en.body().contains("orijinal-v3"));
+        assertTrue(en.body().contains("NASA SRTM"));
         assertEquals("Kapat", tr.closeLabel());
         assertEquals("Close", en.closeLabel());
         assertEquals(600.0, tr.maxW());

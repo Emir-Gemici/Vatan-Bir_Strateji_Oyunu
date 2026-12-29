@@ -102,9 +102,17 @@ public final class ModalOverlayController {
     }
 
     public static CreditsContent creditsContent(boolean english) {
-        String title = "VATAN — YAPIM EKİBİ";
-        String body =
-                "Proje Yöneticisi, Baş Yazılımcı & Oyun Tasarımı\nYunus Emir Gemici\n\n" +
+        String title = english ? "VATAN — DEVELOPMENT TEAM" : "VATAN — YAPIM EKİBİ";
+        String body = english
+                ? "Project Lead, Lead Programmer & Game Design\nYunus Emir Gemici\n\n" +
+                        "Writing & Narrative\nEmir Yiğit Ünleyen  •  Kaan Öztürk\n\n" +
+                        "Voice Cast\nYunus Emir Gemici  •  Emir Yiğit Ünleyen  •  Yahya Dayıoğlu\n" +
+                        "Yunus Emre Mergen  •  Barış Eroğlu  •  Eren Dede  •  Kaan Öztürk\n\n" +
+                        "Special Thanks\nLegendary Commander Osman Pamukoğlu  •  Turkish Armed Forces\n\n" +
+                        "Geographic Data Sources: NASA SRTM / GEBCO (Mapzen Terrarium) & Natural Earth (1:50m / 1:10m)\n" +
+                        "Ch1 Illustrative Plates (Lala Cafer Pasha, Amasya Valley): CC BY 4.0 • AI-assisted pre-production (OpenAI image_gen)\n" +
+                        "Original pre-AI build is preserved on branch 'orijinal-v3' and tag 'v3.0-orijinal'."
+                : "Proje Yöneticisi, Baş Yazılımcı & Oyun Tasarımı\nYunus Emir Gemici\n\n" +
                         "Senaryo ve Kurgu\nEmir Yiğit Ünleyen  •  Kaan Öztürk\n\n" +
                         "Seslendirme Kadrosu\nYunus Emir Gemici  •  Emir Yiğit Ünleyen  •  Yahya Dayıoğlu\n" +
                         "Yunus Emre Mergen  •  Barış Eroğlu  •  Eren Dede  •  Kaan Öztürk\n\n" +

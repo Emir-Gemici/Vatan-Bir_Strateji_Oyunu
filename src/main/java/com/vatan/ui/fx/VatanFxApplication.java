@@ -2925,11 +2925,20 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                             }
                         }
                     }
-                    causalityLedger.add(new CausalityEntry(i + 1, "Hazırlıklı Cephe Avantajı", prepRegion,
-                            "Saha Hazırlığı (" + prepAction + ")", "Taktik Üstünlük", "Baskı/kriz -2 azaltıldı."));
-                    showEchoToast("HAZIRLIKLI CEPHE: " + prepRegion + " (" + prepAction + ") avantaj sağladı!");
-                    fxUI.showOutcome("Hazırlıklı Cephe Avantajı — " + prepRegion,
-                            "3D haritada önceden uyguladığınız \"" + prepAction + "\" hazırlığı bu olayın yükünü hafifletti.");
+                    causalityLedger.add(new CausalityEntry(i + 1,
+                            UiI18n.t("Hazırlıklı Cephe Avantajı", "Prepared Front Advantage"),
+                            StoryLocalization.translateDisplayTerm(prepRegion),
+                            UiI18n.t("Saha Hazırlığı (", "Field Preparation (") + StoryLocalization.translateDisplayTerm(prepAction) + ")",
+                            UiI18n.t("Taktik Üstünlük", "Tactical Edge"),
+                            UiI18n.t("Baskı/kriz -2 azaltıldı.", "Pressure/crisis reduced by 2.")));
+                    showEchoToast(UiI18n.t("HAZIRLIKLI CEPHE: ", "PREPARED FRONT: ")
+                            + StoryLocalization.translateDisplayTerm(prepRegion) + " (" + StoryLocalization.translateDisplayTerm(prepAction)
+                            + UiI18n.t(") avantaj sağladı!", ") granted an advantage!"));
+                    fxUI.showOutcome(UiI18n.t("Hazırlıklı Cephe Avantajı — ", "Prepared Front Advantage — ")
+                                    + StoryLocalization.translateDisplayTerm(prepRegion),
+                            UiI18n.t("3D haritada önceden uyguladığınız \"" + prepAction + "\" hazırlığı bu olayın yükünü hafifletti.",
+                                    "Your earlier \"" + StoryLocalization.translateDisplayTerm(prepAction)
+                                            + "\" preparation on the 3D map eased the burden of this event."));
                 }
                 fxUI.pushHudSnapshot(buildScenarioSnapshot(def, state, i + 1, def.getEvents().size(), theme, profile, focus));
 
@@ -3180,18 +3189,19 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     discover("ch3", "END:" + endingKey);
                     String endOutput = output;
                     if (displayTurn == 23) {
-                        endOutput = "TESLİMİYET — 23. turda erken sona ulaşıldı.\n\n" + output;
+                        endOutput = UiI18n.t("TESLİMİYET — 23. turda erken sona ulaşıldı.\n\n",
+                                "CAPITULATION — Early ending reached on turn 23.\n\n") + output;
                     } else if (i >= 5 && i < storyTotal) {
                         endOutput = captureConsole(() -> events.get(storyTotal).oynat(ind));
                     }
                     String endType = parseCh3Tone(ind, idx, endOutput);
                     String endTitle = switch (displayTurn) {
-                        case 2 -> "Erken Son";
-                        case 23 -> "Teslimiyet (Erken Final)";
+                        case 2 -> UiI18n.t("Erken Son", "Early Ending");
+                        case 23 -> UiI18n.t("Teslimiyet (Erken Final)", "Capitulation (Early Ending)");
                         case 60 -> olay.getSonSecim() == 1
                                 ? UiI18n.t("Son Taarruz ve Şehadet", "Final Assault and Martyrdom")
                                 : UiI18n.t("İngiliz Gemisi ve Sürgün", "British Ship and Exile");
-                        default -> parseEndingTitle(endOutput, "Bölüm Finali");
+                        default -> parseEndingTitle(endOutput, UiI18n.t("Bölüm Finali", "Chapter Ending"));
                     };
                     List<Achievement> unlocked = idx >= 5
                             ? profileManager.recordChapterCompletion("ch3", endType, -1)
@@ -4981,7 +4991,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
 
     @Override
     public void onError(String message) {
-        outcomeTitle.setText("Uyarı");
+        outcomeTitle.setText(UiI18n.t("Uyarı", "Warning"));
         outcomeText.setText(message);
         outcomeBanner.setText(outcomeTitle.getText() + " ›");
         outcomeBanner.setVisible(true);
@@ -6135,11 +6145,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 st.changeRelationship(counterpartKey, trustDelta);
                 activeRelationships = new LinkedHashMap<>(st.getRelationships());
             }
-            sb.append(counterpartKey).append(" güveni ").append(trustDelta > 0 ? "+" : "").append(trustDelta);
+            sb.append(StoryLocalization.translateDisplayTerm(counterpartKey))
+                    .append(UiI18n.t(" güveni ", " trust "))
+                    .append(trustDelta > 0 ? "+" : "").append(trustDelta);
         }
         if (out == DiplomaticNegotiationEngine.Outcome.TRIUMPH) {
             if (sb.length() > 0) sb.append(" • ");
-            sb.append("+1 Emir Puanı kazanıldı!");
+            sb.append(UiI18n.t("+1 Emir Puanı kazanıldı!", "+1 Order Point earned!"));
         } else if (out == DiplomaticNegotiationEngine.Outcome.STRATEGIC_CONCESSION) {
             if (st != null) {
                 ScenarioDefinition activeDef = activeScenarioDefRef.get();
@@ -7835,22 +7847,24 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 CharacterPsychologyEngine.CharacterState cs = CharacterPsychologyEngine.buildLiveState(
                         p, liveTrust, lastSnapshot == null ? 0.25 : lastSnapshot.crisisLevel(), activeMemories);
                 Label axes = new Label(String.format(Locale.ROOT,
-                        "Güven: %+d   •   Sadakat: %d%%   •   İtibar: %d%%   •   Ruh Hâli: %s",
+                        UiI18n.t("Güven: %+d   •   Sadakat: %d%%   •   İtibar: %d%%   •   Ruh Hâli: %s",
+                                "Trust: %+d   •   Loyalty: %d%%   •   Reputation: %d%%   •   Mood: %s"),
                         cs.trust(), cs.loyalty(), cs.reputation(), cs.mood().getLabel()));
                 axes.setStyle("-fx-text-fill: #94d2bd; -fx-font-size: 11px; -fx-font-weight: bold;");
                 Label body = new Label(
-                        "Kişilik: " + p.personality() + "\n"
-                        + "İdealler: " + p.ideals() + "\n"
-                        + "Hedef: " + p.personalGoal() + "\n"
-                        + "Korku: " + p.coreFear() + "\n"
-                        + "İç Çelişki: " + p.innerContradiction() + "\n"
-                        + "Ahlaki Sınır: " + p.moralBoundary() + "\n"
-                        + "Konum: " + p.politicalStanding() + "  |  Yetki: " + p.authorityScope());
+                        UiI18n.t("Kişilik: ", "Personality: ") + p.personality() + "\n"
+                        + UiI18n.t("İdealler: ", "Ideals: ") + p.ideals() + "\n"
+                        + UiI18n.t("Hedef: ", "Goal: ") + p.personalGoal() + "\n"
+                        + UiI18n.t("Korku: ", "Fear: ") + p.coreFear() + "\n"
+                        + UiI18n.t("İç Çelişki: ", "Inner Conflict: ") + p.innerContradiction() + "\n"
+                        + UiI18n.t("Ahlaki Sınır: ", "Moral Boundary: ") + p.moralBoundary() + "\n"
+                        + UiI18n.t("Konum: ", "Standing: ") + p.politicalStanding()
+                        + UiI18n.t("  |  Yetki: ", "  |  Authority: ") + p.authorityScope());
                 body.setStyle("-fx-text-fill: #e5d8bf; -fx-font-size: 11px;");
                 body.setWrapText(true);
                 col.getChildren().addAll(nm, axes, body);
                 if (!p.interCharacterBonds().isEmpty()) {
-                    Label bonds = new Label("Bağlar: " + String.join("  •  ",
+                    Label bonds = new Label(UiI18n.t("Bağlar: ", "Bonds: ") + String.join("  •  ",
                             p.interCharacterBonds().entrySet().stream().map(e -> e.getKey() + " (" + e.getValue() + ")").toList()));
                     bonds.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 10.2px; -fx-font-style: italic;");
                     bonds.setWrapText(true);

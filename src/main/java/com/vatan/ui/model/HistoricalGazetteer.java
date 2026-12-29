@@ -69,7 +69,7 @@ public final class HistoricalGazetteer {
         o.put("Konya", new GeoPlace("Konya", "Konya", 32.48, 37.87, 1016, PlaceRole.FORTRESS,
                 "Selçuklu mirası kadim merkez. 6 Ekim 1553'te Ereğli/Aköyük Ovası'nda Şehzade Mustafa'nın imtihanına sahne oldu."));
         o.put("Amasya", new GeoPlace("Amasya", "Amasya", 35.83, 40.65, 411, PlaceRole.COMMAND_HQ,
-                "Yeşilırmak vadisindeki Şehzadeler Şehri (1541–1553). Hem ilim ve sanat merkezi hem doğu serhaddi."));
+                "Yeşilırmak vadisindeki Şehzadeler Şehri (1541–1549). Hem ilim ve sanat merkezi hem doğu serhaddi."));
         o.put("Trabzon", new GeoPlace("Trabzon", "Trabzon", 39.72, 41.00, 35, PlaceRole.FORTRESS,
                 "Karadeniz'in kilit limanı; İstiklal Harbi'nde İnebolu'ya ve Batı Cephesi'ne uzanan can damarı."));
         o.put("Erzurum", new GeoPlace("Erzurum", "Erzurum", 41.27, 39.90, 1890, PlaceRole.COMMAND_HQ,

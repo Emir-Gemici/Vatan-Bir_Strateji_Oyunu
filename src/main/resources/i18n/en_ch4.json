@@ -1410,18 +1410,22 @@
   },
   "echoes": {
     "ch4_echo_silah": {
+      "speaker": "Depot Commander Major Hakkı Bey",
       "title": "Harvest of the Hidden Crates",
       "text": "Rifle bolts and ammunition crates hidden around Erzurum and Tortum revived the divisions during the darkest hour."
     },
     "ch4_echo_yetimler": {
+      "speaker": "Headmaster Naci Bey",
       "title": "Labor from Workshops to the Front",
       "text": "Apprentices trained at the industrial school quietly sustain the front with boots, tailoring, and field signaling."
     },
     "ch4_echo_kars": {
+      "speaker": "Armistice Delegation Head Hamit Bey",
       "title": "Diplomatic Weight of Kars",
       "text": "The disciplined takeover of Kars strengthened the Eastern Front's hand beyond dispute at the Gümrü table."
     },
     "ch4_echo_sevkiyat": {
+      "speaker": "Special Envoy of the Assembly",
       "title": "Telegram of Gratitude from the West",
       "text": "Eastern munitions reaching the front via İnebolu were met with deep joy and relief inside the Grand National Assembly."
     }

@@ -1848,6 +1848,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         // Drain in-flight reads before deleting PBO/FBO handles on resize or MSAA change.
         try { glFinish(); } catch (Throwable ignored) { }
+        checkContextResetOrThrow("rebuildRenderTargets:glFinish");
         deletePboFences();
         disposeRegistry(targetRegistry);
         glActiveTexture(GL_TEXTURE0);
@@ -1874,23 +1875,36 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         }
 
         if (activeMsaaSamples >= 2) {
-            msaaColorRbo = targetRegistry.trackRenderbuffer(glGenRenderbuffers());
-            glBindRenderbuffer(GL_RENDERBUFFER, msaaColorRbo);
-            glRenderbufferStorageMultisample(GL_RENDERBUFFER, activeMsaaSamples, GL_RGBA8, pboWidth, pboHeight);
+            int candColorRbo = 0;
+            int candDepthRbo = 0;
+            int candFbo = 0;
+            boolean msaaComplete = false;
+            try {
+                candColorRbo = glGenRenderbuffers();
+                glBindRenderbuffer(GL_RENDERBUFFER, candColorRbo);
+                glRenderbufferStorageMultisample(GL_RENDERBUFFER, activeMsaaSamples, GL_RGBA8, pboWidth, pboHeight);
 
-            msaaDepthRbo = targetRegistry.trackRenderbuffer(glGenRenderbuffers());
-            glBindRenderbuffer(GL_RENDERBUFFER, msaaDepthRbo);
-            glRenderbufferStorageMultisample(GL_RENDERBUFFER, activeMsaaSamples, GL_DEPTH_COMPONENT24, pboWidth, pboHeight);
+                candDepthRbo = glGenRenderbuffers();
+                glBindRenderbuffer(GL_RENDERBUFFER, candDepthRbo);
+                glRenderbufferStorageMultisample(GL_RENDERBUFFER, activeMsaaSamples, GL_DEPTH_COMPONENT24, pboWidth, pboHeight);
 
-            msaaFbo = targetRegistry.trackFramebuffer(glGenFramebuffers());
-            glBindFramebuffer(GL_FRAMEBUFFER, msaaFbo);
-            glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, msaaColorRbo);
-            glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, msaaDepthRbo);
-            if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-                glDeleteFramebuffers(msaaFbo);
-                glDeleteRenderbuffers(msaaColorRbo);
-                glDeleteRenderbuffers(msaaDepthRbo);
-                msaaFbo = 0; msaaColorRbo = 0; msaaDepthRbo = 0;
+                candFbo = glGenFramebuffers();
+                glBindFramebuffer(GL_FRAMEBUFFER, candFbo);
+                glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, candColorRbo);
+                glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, candDepthRbo);
+                if (glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE) {
+                    msaaColorRbo = targetRegistry.trackRenderbuffer(candColorRbo);
+                    msaaDepthRbo = targetRegistry.trackRenderbuffer(candDepthRbo);
+                    msaaFbo = targetRegistry.trackFramebuffer(candFbo);
+                    msaaComplete = true;
+                }
+            } finally {
+                if (!msaaComplete) {
+                    if (candFbo != 0) glDeleteFramebuffers(candFbo);
+                    if (candColorRbo != 0) glDeleteRenderbuffers(candColorRbo);
+                    if (candDepthRbo != 0) glDeleteRenderbuffers(candDepthRbo);
+                    msaaFbo = 0; msaaColorRbo = 0; msaaDepthRbo = 0;
+                }
             }
         }
         glBindFramebuffer(GL_FRAMEBUFFER, 0);

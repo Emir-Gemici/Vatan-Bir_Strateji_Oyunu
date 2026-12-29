@@ -115,24 +115,95 @@ public class Vatan {
     }
 
     public static List<String> detectActiveOverlays() {
-        List<String> found = new ArrayList<>();
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
+        if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) {
+            found.addAll(detectOverlaysViaTasklist());
+        }
         try {
-            boolean rtss = false, afterburner = false, nvOverlay = false, intelOverlay = false, obs = false;
+            List<String> images = new ArrayList<>();
             for (ProcessHandle ph : ProcessHandle.allProcesses().toList()) {
-                String cmd = ph.info().command().orElse("").toLowerCase(java.util.Locale.ROOT);
-                if (cmd.endsWith("rtss.exe") || cmd.endsWith("rtsshooksloader64.exe")) rtss = true;
-                if (cmd.endsWith("msiafterburner.exe")) afterburner = true;
-                if (cmd.endsWith("nvidia overlay.exe")) nvOverlay = true;
-                if (cmd.endsWith("intelgraphicssoftware.overlay.exe")) intelOverlay = true;
-                if (cmd.endsWith("obs64.exe") || cmd.endsWith("obs32.exe")) obs = true;
+                ph.info().command().ifPresent(images::add);
             }
-            if (rtss) found.add("RTSS");
-            if (afterburner) found.add("MSIAfterburner");
-            if (nvOverlay) found.add("NVIDIA Overlay");
-            if (intelOverlay) found.add("IntelGraphicsSoftware.Overlay");
-            if (obs) found.add("OBS");
+            found.addAll(detectOverlaysFromImageNames(images));
         } catch (Throwable ignored) { }
-        return found;
+        return canonicalOverlayOrder(found);
+    }
+
+    private static List<String> detectOverlaysViaTasklist() {
+        Process proc = null;
+        try {
+            proc = new ProcessBuilder("tasklist", "/FO", "CSV", "/NH")
+                    .redirectErrorStream(true)
+                    .start();
+            final java.io.InputStream is = proc.getInputStream();
+            final java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(16384);
+            Thread reader = new Thread(() -> {
+                try {
+                    byte[] buf = new byte[4096];
+                    int n;
+                    while ((n = is.read(buf)) != -1) {
+                        if (out.size() < 2 * 1024 * 1024) {
+                            out.write(buf, 0, n);
+                        }
+                    }
+                } catch (Throwable ignored) { }
+            }, "vatan-overlay-tasklist");
+            reader.setDaemon(true);
+            reader.start();
+            boolean finished = proc.waitFor(2, java.util.concurrent.TimeUnit.SECONDS);
+            if (!finished) {
+                proc.destroyForcibly();
+                return List.of();
+            }
+            reader.join(500L);
+            return detectOverlaysFromTasklistCsv(out.toString(StandardCharsets.UTF_8));
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            if (proc != null) proc.destroyForcibly();
+            return List.of();
+        } catch (Throwable ignored) {
+            if (proc != null) proc.destroyForcibly();
+            return List.of();
+        }
+    }
+
+    public static List<String> detectOverlaysFromTasklistCsv(String csvOutput) {
+        if (csvOutput == null || csvOutput.isBlank()) return List.of();
+        List<String> images = new ArrayList<>();
+        for (String rawLine : csvOutput.split("\\R")) {
+            String line = rawLine.trim();
+            if (line.isEmpty() || !line.startsWith("\"")) continue;
+            int endQuote = line.indexOf('"', 1);
+            if (endQuote <= 1) continue;
+            images.add(line.substring(1, endQuote));
+        }
+        return detectOverlaysFromImageNames(images);
+    }
+
+    public static List<String> detectOverlaysFromImageNames(java.util.Collection<String> imageNames) {
+        if (imageNames == null || imageNames.isEmpty()) return List.of();
+        java.util.Set<String> found = new java.util.LinkedHashSet<>();
+        for (String raw : imageNames) {
+            if (raw == null || raw.isBlank()) continue;
+            String norm = raw.trim().toLowerCase(java.util.Locale.ROOT);
+            int slash = Math.max(norm.lastIndexOf('\\'), norm.lastIndexOf('/'));
+            String base = slash >= 0 ? norm.substring(slash + 1) : norm;
+            if (base.equals("rtss.exe") || base.equals("rtsshooksloader64.exe")) found.add("RTSS");
+            else if (base.equals("msiafterburner.exe")) found.add("MSIAfterburner");
+            else if (base.equals("nvidia overlay.exe")) found.add("NVIDIA Overlay");
+            else if (base.equals("intelgraphicssoftware.overlay.exe")) found.add("IntelGraphicsSoftware.Overlay");
+            else if (base.equals("obs64.exe") || base.equals("obs32.exe")) found.add("OBS");
+        }
+        return canonicalOverlayOrder(found);
+    }
+
+    private static List<String> canonicalOverlayOrder(java.util.Set<String> found) {
+        if (found.isEmpty()) return List.of();
+        List<String> ordered = new ArrayList<>();
+        for (String name : new String[]{"RTSS", "MSIAfterburner", "NVIDIA Overlay", "IntelGraphicsSoftware.Overlay", "OBS"}) {
+            if (found.contains(name)) ordered.add(name);
+        }
+        return ordered;
     }
 
     public static void logOverlayWarningIfPresent(List<String> overlays) {

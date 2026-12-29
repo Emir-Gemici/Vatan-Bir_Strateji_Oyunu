@@ -69,12 +69,21 @@ class GlStabilityHardeningTest {
                 "GL renderer must not silently accept a null fence sync handle");
         assertTrue(renderer.contains("glActiveTexture(GL_TEXTURE0)"),
                 "GL renderer must reset active texture unit before uploads");
+        assertTrue(renderer.contains("checkContextResetOrThrow(\"rebuildRenderTargets:glFinish\")"),
+                "GL renderer must check context reset immediately after glFinish on target rebuild");
+        assertTrue(renderer.contains("if (glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE)"),
+                "MSAA FBO handles must only be tracked in targetRegistry after completeness check passes");
         assertTrue(hdr.contains("glActiveTexture(GL_TEXTURE0)"),
                 "PostProcessHdrPass must reset active texture unit before creating FBO textures");
         assertTrue(refl.contains("GL_TEXTURE0"),
                 "PlanarReflectionPass must reset active texture unit before creating FBO textures");
         assertTrue(mapView.contains("glActive && glBackend != null && !glBackend.isInitialized()"),
                 "WarMap3DView must automatically fall back to JavaFX 3D if GL backend stops");
+
+        String ambient = Files.readString(
+                Path.of("src/main/java/com/vatan/core/OriginalAmbientAudio.java"), StandardCharsets.UTF_8);
+        assertTrue(ambient.contains("prev != Thread.currentThread()") && ambient.contains("prev.join(500L)"),
+                "OriginalAmbientAudio.stop must join workerThread outside the class monitor before closing line");
     }
 
     @Test
@@ -94,5 +103,37 @@ class GlStabilityHardeningTest {
                 System.setProperty("prism.dirtyopts", prev);
             }
         }
+    }
+
+    @Test
+    void tasklistCsvParserDetectsElevatedOverlaysAndIgnoresUnrelatedProcesses() {
+        String csv = String.join("\r\n",
+                "\"explorer.exe\",\"1000\",\"Console\",\"1\",\"50,000 K\"",
+                "\"rtss.exe\",\"26716\",\"Console\",\"1\",\"12,340 K\"",
+                "\"RTSSHooksLoader64.exe\",\"27428\",\"Console\",\"1\",\"5,120 K\"",
+                "\"MSIAfterburner.exe\",\"14256\",\"Console\",\"1\",\"28,400 K\"",
+                "\"NVIDIA Overlay.exe\",\"30312\",\"Console\",\"1\",\"90,000 K\"",
+                "\"IntelGraphicsSoftware.Overlay.exe\",\"24912\",\"Console\",\"1\",\"45,000 K\"",
+                "\"OBS64.EXE\",\"9999\",\"Console\",\"1\",\"100,000 K\"",
+                "INFO: No tasks are running which match the specified criteria.",
+                "\"malformed",
+                "\"svchost.exe\",\"800\",\"Services\",\"0\",\"10,000 K\"");
+        assertEquals(
+                List.of("RTSS", "MSIAfterburner", "NVIDIA Overlay", "IntelGraphicsSoftware.Overlay", "OBS"),
+                Vatan.detectOverlaysFromTasklistCsv(csv));
+        assertEquals(
+                List.of("OBS"),
+                Vatan.detectOverlaysFromTasklistCsv("\"obs32.exe\",\"42\",\"Console\",\"1\",\"1 K\""));
+        assertTrue(Vatan.detectOverlaysFromTasklistCsv("").isEmpty());
+        assertTrue(Vatan.detectOverlaysFromTasklistCsv(null).isEmpty());
+    }
+
+    @Test
+    void ambientAudioStopIsIdempotentAndDoesNotDeadlock() {
+        assertDoesNotThrow(() -> {
+            com.vatan.core.OriginalAmbientAudio.stop();
+            com.vatan.core.OriginalAmbientAudio.stop();
+            assertFalse(com.vatan.core.OriginalAmbientAudio.isRunning());
+        });
     }
 }

@@ -5,30 +5,39 @@ The Windows package includes licenses/ and the runtime/legal/ module notices.
 1. LWJGL 3.3.4, BSD-3-Clause
    Copyright (c) 2012-present Lightweight Java Game Library. All rights reserved.
    https://github.com/LWJGL/lwjgl3/blob/3.3.4/LICENSE.md
-   Core, OpenGL, GLFW and Vulkan bindings. The Windows runtime uses the x64 natives.
+   Core, OpenGL, GLFW and Vulkan bindings. The Windows runtime uses the x64 natives;
+   the shaded JAR also bundles Linux/macOS/FreeBSD/ARM natives from javafx-*,
+   lwjgl-*-natives-linux and jansi artifacts.
    GLFW, zlib/libpng license, Marcus Geelnard and Camilla Löwy.
    https://www.glfw.org/license.html
-   Vulkan Headers, Khronos Group, Apache License 2.0.
+   Vulkan Headers (headers only, no Vulkan native runtime bundled), Khronos Group,
+   Apache License 2.0 (https://github.com/KhronosGroup/Vulkan-Headers; see licenses/Apache-2.0.txt).
 
 2. JavaFX 21.0.5+1, GPLv2 with Classpath Exception
    Copyright (c) Oracle and/or its affiliates and contributors.
    https://github.com/openjdk/jfx21u/blob/21.0.5+1/LICENSE
-   See the OpenJFX license, Mesa and JPEG notices in licenses/.
-   The Microsoft Build of OpenJDK 21 runtime has additional notices under runtime/legal/.
+   See the OpenJFX license, Mesa, JPEG and additional license notices in licenses/
+   (javafx-graphics also contains FreeType and Marlin components).
+   The Microsoft Build of OpenJDK 21 runtime (GPLv2 with Classpath Exception) has
+   additional module notices under runtime/legal/.
    Native Microsoft C/C++ runtime components require a separate redistribution check.
 
 3. Jackson annotations, core and databind 2.18.2, Apache License 2.0
    FasterXML, LLC and contributors. https://github.com/FasterXML/jackson
-   See licenses/Jackson-* and the FastDoubleParser and third-party notices in META-INF/.
+   See licenses/Jackson-* (including FastDoubleParser Apache-2.0 NOTICE and
+   Jackson-core-thirdparty-LICENSE.txt covering fast_float under MIT License and
+   bigint under 2-clause BSD License) and META-INF/ notices.
 
 4. Jansi 2.4.1, Apache License 2.0
    FuseSource Corp. and Jansi contributors.
    https://github.com/fusesource/jansi/blob/jansi-2.4.1/license.txt
 
 5. MP3SPI 1.9.5.4, JLayer 1.0.1.4 and Tritonus-Share 0.3.7.4, LGPL-2.1
-   Development builds only. The CommercialClean and Demo JARs exclude these
-   libraries, MP3 files and voice resources. Ambient sound and UI effects in
-   these two profiles use in-process PCM synthesis without recorded samples.
+   Included in the Full build only (187 class entries). The CommercialClean and
+   Demo JARs exclude these libraries, MP3 files and voice resources. Ambient sound
+   and UI effects in these two profiles use in-process PCM synthesis without
+   recorded samples. External distribution of the Full build requires bundling the
+   authentic GNU LGPL-2.1 license text and honoring LGPL-2.1 source/relinking terms.
 
 6. Geographical source credits
    Mapzen Terrarium elevation tiles via AWS (project records cite NASA SRTM and GEBCO).
@@ -36,21 +45,32 @@ The Windows package includes licenses/ and the runtime/legal/ module notices.
    Natural Earth vectors (1:50m and 1:10m). https://www.naturalearthdata.com/
    Project derivatives include cropped terrain, elevations, surface shading and
    illustrative maps. These are modern datasets, not historic surveys.
+   UI stylesheets (styles/vatan-theme.css) reference OS-provided system fonts
+   ("Georgia", "Segoe UI", "Consolas"); no font files are bundled.
+   Optional NVIDIA telemetry (NvmlTelemetryBridge) dynamically loads the host OS
+   nvml.dll / libnvidia-ml.so driver library if present; it is not redistributed.
 
 7. AI-generated content disclosure (draft for review)
-   Pre-generated illustrations for the key art, chapter banners and character
-   portraits are recorded as AI-assisted in the project. The illustrations
-   are representative. There is no live generative image service in the game.
-   Specific credits and terms for two new images are given in section 9.
+   Pre-generated illustrations for the key art, chapter banners, character
+   portraits and docs/store/ capsules are recorded as AI-assisted in the project.
+   The illustrations are representative. There is no live generative image service
+   in the game. Specific credits and terms for two new images are given in section 9.
+   The Full build also contains 546 pre-generated Turkish synthetic TTS voice files;
+   CommercialClean and Demo contain zero MP3 files.
 
 8. Audio and rights review
-   The instrumental score and sound effects are original AI-assisted compositions
-   synthesized locally in Java. The eleven retired music and effects recordings
-   are excluded. Full includes 195 scenario recordings and new Turkish synthetic
-   voices for 304 classic scenes and 47 finales. The new voices were generated
-   with Microsoft Ahmet and Emel via edge-tts and mastered with FFmpeg.
-   CommercialClean and Demo omit all MP3 files. This notice grants no
-   independent right to redistribute voice recordings or likenesses.
+   The 63 original instrumental score and sound-effect cues (menu theme, 5 chapters,
+   7 routes, 42 score-report endings, 3 early endings, 2 turn-60 endings, 3 effects)
+   are AI-assisted compositions synthesized locally in Java (Demo includes 11 cues).
+   The eleven retired music and effects recordings are excluded from all profiles.
+   Full includes 546 Turkish synthetic MP3s: 195 scenario recordings (per
+   tools/generate_chapter_voices.py and tools/generate_65_voices.py using edge-tts:
+   tr-TR-AhmetNeural, tr-TR-EmelNeural, en-AU-WilliamMultilingualNeural,
+   az-AZ-BabekNeural), 304 classic scenes (302 replaced + 2 missing lines completed)
+   and 47 finales (Microsoft Ahmet and Emel via edge-tts, mastered with FFmpeg;
+   57 faulty readings replaced in commit 4957ab2). CommercialClean and Demo omit
+   all MP3 files. This notice grants no independent right to redistribute voice
+   recordings or likenesses; external distribution terms remain unverified.
 
 9. Chapter 1 Relief-Table Illustrations (CC BY 4.0) — Derivative Assets
    - "Lala Cafer Paşa" and "Amasya Vadisi" — VATAN project, 2026.

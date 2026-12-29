@@ -17,7 +17,7 @@
 3. **Mağaza Kapsülleri:** `docs/store/capsules/` altında tam Steam piksel ölçülerinde `460×215`, `616×353`, `231×87` ve metinsiz `1920×620` kütüphane görseli hazırdır.
 4. **Ekran & Çözünürlük Desteği:** `v5.1` ile **16:10 (`2560×1600`, `1920×1200` vb.), 16:9, 21:9**, Tam Ekran / Çerçevesiz / Pencereli ve `F11` geçişi eklendi.
 5. **Kod İmzalama (EV/OV Sertifika):** SmartScreen uyarısını kaldırmak için Windows dağıtımında EV/OV kod imzası (veya SteamPipe dağıtımı) uygulanmalıdır.
-6. **İngilizce Yerelleştirme (`v5.2.0`):** Arayüz kromu + **Chapter 1, 2 ve 4 (45 olay / 12 final)** tamamen İngilizceye çevrilmiştir. Klasik **Ch3/Ch5 (82 olay)** için uluslararası tam sürümde miras kodu koruyan ayrı bir çeviri katmanı planlanmaktadır.
+6. **İngilizce Yerelleştirme (`v5.2.0` → `v7.0.0-M4`):** Arayüz kromu + **Chapter 1, 2 ve 4 (195 olay / 18 final)** İngilizceye çevrilmiştir. Klasik **Ch3/Ch5 (82 olay)** için orijinal sınıfları koruyan sunum katmanı İngilizce desteği eklenmiştir (bkz. §5).
 ## 4. `SteamPlatformBridge` — Gerçek Entegrasyon vs Hazırlık Matrisi (`v6.0.0`)
 | Özellik | Durum | Açıklama |
 |---|---|---|
@@ -29,5 +29,5 @@
 | `THIRD_PARTY_NOTICES.txt` | **Gerçek** | Hem standart hem `-Pcommercial-clean` JAR içinde paketlenir. |
 
 ## 5. Yerelleştirme Kapsamı (`v6.0.0`)
-- **Tam 5 Bölüm İngilizce (`en`):** Arayüz kromu + **Ch1 (15), Ch2 (15), Ch3 (65), Ch4 (15), Ch5 (17) = 127 olayın tamamı** + tüm bölüm sonları + benzersiz kişisel/toplumsal epiloglar + dönem özel görevleri (`EraDispatchChallengeEngine`).
+- **Tam 5 Bölüm İngilizce (`en`):** Arayüz kromu + **Ch1 (65), Ch2 (65), Ch3 (65), Ch4 (65), Ch5 (17) = 277 olayın tamamı** + tüm bölüm sonları + benzersiz kişisel/toplumsal epiloglar + dönem özel görevleri (`EraDispatchChallengeEngine`).
 - **Klasik Bölüm Koruma Notu (`Ch3` / `Ch5`):** Kırmızı çizgi gereği orijinal `Beta V3.0` Java sınıfları (`Chapter3_*.java` / `Chapter5_*.java`) tek byte değiştirilmediğinden, İngilizce modda olay başlık/konuşmacı/tarih/özet/epilog İngilizce sunulurken ham `Cevap N:` mekanik seçenek dizeleri özgün hâliyle korunur.

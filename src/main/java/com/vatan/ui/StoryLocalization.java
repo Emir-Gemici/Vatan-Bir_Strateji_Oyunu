@@ -169,6 +169,12 @@ public final class StoryLocalization {
         return new String[]{node.path("title").asText(""), node.path("text").asText("")};
     }
 
+    public static String translateEchoSpeakerForced(String chapterId, String echoId) {
+        if (chapterId == null || echoId == null) return "";
+        String key = "en_" + chapterId.trim().toLowerCase(Locale.ROOT);
+        return pack(key).path("echoes").path(echoId).path("speaker").asText("");
+    }
+
     /**
      * Resolves event body text plus matching {@link DialogueVariant} callbacks in the active language.
      * In Turkish returns {@link ScenarioEngine#resolveEventText(ScenarioEvent, ScenarioState)} verbatim.

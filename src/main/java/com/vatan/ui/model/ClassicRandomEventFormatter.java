@@ -220,7 +220,7 @@ public final class ClassicRandomEventFormatter {
         if (upper.contains("CEPHEDEN MORAL")) {
             return english ? "Morale Dispatch from the Front" : "CEPHEDEN MORAL HABERİ";
         }
-        if (upper.contains("FACIA")) {
+        if (upper.contains("FACIA") || upper.contains("FACİA")) {
             return english ? "Sudden Disaster" : "FACİA OLDU";
         }
         if (upper.contains("GUZEL HABER") || upper.contains("GÜZEL HABER")) {
