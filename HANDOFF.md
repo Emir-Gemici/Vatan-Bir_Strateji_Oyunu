@@ -1,6 +1,16 @@
 # VATAN — Zero-Context Geliştirici Devir Kılavuzu (`HANDOFF.md`)
 
-## 29 Aralık 2026 · Önce bu kayıt (`235d5ac` — yerel commit, pushlanmadı)
+## 29 Aralık 2026 · Önce bu kayıt (`46710f7` — Wave 4)
+
+- **`main`:** **`46710f7`** (`46710f7eba7de2f1045c556587d9bdaf9e0a7c28`), `BUILD_ID=20261229T042040Z` (`origin/main`: `9eddb04` → `46710f7`; önceki `4957ab2` CI `52419245020` yeşil).
+- **Paketler (`final/kanit/RC/packages/46710f7/`, `11` eski MP3 = `0`):**
+  - `CommercialClean` (`67.597.312` B, `243` dosya, `13` lisans, `MP3=0`, `LGPL=0`, `324+5`) · SHA-256 `0271b65dc5ccd1a72a9e4bca359518a724e108e2eefb391ed5ce885dcf06f113`
+  - `Demo` (`57.791.488` B, `243` dosya, `13` lisans, yalnız Ch1, `0` `Pamukoğlu`, `MP3=0`, `LGPL=0`, `324+5`) · SHA-256 `822757359c3b558a2fea1d10b0e69d6b1dc332251ecebdbd53cbada3ba466a1f`
+  - `Full` (`151.068.160` B, `244` dosya, `14` lisans incl. `LGPL-2.1.txt`, `546` MP3, `329/329` TR/EN) · SHA-256 `c324e3585c93026cd39a5a36c72649333aaa0d90b6a557564cf2950fe12d59a2`
+- **Doğrulama:** `verified-46710f7/`: `pass3` `15/20` (`72/77` çözüldü, `5` kaldı), `546/546` PCM, `-16,4 LUFS` / `-1,4 dBTP`, **`47/47` kapanış**. Wave 4 perf (`20 s`, aktif overlay): `Intel HIGH FX 42,76→59,59` (`gpu 8,29 ms`, `wm=0`), `RTX CINEMATIC FX 43,10→59,39`, `RTX ULTRA GL 340,29 / FX 72,14 / fx95 17,22 ms`. `K32–K34` tasarım kararları `final/KARARLAR.md` içinde.
+- **Kalan:** `O:\Vatan\_qa27\run_soak_childpid.ps1` hazır; yükseltilmiş `MSIAfterburner`/`RTSS` ve NVIDIA App’ten yeniden başlayan `NVIDIA Overlay` kapatılınca **overlay’siz RTX 1 saatlik soak** ve boşta `3×60 s` `T1` ölçümü yapılacak (`621.47` değiştirilmedi). Aktif `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` hâlâ `f5d13ef`.
+
+### Arşiv · `235d5ac` (`origin/main`: `9eddb04`)
 
 - **`main` (yerel):** **`235d5ac`** (`235d5aca1b2a0bc1964082f207be73910db311dd`), `BUILD_ID=20261229T022919Z` (Wave 2 düzeltmeleri + `ChapterOneImage.java:312-319` Demo kredi temizliği). Push/etiket/release/Drive yapılmadı.
 - **`origin/main`:** **`4957ab2`** — yeşil CI [`52419245020`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52419245020) (Windows `162150664458` & Ubuntu `162150664173`). `57` hatalı ses kaydı (`18` klasik + `39` senaryo) `4957ab2`'de yenilendi, `20` çözülmemiş kayıt onay beklediği için korundu.
