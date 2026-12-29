@@ -1,14 +1,14 @@
 # VATAN • Değişiklikler
 
-**Yerel Windows adayları** · `e2ea32a` · `20261228T203631Z`
+**Yerel Windows adayları** · `f5d13ef` · `20261228T223440Z`
 
 Ana tema 84 saniye sürüyor. Oyunun ürettiği 63 parça arasında 42 puan raporu, üç erken bitiş ve Ch3’ün 60. turundaki iki karar için ayrı müzikler var. `Full` sürümünde 304 klasik sahne, 195 senaryo olayı ve 47 kapanış için 546 Türkçe konuşma kaydı bulunuyor. Ch3 ve Ch5’te 302 kayıt TTS ile yeniden okundu. Ch3’ün 56. ve 65. turlarındaki eksik iki kayıt tamamlandı. On bir eski müzik ve efekt kaydının hiçbiri pakette yok. `CommercialClean` ve `Demo` müzik içerir, MP3 içermez.
 
-- `CommercialClean` · SHA-256 `05402d9a4ba0bc4e052dad01dad4da04aaa867390a15505c36ac483b2e4b2039`
-- `Demo` · SHA-256 `5135b31dd9cd5c624a9baf9294f2691f1ecfc6427b213d23eae7b9d28d0406c9`
-- `Full` · SHA-256 `c6be148ece99aa51e2b55df211ea6e9f54459d581c526672764fc538aaf2ca4c`
+- `CommercialClean` · SHA-256 `ffd3144ee09b8a5c0e3580049ca726c332d280fe2b1b08f6050e24d4e2cfe97a`
+- `Demo` · SHA-256 `d8c23214998b4f1fb048e80e45f15df4c91741a424f24255cc52f10a5c3aa9aa`
+- `Full` · SHA-256 `a1c03afa4a9e70bcfd0eb4102b68e7f88a7eb8d64fad149cc9f1dd45725a9e88`
 
-Java gömülü, başlatıcılar imzasız. NVIDIA OpenGL sürücüsü temiz paketin dayanıklılık denemesinde çöktü. [Kanıt ve açık konular](YAPILACAKLAR.md). Mevcut ön sürüm bağlantıları daha önceki dosyalara aittir.
+18 kapanışın ve bir sahnenin sesini 1,5 dB kıstık. 546 kaydın tümü −1 dBTP tepe sınırını karşılıyor. Java gömülü, başlatıcılar imzasız. NVIDIA OpenGL sürücüsü önceki `e2ea32a` temiz paketinin dayanıklılık denemesinde çöktü. [Kanıt ve açık konular](YAPILACAKLAR.md). Mevcut ön sürüm bağlantıları daha önceki dosyalara aittir.
 
 ## 7.0.0-M4 · Yerel Windows x64 denemesi · 28 Aralık 2026
 

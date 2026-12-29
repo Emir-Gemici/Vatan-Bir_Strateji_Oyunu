@@ -6,15 +6,15 @@
 
 **Download v7.0.0-M4 for Windows x64 (Pre-release)** · [Full — With Audio (184.82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64.40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Chapter 1 (55.08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
-**Local Windows builds** · `e2ea32a` · `20261228T203631Z`
+**Local Windows builds** · `f5d13ef` · `20261228T223440Z`
 
 The game renders 63 original cues, including an 84-second menu theme and 47 scores for ending scenes. `Full` has 546 Turkish voice recordings covering 304 classic scenes, 195 scenario events and 47 closing narrations. TTS replaces 302 classic recordings and fills two missing lines in Chapter 3. All builds exclude the eleven retired music and effects recordings. `CommercialClean` and `Demo` play the score without MP3 files.
 
-- `CommercialClean` · SHA-256 `05402d9a4ba0bc4e052dad01dad4da04aaa867390a15505c36ac483b2e4b2039`
-- `Demo` · SHA-256 `5135b31dd9cd5c624a9baf9294f2691f1ecfc6427b213d23eae7b9d28d0406c9`
-- `Full` · SHA-256 `c6be148ece99aa51e2b55df211ea6e9f54459d581c526672764fc538aaf2ca4c`
+- `CommercialClean` · SHA-256 `ffd3144ee09b8a5c0e3580049ca726c332d280fe2b1b08f6050e24d4e2cfe97a`
+- `Demo` · SHA-256 `d8c23214998b4f1fb048e80e45f15df4c91741a424f24255cc52f10a5c3aa9aa`
+- `Full` · SHA-256 `a1c03afa4a9e70bcfd0eb4102b68e7f88a7eb8d64fad149cc9f1dd45725a9e88`
 
-The unsigned executables include Java. The NVIDIA OpenGL driver crashed during a CommercialClean endurance test. [Evidence and open issues](YAPILACAKLAR.md). The public pre-release links above refer to older builds.
+We lowered 18 closing narrations and one scene by 1.5 dB. All 546 recordings meet the true peak limit of −1 dBTP. The unsigned executables include Java. The NVIDIA OpenGL driver crashed during the previous `e2ea32a` CommercialClean test. [Evidence and open issues](YAPILACAKLAR.md). The public pre-release links above refer to older builds.
 
 **Pre-release · 28 December 2026** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c64c902` (`Full`, includes `Canakkale` fix; build `20261228T144410Z`)
 

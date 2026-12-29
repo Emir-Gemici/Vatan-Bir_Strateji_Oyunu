@@ -1,9 +1,15 @@
 # VATAN • 29 Aralık 2026 • main
 
 **Yerel karar DÜZELT** · [O/A/B, bölüm kareleri, oynama ve adaylar](kanit/index.html) · [41 kabul maddesi](raporlar/KAPILAR.md) · [Program](PROGRAM.md) · [Kararlar](KARARLAR.md) · [Açık kararlar](SORULAR.md)
-Son yerel aday `e2ea32a` (`20261228T203631Z`) · `CI 52365212754` (`windows-latest` + `ubuntu-latest`) **yeşil**. `G2/G6` tasarım kararı, `A1/A4` dış hak/insan dinleme, `T1` donanım FPS ve `T3` OpenGL sürücü çökmesi açık (`KALDI`).
+Son yerel aday `f5d13ef` (`20261228T223440Z`). [Ses, bölüm ve arşiv denetimi](kanit/RC/voice28/verified-f5d13ef/audio-summary.json). Güncel CI çalışmadı. Son yeşil CI `e2ea32a` kaynağında. G2/G6 tasarım kararları, A1/A4 dağıtım ve dinleme, T1 performans ve T3 dayanıklılık açık.
 
 ## Tamamlananlar
+
+- 29 Aralık · `f5d13ef` [Intel Full](kanit/RC/lab/intelGain29/audit.json) 1280×720 güç tasarrufunda 3.600,353 saniye kesintisiz çalıştı. Çıkış 0. 24/24 kayıt dönüşü ve 24/24 ses geçişi. 25 defa aynı sahne ve 205 GL kaynağı. Ayrı testte [47/47 kapanış](kanit/RC/voice28/verified-f5d13ef/tails.csv) son ses karesine ulaştı, menü müziği sürdü. [Kapanış](SON_DURUM.md).
+
+- 29 Aralık · `f5d13ef` [testleri](kanit/RC/voice28/verified-f5d13ef/test-suites.json) TR, EN ve Full 317/317, iki temiz pakette 312 başarılı ve 5 koşullu atlama. [Üç SHA-256](kanit/RC/packages/f5d13ef/SHA256SUMS.txt) ve [243 dosya, 13 lisans](kanit/RC/packages/f5d13ef/score-audit.json) her EXE için doğrulandı. [Dört terminal oturumu](kanit/RC/cli_gainFinal29/summary.json) sona ulaştı. EXE’ler çalışma dizinindeki ayrı GPU değişikliklerini içermez.
+- [546 replik](kanit/RC/voice28/verified-f5d13ef/loudness.csv) bölümler arasında aynı medyanda. En yüksek tepe −1,4 dBTP. AGY ile ayrı ayrı yapılan [19 PCM karşılaştırması](kanit/RC/voice28/verified-f5d13ef/gain-audit.json) örnek sayısının değişmediğini gösterdi. [Yerel dinleme sayfası](kanit/RC/voice28/verified-f5d13ef/player-handlers.json) ve EXE’deki 546 konuşma bayt düzeyinde aynı. Sesli EXE ve çevrimdışı dinleme sayfası `O:\Vatan\VATAN-Sesli-28` altında.
+- `e2ea32a` Intel Full [3.600,337 saniye](kanit/RC/lab/intelFull29/audit.json) kesintisiz çalıştı. 24 kayıt dönüşü, 24 ses geçişi başarılı. 25 aynı sahnede 205 GL kaynağı sabit. Menüde özel bellek ve çalışma kümesi beş ardışık ölçümde eşik üstüne çıktı. Deney sonunda ilk ölçümün 456,8 ve 29,8 MiB altındaydı. Sızıntı kanıtlanmadı, kabul sınırı değiştirilmedi.
 
 - 29 Aralık · Son ölçümde yedi tepe aşımı bulundu. Ch3 ve Ch5’te 18 kapanışın ve bir konuşmanın [ses seviyesi](kanit/RC/voice28/gain-adjusted/index.json) yeniden kodlama yapılmadan 1,5 dB düşürüldü. Düzeltilen dosyalar −17,9 ile −16,6 LUFS arasında, tepe en çok −2,2 dBTP. Önceki ses manifestleri kendi kanıt dizininde tutuldu.
 
@@ -47,10 +53,10 @@ Son yerel aday `e2ea32a` (`20261228T203631Z`) · `CI 52365212754` (`windows-late
 
 ## GL kalan maddeler
 
-- Codex · [28 Aralık kararları](SORULAR.md) geçerli. Başka bir çalışmada gönderilen `c64c902` kaynaklı [CI](kanit/RC/ci-c64c902.json) sonucu Ubuntu ve Windows’ta yeşil. Bu görevde push, yayın ve silme yapılmaz.
-- Grafik ve JVM denetimi · Intel HIGH 60 eşiği ve RTX ULTRA %10 bütçesi karşılanmadı. T3 süreç özel belleği, ayrılan yığın ve GPU belleği sınırları aşıldı. Yerel bellek kaynağını ayrı profille, yeni adayda bir saati ölç. Eski gözlemleri silme.
+- Codex · [28 Aralık kararları](SORULAR.md) geçerli. `e2ea32a` Windows ve Ubuntu CI yeşil. Yerel `f5d13ef` için uzak CI yok. Bu görevde push, yayın ve silme yapılmaz.
+- Grafik ve JVM denetimi · Intel HIGH 60 FPS ve RTX ULTRA bütçesi açık. [Son saatlik karşılaştırmada](kanit/RC/lab/intelGain29/paired-nmt.csv) özel bellek −457,1 MiB, çalışma kümesi +39,7 MiB, kullanılan yığın −89,9 MiB, ayrılan yığın −528 MiB, paylaşılan GPU belleği −4,3 MiB. Son yarım saatte özel bellek +9,7 MiB. D2 üstünde ardışık örnekler var. T3 açık, kalıcı sızıntı kanıtlanmadı. Önceki sürücü çökmesi nedeniyle bu adayda RTX testi yapılmadı.
 - Tasarım · [GQ](raporlar/GQ.md) bağımsız tohumla dengeli politika Ch1/2/4 %68,96 / %62,70 / %69,38. Seçenekler için yeni karar olmadan dengeyi değiştirme. Yalnız Kurt için kurmay en az 10, koşul ≤8. GUI 41/42 ve CLI 40/42 kural yolu. Klasik koşul, olay veya puan değişikliği için Osman kararı gerekiyor.
 - Dil ve erişim · Klasik terminalde Türkçe kalan yanıtlar, iki fiziksel Windows yereli, odak sırası, DPI, gamepad ve temiz Windows standart hesabı açık. TR/EN editörleri ve tarihçi onayı bekleniyor. [Oyuncu formu](OYUNCU_TESTI.md) hazır. Dış oyuncularla temas kurulmadı.
-- Haklar · İki eski EXE imzasız ve MP3 içermiyor. Ses kategorileri ve Ch5 tercihleri kaydedildi. Dosya eşlemesi, gerçek çıkış ve dış dağıtım ayrı doğrulanır.
+- Haklar · TTS ve müzik eşlemesi yerelde doğrulandı. Tam sesli EXE ve iki temiz paket imzasız. Dış dağıtım ayrı onay gerektiriyor.
 - Koruma · [GO](raporlar/GO.md) gerçek `.vatan/profile.json` ve üç kontrol noktasını değiştirdi. Geri alınmadı. Sonraki testler yalıtıldı. Gerçek profile erişme. Ch3/5 özgün sınıfları ve v3 aynı. Eski insan sesleri Git geçmişinde kalır. Yeni karşılıklar yalnız sesli sürüme girer. Önceden var olan ayrı RC2 çalışma ağacına dokunma.
-- AGY · Kullanıcı `agy-start` ile Helium xhigh bağlantısını kurdu. İmza sırası ve tam oyun SHA-256 değeri bağımsız kontrolde doğrulandı. `aa88285` yerel commit’i yalnız tam oyun ikilisini ve özetini içerir, demo Git dışında. Push ve yayın yok.
+- AGY · Ses düzeyi, süre ve dosya özetleri bağımsız karşılaştırıldı. Önceki tek seferlik `aa88285` EXE kaydının ardından `dff869e` ikili dosyanın takibini kaldırdı. Yeni EXE’ler yerel kanıt klasöründe. Push ve yayın yok.
