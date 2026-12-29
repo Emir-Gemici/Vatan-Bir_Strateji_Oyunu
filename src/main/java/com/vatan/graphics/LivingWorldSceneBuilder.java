@@ -29,6 +29,15 @@ public final class LivingWorldSceneBuilder {
 
     public static final float SKIRT_HALF_W = 290.0f;
     public static final float SKIRT_HALF_D = 220.0f;
+    public static final float SEARCHLIGHT_LENGTH = 10.5f;
+    public static final float SEARCHLIGHT_END_RADIUS = 2.25f;
+    public static final float SEARCHLIGHT_END_DROP = -1.35f;
+    public static final float SEARCHLIGHT_VERT_RATIO = 0.40f;
+    public static final float SEARCHLIGHT_TURRET_CLEARANCE = 0.55f;
+    public static final float SEARCHLIGHT_BLEND_END = 0.85f;
+    public static final int SEARCHLIGHT_RAY_STEPS = 20;
+    public static final float SEARCHLIGHT_OCCLUSION_MIN_CLEAR = -0.08f;
+    public static final float SEARCHLIGHT_OCCLUSION_MAX_CLEAR = 0.34f;
 
     public record ShipActor(
             Historical3DAssetBuilder.ShipKind kind,
@@ -61,7 +70,12 @@ public final class LivingWorldSceneBuilder {
     public record SearchlightCone(
             float x, float y, float z,
             float baseYawRad, float sweepAmpRad, float sweepSpeed, float phase
-    ) {}
+    ) {
+        public float yawAt(float timeSec, float alertLevel) {
+            float alertSpeed = 0.75f + alertLevel * 0.9f;
+            return baseYawRad + (float) Math.sin(timeSec * sweepSpeed * alertSpeed + phase) * sweepAmpRad;
+        }
+    }
 
     public record SceneData(
             EraWorldBuilder.MeshCpuData architectureMesh,
@@ -125,7 +139,8 @@ public final class LivingWorldSceneBuilder {
                 // Crisp emerald/amber tactical beacons & subtle watchtower searchlights against night snow
                 campfires.add(new CampfireGlow(wx, wy + 2.8f, wz, 0.48f, 1.95f, 1.45f, rnd.nextFloat() * 6.28f, true));
                 campfires.add(new CampfireGlow(wx - 3.6f, wy + 1.4f, wz + 0.6f, 2.1f, 1.55f, 0.42f, rnd.nextFloat() * 6.28f, true));
-                searchlights.add(new SearchlightCone(wx + 2.8f, wy + 2.9f, wz + 2.2f,
+                float[] mount = Historical3DAssetBuilder.primaryWatchtowerMount(wx, wy, wz, isHq, grid, profile);
+                searchlights.add(new SearchlightCone(mount[0], mount[1], mount[2],
                         0.6f + rnd.nextFloat() * 1.4f, 0.55f, 0.42f, rnd.nextFloat() * 6.28f));
                 smokeAnchors.add(new SmokeAnchor(wx - 0.5f, wy + 1.8f, wz - 0.4f, 0.55f, 0.9f, 0.35f));
             } else if (isCapital) {
@@ -660,15 +675,80 @@ public final class LivingWorldSceneBuilder {
     private static EraWorldBuilder.MeshCpuData buildSearchlightConeMesh() {
         Historical3DAssetBuilder.MeshBuilder mb = new Historical3DAssetBuilder.MeshBuilder();
         int segs = 12;
-        float len = 10.5f, rEnd = 2.6f, drop = -3.1f;
+        float len = SEARCHLIGHT_LENGTH, rEnd = SEARCHLIGHT_END_RADIUS, drop = SEARCHLIGHT_END_DROP;
         for (int i = 0; i < segs; i++) {
             double a0 = (i / (double) segs) * Math.PI * 2.0;
             double a1 = ((i + 1) / (double) segs) * Math.PI * 2.0;
-            float x0 = (float) Math.cos(a0) * rEnd, y0 = drop + (float) Math.sin(a0) * rEnd * 0.45f;
-            float x1 = (float) Math.cos(a1) * rEnd, y1 = drop + (float) Math.sin(a1) * rEnd * 0.45f;
+            float x0 = (float) Math.cos(a0) * rEnd, y0 = drop + (float) Math.sin(a0) * rEnd * SEARCHLIGHT_VERT_RATIO;
+            float x1 = (float) Math.cos(a1) * rEnd, y1 = drop + (float) Math.sin(a1) * rEnd * SEARCHLIGHT_VERT_RATIO;
             mb.tri(0f, 0f, 0f, x1, y1, len, x0, y0, len, 0.96f, 0.98f, 0.85f);
         }
         return mb.build();
+    }
+
+    /** Transforms a local searchlight cone point (lx, ly, lz) into world space using the renderer's yaw matrix. */
+    public static float[] transformSearchlightLocalPoint(SearchlightCone sl, float yawRad,
+                                                         float lx, float ly, float lz) {
+        float c = (float) Math.cos(yawRad);
+        float s = (float) Math.sin(yawRad);
+        return new float[]{
+                sl.x() + c * lx + s * lz,
+                sl.y() + ly,
+                sl.z() - s * lx + c * lz
+        };
+    }
+
+    /** Deterministic CPU mirror of SEARCHLIGHT_FS terrain ridge occlusion along the ray from apex to worldPos. */
+    public static float sampleSearchlightOcclusion(TerrainGrid grid, WarMapLayout.MapProfile profile,
+                                                   float apexX, float apexY, float apexZ,
+                                                   float worldX, float worldY, float worldZ) {
+        return sampleSearchlightOcclusion(grid, EraWorldBuilder.maxHeightFor(profile),
+                apexX, apexY, apexZ, worldX, worldY, worldZ);
+    }
+
+    static float sampleSearchlightOcclusion(TerrainGrid grid, float maxTerrainH,
+                                            float apexX, float apexY, float apexZ,
+                                            float worldX, float worldY, float worldZ) {
+        if (grid == null) {
+            return 1.0f;
+        }
+        float dx = worldX - apexX;
+        float dy = worldY - apexY;
+        float dz = worldZ - apexZ;
+        float segLen = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (segLen <= SEARCHLIGHT_TURRET_CLEARANCE) {
+            return 1.0f;
+        }
+        float minClear = 1e6f;
+        float marchSpan = (SEARCHLIGHT_LENGTH + 0.40f) - SEARCHLIGHT_TURRET_CLEARANCE;
+        for (int i = 0; i < SEARCHLIGHT_RAY_STEPS; i++) {
+            float uStep = i / (float) (SEARCHLIGHT_RAY_STEPS - 1);
+            float d = SEARCHLIGHT_TURRET_CLEARANCE + marchSpan * (0.4f * uStep + 0.6f * uStep * uStep);
+            boolean atEnd = (d >= segLen) || (i == SEARCHLIGHT_RAY_STEPS - 1);
+            float f = atEnd ? 1.0f : (d / segLen);
+            float px = apexX + dx * f;
+            float py = apexY + dy * f;
+            float pz = apexZ + dz * f;
+            double u = Math.max(0.0, Math.min(1.0, px / (double) EraWorldBuilder.MAP_W + 0.5));
+            double v = Math.max(0.0, Math.min(1.0, pz / (double) EraWorldBuilder.MAP_D + 0.5));
+            double nx = u * 2.0 - 1.0;
+            double nz = v * 2.0 - 1.0;
+            float hn = (float) Math.max(0.0, Math.min(1.0, grid.sampleHeightNormalized(nx, nz)));
+            float terrY = (float) Math.pow(Math.max(hn, 1e-5f), 0.90) * maxTerrainH;
+            minClear = Math.min(minClear, py - terrY);
+            if (atEnd) {
+                break;
+            }
+        }
+        float rawOcc = smoothstep(SEARCHLIGHT_OCCLUSION_MIN_CLEAR, SEARCHLIGHT_OCCLUSION_MAX_CLEAR, minClear);
+        float rayWeight = smoothstep(SEARCHLIGHT_TURRET_CLEARANCE, SEARCHLIGHT_BLEND_END, segLen);
+        float occ = 1.0f + (rawOcc - 1.0f) * rayWeight;
+        return occ <= 0.001f ? 0.0f : occ;
+    }
+
+    private static float smoothstep(float edge0, float edge1, float x) {
+        float t = Math.max(0.0f, Math.min(1.0f, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3.0f - 2.0f * t);
     }
 
     /** Builds a glowing dotted Bezier campaign arc mesh connecting active HQ to focus region in GL mode. */

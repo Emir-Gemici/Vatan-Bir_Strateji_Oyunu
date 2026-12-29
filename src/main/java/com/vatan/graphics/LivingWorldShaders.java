@@ -859,19 +859,50 @@ public final class LivingWorldShaders {
             layout(location=0) in vec3 aPos;
             uniform mat4 uVP, uModel;
             out float vDist;
+            out vec3 vWorldPos;
+            out vec3 vApex;
             void main() {
                 vDist = clamp(aPos.z / 10.5, 0.0, 1.0);
-                gl_Position = uVP * uModel * vec4(aPos, 1.0);
+                vec4 worldPos = uModel * vec4(aPos, 1.0);
+                vWorldPos = worldPos.xyz;
+                vApex = (uModel * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+                gl_Position = uVP * worldPos;
             }
             """;
 
     public static final String SEARCHLIGHT_FS = """
             #version 330 core
             in float vDist;
+            in vec3 vWorldPos;
+            in vec3 vApex;
+            uniform sampler2D uHeightMap;
+            uniform float uMaxTerrainH;
             out vec4 FragColor;
             void main() {
+                vec3 toFrag = vWorldPos - vApex;
+                float segLen = length(toFrag);
+                float occ = 1.0;
+                if (segLen > 0.55) {
+                    const int STEPS = 20;
+                    float minClear = 1e6;
+                    for (int i = 0; i < STEPS; i++) {
+                        float u = float(i) / float(STEPS - 1);
+                        float d = 0.55 + 10.35 * (0.4 * u + 0.6 * u * u);
+                        bool atEnd = (d >= segLen) || (i == STEPS - 1);
+                        float f = atEnd ? 1.0 : (d / segLen);
+                        vec3 p = vApex + toFrag * f;
+                        vec2 uv = p.xz / vec2(140.0, 88.0) + 0.5;
+                        float hn = textureLod(uHeightMap, uv, 0.0).r;
+                        float terrY = pow(max(hn, 1e-5), 0.90) * uMaxTerrainH;
+                        minClear = min(minClear, p.y - terrY);
+                        if (atEnd) break;
+                    }
+                    float rawOcc = smoothstep(-0.08, 0.34, minClear);
+                    occ = mix(1.0, rawOcc, smoothstep(0.55, 0.85, segLen));
+                    if (occ <= 0.001) discard;
+                }
                 float fade = pow(max(0.0, 1.0 - vDist), 2.6);
-                FragColor = vec4(0.94, 0.98, 0.80, fade * 0.24);
+                FragColor = vec4(0.94, 0.98, 0.80, fade * 0.24 * occ);
             }
             """;
 }

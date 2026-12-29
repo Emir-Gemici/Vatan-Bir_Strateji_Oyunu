@@ -256,7 +256,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private WaterLocs waterLocs;
     private ParticleLocs particleLocs;
     private SmokeLocs smokeLocs;
-    private int uSearchVp, uSearchModel;
+    private int uSearchVp, uSearchModel, uSearchHeightMap, uSearchMaxH;
 
     private record SkyLocs(int invVp, int camPos, int sunDir, int sunColor, int top, int mid, int hor,
                            int time, int exposure, int cloudCov, int cloudDark, int starInt, int moonMode,
@@ -813,6 +813,8 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glGetUniformLocation(smokeProg, "uDarkness"));
             uSearchVp = glGetUniformLocation(searchlightProg, "uVP");
             uSearchModel = glGetUniformLocation(searchlightProg, "uModel");
+            uSearchHeightMap = glGetUniformLocation(searchlightProg, "uHeightMap");
+            uSearchMaxH = glGetUniformLocation(searchlightProg, "uMaxTerrainH");
 
             skyVao = globalRegistry.trackVao(glGenVertexArrays());
             particleVao = globalRegistry.trackVao(glGenVertexArrays());
@@ -1603,16 +1605,20 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     glDepthMask(false);
                     glUseProgram(searchlightProg);
                     glUniformMatrix4fv(uSearchVp, false, vpBuf);
+                    glActiveTexture(GL_TEXTURE4);
+                    glBindTexture(GL_TEXTURE_2D, terrainHeightTex);
+                    glUniform1i(uSearchHeightMap, 4);
+                    glUniform1f(uSearchMaxH, EraWorldBuilder.MAX_H_HAKKARI);
                     glBindVertexArray(searchlightMesh.vao);
-                    float alertSpeed = 0.75f + frameDecision.ch5AlertLevel() * 0.9f;
                     for (LivingWorldSceneBuilder.SearchlightCone sl : searchlights) {
-                        float yaw = sl.baseYawRad() + (float) Math.sin(timeSec * sl.sweepSpeed() * alertSpeed + sl.phase()) * sl.sweepAmpRad();
+                        float yaw = sl.yawAt(timeSec, frameDecision.ch5AlertLevel());
                         modelTransformInto(curModel, sl.x(), sl.y(), sl.z(), yaw, 1.0f);
                         modelBuf.clear(); modelBuf.put(curModel).flip();
                         glUniformMatrix4fv(uSearchModel, false, modelBuf);
                         glDrawElements(GL_TRIANGLES, searchlightMesh.indexCount, GL_UNSIGNED_INT, 0);
                         drawCalls++;
                     }
+                    glActiveTexture(GL_TEXTURE0);
                     glDepthMask(true);
                     glEnable(GL_CULL_FACE);
                     glDisable(GL_BLEND);

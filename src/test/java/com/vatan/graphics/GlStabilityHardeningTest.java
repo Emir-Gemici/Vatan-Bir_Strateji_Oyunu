@@ -30,6 +30,13 @@ class GlStabilityHardeningTest {
                 "WATER_FS Fresnel pow(1.0 - x, ...) must clamp base with max(0.0, ...)");
         assertFalse(unsafeOneMinusPow.matcher(LivingWorldShaders.SEARCHLIGHT_FS).find(),
                 "SEARCHLIGHT_FS pow(1.0 - vDist, ...) must clamp base with max(0.0, ...)");
+        assertTrue(LivingWorldShaders.SEARCHLIGHT_VS.contains("vWorldPos")
+                        && LivingWorldShaders.SEARCHLIGHT_VS.contains("vApex"),
+                "SEARCHLIGHT_VS must forward world-space fragment and apex coordinates for terrain occlusion");
+        assertTrue(LivingWorldShaders.SEARCHLIGHT_FS.contains("pow(max(hn, 1e-5), 0.90)")
+                        && LivingWorldShaders.SEARCHLIGHT_FS.contains("textureLod(uHeightMap,")
+                        && LivingWorldShaders.SEARCHLIGHT_FS.contains("uMaxTerrainH"),
+                "SEARCHLIGHT_FS must safely decode DEM height from uHeightMap via textureLod without zero/negative pow UB");
 
         assertTrue(LivingWorldShaders.PBR_FS.contains("inversesqrt(max(dot(toL, toL), 1e-6))"),
                 "Point-light direction normalization must guard against zero-length vectors");
@@ -69,6 +76,8 @@ class GlStabilityHardeningTest {
                 "GL renderer must not silently accept a null fence sync handle");
         assertTrue(renderer.contains("glActiveTexture(GL_TEXTURE0)"),
                 "GL renderer must reset active texture unit before uploads");
+        assertTrue(renderer.contains("uSearchHeightMap") && renderer.contains("uSearchMaxH"),
+                "GL renderer must cache searchlight terrain occlusion uniform locations at init");
         assertTrue(renderer.contains("checkContextResetOrThrow(\"rebuildRenderTargets:glFinish\")"),
                 "GL renderer must check context reset immediately after glFinish on target rebuild");
         assertTrue(renderer.contains("if (glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE)"),

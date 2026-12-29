@@ -616,6 +616,27 @@ public final class Historical3DAssetBuilder {
         }
     }
 
+    private static final float OUTPOST_HQ_SCALE = 0.98f;
+    private static final float OUTPOST_STD_SCALE = 0.82f;
+    private static final float WATCHTOWER_OFFSET_X = 2.25f;
+    private static final float WATCHTOWER_OFFSET_Z = 1.85f;
+
+    static float watchtowerTopY(TerrainGrid grid, WarMapLayout.MapProfile profile,
+                                float tx, float tz, float fallbackBaseY, float scale) {
+        float localGround = sampleY(grid, profile, tx, tz, fallbackBaseY);
+        return Math.max(fallbackBaseY, localGround) + 2.25f * scale;
+    }
+
+    /** Returns world (x, y, z) of the primary Ch5 corner watchtower turret where its searchlight is mounted. */
+    public static float[] primaryWatchtowerMount(float x, float y, float z, boolean isHq,
+                                                 TerrainGrid grid, WarMapLayout.MapProfile profile) {
+        float s = isHq ? OUTPOST_HQ_SCALE : OUTPOST_STD_SCALE;
+        float tx = x + WATCHTOWER_OFFSET_X * s;
+        float tz = z + WATCHTOWER_OFFSET_Z * s;
+        float towerTop = watchtowerTopY(grid, profile, tx, tz, y, s);
+        return new float[]{tx, towerTop, tz};
+    }
+
     /**
      * 1993–1995 Modern Hakkari Fortified Karakol Outpost — ZERO Ottoman domes!
      * Concrete bunkers with firing slits, Hesco/sandbag perimeter ring, true H-marked helipad
@@ -624,7 +645,7 @@ public final class Historical3DAssetBuilder {
     public static void buildHakkariOutpost(MeshBuilder mb, float x, float y, float z,
                                            boolean isHq, String key, Random rnd,
                                            TerrainGrid grid, WarMapLayout.MapProfile profile) {
-        float s = isHq ? 0.98f : 0.82f;
+        float s = isHq ? OUTPOST_HQ_SCALE : OUTPOST_STD_SCALE;
         float concR = 0.56f, concG = 0.59f, concB = 0.57f;
         float darkR = 0.26f, darkG = 0.29f, darkB = 0.28f;
         float sandR = 0.48f, sandG = 0.44f, sandB = 0.34f;
@@ -634,7 +655,7 @@ public final class Historical3DAssetBuilder {
         mb.box(x, y + 0.14f, z, 5.1f * s, 0.32f, 4.3f * s, 0.46f, 0.49f, 0.48f);
 
         // Perimeter Hesco / sandbag defensive wall ring with corner bastions
-        float hw = 2.25f * s, hd = 1.85f * s;
+        float hw = WATCHTOWER_OFFSET_X * s, hd = WATCHTOWER_OFFSET_Z * s;
         float[][] wc = {{-hw, -hd}, {hw, -hd}, {hw, hd}, {-hw, hd}};
         for (int i = 0; i < 4; i++) {
             float[] a = wc[i], b = wc[(i + 1) % 4];
@@ -671,11 +692,11 @@ public final class Historical3DAssetBuilder {
         mb.box(mx, y + 0.25f + mh + 0.35f * s, mz, 0.14f * s, 0.75f * s, 0.14f * s, 0.96f, 0.26f, 0.20f);
         mb.ellipsoid(mx, y + 0.25f + mh + 0.76f * s, mz, 0.18f * s, 0.18f * s, 0.18f * s, 8, 4, 1.0f, 0.28f, 0.20f);
 
-        // Two corner elevated concrete watchtowers (deeply anchored retaining bases!)
+        // Two corner elevated concrete watchtowers (deeply anchored retaining bases above local ground!)
         for (float[] wt : new float[][]{{hw, hd}, {-hw, -hd}}) {
             float tx = x + wt[0], tz = z + wt[1];
             float ty = Math.min(y, sampleY(grid, profile, tx, tz, y));
-            float towerTop = y + 2.25f * s;
+            float towerTop = watchtowerTopY(grid, profile, tx, tz, y, s);
             float legBot = ty - 2.2f;
             float legH = Math.max(2.0f, towerTop - legBot);
             mb.box(tx, legBot + legH * 0.5f, tz, 0.56f * s, legH, 0.56f * s, concR * 0.85f, concG * 0.85f, concB * 0.85f);
