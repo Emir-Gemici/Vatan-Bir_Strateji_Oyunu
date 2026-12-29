@@ -19,7 +19,7 @@ import javafx.scene.shape.CubicCurve;
 import java.util.*;
 
 /**
- * Detroit: Become Human esintili etkileşimli Karar Akış Şeması (Flowchart) ekranı.
+ * Etkileşimli Karar Akış Şeması (Flowchart) ekranı.
  * Altın çizgi: bu oturumda izlenen yol • Turkuaz: önceki keşif • Kesik gri: keşfedilmemiş '?' dalı.
  * TR / EN dilleri dinamik olarak UiI18n üzerinden sunulur.
  */
@@ -145,7 +145,7 @@ public class DecisionFlowchartView extends BorderPane {
         canvasPane.setStyle("-fx-background-color: radial-gradient(center 50% 50%, radius 75%, #161b24, #0a0c10);");
         setCenter(scrollPane);
 
-        // Right Detroit-style Node Inspector Drawer
+        // Right Node Inspector Drawer
         inspectorPane.getStyleClass().add("flow-inspector");
         inspectorPane.setPrefWidth(300);
         inspectorPane.setMinWidth(260);

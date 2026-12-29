@@ -88,55 +88,77 @@ public final class SettlementLayerBuilder {
         float riverY = Math.max(0.28f, baseY + 0.08f);
         Random rnd = new Random(seedFromWorld(ax, az, 1546L));
 
-        // ── Curved Yeşilırmak river channel ribbon (16-segment S-bend, proud of DEM floor!) ──
+        // Curved Yeşilırmak river channel ribbon (per-station draped above local DEM floor!)
         Historical3DAssetBuilder.MeshBuilder riverMb = new Historical3DAssetBuilder.MeshBuilder();
         int segs = 18;
         float[] rx = new float[segs + 1];
         float[] rz = new float[segs + 1];
+        float[] rawYs = new float[segs + 1];
+        float[] minYs = new float[segs + 1];
+        float[] riverYs = new float[segs + 1];
         float riverHalfW = 1.05f;
-        float maxChannelY = baseY;
         for (int i = 0; i <= segs; i++) {
             float t = i / (float) segs;
             rx[i] = ax - 5.2f + t * 10.4f;
             rz[i] = az + 1.35f + (float) Math.sin(t * Math.PI * 1.45 - 0.5) * 1.45f;
-            maxChannelY = Math.max(maxChannelY, sampleY(grid, profile, rx[i], rz[i], baseY));
         }
-        // Lift river cleanly above lowest/mid channel bumps so zero terrain triangles poke through!
-        riverY = Math.max(baseY + 0.30f, (baseY + maxChannelY) * 0.52f + 0.14f);
+        for (int i = 0; i <= segs; i++) {
+            float dx = i < segs ? (rx[i + 1] - rx[i]) : (rx[i] - rx[i - 1]);
+            float dz = i < segs ? (rz[i + 1] - rz[i]) : (rz[i] - rz[i - 1]);
+            float len = Math.max(0.01f, (float) Math.sqrt(dx * dx + dz * dz));
+            float px = -dz / len, pz = dx / len;
+            float yc = sampleY(grid, profile, rx[i], rz[i], baseY);
+            float yl = sampleY(grid, profile, rx[i] - px * riverHalfW, rz[i] - pz * riverHalfW, yc);
+            float yr = sampleY(grid, profile, rx[i] + px * riverHalfW, rz[i] + pz * riverHalfW, yc);
+            float localMax = Math.max(yc, Math.max(yl, yr));
+            minYs[i] = Math.max(0.28f, localMax + 0.14f);
+            rawYs[i] = Math.max(0.28f, localMax + 0.18f);
+        }
+        for (int i = 0; i <= segs; i++) {
+            float prev = i > 0 ? rawYs[i - 1] : rawYs[i];
+            float next = i < segs ? rawYs[i + 1] : rawYs[i];
+            riverYs[i] = Math.max(minYs[i], (prev + rawYs[i] * 2f + next) * 0.25f);
+        }
+        float[] sortedRY = riverYs.clone();
+        java.util.Arrays.sort(sortedRY);
+        riverY = sortedRY[sortedRY.length / 2];
         // Layer 1: riverbank stone embankment + cobbled shore promenade
         for (int i = 0; i < segs; i++) {
             float dx = rx[i + 1] - rx[i], dz = rz[i + 1] - rz[i];
             float len = Math.max(0.01f, (float) Math.sqrt(dx * dx + dz * dz));
             float px = -dz / len, pz = dx / len;
             float w = riverHalfW;
+            float y0 = riverYs[i], y1 = riverYs[i + 1];
             // Water quad carrying shallow depth tint (center darker, banks turquoise!)
             riverMb.quad(
-                    rx[i] - px * w, riverY, rz[i] - pz * w,
-                    rx[i] + px * w, riverY, rz[i] + pz * w,
-                    rx[i + 1] + px * w, riverY, rz[i + 1] + pz * w,
-                    rx[i + 1] - px * w, riverY, rz[i + 1] - pz * w,
+                    rx[i] - px * w, y0, rz[i] - pz * w,
+                    rx[i] + px * w, y0, rz[i] + pz * w,
+                    rx[i + 1] + px * w, y1, rz[i + 1] + pz * w,
+                    rx[i + 1] - px * w, y1, rz[i + 1] - pz * w,
                     0.12f, 0.44f, 0.48f);
             // Cobblestone quay wall lining both banks (grounded deep to avoid gaps!)
             if (maxStage >= 1) {
                 float qH = 1.65f;
-                float qTopY = riverY + 0.34f;
+                float qMidY = (y0 + y1) * 0.5f + 0.34f;
                 float qOff = w + 0.18f;
                 float yaw = (float) Math.atan2(-dz, dx);
                 float mx = (rx[i] + rx[i + 1]) * 0.5f, mz = (rz[i] + rz[i + 1]) * 0.5f;
-                arch.rotBox(mx - px * qOff, qTopY - qH * 0.5f, mz - pz * qOff, len + 0.18f, qH, 0.38f, yaw, 0.58f, 0.51f, 0.41f);
-                arch.rotBox(mx + px * qOff, qTopY - qH * 0.5f, mz + pz * qOff, len + 0.18f, qH, 0.38f, yaw, 0.55f, 0.49f, 0.39f);
+                arch.rotBox(mx - px * qOff, qMidY - qH * 0.5f, mz - pz * qOff, len + 0.18f, qH, 0.38f, yaw, 0.58f, 0.51f, 0.41f);
+                arch.rotBox(mx + px * qOff, qMidY - qH * 0.5f, mz + pz * qOff, len + 0.18f, qH, 0.38f, yaw, 0.55f, 0.49f, 0.39f);
                 // Shore footpath ribbon
+                float fp0 = y0 + 0.36f, fp1 = y1 + 0.36f;
                 roads.quad(
-                        rx[i] - px * (qOff + 0.52f), qTopY + 0.02f, rz[i] - pz * (qOff + 0.52f),
-                        rx[i] - px * qOff, qTopY + 0.02f, rz[i] - pz * qOff,
-                        rx[i + 1] - px * qOff, qTopY + 0.02f, rz[i + 1] - pz * qOff,
-                        rx[i + 1] - px * (qOff + 0.52f), qTopY + 0.02f, rz[i + 1] - pz * (qOff + 0.52f),
+                        rx[i] - px * (qOff + 0.52f), fp0, rz[i] - pz * (qOff + 0.52f),
+                        rx[i] - px * qOff, fp0, rz[i] - pz * qOff,
+                        rx[i + 1] - px * qOff, fp1, rz[i + 1] - pz * qOff,
+                        rx[i + 1] - px * (qOff + 0.52f), fp1, rz[i + 1] - pz * (qOff + 0.52f),
                         0.66f, 0.57f, 0.41f);
             }
         }
 
         // ── Hero Arched Stone Bridge across the Yeşilırmak bend (ALWAYS clears DEM terrain end-to-end!) ──
         int bIdx = segs / 2;
+        float bRiverY = riverYs[bIdx];
         float bdx = rx[bIdx + 1] - rx[bIdx], bdz = rz[bIdx + 1] - rz[bIdx];
         float bLen = Math.max(0.01f, (float) Math.sqrt(bdx * bdx + bdz * bdz));
         float bpx = -bdz / bLen, bpz = bdx / bLen;
@@ -144,21 +166,21 @@ public final class SettlementLayerBuilder {
         float bridgeSpan = riverHalfW + 0.45f;
         float bx0 = bmx - bpx * bridgeSpan, bz0 = bmz - bpz * bridgeSpan;
         float bx1 = bmx + bpx * bridgeSpan, bz1 = bmz + bpz * bridgeSpan;
-        float bridgeBaseY = riverY + 0.14f;
+        float bridgeBaseY = bRiverY + 0.14f;
         float bridgeDeckY = bridgeBaseY + 0.34f;
         float bridgeYaw = (float) Math.atan2(-(bz1 - bz0), (bx1 - bx0));
         if (maxStage >= 1) {
             Historical3DAssetBuilder.addArchedBridge(arch, bx0, bridgeBaseY, bz0, bx1, bridgeBaseY, bz1,
                     0.56f, 0.72f, 0.65f, 0.54f);
             // Grounded stone abutment piers extending down below riverbed
-            arch.rotBox(bx0, riverY - 0.35f, bz0, 0.36f, Math.max(0.55f, bridgeDeckY - (riverY - 0.85f)), 0.64f, bridgeYaw, 0.58f, 0.52f, 0.43f);
-            arch.rotBox(bx1, riverY - 0.35f, bz1, 0.36f, Math.max(0.55f, bridgeDeckY - (riverY - 0.85f)), 0.64f, bridgeYaw, 0.58f, 0.52f, 0.43f);
+            arch.rotBox(bx0, bRiverY - 0.35f, bz0, 0.36f, Math.max(0.55f, bridgeDeckY - (bRiverY - 0.85f)), 0.64f, bridgeYaw, 0.58f, 0.52f, 0.43f);
+            arch.rotBox(bx1, bRiverY - 0.35f, bz1, 0.36f, Math.max(0.55f, bridgeDeckY - (bRiverY - 0.85f)), 0.64f, bridgeYaw, 0.58f, 0.52f, 0.43f);
         }
 
         // ── Layer 2–5: Terraced Ottoman Yalıboyu hillside houses stepping up Harşena slope! ──
         float depotX = bx0 - bpx * 0.92f - 1.05f;
         float depotZ = bz0 - bpz * 0.92f;
-        float depotY = Math.max(riverY + 0.34f, sampleY(grid, profile, depotX, depotZ, riverY + 0.34f));
+        float depotY = Math.max(bRiverY + 0.34f, sampleY(grid, profile, depotX, depotZ, bRiverY + 0.34f));
 
         if (maxStage >= 2) {
             // North bank: iconic Yalıboyu waterfront row + terraced hillside tier
@@ -203,7 +225,7 @@ public final class SettlementLayerBuilder {
             arch.box(depotX, depotY + 0.24f, depotZ + 0.58f, 0.48f, 0.44f, 0.08f, 0.18f, 0.14f, 0.10f);
             arch.pitchedRoof(depotX, depotY + 0.68f, depotZ, 1.88f, 0.46f, 1.36f, bridgeYaw, 0.50f, 0.23f, 0.16f);
             // Timber pier extending slightly onto river edge
-            arch.box(depotX + bpx * 0.78f, riverY + 0.12f, depotZ + bpz * 0.78f, 0.85f, 0.14f, 0.62f, 0.42f, 0.29f, 0.18f);
+            arch.box(depotX + bpx * 0.78f, bRiverY + 0.12f, depotZ + bpz * 0.78f, 0.85f, 0.14f, 0.62f, 0.42f, 0.29f, 0.18f);
         }
 
         // ── Layer 7: Sancak / Harşena rock landmark citadel + stepped walls & watchtowers ──
@@ -354,10 +376,11 @@ public final class SettlementLayerBuilder {
                 lights.add(new LivingWorldSceneBuilder.CampfireGlow(x + 1.4f, y + 1.2f, z + 1.0f,
                         1.35f + funding * 1.8f, 0.92f + funding, 0.62f, 0.8f, false));
                 if (state.ch2TelegraphActive()) {
-                    float base = sampleY(grid, profile, x - 1.5f, z + 1, y);
-                    stat.cylinder(x - 1.5f, base, z + 1, 0.09f, 0.07f, 2.2f, 8, 0.33f, 0.22f, 0.13f, true);
-                    stat.box(x - 1.5f, base + 1.9f, z + 1, 1.15f, 0.1f, 0.12f, 0.48f, 0.36f, 0.22f);
-                    lights.add(new LivingWorldSceneBuilder.CampfireGlow(x - 1.5f, base + 1.4f, z + 1,
+                    float[] tp = LivingWorldSceneBuilder.snapToNearestLand(grid, profile, x - 1.5f, z + 1f, 3.5f);
+                    float base = Math.max(0.26f, LivingWorldSceneBuilder.groundedY(grid, profile, tp[0], tp[1], y));
+                    stat.cylinder(tp[0], base, tp[1], 0.09f, 0.07f, 2.2f, 8, 0.33f, 0.22f, 0.13f, true);
+                    stat.box(tp[0], base + 1.9f, tp[1], 1.15f, 0.1f, 0.12f, 0.48f, 0.36f, 0.22f);
+                    lights.add(new LivingWorldSceneBuilder.CampfireGlow(tp[0], base + 1.4f, tp[1],
                             2.05f, 1.50f, 0.62f, 0.8f, false));
                 }
             }

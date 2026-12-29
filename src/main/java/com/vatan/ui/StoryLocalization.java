@@ -224,6 +224,43 @@ public final class StoryLocalization {
         return event.path("title").asText().equals(title) ? event.path("historicalDate").asText("") : "";
     }
 
+    /**
+     * Language-independent route climate date lookup for classic chapters (ch3/ch5).
+     * Resolves route-specific dispatch historicalDate in both TR and EN UI modes by matching
+     * either the localized dispatch title or the original Turkish dispatch title/key.
+     */
+    public static String classicClimateDate(String chapter, int turn, String title) {
+        if (chapter == null || turn < 1) return "";
+        String ch = chapter.trim().toLowerCase(Locale.ROOT);
+        String eventId = ch + "_" + String.format(Locale.ROOT, "%02d", turn);
+        JsonNode pack = pack("en_" + ch);
+        String needle = title == null ? "" : title.trim();
+        String needleNorm = com.vatan.ui.model.WarMapLayout.normalize(needle);
+        if (!needle.isEmpty()) {
+            JsonNode dispatches = pack.path("dispatches").path(eventId);
+            java.util.Iterator<java.util.Map.Entry<String, JsonNode>> it = dispatches.fields();
+            while (it.hasNext()) {
+                java.util.Map.Entry<String, JsonNode> e = it.next();
+                JsonNode item = e.getValue();
+                String itemTitle = item.path("title").asText("");
+                String itemTrTitle = item.path("trTitle").asText("");
+                if (itemTitle.equals(needle)
+                        || (!itemTrTitle.isEmpty() && com.vatan.ui.model.WarMapLayout.normalize(itemTrTitle).equals(needleNorm))) {
+                    return item.path("historicalDate").asText("");
+                }
+            }
+            // Known Turkish route headings that carry distinct weather from the turn default
+            if ("ch3".equals(ch) && turn == 17 && needleNorm.contains("sarikamis")) {
+                return "December 1914";
+            }
+            if ("ch3".equals(ch) && turn == 63 && needleNorm.contains("karli")) {
+                return "February 1922";
+            }
+        }
+        JsonNode event = pack.path("events").path(eventId);
+        return event.path("historicalDate").asText("");
+    }
+
     public static EndingTranslation classicReport(String chapter, String result, String endingKey) {
         if (!UiI18n.isEnglish()) return null;
         String key = result == null ? "" : result.replaceFirst("^SONUÇ:\\s*", "").trim();

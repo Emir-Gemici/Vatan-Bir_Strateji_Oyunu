@@ -92,54 +92,55 @@ public final class EraWorldBuilder {
         String ch = chapterId == null ? "ch1" : chapterId.trim().toLowerCase(Locale.ROOT);
         float c = (float) Math.max(0.0, Math.min(1.0, crisisLevel));
         boolean winter = "WINTER".equalsIgnoreCase(seasonOverride);
+        boolean highlands = "HIGHLANDS".equalsIgnoreCase(seasonOverride);
         float tod = Math.max(0f, Math.min(1f, timeOfDay));
 
         return switch (ch) {
             case "ch2" -> new EraLighting(
                     norm(new float[]{-0.58f, 0.38f - tod * 0.12f, 0.68f}),
-                    new float[]{1.05f, 0.80f, 0.50f},
-                    new float[]{0.05f, 0.09f, 0.22f},
-                    new float[]{0.22f, 0.20f, 0.28f},
-                    new float[]{0.76f, 0.50f, 0.30f},
-                    new float[]{0.28f, 0.23f, 0.24f},
+                    winter ? new float[]{0.96f, 0.94f, 0.96f} : (highlands ? new float[]{1.00f, 0.88f, 0.68f} : new float[]{1.05f, 0.80f, 0.50f}),
+                    winter ? new float[]{0.08f, 0.14f, 0.28f} : new float[]{0.05f, 0.09f, 0.22f},
+                    highlands ? new float[]{0.25f, 0.26f, 0.34f} : new float[]{0.22f, 0.20f, 0.28f},
+                    winter ? new float[]{0.64f, 0.68f, 0.76f} : (highlands ? new float[]{0.70f, 0.58f, 0.46f} : new float[]{0.76f, 0.50f, 0.30f}),
+                    winter ? new float[]{0.34f, 0.36f, 0.42f} : (highlands ? new float[]{0.30f, 0.28f, 0.30f} : new float[]{0.28f, 0.23f, 0.24f}),
                     0.0028f, 0.22f,
                     new float[]{0.20f, 0.24f, 0.36f},
                     new float[]{0.09f, 0.08f, 0.07f},
                     new float[]{0.015f, 0.068f, 0.140f},
                     new float[]{0.045f, 0.215f, 0.305f},
-                    winter ? new float[]{0.14f, 0.22f, 0.20f} : new float[]{0.09f, 0.22f, 0.11f},
-                    winter ? new float[]{0.64f, 0.72f, 0.76f} : new float[]{0.16f, 0.31f, 0.13f},
-                    winter ? 2 : 0, 0.96f);
+                    winter ? new float[]{0.14f, 0.22f, 0.20f} : (highlands ? new float[]{0.11f, 0.21f, 0.15f} : new float[]{0.09f, 0.22f, 0.11f}),
+                    winter ? new float[]{0.64f, 0.72f, 0.76f} : (highlands ? new float[]{0.34f, 0.42f, 0.34f} : new float[]{0.16f, 0.31f, 0.13f}),
+                    (winter || highlands) ? 2 : 0, 0.96f);
             case "ch3" -> new EraLighting(
                     norm(new float[]{0.56f, 0.40f + (0.35f - tod) * 0.12f, 0.60f}),
-                    new float[]{1.06f, 0.74f - c * 0.14f, 0.48f - c * 0.08f},
+                    new float[]{1.06f, highlands ? 0.80f - c * 0.10f : 0.74f - c * 0.14f, highlands ? 0.60f - c * 0.06f : 0.48f - c * 0.08f},
                     new float[]{0.07f, 0.08f, 0.16f},
-                    new float[]{0.26f + c * 0.06f, 0.18f, 0.16f},
-                    new float[]{0.70f + c * 0.08f, 0.42f, 0.25f},
-                    new float[]{0.26f + c * 0.04f, 0.20f, 0.18f},
+                    highlands ? new float[]{0.25f + c * 0.05f, 0.23f, 0.22f} : new float[]{0.26f + c * 0.06f, 0.18f, 0.16f},
+                    winter ? new float[]{0.62f + c * 0.04f, 0.58f, 0.56f} : (highlands ? new float[]{0.66f + c * 0.05f, 0.50f, 0.38f} : new float[]{0.70f + c * 0.08f, 0.42f, 0.25f}),
+                    new float[]{0.26f + c * 0.04f, highlands ? 0.24f : 0.20f, highlands ? 0.24f : 0.18f},
                     0.0026f + c * 0.0008f, 0.22f,
                     new float[]{0.22f, 0.22f, 0.29f},
                     new float[]{0.10f, 0.08f, 0.07f},
                     new float[]{0.018f, 0.065f, 0.125f},
                     new float[]{0.055f, 0.185f, 0.265f},
                     new float[]{0.11f, 0.20f, 0.10f},
-                    new float[]{0.19f, 0.28f, 0.14f},
-                    winter ? 2 : 1, 0.95f);
+                    (winter || highlands) ? new float[]{0.42f, 0.48f, 0.44f} : new float[]{0.19f, 0.28f, 0.14f},
+                    (winter || highlands) ? 2 : 1, 0.95f);
             case "ch4" -> new EraLighting(
                     norm(new float[]{0.66f, 0.44f + (0.35f - tod) * 0.12f, 0.52f}),
-                    new float[]{0.98f, 0.96f, 1.00f},
-                    new float[]{0.11f, 0.20f, 0.34f},
-                    new float[]{0.30f, 0.40f, 0.52f},
-                    new float[]{0.68f, 0.74f, 0.80f},
-                    new float[]{0.44f, 0.52f, 0.60f},
-                    0.0028f, 0.20f,
+                    (winter || highlands) ? new float[]{0.98f, 0.96f, 1.00f} : new float[]{1.06f, 0.90f, 0.68f},
+                    (winter || highlands) ? new float[]{0.11f, 0.20f, 0.34f} : new float[]{0.09f, 0.22f, 0.42f},
+                    (winter || highlands) ? new float[]{0.30f, 0.40f, 0.52f} : new float[]{0.30f, 0.42f, 0.54f},
+                    (winter || highlands) ? new float[]{0.68f, 0.74f, 0.80f} : new float[]{0.82f, 0.68f, 0.50f},
+                    (winter || highlands) ? new float[]{0.44f, 0.52f, 0.60f} : new float[]{0.40f, 0.44f, 0.46f},
+                    (winter || highlands) ? 0.0028f : 0.0022f, 0.20f,
                     new float[]{0.28f, 0.36f, 0.48f},
-                    new float[]{0.13f, 0.16f, 0.20f},
+                    (winter || highlands) ? new float[]{0.13f, 0.16f, 0.20f} : new float[]{0.12f, 0.12f, 0.10f},
                     new float[]{0.018f, 0.075f, 0.155f},
                     new float[]{0.055f, 0.225f, 0.335f},
                     new float[]{0.09f, 0.19f, 0.16f},
-                    new float[]{0.78f, 0.85f, 0.92f},
-                    2, 0.92f);
+                    (winter || highlands) ? new float[]{0.78f, 0.85f, 0.92f} : new float[]{0.22f, 0.34f, 0.18f},
+                    (winter || highlands) ? 2 : 0, 0.92f);
             case "ch5" -> new EraLighting(
                     norm(new float[]{-0.48f, 0.42f + (0.35f - tod) * 0.10f, 0.72f}),
                     new float[]{0.52f, 0.66f, 0.92f},
@@ -157,19 +158,19 @@ public final class EraWorldBuilder {
                     3, 0.86f);
             default -> new EraLighting(
                     norm(new float[]{0.68f, 0.38f + (0.35f - tod) * 0.12f, 0.48f}),
-                    new float[]{1.10f, 0.86f, 0.56f},
-                    new float[]{0.07f, 0.15f, 0.30f},
-                    new float[]{0.28f, 0.25f, 0.24f},
-                    new float[]{0.78f, 0.54f, 0.31f},
-                    new float[]{0.32f, 0.27f, 0.23f},
+                    winter ? new float[]{0.98f, 0.96f, 0.94f} : (highlands ? new float[]{1.04f, 0.90f, 0.68f} : new float[]{1.10f, 0.86f, 0.56f}),
+                    winter ? new float[]{0.12f, 0.22f, 0.38f} : (highlands ? new float[]{0.10f, 0.20f, 0.36f} : new float[]{0.07f, 0.15f, 0.30f}),
+                    highlands ? new float[]{0.32f, 0.34f, 0.38f} : new float[]{0.28f, 0.25f, 0.24f},
+                    winter ? new float[]{0.72f, 0.74f, 0.78f} : (highlands ? new float[]{0.74f, 0.64f, 0.48f} : new float[]{0.78f, 0.54f, 0.31f}),
+                    winter ? new float[]{0.42f, 0.45f, 0.50f} : (highlands ? new float[]{0.36f, 0.35f, 0.34f} : new float[]{0.32f, 0.27f, 0.23f}),
                     0.0024f, 0.24f,
                     new float[]{0.22f, 0.28f, 0.40f},
                     new float[]{0.10f, 0.08f, 0.06f},
                     new float[]{0.015f, 0.072f, 0.148f},
                     new float[]{0.045f, 0.235f, 0.325f},
-                    winter ? new float[]{0.11f, 0.22f, 0.16f} : new float[]{0.08f, 0.22f, 0.10f},
-                    winter ? new float[]{0.68f, 0.74f, 0.78f} : new float[]{0.15f, 0.33f, 0.13f},
-                    winter ? 2 : 0, 0.96f);
+                    winter ? new float[]{0.11f, 0.22f, 0.16f} : (highlands ? new float[]{0.10f, 0.22f, 0.13f} : new float[]{0.08f, 0.22f, 0.10f}),
+                    winter ? new float[]{0.68f, 0.74f, 0.78f} : (highlands ? new float[]{0.36f, 0.46f, 0.36f} : new float[]{0.15f, 0.33f, 0.13f}),
+                    (winter || highlands) ? 2 : 0, 0.96f);
         };
     }
 
@@ -485,12 +486,13 @@ public final class EraWorldBuilder {
         int tries = 0;
         float minH = "ch5".equals(ch) ? 0.14f : 0.07f;
         float maxTreeH = "ch5".equals(ch) ? 0.48f : ("ch4".equals(ch) ? 0.56f : 0.64f);
-        while (placed < targetCount && tries < targetCount * 28) {
+        while (placed < targetCount && tries < targetCount * 64) {
             tries++;
             double nx = (rnd.nextDouble() * 1.88) - 0.94;
             double nz = (rnd.nextDouble() * 1.86) - 0.93;
             double h = grid.sampleHeightNormalized(nx, nz);
             if (h < minH || h > maxTreeH) continue;
+            if (LivingWorldSceneBuilder.isAridDesert(profile, nx, nz, h)) continue;
             int rows = grid.getRows(), cols = grid.getCols();
             int gr = Math.max(0, Math.min(rows - 1, (int) Math.round((nz + 1.0) * 0.5 * (rows - 1))));
             int gc = Math.max(0, Math.min(cols - 1, (int) Math.round((nx + 1.0) * 0.5 * (cols - 1))));

@@ -20,6 +20,8 @@ import java.util.RandomAccess;
  * for winding consistency, grounding, non-empty geometry, and era accuracy.</p>
  */
 public final class Historical3DAssetBuilder {
+    public static final float ISTANBUL_LIGHTHOUSE_OFFSET_X = 4.05f;
+    public static final float ISTANBUL_LIGHTHOUSE_OFFSET_Z = 2.0f;
 
     public enum ShipKind {
         GALLEY,      // Ch1 Ottoman kadırga with curved hull, oars & triangular lateen sail
@@ -481,7 +483,7 @@ public final class Historical3DAssetBuilder {
         }
 
         // Bosphorus / Golden Horn harbor stone pier & lighthouse (Kız Kulesi silhouette!)
-        float lx = x + 4.05f, lz = z + 2.0f, ly = sampleY(grid, profile, lx, lz, 0.12f);
+        float lx = x + ISTANBUL_LIGHTHOUSE_OFFSET_X, lz = z + ISTANBUL_LIGHTHOUSE_OFFSET_Z, ly = sampleY(grid, profile, lx, lz, 0.12f);
         float pierY = Math.max(0.18f, ly);
         mb.box(x + 3.55f, pierY - 0.08f, lz, 1.35f, 0.32f, 0.68f, 0.48f, 0.43f, 0.36f);
         mb.cylinder(lx, pierY - 0.45f, lz, 0.40f, 0.27f, 1.95f, 10, 0.86f, 0.83f, 0.76f, true);
@@ -551,12 +553,56 @@ public final class Historical3DAssetBuilder {
                     (float) ang, 0.83f, 0.76f, 0.62f, terraR, terraG, terraB);
         }
 
-        // Coastal harbor pier on sea-side hubs
+        // Coastal harbor pier on sea-side hubs — only place where a real low shoreline meets water!
         if (isCoastalHub(key)) {
-            float px = x + 2.65f * s, pz = z + 0.4f;
-            float py = Math.max(0.18f, sampleY(grid, profile, px, pz, 0.16f));
-            mb.box(px, py - 0.05f, pz, 1.45f, 0.30f, 0.68f, 0.52f, 0.47f, 0.39f);
+            float[] pier = findCoastalPierPlacement(grid, profile, x, z, s);
+            if (pier != null) {
+                float px = pier[0], pz = pier[1], py = pier[2], yaw = pier[3];
+                mb.rotBox(px, py - 0.05f, pz, 1.45f, 0.30f, 0.68f, yaw, 0.52f, 0.47f, 0.39f);
+            }
         }
+    }
+
+    static float[] findCoastalPierPlacement(TerrainGrid grid, WarMapLayout.MapProfile profile,
+                                            float x, float z, float s) {
+        if (grid == null || profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS) return null;
+        int rows = grid.getRows(), cols = grid.getCols();
+        float[] best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (float rMult : new float[]{2.0f, 2.5f, 3.0f, 3.6f, 4.2f, 4.8f}) {
+            float r = rMult * s;
+            for (int i = 0; i < 16; i++) {
+                double ang = (i / 16.0) * Math.PI * 2.0;
+                float ca = (float) Math.cos(ang), sa = (float) Math.sin(ang);
+                float px = x + ca * r, pz = z + sa * r;
+                float inX = x + ca * (r - 0.9f), inZ = z + sa * (r - 0.9f);
+                float outX = x + ca * (r + 1.0f), outZ = z + sa * (r + 1.0f);
+                double nxP = EraWorldBuilder.nxFromWorldX(px), nzP = EraWorldBuilder.nzFromWorldZ(pz);
+                double nxIn = EraWorldBuilder.nxFromWorldX(inX), nzIn = EraWorldBuilder.nzFromWorldZ(inZ);
+                double nxOut = EraWorldBuilder.nxFromWorldX(outX), nzOut = EraWorldBuilder.nzFromWorldZ(outZ);
+                if (Math.abs(nxP) > 0.98 || Math.abs(nzP) > 0.98) continue;
+                int grIn = clampIdx((int) Math.round((nzIn + 1.0) * 0.5 * (rows - 1)), rows);
+                int gcIn = clampIdx((int) Math.round((nxIn + 1.0) * 0.5 * (cols - 1)), cols);
+                int grOut = clampIdx((int) Math.round((nzOut + 1.0) * 0.5 * (rows - 1)), rows);
+                int gcOut = clampIdx((int) Math.round((nxOut + 1.0) * 0.5 * (cols - 1)), cols);
+                boolean innerLand = grid.isLand(grIn, gcIn);
+                boolean outerWater = !grid.isLand(grOut, gcOut) || grid.sampleHeightNormalized(nxOut, nzOut) < 0.025;
+                if (!innerLand || !outerWater) continue;
+                double elevM = grid.sampleElevationMeters(nxP, nzP);
+                if (elevM > 220.0 || elevM < -120.0) continue;
+                double score = Math.abs(elevM) + rMult * 15.0;
+                if (score < bestScore) {
+                    bestScore = score;
+                    float py = Math.max(0.18f, sampleY(grid, profile, px, pz, 0.18f));
+                    best = new float[]{px, pz, py, (float) Math.atan2(-sa, ca)};
+                }
+            }
+        }
+        return best;
+    }
+
+    private static int clampIdx(int i, int n) {
+        return Math.max(0, Math.min(n - 1, i));
     }
 
     /** Ch2 Late Ottoman konak + clock tower + walled town square + mosque. */

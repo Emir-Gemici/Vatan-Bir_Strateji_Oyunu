@@ -174,4 +174,27 @@ class GlStabilityHardeningTest {
             assertFalse(com.vatan.core.OriginalAmbientAudio.isRunning());
         });
     }
+
+    @Test
+    void fxPhaseAlignmentRespectsDeadbandFrequencyMatchAndClamp() {
+        long targetNs = 16_666_666L;
+        long pulse = 1_000_000_000L;
+        long leadTarget = pulse - Math.min(4_500_000L, targetNs / 3L);
+        // Inside ±1.5 ms deadband around desired pre-pulse lead: untouched
+        assertEquals(leadTarget + 800_000L,
+                LwjglOffscreenRenderer.phaseAlignedDeadlineNs(leadTarget + 800_000L, pulse, targetNs, targetNs));
+        // Frequency mismatch (> 0.35 ms away from targetNs): untouched
+        assertEquals(pulse,
+                LwjglOffscreenRenderer.phaseAlignedDeadlineNs(pulse, pulse, targetNs + 1_000_000L, targetNs));
+        // Missing or stale pulse: untouched
+        assertEquals(pulse, LwjglOffscreenRenderer.phaseAlignedDeadlineNs(pulse, 0L, targetNs, targetNs));
+        assertEquals(pulse, LwjglOffscreenRenderer.phaseAlignedDeadlineNs(pulse, pulse - 500_000_000L, targetNs, targetNs));
+        // Slightly late vs target phase: pull forward clamped to at most 0.12 ms
+        long pulled = LwjglOffscreenRenderer.phaseAlignedDeadlineNs(pulse, pulse, targetNs, targetNs);
+        assertEquals(pulse - 120_000L, pulled);
+        // Slightly early vs target phase: delay clamped to at most 0.20 ms
+        long early = leadTarget - 4_000_000L;
+        long delayed = LwjglOffscreenRenderer.phaseAlignedDeadlineNs(early, pulse, targetNs, targetNs);
+        assertEquals(early + 200_000L, delayed);
+    }
 }

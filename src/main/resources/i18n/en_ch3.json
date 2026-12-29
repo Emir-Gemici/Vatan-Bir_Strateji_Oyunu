@@ -1861,7 +1861,7 @@
     "ch3_63": {
       "title": "Snowy Ridge Near Dushanbe",
       "speaker": "Korbaşı Ergaş",
-      "historicalDate": "Summer 1922",
+      "historicalDate": "February 1922",
       "text": "Red Army detachments sweep through the villages. Retreat toward winter camps or stand our ground?"
     },
     "ch3_64": {
@@ -2438,335 +2438,1302 @@
   },
   "dispatches": {
     "ch3_15": {
-      "İngiltere ile anlaşma yapalım. Destek karşılığında maddi yardım isteyelim.": {"title":"The Entente’s terms","speaker":"Kuşçubaşı Eşref","text":"You want to side with the Entente. What can we secure in return for taking the field?"},
-      "İstihbarat ağını güçlendirelim. Yetenekli bir muhbir görevlendirip İngiliz planlarını öğrenelim.": {"title":"A wager on Berlin","speaker":"Kuşçubaşı Eşref","text":"If Germany is as strong as you say, we may have an opening. Where should we press our advantage?"},
-      "Hayır Eşref. Bu savaşa katılırsak devlet net bir şekilde çok ağır kayba uğrayacaktır. Zaten vatanın yarısı elden gitmiş.": {"title":"The price of staying out","speaker":"Kuşçubaşı Eşref","text":"Brother, will we still stand aside? I fear the state cannot recover while we sit out this war."}
+      "İngiltere ile anlaşma yapalım. Destek karşılığında maddi yardım isteyelim.": {
+        "title": "The Entente’s terms",
+        "speaker": "Kuşçubaşı Eşref",
+        "text": "You want to side with the Entente. What can we secure in return for taking the field?"
+      },
+      "İstihbarat ağını güçlendirelim. Yetenekli bir muhbir görevlendirip İngiliz planlarını öğrenelim.": {
+        "title": "A wager on Berlin",
+        "speaker": "Kuşçubaşı Eşref",
+        "text": "If Germany is as strong as you say, we may have an opening. Where should we press our advantage?"
+      },
+      "Hayır Eşref. Bu savaşa katılırsak devlet net bir şekilde çok ağır kayba uğrayacaktır. Zaten vatanın yarısı elden gitmiş.": {
+        "title": "The price of staying out",
+        "speaker": "Kuşçubaşı Eşref",
+        "text": "Brother, will we still stand aside? I fear the state cannot recover while we sit out this war."
+      }
     },
     "ch3_16": {
-      "Burası Osmanlı'nın başkentidir, Alman sömürgesi değil! Kıyı bataryalarına ateş emri verin! Gerekirse o gemileri batırın ama o Almanları derdest edin!": {"title":"A standoff off Sarayburnu","speaker":"Cemal Pasha","text":"Admiral Souchon suspects we are drawing closer to the Entente. His ships are in the strait. Enver, we need a decision."},
-      "Peki hala Cemal paşam. Yapabilecek bir şeyimiz yok. Olan olmuş artık.": {"title":"The bombardment of Odessa","speaker":"Cemal Pasha","text":"Enver, I have urgent news. Yavuz and Midilli have shelled Odessa. We must answer for what happened."},
-      "Derhal donanmayı geri çağırın! Gerekirse Souchon'u tutuklayın. Kimse bu devleti emrivaki ile savaşa sokamaz!": {"title":"A secret order intercepted","speaker":"Cemal Pasha","text":"Admiral Souchon secretly ordered a strike on Russian ports. We caught the order just in time. What do we do with the fleet?"}
+      "Burası Osmanlı'nın başkentidir, Alman sömürgesi değil! Kıyı bataryalarına ateş emri verin! Gerekirse o gemileri batırın ama o Almanları derdest edin!": {
+        "title": "A standoff off Sarayburnu",
+        "speaker": "Cemal Pasha",
+        "text": "Admiral Souchon suspects we are drawing closer to the Entente. His ships are in the strait. Enver, we need a decision."
+      },
+      "Peki hala Cemal paşam. Yapabilecek bir şeyimiz yok. Olan olmuş artık.": {
+        "title": "The bombardment of Odessa",
+        "speaker": "Cemal Pasha",
+        "text": "Enver, I have urgent news. Yavuz and Midilli have shelled Odessa. We must answer for what happened."
+      },
+      "Derhal donanmayı geri çağırın! Gerekirse Souchon'u tutuklayın. Kimse bu devleti emrivaki ile savaşa sokamaz!": {
+        "title": "A secret order intercepted",
+        "speaker": "Cemal Pasha",
+        "text": "Admiral Souchon secretly ordered a strike on Russian ports. We caught the order just in time. What do we do with the fleet?"
+      }
     },
     "ch3_17": {
-      "Müttefikimiz İngiltere ve Rusya'nın güvenliği bizim de güvenliğimizdir. Sınırı kapatın, Alman ajanlarını tutuklayın!": {"title":"A telegram from our Russian allies","speaker":"Hasan İzzet Pasha","text":"Moscow reports that German agents are crossing Persia on their way to Afghanistan and India. Our allies want an answer."},
-      "Bana bak paşa, düşmanı hazır zayıfken yakalamışız. Saldıracaksın!": {"title":"A winter march on Sarıkamış","speaker":"Hasan İzzet Pasha","text":"Pasha, I hesitate to question the general staff, but our men will pay dearly for a march in this cold."},
-      "Misliyle karşılık verin! Sınır namustur!": {"title":"Provocation at the frontier","speaker":"Hasan İzzet Pasha","text":"Russian Cossacks have been harrying villages on our side of the border. A reprisal may give them the war they want."}
+      "Müttefikimiz İngiltere ve Rusya'nın güvenliği bizim de güvenliğimizdir. Sınırı kapatın, Alman ajanlarını tutuklayın!": {
+        "title": "A telegram from our Russian allies",
+        "speaker": "Hasan İzzet Pasha",
+        "text": "Moscow reports that German agents are crossing Persia on their way to Afghanistan and India. Our allies want an answer.",
+        "historicalDate": "Late 1914"
+      },
+      "Bana bak paşa, düşmanı hazır zayıfken yakalamışız. Saldıracaksın!": {
+        "title": "A winter march on Sarıkamış",
+        "speaker": "Hasan İzzet Pasha",
+        "text": "Pasha, I hesitate to question the general staff, but our men will pay dearly for a march in this cold.",
+        "historicalDate": "December 1914"
+      },
+      "Misliyle karşılık verin! Sınır namustur!": {
+        "title": "Provocation at the frontier",
+        "speaker": "Hasan İzzet Pasha",
+        "text": "Russian Cossacks have been harrying villages on our side of the border. A reprisal may give them the war they want.",
+        "historicalDate": "Late 1914"
+      }
     },
     "ch3_18": {
-      "Burası bizim vatanımızdır! Müttefik de olsalar silahlı yabancı gemilerin Boğaz'dan elini kolunu sallayarak geçmesine izin veremeyiz.": {"title":"Passage through the Dardanelles","speaker":"Chief aide","text":"Britain wants to use the strait to supply Russia and asks us to withdraw our troops. How much should an ally concede?"},
-      "Kardeşim Eşref, o zaman yapabileceğimiz bir şey yok. Madem bu İsmail Hakkı Paşa bizim kararlarımızı dinlemiyor, en iyisi Ardahan'ı bırakalım ve kalan birlikleri Çanakkale'ye sevk edelim.": {"title":"The retreat from Ardahan","speaker":"Kuşçubaşı Eşref","text":"İsmail Hakkı Pasha disregarded your orders and called a retreat. We are losing Ardahan, Enver."},
-      "Stokçuları Divan-ı Harp'te yargılayın! Halka ekmek karnesi dağıtılsın. Kendi yağımızla kavrulacağız.": {"title":"Neutrality under blockade","speaker":"Cavit Bey","text":"We have stayed out of battle, yet the blockade is choking trade. The treasury needs an answer."}
+      "Burası bizim vatanımızdır! Müttefik de olsalar silahlı yabancı gemilerin Boğaz'dan elini kolunu sallayarak geçmesine izin veremeyiz.": {
+        "title": "Passage through the Dardanelles",
+        "speaker": "Chief aide",
+        "text": "Britain wants to use the strait to supply Russia and asks us to withdraw our troops. How much should an ally concede?"
+      },
+      "Kardeşim Eşref, o zaman yapabileceğimiz bir şey yok. Madem bu İsmail Hakkı Paşa bizim kararlarımızı dinlemiyor, en iyisi Ardahan'ı bırakalım ve kalan birlikleri Çanakkale'ye sevk edelim.": {
+        "title": "The retreat from Ardahan",
+        "speaker": "Kuşçubaşı Eşref",
+        "text": "İsmail Hakkı Pasha disregarded your orders and called a retreat. We are losing Ardahan, Enver."
+      },
+      "Stokçuları Divan-ı Harp'te yargılayın! Halka ekmek karnesi dağıtılsın. Kendi yağımızla kavrulacağız.": {
+        "title": "Neutrality under blockade",
+        "speaker": "Cavit Bey",
+        "text": "We have stayed out of battle, yet the blockade is choking trade. The treasury needs an answer."
+      }
     },
     "ch3_19": {
-      "Devletin bekası müttefiklerin keyfinden önemlidir! İsyana en sert şekilde müdahale edin.": {"title":"Tension in the eastern provinces","speaker":"Foreign Minister","text":"Our officials report unrest in the east. They say armed groups are counting on Russian support. Russia is our ally. How do we respond?"},
-      "Elbette kardeşim Eşref. Derhal bu Ermenilere hadlerini bildirmek üzere Van'a gidiyorum.": {"title":"An urgent report from Van","speaker":"Kuşçubaşı Eşref","text":"Enver, the reports from Van cannot wait. Armed resistance has broken out in the city."},
-      "Bu bir asayiş meselesidir. Ordu değil, Teşkilat-ı Mahsusa birlikleri ve Jandarma gizlice müdahale etsin.": {"title":"Warnings of foreign interference","speaker":"Talat Pasha","text":"Our agents report that foreign powers are supplying arms in the east. How do we protect the towns without being drawn into war?"}
+      "Devletin bekası müttefiklerin keyfinden önemlidir! İsyana en sert şekilde müdahale edin.": {
+        "title": "Tension in the eastern provinces",
+        "speaker": "Foreign Minister",
+        "text": "Our officials report unrest in the east. They say armed groups are counting on Russian support. Russia is our ally. How do we respond?"
+      },
+      "Elbette kardeşim Eşref. Derhal bu Ermenilere hadlerini bildirmek üzere Van'a gidiyorum.": {
+        "title": "An urgent report from Van",
+        "speaker": "Kuşçubaşı Eşref",
+        "text": "Enver, the reports from Van cannot wait. Armed resistance has broken out in the city."
+      },
+      "Bu bir asayiş meselesidir. Ordu değil, Teşkilat-ı Mahsusa birlikleri ve Jandarma gizlice müdahale etsin.": {
+        "title": "Warnings of foreign interference",
+        "speaker": "Talat Pasha",
+        "text": "Our agents report that foreign powers are supplying arms in the east. How do we protect the towns without being drawn into war?"
+      }
     },
     "ch3_20": {
-      "Müttefikimizin güvenliği esastır. Almanları sınır dışı edin, demiryolunu koruyun.": {"title":"A railway under threat","speaker":"Caucasus commander","text":"We are preparing a joint operation with Russia. Reports of sabotage on the railways now threaten the agreement."},
-      "İsmail Paşa, umut ediyorum bu sefer akıllanmışsındır. Rusları ve Ermenileri şehir merkezine çekip Kargapazarı dağlarından arkadan kuşatalım. (Riskli)": {"title":"After the loss of Ardahan","speaker":"İsmail Hakkı Pasha","text":"I disobeyed you, Enver. We lost Ardahan. I saw no other course. What happens next is in your hands."},
-      "Halkı bırakamayız! Erzurum'a takviye birlik gönderin, Ruslar ne düşünürse düşünsün.": {"title":"Families prepare to leave","speaker":"Governor of Erzurum","text":"Russian incursions are growing more frequent. Families in Erzurum are packing to flee. How will you reassure them?"}
+      "Müttefikimizin güvenliği esastır. Almanları sınır dışı edin, demiryolunu koruyun.": {
+        "title": "A railway under threat",
+        "speaker": "Caucasus commander",
+        "text": "We are preparing a joint operation with Russia. Reports of sabotage on the railways now threaten the agreement.",
+        "historicalDate": "Autumn 1914"
+      },
+      "İsmail Paşa, umut ediyorum bu sefer akıllanmışsındır. Rusları ve Ermenileri şehir merkezine çekip Kargapazarı dağlarından arkadan kuşatalım. (Riskli)": {
+        "title": "After the loss of Ardahan",
+        "speaker": "İsmail Hakkı Pasha",
+        "text": "I disobeyed you, Enver. We lost Ardahan. I saw no other course. What happens next is in your hands.",
+        "historicalDate": "January 1915"
+      },
+      "Halkı bırakamayız! Erzurum'a takviye birlik gönderin, Ruslar ne düşünürse düşünsün.": {
+        "title": "Families prepare to leave",
+        "speaker": "Governor of Erzurum",
+        "text": "Russian incursions are growing more frequent. Families in Erzurum are packing to flee. How will you reassure them?",
+        "historicalDate": "Autumn 1914"
+      }
     },
     "ch3_21": {
-      "Müttefikimize güvenimiz tamdır ancak devlet malı emanet edilmez. Petrol bölgelerine Türk bayrağı çekilsin, asker nöbet tutsun.": {"title":"An ally at Basra","speaker":"Cavit Pasha","text":"The British say they are protecting the oil wells, but their movements at Basra trouble me. What limits should we set?"},
-      "Cavit Paşa, rahat ol. İngilizlerin önceliğinin Irak olduğuna inanmıyorum. Muhtemelen blöf yapacaklar.": {"title":"Bad news from Basra","speaker":"Cavit Pasha","text":"British forces have brought troops from India to the Shatt al-Arab. Our command in Iraq is asking for orders."},
-      "Kan dökmek son çare olmalı. Reisleri sarayda ağırlayın, hediyelere boğun. Sadakat satın alınır.": {"title":"Promises of British gold","speaker":"Cavit Pasha","text":"We hear that Lawrence is courting the tribal chiefs. Some have been offered gold. How do we hold their allegiance?"}
+      "Müttefikimize güvenimiz tamdır ancak devlet malı emanet edilmez. Petrol bölgelerine Türk bayrağı çekilsin, asker nöbet tutsun.": {
+        "title": "An ally at Basra",
+        "speaker": "Cavit Pasha",
+        "text": "The British say they are protecting the oil wells, but their movements at Basra trouble me. What limits should we set?"
+      },
+      "Cavit Paşa, rahat ol. İngilizlerin önceliğinin Irak olduğuna inanmıyorum. Muhtemelen blöf yapacaklar.": {
+        "title": "Bad news from Basra",
+        "speaker": "Cavit Pasha",
+        "text": "British forces have brought troops from India to the Shatt al-Arab. Our command in Iraq is asking for orders."
+      },
+      "Kan dökmek son çare olmalı. Reisleri sarayda ağırlayın, hediyelere boğun. Sadakat satın alınır.": {
+        "title": "Promises of British gold",
+        "speaker": "Cavit Pasha",
+        "text": "We hear that Lawrence is courting the tribal chiefs. Some have been offered gold. How do we hold their allegiance?"
+      }
     },
     "ch3_22": {
-      "Tarih cesurları yazar! Müttefikliği bozuyoruz. Rusya'nın zaafından faydalanıp Bakü'ye gireceğiz. Hedef Turan!": {"title":"An ally in turmoil","speaker":"Third Army commander","text":"Russia is struggling with revolt. Its Caucasus front lies exposed. Should we stand by our ally or seize the opening?"},
-      "Bre mendebur köpek! Rusları tarumar etme fırsatını mı tepeceğiz? Takviyelerle cepheyi yararsınız, saldırın!": {"title":"The cost of the advance","speaker":"Hafız Hakkı Pasha","text":"We are losing men faster than we can replace them. I am preparing to order a withdrawal. Do you still want us to press on?"},
-      "Vatanın kaybedilen topraklarını geri almak boynumuzun borcudur. Saldırın! Ya Turan Ya Ölüm!": {"title":"A test of neutrality","speaker":"Head of the Special Organisation","text":"Russia is struggling on the German front. A move in the Caucasus now could change our future, but what would become of our neutrality?"}
+      "Tarih cesurları yazar! Müttefikliği bozuyoruz. Rusya'nın zaafından faydalanıp Bakü'ye gireceğiz. Hedef Turan!": {
+        "title": "An ally in turmoil",
+        "speaker": "Third Army commander",
+        "text": "Russia is struggling with revolt. Its Caucasus front lies exposed. Should we stand by our ally or seize the opening?",
+        "historicalDate": "Spring 1917"
+      },
+      "Bre mendebur köpek! Rusları tarumar etme fırsatını mı tepeceğiz? Takviyelerle cepheyi yararsınız, saldırın!": {
+        "title": "The cost of the advance",
+        "speaker": "Hafız Hakkı Pasha",
+        "text": "We are losing men faster than we can replace them. I am preparing to order a withdrawal. Do you still want us to press on?",
+        "historicalDate": "January 1915"
+      },
+      "Vatanın kaybedilen topraklarını geri almak boynumuzun borcudur. Saldırın! Ya Turan Ya Ölüm!": {
+        "title": "A test of neutrality",
+        "speaker": "Head of the Special Organisation",
+        "text": "Russia is struggling on the German front. A move in the Caucasus now could change our future, but what would become of our neutrality?",
+        "historicalDate": "Autumn 1914"
+      }
     },
     "ch3_23": {
-      "Durmak yok Nuri! Hazar'ı geçin, Semerkant'ta Cuma namazını kılacağız! Büyük Turan kuruluyor!": {"title":"On the Caspian shore","speaker":"Nuri Pasha","text":"Brother, Baku is ours. Our horses have reached the sea. Where do we go from here?"},
-      "Hakimiyet kayıtsız şartsız milletindir! Teklifi sunun, itiraz eden Paşaları emekliye ayırın.": {"title":"A state spared by neutrality","speaker":"Ali Fethi Bey","text":"Staying out of the war saved us from ruin. What kind of government should we build while we have the chance?"},
-      "Ordu siyasetten ve dinden ari olmalıdır. Subaylarıma dokunmayın!": {"title":"The banner of the Caliphate","speaker":"Sheikh al-Islam","text":"Our stand under the banner of the Caliphate has drawn attention across the Muslim world. What course shall we proclaim?"},
-      "Asla! Silahını teslim edeni ben bizzat vururum! Anadolu'ya geçip çeteleri örgütleyeceğiz.": {"title":"Warships off Dolmabahçe","speaker":"Your aide","text":"British warships lie at anchor off the palace. Greek troops are on the move. Shall we submit or resist?"}
+      "Durmak yok Nuri! Hazar'ı geçin, Semerkant'ta Cuma namazını kılacağız! Büyük Turan kuruluyor!": {
+        "title": "On the Caspian shore",
+        "speaker": "Nuri Pasha",
+        "text": "Brother, Baku is ours. Our horses have reached the sea. Where do we go from here?",
+        "historicalDate": "September 1918"
+      },
+      "Hakimiyet kayıtsız şartsız milletindir! Teklifi sunun, itiraz eden Paşaları emekliye ayırın.": {
+        "title": "A state spared by neutrality",
+        "speaker": "Ali Fethi Bey",
+        "text": "Staying out of the war saved us from ruin. What kind of government should we build while we have the chance?",
+        "historicalDate": "Spring 1919"
+      },
+      "Ordu siyasetten ve dinden ari olmalıdır. Subaylarıma dokunmayın!": {
+        "title": "The banner of the Caliphate",
+        "speaker": "Sheikh al-Islam",
+        "text": "Our stand under the banner of the Caliphate has drawn attention across the Muslim world. What course shall we proclaim?",
+        "historicalDate": "Spring 1918"
+      },
+      "Asla! Silahını teslim edeni ben bizzat vururum! Anadolu'ya geçip çeteleri örgütleyeceğiz.": {
+        "title": "Warships off Dolmabahçe",
+        "speaker": "Your aide",
+        "text": "British warships lie at anchor off the palace. Greek troops are on the move. Shall we submit or resist?",
+        "historicalDate": "Autumn 1918"
+      }
     },
     "ch3_24": {
-      "Turan'da tek baş, tek devlet olur! İtaat etmeyenin başı vurula. Dağıstan'a askeri harekat düzenleyin.": {"title":"News reaches Tabriz","speaker":"Enver Pasha","text":"We hold the Caucasus and Persia, but our authority in the mountains of Dagestan is in question."},
-      "Medreseler kapatılacak! Bilim neredeyse oraya gidilecek. İtiraz eden mebusları susturun.": {"title":"Two systems of education","speaker":"Ziya Gökalp","text":"Reform has reached the school gates. What place will the medreses have alongside the modern schools?"},
-      "Paranın dini olmaz! Devletin bekası için kim parayı verirse malı ona satarız.": {"title":"Trade in wartime","speaker":"Minister of Commerce","text":"The warring states of Europe are asking for provisions and raw materials. On what terms shall we sell?"},
-      "Antep 'Gazi' olacak! Köprü başlarını tutun, son nefer ölene kadar şehri vermeyin!": {"title":"Antep cut off","speaker":"Şahin Bey","text":"French forces control the road to Antep. No provisions are reaching the city. People are waiting for an answer."}
+      "Turan'da tek baş, tek devlet olur! İtaat etmeyenin başı vurula. Dağıstan'a askeri harekat düzenleyin.": {
+        "title": "News reaches Tabriz",
+        "speaker": "Enver Pasha",
+        "text": "We hold the Caucasus and Persia, but our authority in the mountains of Dagestan is in question.",
+        "historicalDate": "Spring 1919"
+      },
+      "Medreseler kapatılacak! Bilim neredeyse oraya gidilecek. İtiraz eden mebusları susturun.": {
+        "title": "Two systems of education",
+        "speaker": "Ziya Gökalp",
+        "text": "Reform has reached the school gates. What place will the medreses have alongside the modern schools?",
+        "historicalDate": "Spring 1924"
+      },
+      "Paranın dini olmaz! Devletin bekası için kim parayı verirse malı ona satarız.": {
+        "title": "Trade in wartime",
+        "speaker": "Minister of Commerce",
+        "text": "The warring states of Europe are asking for provisions and raw materials. On what terms shall we sell?",
+        "historicalDate": "Summer 1915"
+      },
+      "Antep 'Gazi' olacak! Köprü başlarını tutun, son nefer ölene kadar şehri vermeyin!": {
+        "title": "Antep cut off",
+        "speaker": "Şahin Bey",
+        "text": "French forces control the road to Antep. No provisions are reaching the city. People are waiting for an answer.",
+        "historicalDate": "Spring 1920"
+      }
     },
     "ch3_25": {
-      "Hindistan'ın kilidini açacağız! Depolardaki son Alman tüfeklerini ve altınları Afgan kardeşlerimize gönderin. İngiliz'i kalbinden vuracağız!": {"title":"A message from the emir","speaker":"Afghan envoy","text":"Your armies have crossed the Caspian into Turkestan. The emir wants to know what this means for our future."},
-      "Bağımsızlık ucuz değildir! Tüm yabancı şirketlere el koyun. Demiryolları da limanlar da Türk milletinindir!": {"title":"Who owns the railways?","speaker":"Finance Minister","text":"The capitulations are gone. Foreign companies still control the railways. What price will we pay to change that?"},
-      "Allah'ın kanunu varken kulun kanunu olmaz! Nizamiye mahkemelerini kapatın, tek hüküm Kuran'dır.": {"title":"Two laws in one court","speaker":"Justice Minister","text":"Religious law has been restored, yet the civil courts still sit. Which judgments will carry the force of law?"},
-      "Denize düşen yılana sarılır. Ethem'e silah ve para verin, Yunan'ı durdursun. Sonrasına bakarız.": {"title":"An advance from İzmir","speaker":"Western Front","text":"The Greek army is moving inland from İzmir. We must decide what to do with the forces we have."}
+      "Hindistan'ın kilidini açacağız! Depolardaki son Alman tüfeklerini ve altınları Afgan kardeşlerimize gönderin. İngiliz'i kalbinden vuracağız!": {
+        "title": "A message from the emir",
+        "speaker": "Afghan envoy",
+        "text": "Your armies have crossed the Caspian into Turkestan. The emir wants to know what this means for our future.",
+        "historicalDate": "Summer 1919"
+      },
+      "Bağımsızlık ucuz değildir! Tüm yabancı şirketlere el koyun. Demiryolları da limanlar da Türk milletinindir!": {
+        "title": "Who owns the railways?",
+        "speaker": "Finance Minister",
+        "text": "The capitulations are gone. Foreign companies still control the railways. What price will we pay to change that?",
+        "historicalDate": "Summer 1923"
+      },
+      "Allah'ın kanunu varken kulun kanunu olmaz! Nizamiye mahkemelerini kapatın, tek hüküm Kuran'dır.": {
+        "title": "Two laws in one court",
+        "speaker": "Justice Minister",
+        "text": "Religious law has been restored, yet the civil courts still sit. Which judgments will carry the force of law?",
+        "historicalDate": "Spring 1920"
+      },
+      "Denize düşen yılana sarılır. Ethem'e silah ve para verin, Yunan'ı durdursun. Sonrasına bakarız.": {
+        "title": "An advance from İzmir",
+        "speaker": "Western Front",
+        "text": "The Greek army is moving inland from İzmir. We must decide what to do with the forces we have.",
+        "historicalDate": "Summer 1920"
+      }
     },
     "ch3_26": {
-      "Turan ordusu disiplin ordusudur! Başıbozukluğa izin verilemez. Şart koşan beylerin kellesini alın, orduyu merkeze bağlayın.": {"title":"A voice from the Bashkirs","speaker":"Zeki Velidi Togan","text":"Your army has come far into Turkestan. Our people need to know how you intend to govern these lands."},
-      "Biz halkçıyız Kemal! İşçinin hakkını verin. Emeği sömürülen millet kalkınamaz.": {"title":"The first factory orders","speaker":"Kara Kemal","text":"Our factories have begun production. How should the state support domestic goods?"},
-      "Cehalet en büyük düşmandır! Rasathaneyi askerle korumaya alın. Taş atanı zindana atın!": {"title":"The observatory’s petition","speaker":"Fatin Hoca","text":"The army and the mosques both depend on precise calculations. The observatory needs your support."},
-      "Mevzubahis vatansa gerisi teferruattır! Mustafa Kemal'e telgraf çekin, emrine girdiğimi bildirin. Birlik olma vaktidir.": {"title":"News from Samsun","speaker":"Karakol Society","text":"Anatolia is in turmoil. Mustafa Kemal Pasha has arrived in Samsun. Where do we stand?"}
+      "Turan ordusu disiplin ordusudur! Başıbozukluğa izin verilemez. Şart koşan beylerin kellesini alın, orduyu merkeze bağlayın.": {
+        "title": "A voice from the Bashkirs",
+        "speaker": "Zeki Velidi Togan",
+        "text": "Your army has come far into Turkestan. Our people need to know how you intend to govern these lands."
+      },
+      "Biz halkçıyız Kemal! İşçinin hakkını verin. Emeği sömürülen millet kalkınamaz.": {
+        "title": "The first factory orders",
+        "speaker": "Kara Kemal",
+        "text": "Our factories have begun production. How should the state support domestic goods?"
+      },
+      "Cehalet en büyük düşmandır! Rasathaneyi askerle korumaya alın. Taş atanı zindana atın!": {
+        "title": "The observatory’s petition",
+        "speaker": "Fatin Hoca",
+        "text": "The army and the mosques both depend on precise calculations. The observatory needs your support."
+      },
+      "Mevzubahis vatansa gerisi teferruattır! Mustafa Kemal'e telgraf çekin, emrine girdiğimi bildirin. Birlik olma vaktidir.": {
+        "title": "News from Samsun",
+        "speaker": "Karakol Society",
+        "text": "Anatolia is in turmoil. Mustafa Kemal Pasha has arrived in Samsun. Where do we stand?"
+      }
     },
     "ch3_27": {
-      "Turan davası sınıfsızdır! Toprak reformu ilan edin. Beylerin toprağını halka dağıtın, Bolşeviklerin elindeki kozu alın.": {"title":"At the gates of Samarkand","speaker":"Turkestan command","text":"Our army is close to Samarkand. The people we have come to rule are divided over our arrival."},
-      "Devrim beklemez! Yarın sabah herkes yeni harfleri öğrenecek. Eski harfleri yasaklayın.": {"title":"A new alphabet","speaker":"Education Minister","text":"Preparations for the new Latin-based alphabet are complete. How shall the change reach our schools and homes?"},
-      "Müslüman Müslümanın kardeşidir! Mezhep fitnesini ayaklar altına alıyorum. Şartlarınızı kabul ediyoruz.": {"title":"A place in the union","speaker":"Persian envoy","text":"The shah sends a message on behalf of his Shiite subjects. On what terms may Persia join the union?"},
-      "Vatanın bağrı yanarken malın kıymeti mi olur? Emirleri uygulayın! Ordu doymazsa millet yok olur.": {"title":"The guns of Haymana","speaker":"Sakarya front","text":"The Greek army has reached Haymana. The guns can be heard in Ankara."}
+      "Turan davası sınıfsızdır! Toprak reformu ilan edin. Beylerin toprağını halka dağıtın, Bolşeviklerin elindeki kozu alın.": {
+        "title": "At the gates of Samarkand",
+        "speaker": "Turkestan command",
+        "text": "Our army is close to Samarkand. The people we have come to rule are divided over our arrival."
+      },
+      "Devrim beklemez! Yarın sabah herkes yeni harfleri öğrenecek. Eski harfleri yasaklayın.": {
+        "title": "A new alphabet",
+        "speaker": "Education Minister",
+        "text": "Preparations for the new Latin-based alphabet are complete. How shall the change reach our schools and homes?"
+      },
+      "Müslüman Müslümanın kardeşidir! Mezhep fitnesini ayaklar altına alıyorum. Şartlarınızı kabul ediyoruz.": {
+        "title": "A place in the union",
+        "speaker": "Persian envoy",
+        "text": "The shah sends a message on behalf of his Shiite subjects. On what terms may Persia join the union?"
+      },
+      "Vatanın bağrı yanarken malın kıymeti mi olur? Emirleri uygulayın! Ordu doymazsa millet yok olur.": {
+        "title": "The guns of Haymana",
+        "speaker": "Sakarya front",
+        "text": "The Greek army has reached Haymana. The guns can be heard in Ankara."
+      }
     },
     "ch3_28": {
-      "Deniz hakimiyeti olmadan Turan yaşamaz! Astrahan'a saldırın! Rus donanmasını yakın!": {"title":"The Caspian lifeline","speaker":"Supply officer","text":"Soviet pressure threatens the supply route across the Caspian. How can the men in the east rely on deliveries?"},
-      "Kendi parasını basamayan devlet sömürgedir! Merkez Bankası derhal kurulsun. Kemer sıkmaya razıyız.": {"title":"Who issues our money?","speaker":"Cavit Bey","text":"We have gained political independence. Control over our currency remains in the hands of the Ottoman Bank."},
-      "Filistin Peygamber emanetidir! Toprak satan haindir, malı müsadere edilsin. Satışlar yasak!": {"title":"Disputed land purchases","speaker":"Mufti of Jerusalem","text":"Reports of secret land purchases have reached us from Palestine. How should the authorities respond?"},
-      "Vatanın kurtuluşu için gerekirse cehennemi yaşarız! Yakın! Yunan'a dikili bir ağaç bile bırakmayın!": {"title":"The line at Polatlı","speaker":"İsmet Bey","text":"The Greek army has reached Polatlı. The fate of our forces on the Sakarya is in your hands."}
+      "Deniz hakimiyeti olmadan Turan yaşamaz! Astrahan'a saldırın! Rus donanmasını yakın!": {
+        "title": "The Caspian lifeline",
+        "speaker": "Supply officer",
+        "text": "Soviet pressure threatens the supply route across the Caspian. How can the men in the east rely on deliveries?"
+      },
+      "Kendi parasını basamayan devlet sömürgedir! Merkez Bankası derhal kurulsun. Kemer sıkmaya razıyız.": {
+        "title": "Who issues our money?",
+        "speaker": "Cavit Bey",
+        "text": "We have gained political independence. Control over our currency remains in the hands of the Ottoman Bank."
+      },
+      "Filistin Peygamber emanetidir! Toprak satan haindir, malı müsadere edilsin. Satışlar yasak!": {
+        "title": "Disputed land purchases",
+        "speaker": "Mufti of Jerusalem",
+        "text": "Reports of secret land purchases have reached us from Palestine. How should the authorities respond?"
+      },
+      "Vatanın kurtuluşu için gerekirse cehennemi yaşarız! Yakın! Yunan'a dikili bir ağaç bile bırakmayın!": {
+        "title": "The line at Polatlı",
+        "speaker": "İsmet Bey",
+        "text": "The Greek army has reached Polatlı. The fate of our forces on the Sakarya is in your hands."
+      }
     },
     "ch3_29": {
-      "Hannibal Alpler'i geçti, biz Pamir'i mi geçemeyeceğiz? Dağları aşıyoruz! Hedef Tanrı Dağları!": {"title":"The Pamirs ahead","speaker":"Scout commander","text":"The Pamir Mountains bar our way into Turkestan. The men are waiting for your decision."},
-      "Cehaletin kökü kazınacak! Mektepleri açın. Engel olmaya çalışanı Jandarma ile susturun.": {"title":"Schools for the villages","speaker":"Education Minister","text":"Our villages need skilled farmers and teachers. Will you support a new kind of rural school?"},
-      "Zaruretler haramı mübah kılar! Kadınlar tesettüre riayet ederek fabrikalarda çalışacak. Fetvayı ben veriyorum!": {"title":"Empty workshops","speaker":"Acting Minister of War","text":"The front has claimed so many men that factories and farms are short of hands. Who will do their work?"},
-      "Ya İstiklal Ya Ölüm! O silahlar Anadolu'ya gelecek. Baskın emrini veriyorum!": {"title":"At the Galata docks","speaker":"Karakol Society","text":"Our members in İstanbul have sent word of a large Allied consignment on the waterfront."}
+      "Hannibal Alpler'i geçti, biz Pamir'i mi geçemeyeceğiz? Dağları aşıyoruz! Hedef Tanrı Dağları!": {
+        "title": "The Pamirs ahead",
+        "speaker": "Scout commander",
+        "text": "The Pamir Mountains bar our way into Turkestan. The men are waiting for your decision.",
+        "historicalDate": "Summer 1920"
+      },
+      "Cehaletin kökü kazınacak! Mektepleri açın. Engel olmaya çalışanı Jandarma ile susturun.": {
+        "title": "Schools for the villages",
+        "speaker": "Education Minister",
+        "text": "Our villages need skilled farmers and teachers. Will you support a new kind of rural school?",
+        "historicalDate": "Spring 1927"
+      },
+      "Zaruretler haramı mübah kılar! Kadınlar tesettüre riayet ederek fabrikalarda çalışacak. Fetvayı ben veriyorum!": {
+        "title": "Empty workshops",
+        "speaker": "Acting Minister of War",
+        "text": "The front has claimed so many men that factories and farms are short of hands. Who will do their work?",
+        "historicalDate": "Autumn 1920"
+      },
+      "Ya İstiklal Ya Ölüm! O silahlar Anadolu'ya gelecek. Baskın emrini veriyorum!": {
+        "title": "At the Galata docks",
+        "speaker": "Karakol Society",
+        "text": "Our members in İstanbul have sent word of a large Allied consignment on the waterfront.",
+        "historicalDate": "Summer 1921"
+      }
     },
     "ch3_30": {
-      "Kanımız bir, canımız bir! Çin Seddi'ne kadar yolu var! Doğu Türkistan'a giriyoruz!": {"title":"Beyond the Tian Shan","speaker":"Uyghur leader","text":"Your army has reached the mountains on the Chinese border. Our people are watching your next move."},
-      "Din vicdan işidir, devletin dini olmaz! O maddeyi anayasadan çıkarın. Laik Cumhuriyet kuruluyor!": {"title":"The founding clause","speaker":"Constitutional commission","text":"We are drafting the constitution. The clause defining the character of the state has divided the commission."},
-      "Allah'ın emri pazarlık konusu olamaz! Cizye vergisi geri gelecek. Beğenmeyen terk etsin!": {"title":"The poll tax","speaker":"Treasurer","text":"The treasury awaits your ruling on the jizya to be collected from non-Muslim subjects."},
-      "Orduda siyaset olmaz! Yeşil Ordu'yu dağıtın, direneni Divan-ı Harp'e verin. Disiplin şart!": {"title":"A single chain of command","speaker":"İsmet Pasha","text":"As we form a regular army, the Green Army and other political groups are seeking a role."}
+      "Kanımız bir, canımız bir! Çin Seddi'ne kadar yolu var! Doğu Türkistan'a giriyoruz!": {
+        "title": "Beyond the Tian Shan",
+        "speaker": "Uyghur leader",
+        "text": "Your army has reached the mountains on the Chinese border. Our people are watching your next move.",
+        "historicalDate": "Autumn 1920"
+      },
+      "Din vicdan işidir, devletin dini olmaz! O maddeyi anayasadan çıkarın. Laik Cumhuriyet kuruluyor!": {
+        "title": "The founding clause",
+        "speaker": "Constitutional commission",
+        "text": "We are drafting the constitution. The clause defining the character of the state has divided the commission.",
+        "historicalDate": "Spring 1924"
+      },
+      "Allah'ın emri pazarlık konusu olamaz! Cizye vergisi geri gelecek. Beğenmeyen terk etsin!": {
+        "title": "The poll tax",
+        "speaker": "Treasurer",
+        "text": "The treasury awaits your ruling on the jizya to be collected from non-Muslim subjects.",
+        "historicalDate": "Autumn 1920"
+      },
+      "Orduda siyaset olmaz! Yeşil Ordu'yu dağıtın, direneni Divan-ı Harp'e verin. Disiplin şart!": {
+        "title": "A single chain of command",
+        "speaker": "İsmet Pasha",
+        "text": "As we form a regular army, the Green Army and other political groups are seeking a role.",
+        "historicalDate": "Summer 1921"
+      }
     },
     "ch3_31": {
-      "Balyoz gibi ineceksiniz! Topçular ateş serbest! O duvarlar Türk'e engel olamaz, yıkın geçin!": {"title":"Facing the Great Wall","speaker":"Vanguard commander","text":"The Great Wall stands before us. The vanguard awaits your orders."},
-      "İnkılap kanla yazılır! İstiklal Mahkemeleri kurulsun. Vatana ihanetin bedeli idamdır!": {"title":"Opposition to the reforms","speaker":"Justice Minister","text":"Supporters of the old order are organising against the reforms. How far should the courts intervene?"},
-      "Allah'ın nizamı sokakta da hakim olacak! Ahlak Zabıtası kurulsun, neşter vurulsun!": {"title":"Rules for public life","speaker":"Sheikh al-Islam","text":"I am concerned about men and women mixing in public. Will you legislate how people conduct themselves?"},
-      "Ordu yoksa vatan da yok! Çekilin İsmet! Toprak kaybedelim ama askeri kurtaralım. Sorumluluk bende.": {"title":"The Kütahya front","speaker":"İsmet Pasha","text":"A large Greek force has launched an offensive. The line at Kütahya is under severe pressure."}
+      "Balyoz gibi ineceksiniz! Topçular ateş serbest! O duvarlar Türk'e engel olamaz, yıkın geçin!": {
+        "title": "Facing the Great Wall",
+        "speaker": "Vanguard commander",
+        "text": "The Great Wall stands before us. The vanguard awaits your orders."
+      },
+      "İnkılap kanla yazılır! İstiklal Mahkemeleri kurulsun. Vatana ihanetin bedeli idamdır!": {
+        "title": "Opposition to the reforms",
+        "speaker": "Justice Minister",
+        "text": "Supporters of the old order are organising against the reforms. How far should the courts intervene?"
+      },
+      "Allah'ın nizamı sokakta da hakim olacak! Ahlak Zabıtası kurulsun, neşter vurulsun!": {
+        "title": "Rules for public life",
+        "speaker": "Sheikh al-Islam",
+        "text": "I am concerned about men and women mixing in public. Will you legislate how people conduct themselves?"
+      },
+      "Ordu yoksa vatan da yok! Çekilin İsmet! Toprak kaybedelim ama askeri kurtaralım. Sorumluluk bende.": {
+        "title": "The Kütahya front",
+        "speaker": "İsmet Pasha",
+        "text": "A large Greek force has launched an offensive. The line at Kütahya is under severe pressure."
+      }
     },
     "ch3_32": {
-      "Kurt avını bırakmaz! Pekin'e yürüyoruz. Çin İmparatoru diz çökecek!": {"title":"Beyond the wall","speaker":"Chief of staff","text":"We have crossed the Great Wall. An immense plain lies ahead. How far can our army go?"},
-      "Demokrasi amaç değil araçtır! Devrimleri korumak için partiyi kapatın. Muhalefetin vakti değil.": {"title":"Debate in the Assembly","speaker":"Kâzım Karabekir Pasha","text":"The future of the Progressive Republican Party has come before the Assembly. We await your position."},
-      "Batı'nın ilmi değil, fennini alacağız. Felsefe ve ecnebi dil yasak! Sadece dini ilimler okutulsun.": {"title":"What belongs in school?","speaker":"Medrese delegation","text":"Our schools still teach French and the sciences. We have come to ask you to review the curriculum."},
-      "Meclis Kayseri'ye taşınacak! Devletin aklı ve iradesi esir düşmemeli. Hazırlıklara başlayın.": {"title":"The guns reach Ankara","speaker":"National Assembly","text":"The deputies are on their feet. Gunfire is now audible in Ankara, and the Assembly demands a decision."}
+      "Kurt avını bırakmaz! Pekin'e yürüyoruz. Çin İmparatoru diz çökecek!": {
+        "title": "Beyond the wall",
+        "speaker": "Chief of staff",
+        "text": "We have crossed the Great Wall. An immense plain lies ahead. How far can our army go?"
+      },
+      "Demokrasi amaç değil araçtır! Devrimleri korumak için partiyi kapatın. Muhalefetin vakti değil.": {
+        "title": "Debate in the Assembly",
+        "speaker": "Kâzım Karabekir Pasha",
+        "text": "The future of the Progressive Republican Party has come before the Assembly. We await your position."
+      },
+      "Batı'nın ilmi değil, fennini alacağız. Felsefe ve ecnebi dil yasak! Sadece dini ilimler okutulsun.": {
+        "title": "What belongs in school?",
+        "speaker": "Medrese delegation",
+        "text": "Our schools still teach French and the sciences. We have come to ask you to review the curriculum."
+      },
+      "Meclis Kayseri'ye taşınacak! Devletin aklı ve iradesi esir düşmemeli. Hazırlıklara başlayın.": {
+        "title": "The guns reach Ankara",
+        "speaker": "National Assembly",
+        "text": "The deputies are on their feet. Gunfire is now audible in Ankara, and the Assembly demands a decision."
+      }
     },
     "ch3_33": {
-      "Anlaştık! Rus ve İngiliz ayısına karşı Japon ejderhasıyla dost olmak iyidir. İmzalar atılsın.": {"title":"An offer from Tokyo","speaker":"Japanese envoy","text":"My government has followed your advance across Asia with interest. Will you hear the emperor’s proposal?"},
-      "Devletin dostu olmaz! İhanetin kokusu bile yeter. Hepsini tutuklayın ve İstiklal Mahkemesi'ne verin.": {"title":"Old companions under scrutiny","speaker":"Intelligence office","text":"Our report concerns Cavid Bey and Dr Nazım, once your colleagues in the Committee of Union and Progress."},
-      "Şeytan işi olduğu kesindir! Halkın ahlakı bozulmasın. Radyoları yasaklayın, toplatın.": {"title":"A radio in every home","speaker":"Communications office","text":"Radio is carrying voices across our borders and into people’s homes. Who should control the broadcasts?"},
-      "Ordu açken erzak saklayan haindir! Gereğini yapın. İbret olsun ki diğerleri titreyip kendine gelsin.": {"title":"The villages and the levy","speaker":"Western Front command","text":"Some villages have withheld provisions despite the national requisition orders. What shall we tell them?"}
+      "Anlaştık! Rus ve İngiliz ayısına karşı Japon ejderhasıyla dost olmak iyidir. İmzalar atılsın.": {
+        "title": "An offer from Tokyo",
+        "speaker": "Japanese envoy",
+        "text": "My government has followed your advance across Asia with interest. Will you hear the emperor’s proposal?"
+      },
+      "Devletin dostu olmaz! İhanetin kokusu bile yeter. Hepsini tutuklayın ve İstiklal Mahkemesi'ne verin.": {
+        "title": "Old companions under scrutiny",
+        "speaker": "Intelligence office",
+        "text": "Our report concerns Cavid Bey and Dr Nazım, once your colleagues in the Committee of Union and Progress."
+      },
+      "Şeytan işi olduğu kesindir! Halkın ahlakı bozulmasın. Radyoları yasaklayın, toplatın.": {
+        "title": "A radio in every home",
+        "speaker": "Communications office",
+        "text": "Radio is carrying voices across our borders and into people’s homes. Who should control the broadcasts?"
+      },
+      "Ordu açken erzak saklayan haindir! Gereğini yapın. İbret olsun ki diğerleri titreyip kendine gelsin.": {
+        "title": "The villages and the levy",
+        "speaker": "Western Front command",
+        "text": "Some villages have withheld provisions despite the national requisition orders. What shall we tell them?"
+      }
     },
     "ch3_34": {
-      "Türk'ün töresinde durmak yoktur! Düşman zayıfken ezilir. Saldırı emri veriyorum, kış mış dinlemem!": {"title":"An envoy from Zhang Zuolin","speaker":"Intelligence officer","text":"The warlord facing us has sent an emissary. Do you wish to negotiate with him?"},
-      "İrtica başını kaldırdığı an ezilmelidir! Hamidiye ateş açsın! Devletin şakası olmadığını anlasınlar.": {"title":"Protests over the Hat Law","speaker":"Interior Minister","text":"Reports of revolt against the new law have come from Rize and Erzurum. What response do you authorise?"},
-      "Fitne katilden beterdir! Mezhep kavgası çıkaranın kellesi vurula. İran ile ittifak bozulamaz.": {"title":"Sectarian tension in Baghdad","speaker":"Persian ambassador","text":"News of violence against Shiites in Baghdad has reached Persia. How will the authorities protect the community?"},
-      "Karadeniz'deki ikmal hatlarını korumak için mahalli milis komutanı Topal Osman Ağa'ya saha yetkisi verin; sert tedbirlerin siyasi bedelini göze alıyoruz.": {"title":"A second front at home","speaker":"Black Sea command","text":"While the army is occupied in the west, armed groups are active along the Black Sea coast."}
+      "Türk'ün töresinde durmak yoktur! Düşman zayıfken ezilir. Saldırı emri veriyorum, kış mış dinlemem!": {
+        "title": "An envoy from Zhang Zuolin",
+        "speaker": "Intelligence officer",
+        "text": "The warlord facing us has sent an emissary. Do you wish to negotiate with him?",
+        "historicalDate": "Autumn 1921"
+      },
+      "İrtica başını kaldırdığı an ezilmelidir! Hamidiye ateş açsın! Devletin şakası olmadığını anlasınlar.": {
+        "title": "Protests over the Hat Law",
+        "speaker": "Interior Minister",
+        "text": "Reports of revolt against the new law have come from Rize and Erzurum. What response do you authorise?",
+        "historicalDate": "Autumn 1925"
+      },
+      "Fitne katilden beterdir! Mezhep kavgası çıkaranın kellesi vurula. İran ile ittifak bozulamaz.": {
+        "title": "Sectarian tension in Baghdad",
+        "speaker": "Persian ambassador",
+        "text": "News of violence against Shiites in Baghdad has reached Persia. How will the authorities protect the community?",
+        "historicalDate": "Summer 1920"
+      },
+      "Karadeniz'deki ikmal hatlarını korumak için mahalli milis komutanı Topal Osman Ağa'ya saha yetkisi verin; sert tedbirlerin siyasi bedelini göze alıyoruz.": {
+        "title": "A second front at home",
+        "speaker": "Black Sea command",
+        "text": "While the army is occupied in the west, armed groups are active along the Black Sea coast.",
+        "historicalDate": "Spring 1920"
+      }
     },
     "ch3_35": {
-      "Aç ayı oynamaz! General Ma ile anlaşın. İpek Yolu'nu ortak kullanalım, yeter ki asker doysun.": {"title":"Trading with local rulers","speaker":"Supply officer","text":"Our advance into China has brought us into contact with local warlords. What terms are we prepared to offer?"},
-      "Milletin ekmeğiyle kumar oynanmaz! Devletçilik esastır. Sümerbank'ı, Etibank'ı kurun. Her şeyi devlet yapacak!": {"title":"Factory gates close","speaker":"Economy Minister","text":"A worldwide slump looms. Private factories are closing their doors. Will the state step in?"},
-      "Haklısınız hocam! Put kırıcılık peygamber sünnetidir. Yıkın o heykelleri, indirin resimleri!": {"title":"Monuments and paintings","speaker":"Council of scholars","text":"Public monuments and art exhibitions have stirred debate among the scholars. We ask for a ruling."},
-      "O benim silah arkadaşımdır! Çadırına gidiyorum. 'Geçmiş olsun Paşam, emrindeyim' diyeceğim. Birlik bozulmamalı.": {"title":"An accident at the front","speaker":"Polatlı headquarters","text":"Mustafa Kemal Pasha has fallen from his horse during an inspection. The front needs a decision."}
+      "Aç ayı oynamaz! General Ma ile anlaşın. İpek Yolu'nu ortak kullanalım, yeter ki asker doysun.": {
+        "title": "Trading with local rulers",
+        "speaker": "Supply officer",
+        "text": "Our advance into China has brought us into contact with local warlords. What terms are we prepared to offer?"
+      },
+      "Milletin ekmeğiyle kumar oynanmaz! Devletçilik esastır. Sümerbank'ı, Etibank'ı kurun. Her şeyi devlet yapacak!": {
+        "title": "Factory gates close",
+        "speaker": "Economy Minister",
+        "text": "A worldwide slump looms. Private factories are closing their doors. Will the state step in?"
+      },
+      "Haklısınız hocam! Put kırıcılık peygamber sünnetidir. Yıkın o heykelleri, indirin resimleri!": {
+        "title": "Monuments and paintings",
+        "speaker": "Council of scholars",
+        "text": "Public monuments and art exhibitions have stirred debate among the scholars. We ask for a ruling."
+      },
+      "O benim silah arkadaşımdır! Çadırına gidiyorum. 'Geçmiş olsun Paşam, emrindeyim' diyeceğim. Birlik bozulmamalı.": {
+        "title": "An accident at the front",
+        "speaker": "Polatlı headquarters",
+        "text": "Mustafa Kemal Pasha has fallen from his horse during an inspection. The front needs a decision."
+      }
     },
     "ch3_36": {
-      "Merhamet zaafiyet doğurur! Topçular ateş serbest! Buhara düşmeden Turan kurulmaz. Surları yıkın!": {"title":"Outside Bukhara","speaker":"Turkestan command","text":"The emir has withdrawn into the fortress. How shall we deal with him and his city?"},
-      "İtalyan korkağına pabuç bırakmam! Donanma Akdeniz'e! Namluları İtalyan gemilerine çevirin.": {"title":"Rome looks east","speaker":"Tevfik Rüştü Aras","text":"Mussolini has laid claim to a wider Italian role in the Mediterranean. How will our government answer him?"},
-      "Tedbir takdirin önüne geçemez ama akıl da farzdır. Kabe karantinaya alınacak! Hac yasak!": {"title":"Cholera before the pilgrimage","speaker":"Health Minister","text":"Pilgrims are preparing to travel, but cholera has broken out in the Hejaz. A decision cannot wait."},
-      "Bu delilik! Geri çekilen asker kaçar. Klasik düzende kalın, her tepe için sonuna kadar direnin! (Enver Doktrini)": {"title":"Pressure on Haymana","speaker":"Sakarya headquarters","text":"The Greek army is pressing hard at Haymana. The commanders have come to your tent for orders."}
+      "Merhamet zaafiyet doğurur! Topçular ateş serbest! Buhara düşmeden Turan kurulmaz. Surları yıkın!": {
+        "title": "Outside Bukhara",
+        "speaker": "Turkestan command",
+        "text": "The emir has withdrawn into the fortress. How shall we deal with him and his city?"
+      },
+      "İtalyan korkağına pabuç bırakmam! Donanma Akdeniz'e! Namluları İtalyan gemilerine çevirin.": {
+        "title": "Rome looks east",
+        "speaker": "Tevfik Rüştü Aras",
+        "text": "Mussolini has laid claim to a wider Italian role in the Mediterranean. How will our government answer him?"
+      },
+      "Tedbir takdirin önüne geçemez ama akıl da farzdır. Kabe karantinaya alınacak! Hac yasak!": {
+        "title": "Cholera before the pilgrimage",
+        "speaker": "Health Minister",
+        "text": "Pilgrims are preparing to travel, but cholera has broken out in the Hejaz. A decision cannot wait."
+      },
+      "Bu delilik! Geri çekilen asker kaçar. Klasik düzende kalın, her tepe için sonuna kadar direnin! (Enver Doktrini)": {
+        "title": "Pressure on Haymana",
+        "speaker": "Sakarya headquarters",
+        "text": "The Greek army is pressing hard at Haymana. The commanders have come to your tent for orders."
+      }
     },
     "ch3_37": {
-      "Geri çekilmek yok! Turan ordusu gücünü dünyaya gösterecek. Meydan savaşı için saf tutun!": {"title":"An army approaches","speaker":"Frontier commander","text":"Our scouts report an imperial army of two hundred thousand marching towards us. The frontier looks to you."},
-      "Doğrudur. O uyuşuk ezgiler yasaklansın! Radyolarda sadece Mozart, Beethoven ve marşlar çalacak.": {"title":"Music on the air","speaker":"Culture Ministry","text":"Classical Turkish music still fills the radio schedules. What should the public stations play?"},
-      "Kafirin zamanına uymayız! Hicri takvim İslam'ın nişanesidir. Zarar etsek de bereket ondadır.": {"title":"Two calendars","speaker":"Chamber of Commerce","text":"The state uses the Hijri calendar. Our trading partners use the Gregorian calendar. How shall merchants date their contracts?"},
-      "Düşmanı kaçırırsak toparlanır. Vur İsmet! Bütün gücümüzle taarruz! Ya istiklal ya ölüm!": {"title":"The twenty-second day","speaker":"Sakarya front","text":"The offensive has stalled. The opposing troops are exhausted and short of ammunition. What order will you give?"}
+      "Geri çekilmek yok! Turan ordusu gücünü dünyaya gösterecek. Meydan savaşı için saf tutun!": {
+        "title": "An army approaches",
+        "speaker": "Frontier commander",
+        "text": "Our scouts report an imperial army of two hundred thousand marching towards us. The frontier looks to you.",
+        "historicalDate": "Summer 1921"
+      },
+      "Doğrudur. O uyuşuk ezgiler yasaklansın! Radyolarda sadece Mozart, Beethoven ve marşlar çalacak.": {
+        "title": "Music on the air",
+        "speaker": "Culture Ministry",
+        "text": "Classical Turkish music still fills the radio schedules. What should the public stations play?",
+        "historicalDate": "Spring 1927"
+      },
+      "Kafirin zamanına uymayız! Hicri takvim İslam'ın nişanesidir. Zarar etsek de bereket ondadır.": {
+        "title": "Two calendars",
+        "speaker": "Chamber of Commerce",
+        "text": "The state uses the Hijri calendar. Our trading partners use the Gregorian calendar. How shall merchants date their contracts?",
+        "historicalDate": "Autumn 1925"
+      },
+      "Düşmanı kaçırırsak toparlanır. Vur İsmet! Bütün gücümüzle taarruz! Ya istiklal ya ölüm!": {
+        "title": "The twenty-second day",
+        "speaker": "Sakarya front",
+        "text": "The offensive has stalled. The opposing troops are exhausted and short of ammunition. What order will you give?",
+        "historicalDate": "September 1921"
+      }
     },
     "ch3_38": {
-      "Düşmanımın düşmanı dostumdur! Beyaz Rusları orduya katın. Zırhlı trenlere ihtiyacımız var.": {"title":"News from Ürümqi","speaker":"Intelligence office","text":"The Chinese army is regrouping. New arrivals from the north have brought us information that may change your plans."},
-      "İmtiyazsız, sınıfsız bir milletiz! Kanun çıksın. Ben de 'Paşa'lığı bırakıyorum. Herkes eşit olacak.": {"title":"The weight of a title","speaker":"Şükrü Kaya","text":"Titles such as Ağa, Pasha and Hoca mark divisions of class. Will the republic keep them?"},
-      "Dünya değişti, maslahat bunu gerektirir. Sözleşmeyi imzalayın, kölelik resmen kalkmıştır.": {"title":"The Slavery Convention","speaker":"Foreign Minister","text":"The League of Nations wants our signature on a convention to abolish slavery. How shall I reply?"},
-      "Bu son kavgadır! Zorla da olsa alın. Vatan kurtulunca hepsini geri öderiz.": {"title":"After Sakarya","speaker":"General headquarters","text":"We stopped the advance at Sakarya. Now the command must decide when the army will be ready to move again."}
+      "Düşmanımın düşmanı dostumdur! Beyaz Rusları orduya katın. Zırhlı trenlere ihtiyacımız var.": {
+        "title": "News from Ürümqi",
+        "speaker": "Intelligence office",
+        "text": "The Chinese army is regrouping. New arrivals from the north have brought us information that may change your plans."
+      },
+      "İmtiyazsız, sınıfsız bir milletiz! Kanun çıksın. Ben de 'Paşa'lığı bırakıyorum. Herkes eşit olacak.": {
+        "title": "The weight of a title",
+        "speaker": "Şükrü Kaya",
+        "text": "Titles such as Ağa, Pasha and Hoca mark divisions of class. Will the republic keep them?"
+      },
+      "Dünya değişti, maslahat bunu gerektirir. Sözleşmeyi imzalayın, kölelik resmen kalkmıştır.": {
+        "title": "The Slavery Convention",
+        "speaker": "Foreign Minister",
+        "text": "The League of Nations wants our signature on a convention to abolish slavery. How shall I reply?"
+      },
+      "Bu son kavgadır! Zorla da olsa alın. Vatan kurtulunca hepsini geri öderiz.": {
+        "title": "After Sakarya",
+        "speaker": "General headquarters",
+        "text": "We stopped the advance at Sakarya. Now the command must decide when the army will be ready to move again."
+      }
     },
     "ch3_39": {
-      "Tarih yazmaya geldik, pazarlığa değil! Pekin'e girilecek! Turan bayrağı Yasak Şehir'e dikilecek!": {"title":"The gates of Beijing","speaker":"Turan commander","text":"The Forbidden City lies before us. The army has reached the capital and waits for your decision."},
-      "Haklısınız! Türk kadını o meclisteki çoğu erkekten daha yiğittir. Seçme ve seçilme hakkı derhal verilsin!": {"title":"A voice in government","speaker":"Nezihe Muhiddin","text":"The civil code gave women rights in divorce and inheritance. Will you now support our right to take part in politics?"},
-      "Bir karış toprak veren, yarın sarığını da verir! Savaşsa savaş! Musul bizimdir!": {"title":"The oil dispute","speaker":"Governor of Mosul","text":"Britain wants us to relinquish our claim to the oil of Mosul. What terms will you consider?"},
-      "Büyük risk, büyük zafer getirir! Kemal Paşa'nın planını uygulayın. Gece yürüyüşü başlasın!": {"title":"Before the Great Offensive","speaker":"Afyon headquarters","text":"The Greek army has established a formidable line at Afyon. The commanders are awaiting your decision."}
+      "Tarih yazmaya geldik, pazarlığa değil! Pekin'e girilecek! Turan bayrağı Yasak Şehir'e dikilecek!": {
+        "title": "The gates of Beijing",
+        "speaker": "Turan commander",
+        "text": "The Forbidden City lies before us. The army has reached the capital and waits for your decision."
+      },
+      "Haklısınız! Türk kadını o meclisteki çoğu erkekten daha yiğittir. Seçme ve seçilme hakkı derhal verilsin!": {
+        "title": "A voice in government",
+        "speaker": "Nezihe Muhiddin",
+        "text": "The civil code gave women rights in divorce and inheritance. Will you now support our right to take part in politics?"
+      },
+      "Bir karış toprak veren, yarın sarığını da verir! Savaşsa savaş! Musul bizimdir!": {
+        "title": "The oil dispute",
+        "speaker": "Governor of Mosul",
+        "text": "Britain wants us to relinquish our claim to the oil of Mosul. What terms will you consider?"
+      },
+      "Büyük risk, büyük zafer getirir! Kemal Paşa'nın planını uygulayın. Gece yürüyüşü başlasın!": {
+        "title": "Before the Great Offensive",
+        "speaker": "Afyon headquarters",
+        "text": "The Greek army has established a formidable line at Afyon. The commanders are awaiting your decision."
+      }
     },
     "ch3_40": {
-      "Geri çekilmek yok! Siper kazın. O uçaklar elbet yere inecek. İneni kılıçtan geçirin!": {"title":"A declaration from Japan","speaker":"Air observer","text":"Japan has declared war in response to our capture of Beijing. Our situation has changed overnight."},
-      "Türk'ün kanadı Türk'ün elinden çıkmalıdır! İngiliz uçağı almayın, ne pahasına olursa olsun Nuri Bey'i destekleyin.": {"title":"Aircraft built at home","speaker":"Nuri Demirağ","text":"You spoke of a future in the skies. I am ready to build aircraft with domestic capital. Will you back the project?"},
-      "Diriyi kurtarmak için ölüye müdahale edilir! Otopsi serbesttir. İtiraz eden hocaları susturun.": {"title":"Training surgeons","speaker":"Medical school","text":"Our army needs surgeons. May the school use human cadavers to teach anatomy?"},
-      "Ordular! İlk hedefiniz Akdeniz'dir! İleri! Fahrettin Paşa İzmir'e kadar durmasın!": {"title":"The third day","speaker":"Field headquarters","text":"The front has broken. Greek troops are retreating towards İzmir. The men look to you for their next orders."}
+      "Geri çekilmek yok! Siper kazın. O uçaklar elbet yere inecek. İneni kılıçtan geçirin!": {
+        "title": "A declaration from Japan",
+        "speaker": "Air observer",
+        "text": "Japan has declared war in response to our capture of Beijing. Our situation has changed overnight."
+      },
+      "Türk'ün kanadı Türk'ün elinden çıkmalıdır! İngiliz uçağı almayın, ne pahasına olursa olsun Nuri Bey'i destekleyin.": {
+        "title": "Aircraft built at home",
+        "speaker": "Nuri Demirağ",
+        "text": "You spoke of a future in the skies. I am ready to build aircraft with domestic capital. Will you back the project?"
+      },
+      "Diriyi kurtarmak için ölüye müdahale edilir! Otopsi serbesttir. İtiraz eden hocaları susturun.": {
+        "title": "Training surgeons",
+        "speaker": "Medical school",
+        "text": "Our army needs surgeons. May the school use human cadavers to teach anatomy?"
+      },
+      "Ordular! İlk hedefiniz Akdeniz'dir! İleri! Fahrettin Paşa İzmir'e kadar durmasın!": {
+        "title": "The third day",
+        "speaker": "Field headquarters",
+        "text": "The front has broken. Greek troops are retreating towards İzmir. The men look to you for their next orders."
+      }
     },
     "ch3_41": {
-      "Burası artık Türk yurdudur! Çince yasaklanacak, herkes Türkçe konuşacak! Sert tedbirler uygulayın.": {"title":"Schools in the new territories","speaker":"Education Minister","text":"We now govern lands in China and Mongolia. What should children learn in their schools?"},
-      "Allah Türkçe de bilir! Ezan Türkçe okunacak. Halk zamanla alışır, geri adım atmayın.": {"title":"The language of worship","speaker":"Head of Religious Affairs","text":"The reform commission asks whether the call to prayer and the sermon should be delivered in Turkish."},
-      "Medine düşerse İslam'ın kalbi durur! Bütün yedek birlikler Hicaz'a! Peygamberin kabri çiğnetilmeyecek!": {"title":"The holy cities besieged","speaker":"Emir of the Hejaz","text":"Rebels have surrounded Mecca and Medina. I ask for your response as the ruler of the Hejaz."},
-      "Bu bir tuzaktır! Düşman zaman kazanmak istiyor. Reddedin! Ordular, ilk hedefiniz Akdeniz'dir, ileri!": {"title":"A British ceasefire offer","speaker":"Foreign Ministry","text":"As our army advances towards İzmir, Britain offers a ceasefire. Shall we open talks?"}
+      "Burası artık Türk yurdudur! Çince yasaklanacak, herkes Türkçe konuşacak! Sert tedbirler uygulayın.": {
+        "title": "Schools in the new territories",
+        "speaker": "Education Minister",
+        "text": "We now govern lands in China and Mongolia. What should children learn in their schools?",
+        "historicalDate": "Autumn 1922"
+      },
+      "Allah Türkçe de bilir! Ezan Türkçe okunacak. Halk zamanla alışır, geri adım atmayın.": {
+        "title": "The language of worship",
+        "speaker": "Head of Religious Affairs",
+        "text": "The reform commission asks whether the call to prayer and the sermon should be delivered in Turkish.",
+        "historicalDate": "Summer 1932"
+      },
+      "Medine düşerse İslam'ın kalbi durur! Bütün yedek birlikler Hicaz'a! Peygamberin kabri çiğnetilmeyecek!": {
+        "title": "The holy cities besieged",
+        "speaker": "Emir of the Hejaz",
+        "text": "Rebels have surrounded Mecca and Medina. I ask for your response as the ruler of the Hejaz.",
+        "historicalDate": "Summer 1916"
+      },
+      "Bu bir tuzaktır! Düşman zaman kazanmak istiyor. Reddedin! Ordular, ilk hedefiniz Akdeniz'dir, ileri!": {
+        "title": "A British ceasefire offer",
+        "speaker": "Foreign Ministry",
+        "text": "As our army advances towards İzmir, Britain offers a ceasefire. Shall we open talks?",
+        "historicalDate": "September 1922"
+      }
     },
     "ch3_42": {
-      "Devlet akılla yönetilir. Çinli memurları kullanın ama başlarına Türk müfettişler dikin. Düzen bozulmasın.": {"title":"An administration too large","speaker":"State secretary","text":"We have taken China. We lack the trained officials to govern it. Who will staff the administration?"},
-      "Tarih ve dil tezimiz haktır! Bu teoriyi müfredata koyun. Türk'ün büyüklüğünü herkes öğrenecek!": {"title":"A new linguistic theory","speaker":"Turkish Language Society","text":"Our society proposes the Sun Language Theory to promote national consciousness. Will you endorse it?"},
-      "Allah'a harp ilan edemeyiz! Faiz ödemesi durdurulsun! Gerekirse cihad ederiz ama haram yemeyiz.": {"title":"The debt collectors","speaker":"Finance Minister","text":"The Ottoman Public Debt Administration has come to collect. How much authority will you concede to our creditors?"},
-      "Gözlerinin içine bakın ve yürüyün! İngilizler blöf yapıyor, yeni bir savaşı göze alamazlar! Hedef İstanbul!": {"title":"The straits crisis","speaker":"General headquarters","text":"After İzmir our army is heading towards İstanbul and the Dardanelles. A confrontation at the straits looms."}
+      "Devlet akılla yönetilir. Çinli memurları kullanın ama başlarına Türk müfettişler dikin. Düzen bozulmasın.": {
+        "title": "An administration too large",
+        "speaker": "State secretary",
+        "text": "We have taken China. We lack the trained officials to govern it. Who will staff the administration?",
+        "historicalDate": "Autumn 1922"
+      },
+      "Tarih ve dil tezimiz haktır! Bu teoriyi müfredata koyun. Türk'ün büyüklüğünü herkes öğrenecek!": {
+        "title": "A new linguistic theory",
+        "speaker": "Turkish Language Society",
+        "text": "Our society proposes the Sun Language Theory to promote national consciousness. Will you endorse it?",
+        "historicalDate": "Summer 1935"
+      },
+      "Allah'a harp ilan edemeyiz! Faiz ödemesi durdurulsun! Gerekirse cihad ederiz ama haram yemeyiz.": {
+        "title": "The debt collectors",
+        "speaker": "Finance Minister",
+        "text": "The Ottoman Public Debt Administration has come to collect. How much authority will you concede to our creditors?",
+        "historicalDate": "Summer 1921"
+      },
+      "Gözlerinin içine bakın ve yürüyün! İngilizler blöf yapıyor, yeni bir savaşı göze alamazlar! Hedef İstanbul!": {
+        "title": "The straits crisis",
+        "speaker": "General headquarters",
+        "text": "After İzmir our army is heading towards İstanbul and the Dardanelles. A confrontation at the straits looms.",
+        "historicalDate": "October 1922"
+      }
     },
     "ch3_43": {
-      "Para için değil, dava için buradayız! Nutuk çekin, disiplini sıkı tutun. Gevşeyen haindir!": {"title":"A promise to the soldiers","speaker":"Army inspector","text":"The men followed the promise of the Red Apple all the way to the Great Wall. They are asking what comes next."},
-      "Köylü milletin efendisidir! Aşar vergisi kaldırılmıştır! Hazineye başka kaynak bulun.": {"title":"The tithe","speaker":"Finance Minister","text":"Reform has been costly. Peasant households still pay a share of their crop in tax. Can we afford to abolish it?"},
-      "Allah'ın hükmü neyse odur! Kimse kınayıcının kınamasından korkmasın. Cezalar aynen uygulanacak!": {"title":"Fear of harsh sentences","speaker":"Judge of İstanbul","text":"Severe punishments have spread fear in the city. The courts are asking how to proceed."},
-      "Söz veriyorum! Bu son fedakarlık. Sakarya'da onları boğacağız. Sabredin, zafer yakındır!": {"title":"A debt to the villages","speaker":"Village delegation","text":"You took our oxen, our wheat and our sons. Pasha, what will become of the families left behind?"}
+      "Para için değil, dava için buradayız! Nutuk çekin, disiplini sıkı tutun. Gevşeyen haindir!": {
+        "title": "A promise to the soldiers",
+        "speaker": "Army inspector",
+        "text": "The men followed the promise of the Red Apple all the way to the Great Wall. They are asking what comes next."
+      },
+      "Köylü milletin efendisidir! Aşar vergisi kaldırılmıştır! Hazineye başka kaynak bulun.": {
+        "title": "The tithe",
+        "speaker": "Finance Minister",
+        "text": "Reform has been costly. Peasant households still pay a share of their crop in tax. Can we afford to abolish it?"
+      },
+      "Allah'ın hükmü neyse odur! Kimse kınayıcının kınamasından korkmasın. Cezalar aynen uygulanacak!": {
+        "title": "Fear of harsh sentences",
+        "speaker": "Judge of İstanbul",
+        "text": "Severe punishments have spread fear in the city. The courts are asking how to proceed."
+      },
+      "Söz veriyorum! Bu son fedakarlık. Sakarya'da onları boğacağız. Sabredin, zafer yakındır!": {
+        "title": "A debt to the villages",
+        "speaker": "Village delegation",
+        "text": "You took our oxen, our wheat and our sons. Pasha, what will become of the families left behind?"
+      }
     },
     "ch3_44": {
-      "Turan bölünmez bir bütündür! Japonlara bir çakıl taşı bile yok. Gerekirse onlarla da savaşırız!": {"title":"A contested frontier","speaker":"Manchurian border command","text":"China has fallen to us. Japanese ambitions in Manchuria now threaten our frontier."},
-      "İlimde taviz olmaz! Darülfünun kapatılsın, İstanbul Üniversitesi kurulsun. Einstein'a bile davet yollayın!": {"title":"The university in İstanbul","speaker":"Reşit Galip","text":"The Darülfünun has come under scrutiny. What kind of university should take its place?"},
-      "Zamanın değişmesiyle ahkam değişir. Mecelle modernize edilsin. Ticaretin önü açılsın.": {"title":"Merchants in court","speaker":"Justice Minister","text":"Our judges are struggling to settle commercial disputes. What law should govern these cases?"},
-      "Şehir bizimdir, yanmasına izin veremeyiz! Asker yangına müdahale etsin, yağmacıları vurun!": {"title":"The army enters İzmir","speaker":"İzmir waterfront","text":"Our troops have reached the waterfront. With the Greek army gone, the city awaits your orders."}
+      "Turan bölünmez bir bütündür! Japonlara bir çakıl taşı bile yok. Gerekirse onlarla da savaşırız!": {
+        "title": "A contested frontier",
+        "speaker": "Manchurian border command",
+        "text": "China has fallen to us. Japanese ambitions in Manchuria now threaten our frontier."
+      },
+      "İlimde taviz olmaz! Darülfünun kapatılsın, İstanbul Üniversitesi kurulsun. Einstein'a bile davet yollayın!": {
+        "title": "The university in İstanbul",
+        "speaker": "Reşit Galip",
+        "text": "The Darülfünun has come under scrutiny. What kind of university should take its place?"
+      },
+      "Zamanın değişmesiyle ahkam değişir. Mecelle modernize edilsin. Ticaretin önü açılsın.": {
+        "title": "Merchants in court",
+        "speaker": "Justice Minister",
+        "text": "Our judges are struggling to settle commercial disputes. What law should govern these cases?"
+      },
+      "Şehir bizimdir, yanmasına izin veremeyiz! Asker yangına müdahale etsin, yağmacıları vurun!": {
+        "title": "The army enters İzmir",
+        "speaker": "İzmir waterfront",
+        "text": "Our troops have reached the waterfront. With the Greek army gone, the city awaits your orders."
+      }
     },
     "ch3_45": {
-      "Cephe zayıflayamaz! Aşiretleri birbirine düşürün. 'İsyanı bastırana toprak vereceğim' deyin.": {"title":"The lands behind us","speaker":"Kyrgyz leader","text":"The main army is in China. The communities we left behind on the steppe want their concerns heard."},
-      "Hatay benim şahsi meselemdir! Ordu sınıra yığılsın. Gerekirse Fransa ile savaşırız!": {"title":"Two cities under mandate","speaker":"Delegation from Hatay","text":"We speak for the Turkish community of Antakya and İskenderun. What future awaits us under the French mandate?"},
-      "Zaruretler mahzurları mübah kılar! Kadınlar hemşire olacak. Askerin canı namustan önce gelir.": {"title":"Too few doctors","speaker":"Chief medical officer","text":"Thousands lie wounded behind the lines. There are too few male doctors to treat them. Will you allow women to serve?"},
-      "Vatandaş yanarken asker duramaz! Düzen bozulsa da koşun! Yetişin!": {"title":"A trail of ruins","speaker":"Western Front command","text":"Reports from the retreat describe villages and towns left in ruins. The survivors need an answer from us."}
+      "Cephe zayıflayamaz! Aşiretleri birbirine düşürün. 'İsyanı bastırana toprak vereceğim' deyin.": {
+        "title": "The lands behind us",
+        "speaker": "Kyrgyz leader",
+        "text": "The main army is in China. The communities we left behind on the steppe want their concerns heard."
+      },
+      "Hatay benim şahsi meselemdir! Ordu sınıra yığılsın. Gerekirse Fransa ile savaşırız!": {
+        "title": "Two cities under mandate",
+        "speaker": "Delegation from Hatay",
+        "text": "We speak for the Turkish community of Antakya and İskenderun. What future awaits us under the French mandate?"
+      },
+      "Zaruretler mahzurları mübah kılar! Kadınlar hemşire olacak. Askerin canı namustan önce gelir.": {
+        "title": "Too few doctors",
+        "speaker": "Chief medical officer",
+        "text": "Thousands lie wounded behind the lines. There are too few male doctors to treat them. Will you allow women to serve?"
+      },
+      "Vatandaş yanarken asker duramaz! Düzen bozulsa da koşun! Yetişin!": {
+        "title": "A trail of ruins",
+        "speaker": "Western Front command",
+        "text": "Reports from the retreat describe villages and towns left in ruins. The survivors need an answer from us."
+      }
     },
     "ch3_46": {
-      "Mazlumun yanında olmak Türk'ün töresidir! Kore'ye gizlice silah yollayın. Japonya'yı içeriden yıkacağız.": {"title":"An appeal from Korea","speaker":"Korean representative","text":"We have come on behalf of Koreans living under Japanese rule. Will you hear our appeal?"},
-      "Ağalık düzeni yıkılacak! Toprak işleyenin, su kullananındır! Reformu hemen başlatın.": {"title":"The rule of the landlords","speaker":"Land reform commission","text":"In the east and southeast, local landowners wield more power than the state. How far should land reform go?"},
-      "Fitne uykudadır, uyandırana lanet olsun! Halife eleştirilemez. Basına sansür getirilsin!": {"title":"Critics in the press","speaker":"Office of the Sheikh al-Islam","text":"Several newspapers have criticised the Caliph’s decisions. What freedom should the press enjoy?"},
-      "Saltanat bitmiştir! Ama kan dökmeyeceğiz. Vahdettin ve ailesi sürgüne gönderilecek. Hanedan defteri kapandı.": {"title":"At the gates of İstanbul","speaker":"Çatalca command","text":"Our armies have reached the approaches to İstanbul. What will become of the sultan?"}
+      "Mazlumun yanında olmak Türk'ün töresidir! Kore'ye gizlice silah yollayın. Japonya'yı içeriden yıkacağız.": {
+        "title": "An appeal from Korea",
+        "speaker": "Korean representative",
+        "text": "We have come on behalf of Koreans living under Japanese rule. Will you hear our appeal?"
+      },
+      "Ağalık düzeni yıkılacak! Toprak işleyenin, su kullananındır! Reformu hemen başlatın.": {
+        "title": "The rule of the landlords",
+        "speaker": "Land reform commission",
+        "text": "In the east and southeast, local landowners wield more power than the state. How far should land reform go?"
+      },
+      "Fitne uykudadır, uyandırana lanet olsun! Halife eleştirilemez. Basına sansür getirilsin!": {
+        "title": "Critics in the press",
+        "speaker": "Office of the Sheikh al-Islam",
+        "text": "Several newspapers have criticised the Caliph’s decisions. What freedom should the press enjoy?"
+      },
+      "Saltanat bitmiştir! Ama kan dökmeyeceğiz. Vahdettin ve ailesi sürgüne gönderilecek. Hanedan defteri kapandı.": {
+        "title": "At the gates of İstanbul",
+        "speaker": "Çatalca command",
+        "text": "Our armies have reached the approaches to İstanbul. What will become of the sultan?"
+      }
     },
     "ch3_47": {
-      "Demir ağlarla öreceğiz Turan'ı! Hazine boşalsa da o trenler işleyecek. Merkezden kopuş olmaz!": {"title":"Orders that arrive too late","speaker":"Messenger from the Altai","text":"Our lands are so vast that a message from İstanbul can be out of date by the time it reaches the frontier."},
-      "Köylü uyanacak efendiler! Köy Enstitüleri derhal kurulsun. Ağaların ne dediği umurumda değil.": {"title":"Teachers for the countryside","speaker":"Hasan Âli Yücel","text":"Sending teachers from the cities has not met the needs of our villages. How should we train the next generation?"},
-      "Fitneye geçit yok! Çarşaf ve peçe zorunludur. Uymayanlar cezalandırılacak.": {"title":"A dispute over the veil","speaker":"Public morals office","text":"Our officers report that some women go out without a face veil. What instructions should I give them?"},
-      "Misak-ı Milli Edirne'yi de kapsar! Gece yarısı salla geçin! Trakya'yı söküp alacağız!": {"title":"Across the Maritsa","speaker":"Thracian frontier","text":"Anatolia is free, but Greek forces still hold Thrace. The men at the river are waiting."}
+      "Demir ağlarla öreceğiz Turan'ı! Hazine boşalsa da o trenler işleyecek. Merkezden kopuş olmaz!": {
+        "title": "Orders that arrive too late",
+        "speaker": "Messenger from the Altai",
+        "text": "Our lands are so vast that a message from İstanbul can be out of date by the time it reaches the frontier."
+      },
+      "Köylü uyanacak efendiler! Köy Enstitüleri derhal kurulsun. Ağaların ne dediği umurumda değil.": {
+        "title": "Teachers for the countryside",
+        "speaker": "Hasan Âli Yücel",
+        "text": "Sending teachers from the cities has not met the needs of our villages. How should we train the next generation?"
+      },
+      "Fitneye geçit yok! Çarşaf ve peçe zorunludur. Uymayanlar cezalandırılacak.": {
+        "title": "A dispute over the veil",
+        "speaker": "Public morals office",
+        "text": "Our officers report that some women go out without a face veil. What instructions should I give them?"
+      },
+      "Misak-ı Milli Edirne'yi de kapsar! Gece yarısı salla geçin! Trakya'yı söküp alacağız!": {
+        "title": "Across the Maritsa",
+        "speaker": "Thracian frontier",
+        "text": "Anatolia is free, but Greek forces still hold Thrace. The men at the river are waiting."
+      }
     },
     "ch3_48": {
-      "Öze dönüş vaktidir! Göktürk alfabesi modernize edilsin. Taşlara kazınan tarih kağıda dökülsün!": {"title":"One union, many tongues","speaker":"Cultural congress","text":"We have brought the lands of Turan together. Can people from Anatolia and Central Asia understand one another?"},
-      "Din vicdan işidir ama kontrolsüz bırakılamaz. Diyanet kurulsun, hutbeler Ankara'dan yazılsın. (Devlet Kontrolü)": {"title":"A ministry in question","speaker":"National Assembly","text":"The Assembly is debating the future of the Ministry of Religious Affairs and Foundations. What should replace it?"},
-      "Allah'ın hükmü neyse odur! Hırsızın eli kesilsin, katil kısas edilsin. Taviz yok! (Katı Şeriat)": {"title":"The civil code","speaker":"Sheikh al-Islam","text":"The courts still use the Mecelle, the Ottoman civil code. Will you retain its provisions?"},
-      "Denize düşen yılana sarılır. Amerikan Mandası ehven-i şerdir. Görüşmelere başlayın.": {"title":"An appeal for protection","speaker":"Halide Edip and fellow delegates","text":"Foreign forces occupy much of our country. Some among us believe an American mandate could preserve it. What say you?"}
+      "Öze dönüş vaktidir! Göktürk alfabesi modernize edilsin. Taşlara kazınan tarih kağıda dökülsün!": {
+        "title": "One union, many tongues",
+        "speaker": "Cultural congress",
+        "text": "We have brought the lands of Turan together. Can people from Anatolia and Central Asia understand one another?"
+      },
+      "Din vicdan işidir ama kontrolsüz bırakılamaz. Diyanet kurulsun, hutbeler Ankara'dan yazılsın. (Devlet Kontrolü)": {
+        "title": "A ministry in question",
+        "speaker": "National Assembly",
+        "text": "The Assembly is debating the future of the Ministry of Religious Affairs and Foundations. What should replace it?"
+      },
+      "Allah'ın hükmü neyse odur! Hırsızın eli kesilsin, katil kısas edilsin. Taviz yok! (Katı Şeriat)": {
+        "title": "The civil code",
+        "speaker": "Sheikh al-Islam",
+        "text": "The courts still use the Mecelle, the Ottoman civil code. Will you retain its provisions?"
+      },
+      "Denize düşen yılana sarılır. Amerikan Mandası ehven-i şerdir. Görüşmelere başlayın.": {
+        "title": "An appeal for protection",
+        "speaker": "Halide Edip and fellow delegates",
+        "text": "Foreign forces occupy much of our country. Some among us believe an American mandate could preserve it. What say you?"
+      }
     },
     "ch3_49": {
-      "Kanım kutsaldır! Benden sonra oğlum tahta geçecek. Hanedanlık devam edecek!": {"title":"Who comes after you?","speaker":"Council of elders","text":"May you live long, but one day another must take your place. How shall the next ruler be chosen?"},
-      "Milletin sesi duyulsun. Muhalefete izin verin. Demokrasicilik oynamıyoruz, gerçek olsun.": {"title":"A tired electorate","speaker":"İsmet Pasha","text":"People have grown weary of one-party government. Is it time to allow an opposition?"},
-      "Allah'ın vekili anayasayla sınırlandırılamaz! Son söz Halife'nindir. Teklif reddedildi!": {"title":"Limits on the throne","speaker":"Speaker of the chamber","text":"Your authority is absolute. Will you accept a constitution to define the powers of the ruler?"},
-      "Egemenlik kayıtsız şartsız milletindir! Saltanat kaldırılmıştır! Osmanlı resmen bitti.": {"title":"An argument behind closed doors","speaker":"National Assembly","text":"The war is over. Deputies pound the lectern, demanding to know what will become of wartime powers."}
+      "Kanım kutsaldır! Benden sonra oğlum tahta geçecek. Hanedanlık devam edecek!": {
+        "title": "Who comes after you?",
+        "speaker": "Council of elders",
+        "text": "May you live long, but one day another must take your place. How shall the next ruler be chosen?",
+        "historicalDate": "Autumn 1926"
+      },
+      "Milletin sesi duyulsun. Muhalefete izin verin. Demokrasicilik oynamıyoruz, gerçek olsun.": {
+        "title": "A tired electorate",
+        "speaker": "İsmet Pasha",
+        "text": "People have grown weary of one-party government. Is it time to allow an opposition?",
+        "historicalDate": "Summer 1930"
+      },
+      "Allah'ın vekili anayasayla sınırlandırılamaz! Son söz Halife'nindir. Teklif reddedildi!": {
+        "title": "Limits on the throne",
+        "speaker": "Speaker of the chamber",
+        "text": "Your authority is absolute. Will you accept a constitution to define the powers of the ruler?",
+        "historicalDate": "Spring 1924"
+      },
+      "Egemenlik kayıtsız şartsız milletindir! Saltanat kaldırılmıştır! Osmanlı resmen bitti.": {
+        "title": "An argument behind closed doors",
+        "speaker": "National Assembly",
+        "text": "The war is over. Deputies pound the lectern, demanding to know what will become of wartime powers.",
+        "historicalDate": "October 1922"
+      }
     },
     "ch3_50": {
-      "Devlet vergiyle yaşar! İtiraz eden kellesinden olur. Memurlar görevine devam edecek!": {"title":"Counting the herds","speaker":"Kyrgyz leader","text":"Your officials are counting our animals again to assess the tax. What are we to live on?"},
-      "Demokrasi çoğulculuktur. İzin verin, halk kimi isterse onu seçsin. Sandıktan korkmayız.": {"title":"A new opposition party","speaker":"İsmet Pasha","text":"Kâzım Karabekir and Rauf Bey have organised the Progressive Republican Party. What place will it have in the republic?"},
-      "İlim Müslüman'ın yitiğidir! Medreselerde fen dersleri zorunlu olacak. Direnen hoca azledilsin!": {"title":"Science in the medreses","speaker":"Education Minister","text":"Our schools must decide how to treat physics and the other natural sciences. What shall we teach?"},
-      "Devlet içinde devlet olmaz! Ethem'in üzerine yürüyün. Ya itaat edecek ya yok edilecek!": {"title":"Ethem and the regular army","speaker":"İsmet Pasha","text":"Çerkes Ethem and his brothers reject the authority of the regular army. The dispute has come to a head."}
+      "Devlet vergiyle yaşar! İtiraz eden kellesinden olur. Memurlar görevine devam edecek!": {
+        "title": "Counting the herds",
+        "speaker": "Kyrgyz leader",
+        "text": "Your officials are counting our animals again to assess the tax. What are we to live on?"
+      },
+      "Demokrasi çoğulculuktur. İzin verin, halk kimi isterse onu seçsin. Sandıktan korkmayız.": {
+        "title": "A new opposition party",
+        "speaker": "İsmet Pasha",
+        "text": "Kâzım Karabekir and Rauf Bey have organised the Progressive Republican Party. What place will it have in the republic?"
+      },
+      "İlim Müslüman'ın yitiğidir! Medreselerde fen dersleri zorunlu olacak. Direnen hoca azledilsin!": {
+        "title": "Science in the medreses",
+        "speaker": "Education Minister",
+        "text": "Our schools must decide how to treat physics and the other natural sciences. What shall we teach?"
+      },
+      "Devlet içinde devlet olmaz! Ethem'in üzerine yürüyün. Ya itaat edecek ya yok edilecek!": {
+        "title": "Ethem and the regular army",
+        "speaker": "İsmet Pasha",
+        "text": "Çerkes Ethem and his brothers reject the authority of the regular army. The dispute has come to a head."
+      }
     },
     "ch3_51": {
-      "Turan ırkın birliğidir, dinin değil! Herkes inancında özgürdür. Baskı yapan komutan cezalandırılacak.": {"title":"The soldiers’ faiths","speaker":"Turkmen elder","text":"Not every soldier in the army shares the same faith. My people are asking what place our traditions have in Turan."},
-      "Cumhuriyet kanla kuruldu, kanla korunur! Sıkıyönetim ilan edin. İsyancıların başı ezilsin!": {"title":"The first major revolt","speaker":"Eastern Front command","text":"The young republic faces a revolt led by Sheikh Said. The government must decide its response."},
-      "Peygamberin kabrine uzanan eli kırarız! Ordu Mekke'ye girsin! Vahhabileri sürün!": {"title":"A dispute over shrines","speaker":"Governor of the Hejaz","text":"The Saudi movement condemns the veneration of tombs. What will become of the shrines in the Hejaz?"},
-      "Tehlike geçmedi. Mahkemeler devam edecek. Rejimi oturtana kadar adalet sert işleyecek.": {"title":"Courts after the war","speaker":"Justice Minister","text":"The fighting has ended. The Independence Tribunals are still hearing cases. Will you keep them open?"}
+      "Turan ırkın birliğidir, dinin değil! Herkes inancında özgürdür. Baskı yapan komutan cezalandırılacak.": {
+        "title": "The soldiers’ faiths",
+        "speaker": "Turkmen elder",
+        "text": "Not every soldier in the army shares the same faith. My people are asking what place our traditions have in Turan.",
+        "historicalDate": "Summer 1927"
+      },
+      "Cumhuriyet kanla kuruldu, kanla korunur! Sıkıyönetim ilan edin. İsyancıların başı ezilsin!": {
+        "title": "The first major revolt",
+        "speaker": "Eastern Front command",
+        "text": "The young republic faces a revolt led by Sheikh Said. The government must decide its response.",
+        "historicalDate": "Spring 1925"
+      },
+      "Peygamberin kabrine uzanan eli kırarız! Ordu Mekke'ye girsin! Vahhabileri sürün!": {
+        "title": "A dispute over shrines",
+        "speaker": "Governor of the Hejaz",
+        "text": "The Saudi movement condemns the veneration of tombs. What will become of the shrines in the Hejaz?",
+        "historicalDate": "Autumn 1924"
+      },
+      "Tehlike geçmedi. Mahkemeler devam edecek. Rejimi oturtana kadar adalet sert işleyecek.": {
+        "title": "Courts after the war",
+        "speaker": "Justice Minister",
+        "text": "The fighting has ended. The Independence Tribunals are still hearing cases. Will you keep them open?",
+        "historicalDate": "Spring 1925"
+      }
     },
     "ch3_52": {
-      "Özümüze dönüyoruz! Göktürk (Orhun) alfabesi devletin resmi yazısıdır. Herkes öğrenecek!": {"title":"A common script","speaker":"Language commission","text":"The scripts used across our lands differ from one region to the next. Will the council choose a common alphabet?"},
-      "Vatana ihanetin affı olmaz! İbret-i alem için hüküm derhal infaz edilsin!": {"title":"Sentences after the revolt","speaker":"Independence Tribunal","text":"Sheikh Said and forty-six others have been sentenced to death. The court awaits your decision."},
-      "Ticaretin dini olmaz. Devlet işlerinde Miladi takvim kullanılacak. Hicri takvim ibadette kalsın.": {"title":"The merchant’s clock","speaker":"Commerce Minister","text":"Our calendar and method of keeping time complicate trade with the West. How far should we adapt?"},
-      "Musul Türk'tür! Blöf değil, gerekirse savaşırız! Ordu sınıra kaydırılsın.": {"title":"Pressure over Mosul","speaker":"Foreign Minister","text":"Britain is pressing its claim to Mosul. The dispute is now before the League of Nations."}
+      "Özümüze dönüyoruz! Göktürk (Orhun) alfabesi devletin resmi yazısıdır. Herkes öğrenecek!": {
+        "title": "A common script",
+        "speaker": "Language commission",
+        "text": "The scripts used across our lands differ from one region to the next. Will the council choose a common alphabet?"
+      },
+      "Vatana ihanetin affı olmaz! İbret-i alem için hüküm derhal infaz edilsin!": {
+        "title": "Sentences after the revolt",
+        "speaker": "Independence Tribunal",
+        "text": "Sheikh Said and forty-six others have been sentenced to death. The court awaits your decision."
+      },
+      "Ticaretin dini olmaz. Devlet işlerinde Miladi takvim kullanılacak. Hicri takvim ibadette kalsın.": {
+        "title": "The merchant’s clock",
+        "speaker": "Commerce Minister",
+        "text": "Our calendar and method of keeping time complicate trade with the West. How far should we adapt?"
+      },
+      "Musul Türk'tür! Blöf değil, gerekirse savaşırız! Ordu sınıra kaydırılsın.": {
+        "title": "Pressure over Mosul",
+        "speaker": "Foreign Minister",
+        "text": "Britain is pressing its claim to Mosul. The dispute is now before the League of Nations."
+      }
     },
     "ch3_53": {
-      "Türk'ün ordusu silah bırakmaz! Şah'a söyleyin, ya yolu açar ya da tahtını başına yıkarım!": {"title":"A passage to India","speaker":"Persian frontier","text":"The road to India crosses Persian territory. What terms shall we seek from Persia?"},
-      "Kadınlarımız cephede mermi taşıdı, mecliste de söz sahibi olacak! Hakları derhal verilsin!": {"title":"The ballot","speaker":"Afet İnan","text":"The civil code recognises our rights, yet women still cannot vote. When will we have a say in government?"},
-      "Müslümanın başlığı bellidir! Şapka takan gavura benzer. Fes zorunludur, şapka yasaktır!": {"title":"A question of dress","speaker":"Interior Minister","text":"The fez is only one of many forms of headwear on our streets. Will you set a common rule for public dress?"},
-      "Manda ve himaye kabul edilemez! Ya istiklal ya ölüm! Başka yolu yok!": {"title":"The mandate debate","speaker":"Sivas Congress","text":"Halide Edip and several delegates favour an American mandate. The congress must decide what independence means."}
+      "Türk'ün ordusu silah bırakmaz! Şah'a söyleyin, ya yolu açar ya da tahtını başına yıkarım!": {
+        "title": "A passage to India",
+        "speaker": "Persian frontier",
+        "text": "The road to India crosses Persian territory. What terms shall we seek from Persia?"
+      },
+      "Kadınlarımız cephede mermi taşıdı, mecliste de söz sahibi olacak! Hakları derhal verilsin!": {
+        "title": "The ballot",
+        "speaker": "Afet İnan",
+        "text": "The civil code recognises our rights, yet women still cannot vote. When will we have a say in government?"
+      },
+      "Müslümanın başlığı bellidir! Şapka takan gavura benzer. Fes zorunludur, şapka yasaktır!": {
+        "title": "A question of dress",
+        "speaker": "Interior Minister",
+        "text": "The fez is only one of many forms of headwear on our streets. Will you set a common rule for public dress?"
+      },
+      "Manda ve himaye kabul edilemez! Ya istiklal ya ölüm! Başka yolu yok!": {
+        "title": "The mandate debate",
+        "speaker": "Sivas Congress",
+        "text": "Halide Edip and several delegates favour an American mandate. The congress must decide what independence means."
+      }
     },
     "ch3_54": {
-      "Turan kan bağıdır, din bağı değil! Macar ve Fin kardeşlerimiz başımızın tacıdır. Birliğe hoş geldiniz!": {"title":"A claim of kinship","speaker":"Hungarian ambassador","text":"We Hungarians also claim kinship with the peoples of Turan. Will you recognise our place in the union?"},
-      "Soyadım 'TÜRKKAN' olsun. Unvanlara gerek yok, milletim beni bilsin yeter.": {"title":"The Surname Law","speaker":"Civil registry","text":"The Assembly has passed the Surname Law. Every household must choose a family name. What will yours be?"},
-      "Yıkın o taslakları! İslam'da putçuluğa yer yok. Heykel dikmek haramdır!": {"title":"A statue in the square","speaker":"Mayor","text":"The city wishes to raise a statue of you in the main square. Do we have your consent?"},
-      "Egemenlik milletindir! Padişah esirdir, hükmü yoktur. Meclis en büyük otoritedir.": {"title":"A new Assembly","speaker":"Deputies in Ankara","text":"The chamber in occupied İstanbul has been dissolved. How will the Assembly in Ankara derive its authority?"}
+      "Turan kan bağıdır, din bağı değil! Macar ve Fin kardeşlerimiz başımızın tacıdır. Birliğe hoş geldiniz!": {
+        "title": "A claim of kinship",
+        "speaker": "Hungarian ambassador",
+        "text": "We Hungarians also claim kinship with the peoples of Turan. Will you recognise our place in the union?"
+      },
+      "Soyadım 'TÜRKKAN' olsun. Unvanlara gerek yok, milletim beni bilsin yeter.": {
+        "title": "The Surname Law",
+        "speaker": "Civil registry",
+        "text": "The Assembly has passed the Surname Law. Every household must choose a family name. What will yours be?"
+      },
+      "Yıkın o taslakları! İslam'da putçuluğa yer yok. Heykel dikmek haramdır!": {
+        "title": "A statue in the square",
+        "speaker": "Mayor",
+        "text": "The city wishes to raise a statue of you in the main square. Do we have your consent?"
+      },
+      "Egemenlik milletindir! Padişah esirdir, hükmü yoktur. Meclis en büyük otoritedir.": {
+        "title": "A new Assembly",
+        "speaker": "Deputies in Ankara",
+        "text": "The chamber in occupied İstanbul has been dissolved. How will the Assembly in Ankara derive its authority?"
+      }
     },
     "ch3_55": {
-      "Türk er meydanından kaçmaz! Ordular saf tutsun. Ya istiklal ya ölüm! Meydan savaşı!": {"title":"The Red Army at Bukhara","speaker":"İbrahim Bey","text":"The Red Army is at the gates of Bukhara. We have come to ask where you stand."},
-      "Mustafa Kemal haklıdır! Egemenlik millete aittir, şahıslara değil. Saltanat hukuken bitmiştir.": {"title":"The 1921 constitution","speaker":"Constitutional commission","text":"We are drafting the fundamental law. In whose hands shall sovereignty rest?"},
-      "Onlar devlete kılıç çekti! Fetvayı yayınlayın. Asilerin katli vaciptir!": {"title":"A rival law in Ankara","speaker":"Sheikh al-Islam","text":"The government in Ankara has passed a law against treason. How will the Caliphate answer this challenge?"},
-      "Bu antlaşmayı imzalayan haindir! Biz Anadolu'da direnişe devam edeceğiz. Sevr'i yırtıp atın!": {"title":"The draft Treaty of Sèvres","speaker":"Peace delegation","text":"The Allies have laid their terms before us. We fear they will dismantle the country. What do we tell them?"}
+      "Türk er meydanından kaçmaz! Ordular saf tutsun. Ya istiklal ya ölüm! Meydan savaşı!": {
+        "title": "The Red Army at Bukhara",
+        "speaker": "İbrahim Bey",
+        "text": "The Red Army is at the gates of Bukhara. We have come to ask where you stand."
+      },
+      "Mustafa Kemal haklıdır! Egemenlik millete aittir, şahıslara değil. Saltanat hukuken bitmiştir.": {
+        "title": "The 1921 constitution",
+        "speaker": "Constitutional commission",
+        "text": "We are drafting the fundamental law. In whose hands shall sovereignty rest?"
+      },
+      "Onlar devlete kılıç çekti! Fetvayı yayınlayın. Asilerin katli vaciptir!": {
+        "title": "A rival law in Ankara",
+        "speaker": "Sheikh al-Islam",
+        "text": "The government in Ankara has passed a law against treason. How will the Caliphate answer this challenge?"
+      },
+      "Bu antlaşmayı imzalayan haindir! Biz Anadolu'da direnişe devam edeceğiz. Sevr'i yırtıp atın!": {
+        "title": "The draft Treaty of Sèvres",
+        "speaker": "Peace delegation",
+        "text": "The Allies have laid their terms before us. We fear they will dismantle the country. What do we tell them?"
+      }
     },
     "ch3_56": {
-      "Biz Müslüman Komünistleriz! Hilal'in yanına Orak-Çekiç koyun. İkisi birleşecek! (Yeşil Komünizm)": {"title":"A pact with Moscow","speaker":"Congress in Baku","text":"Comrade Enver, we have reached an agreement with Moscow. How will we bring our own supporters with us?"},
-      "Turan ordusunda itaatsizliğin cezası ölümdür! Vurun kellesini! (Disiplin)": {"title":"İbrahim Bey refuses","speaker":"Turkestan headquarters","text":"İbrahim Bey of the Lakai has refused to serve under your command. What will you tell the other leaders?"},
-      "Meclis yerinde kalacak! Biz burada öleceğiz ama geri adım atmayacağız! Hattı müdafaa yoktur, sathı müdafaa vardır!": {"title":"Before Sakarya","speaker":"General staff","text":"The Greek army has reached Polatlı. Gunfire is audible from the capital. The general staff needs your decision."},
-      "Sancağı çıkarın! Tekbirlerle meydana dikin! Bugün iman günüdür!": {"title":"A sign from the palace","speaker":"Sultanahmet Square","text":"As fighting intensifies in Anatolia, the crowd looks to you for a sign. What will you tell them?"},
-      "Asla! Bir karış toprak bile verilemez. Yunan Ankara'ya girse de savaşacağız!": {"title":"An offer of mediation","speaker":"US High Commissioner","text":"The government in Ankara is in a desperate position. Would you consider mediation?"}
+      "Biz Müslüman Komünistleriz! Hilal'in yanına Orak-Çekiç koyun. İkisi birleşecek! (Yeşil Komünizm)": {
+        "title": "A pact with Moscow",
+        "speaker": "Congress in Baku",
+        "text": "Comrade Enver, we have reached an agreement with Moscow. How will we bring our own supporters with us?"
+      },
+      "Turan ordusunda itaatsizliğin cezası ölümdür! Vurun kellesini! (Disiplin)": {
+        "title": "İbrahim Bey refuses",
+        "speaker": "Turkestan headquarters",
+        "text": "İbrahim Bey of the Lakai has refused to serve under your command. What will you tell the other leaders?"
+      },
+      "Meclis yerinde kalacak! Biz burada öleceğiz ama geri adım atmayacağız! Hattı müdafaa yoktur, sathı müdafaa vardır!": {
+        "title": "Before Sakarya",
+        "speaker": "General staff",
+        "text": "The Greek army has reached Polatlı. Gunfire is audible from the capital. The general staff needs your decision."
+      },
+      "Sancağı çıkarın! Tekbirlerle meydana dikin! Bugün iman günüdür!": {
+        "title": "A sign from the palace",
+        "speaker": "Sultanahmet Square",
+        "text": "As fighting intensifies in Anatolia, the crowd looks to you for a sign. What will you tell them?"
+      },
+      "Asla! Bir karış toprak bile verilemez. Yunan Ankara'ya girse de savaşacağız!": {
+        "title": "An offer of mediation",
+        "speaker": "US High Commissioner",
+        "text": "The government in Ankara is in a desperate position. Would you consider mediation?"
+      }
     },
     "ch3_57": {
-      "İktidar işçilerindir! Yönetimi konseylere bırakın. Her fabrika kendini yönetsin. (Özgürlükçü Sosyalizm)": {"title":"Who will run the factories?","speaker":"Council of People’s Commissars","text":"We have seized the property of the wealthy. Now we must decide who will control production."},
-      "Düşmanımın düşmanı dostumdur! Silah verin, Kızılları oyalasınlar. (Stratejik İttifak)": {"title":"An army in exile","speaker":"White Russian general","text":"We fought for the tsar. We are prepared to oppose the Bolsheviks alongside you. Will you have us?"},
-      "O bu unvanları anasının ak sütü gibi hak etti! Destekliyorum, Mareşal olmalı!": {"title":"Honours after Sakarya","speaker":"Speaker of the Assembly","text":"The Assembly proposes to make Mustafa Kemal Pasha a marshal in recognition of the victory. Do you agree?"},
-      "Daha fazla rezil olmayalım. Orduyu lağvedin. Anadolu kazandı...": {"title":"An army dissolves","speaker":"Grand vizier","text":"The Caliphate’s forces have all but dissolved in the face of resistance in Anatolia. What course remains?"},
-      "Antep düşerse Anadolu düşer! 'Gazi' olun ama esir olmayın! Direnin!": {"title":"Hunger in a besieged city","speaker":"Defence council of Antep","text":"The French have surrounded the city. People are eating whatever they can find. How much longer must we hold out?"}
+      "İktidar işçilerindir! Yönetimi konseylere bırakın. Her fabrika kendini yönetsin. (Özgürlükçü Sosyalizm)": {
+        "title": "Who will run the factories?",
+        "speaker": "Council of People’s Commissars",
+        "text": "We have seized the property of the wealthy. Now we must decide who will control production."
+      },
+      "Düşmanımın düşmanı dostumdur! Silah verin, Kızılları oyalasınlar. (Stratejik İttifak)": {
+        "title": "An army in exile",
+        "speaker": "White Russian general",
+        "text": "We fought for the tsar. We are prepared to oppose the Bolsheviks alongside you. Will you have us?"
+      },
+      "O bu unvanları anasının ak sütü gibi hak etti! Destekliyorum, Mareşal olmalı!": {
+        "title": "Honours after Sakarya",
+        "speaker": "Speaker of the Assembly",
+        "text": "The Assembly proposes to make Mustafa Kemal Pasha a marshal in recognition of the victory. Do you agree?"
+      },
+      "Daha fazla rezil olmayalım. Orduyu lağvedin. Anadolu kazandı...": {
+        "title": "An army dissolves",
+        "speaker": "Grand vizier",
+        "text": "The Caliphate’s forces have all but dissolved in the face of resistance in Anatolia. What course remains?"
+      },
+      "Antep düşerse Anadolu düşer! 'Gazi' olun ama esir olmayın! Direnin!": {
+        "title": "Hunger in a besieged city",
+        "speaker": "Defence council of Antep",
+        "text": "The French have surrounded the city. People are eating whatever they can find. How much longer must we hold out?"
+      }
     },
     "ch3_58": {
-      "Haklısın Galiyev! Rus'un kızılı da beyazı da aynıdır. Gizli örgütlenmeyi başlatalım. (Milli Komünizm)": {"title":"A warning about Stalin","speaker":"Mirsaid Sultan Galiyev","text":"Comrade Enver, I fear Stalin is using our movement. How much control should we surrender to Moscow?"},
-      "Tek Devlet, Tek Para! Turan Akçesi basılsın. Eski paraları toplayıp eritin!": {"title":"Many currencies, one treasury","speaker":"Imperial treasury","text":"Our borders have expanded. Each territory pays with different money. How should the treasury handle the exchange?"},
-      "Acı ama gerekli. Hepsini sürgün edin! Cumhuriyetin gölgesinde saltanat bırakılamaz.": {"title":"The dynasty in İstanbul","speaker":"Justice Minister","text":"The republic has been proclaimed. Members of the Ottoman dynasty still live in İstanbul. What is their future?"},
-      "Din tüccarlarına geçit yok! Tüm tekkeler denetlenecek, sapkınlar kapatılacak!": {"title":"The lodges multiply","speaker":"Sheikh al-Islam","text":"New religious lodges are opening beyond our supervision. Some sheikhs claim extraordinary authority. Will you intervene?"},
-      "Vurun! Topal Osman'a yetki verin. Karadeniz'de bir tane eşkıya kalmasın!": {"title":"Reports from the Black Sea","speaker":"Nurettin Pasha","text":"Villages report attacks by armed groups. The people are asking what protection the government can offer."}
+      "Haklısın Galiyev! Rus'un kızılı da beyazı da aynıdır. Gizli örgütlenmeyi başlatalım. (Milli Komünizm)": {
+        "title": "A warning about Stalin",
+        "speaker": "Mirsaid Sultan Galiyev",
+        "text": "Comrade Enver, I fear Stalin is using our movement. How much control should we surrender to Moscow?"
+      },
+      "Tek Devlet, Tek Para! Turan Akçesi basılsın. Eski paraları toplayıp eritin!": {
+        "title": "Many currencies, one treasury",
+        "speaker": "Imperial treasury",
+        "text": "Our borders have expanded. Each territory pays with different money. How should the treasury handle the exchange?"
+      },
+      "Acı ama gerekli. Hepsini sürgün edin! Cumhuriyetin gölgesinde saltanat bırakılamaz.": {
+        "title": "The dynasty in İstanbul",
+        "speaker": "Justice Minister",
+        "text": "The republic has been proclaimed. Members of the Ottoman dynasty still live in İstanbul. What is their future?"
+      },
+      "Din tüccarlarına geçit yok! Tüm tekkeler denetlenecek, sapkınlar kapatılacak!": {
+        "title": "The lodges multiply",
+        "speaker": "Sheikh al-Islam",
+        "text": "New religious lodges are opening beyond our supervision. Some sheikhs claim extraordinary authority. Will you intervene?"
+      },
+      "Vurun! Topal Osman'a yetki verin. Karadeniz'de bir tane eşkıya kalmasın!": {
+        "title": "Reports from the Black Sea",
+        "speaker": "Nurettin Pasha",
+        "text": "Villages report attacks by armed groups. The people are asking what protection the government can offer."
+      }
     },
     "ch3_59": {
-      "Burası Rusya değil Türkistan! Halkın inancına dokunanın elini kırarım! Cemiyet yasaklanmıştır! (Milli Komünizm)": {"title":"Religion and the party","speaker":"Political commissar","text":"The League of the Godless is beginning work in Turkestan. What place will it have in our communities?"},
-      "Fatih'in torunlarıyız! Gemileri karadan yürüterek Hazar'a indirin! Düşman şaşkına dönsün!": {"title":"Control of the Caspian","speaker":"Naval commander","text":"Our army holds the land, but Russia controls the sea. How shall we protect the interests of Baku?"},
-      "En büyük vatanseverlik cehaletle savaştır! Harf İnkılabı derhal yapılsın. Millet mektepleri açılsın!": {"title":"The literacy question","speaker":"Education Minister","text":"Too few people can read. Our teachers say the Arabic script makes learning harder. What change will you support?"},
-      "Bu topraklarda haram işlenmesine göz yumamayız! İçki üretimi ve tüketimi tamamen yasaklanmıştır!": {"title":"The taverns of Galata","speaker":"Minister of Police","text":"Religious law forbids alcohol. Taverns still operate in Galata and Pera. How shall the law apply there?"},
-      "Vatanın bağrı yanarken malın kıymeti yoktur! Emirleri çıkarın. Zaferden sonra hepsini geri öderiz!": {"title":"Dwindling supplies","speaker":"Field headquarters","text":"Food, clothing and ammunition are running out on the eve of battle. We need a decision."}
+      "Burası Rusya değil Türkistan! Halkın inancına dokunanın elini kırarım! Cemiyet yasaklanmıştır! (Milli Komünizm)": {
+        "title": "Religion and the party",
+        "speaker": "Political commissar",
+        "text": "The League of the Godless is beginning work in Turkestan. What place will it have in our communities?"
+      },
+      "Fatih'in torunlarıyız! Gemileri karadan yürüterek Hazar'a indirin! Düşman şaşkına dönsün!": {
+        "title": "Control of the Caspian",
+        "speaker": "Naval commander",
+        "text": "Our army holds the land, but Russia controls the sea. How shall we protect the interests of Baku?"
+      },
+      "En büyük vatanseverlik cehaletle savaştır! Harf İnkılabı derhal yapılsın. Millet mektepleri açılsın!": {
+        "title": "The literacy question",
+        "speaker": "Education Minister",
+        "text": "Too few people can read. Our teachers say the Arabic script makes learning harder. What change will you support?"
+      },
+      "Bu topraklarda haram işlenmesine göz yumamayız! İçki üretimi ve tüketimi tamamen yasaklanmıştır!": {
+        "title": "The taverns of Galata",
+        "speaker": "Minister of Police",
+        "text": "Religious law forbids alcohol. Taverns still operate in Galata and Pera. How shall the law apply there?"
+      },
+      "Vatanın bağrı yanarken malın kıymeti yoktur! Emirleri çıkarın. Zaferden sonra hepsini geri öderiz!": {
+        "title": "Dwindling supplies",
+        "speaker": "Field headquarters",
+        "text": "Food, clothing and ammunition are running out on the eve of battle. We need a decision."
+      }
     },
     "ch3_60": {
-      "Devrim yolunda babamı bile tanımam! Listeyi veriyorum, hepsini tutuklayın. (Tam İtaat)": {"title":"Former officers of the tsar","speaker":"Central Committee","text":"Veterans of the old imperial army hold commands in the Red Army. The committee is questioning their loyalty."},
-      "Gönlümüzün başkenti Semerkant'tır! Tahtımı Timur'un şehrine kuracağım. Yönümüz Doğu'dur!": {"title":"A capital for Turan","speaker":"Council of Turan","text":"The empire has taken shape. One question still divides its leaders. Which city shall be our capital?"},
-      "Kafanın içi değişmedikçe dışı değişse ne olur? Fesi yasaklıyorum, şapka zorunludur! Medeniyet bunu gerektirir.": {"title":"The Hat Law","speaker":"Çankaya","text":"The proposed law on headwear has brought the fez to the centre of political debate. Will you back it?"},
-      "Zehirli fikirler yasaklansın! Sadece icazet verilen kitaplar basılabilir. Sansür haktır.": {"title":"What may be printed?","speaker":"Press directorate","text":"Books and newspapers are discussing evolution and philosophy. The directorate asks how far it may restrict publication."},
-      "Ordular! İlk hedefiniz Akdeniz'dir! İleri! (Son Taarruz - Şehadet)": {"title":"A last hope","speaker":"Field headquarters","text":"Half our army has deserted. We have no ammunition left. The men who remain look to you for a final order."}
+      "Devrim yolunda babamı bile tanımam! Listeyi veriyorum, hepsini tutuklayın. (Tam İtaat)": {
+        "title": "Former officers of the tsar",
+        "speaker": "Central Committee",
+        "text": "Veterans of the old imperial army hold commands in the Red Army. The committee is questioning their loyalty."
+      },
+      "Gönlümüzün başkenti Semerkant'tır! Tahtımı Timur'un şehrine kuracağım. Yönümüz Doğu'dur!": {
+        "title": "A capital for Turan",
+        "speaker": "Council of Turan",
+        "text": "The empire has taken shape. One question still divides its leaders. Which city shall be our capital?"
+      },
+      "Kafanın içi değişmedikçe dışı değişse ne olur? Fesi yasaklıyorum, şapka zorunludur! Medeniyet bunu gerektirir.": {
+        "title": "The Hat Law",
+        "speaker": "Çankaya",
+        "text": "The proposed law on headwear has brought the fez to the centre of political debate. Will you back it?"
+      },
+      "Zehirli fikirler yasaklansın! Sadece icazet verilen kitaplar basılabilir. Sansür haktır.": {
+        "title": "What may be printed?",
+        "speaker": "Press directorate",
+        "text": "Books and newspapers are discussing evolution and philosophy. The directorate asks how far it may restrict publication."
+      },
+      "Ordular! İlk hedefiniz Akdeniz'dir! İleri! (Son Taarruz - Şehadet)": {
+        "title": "A last hope",
+        "speaker": "Field headquarters",
+        "text": "Half our army has deserted. We have no ammunition left. The men who remain look to you for a final order."
+      }
     },
     "ch3_61": {
-      "Galiyev haindir! Yaşasın Stalin, yaşasın enternasyonalizm! (Bildiriyi İmzala)": {"title":"The arrest of Sultan Galiyev","speaker":"Party headquarters","text":"Sultan Galiyev has been arrested. Stalin has turned against national communism. Where does that leave us?"},
-      "Her Türk asker doğar! Bozkurt Ocakları kurulsun. Disiplin ve itaat esastır!": {"title":"The next generation","speaker":"Education Minister","text":"How shall we educate the young people of Turan? The choice of curriculum will shape the country they inherit."},
-      "Halkın parası yok, tüccar yok. Her fabrikayı Devlet kuracak! Devletçilik esastır.": {"title":"Rebuilding the economy","speaker":"İzmir Economic Congress","text":"The fighting is over, but there is little capital and scarcely a factory left. Who will lead reconstruction?"},
-      "Şeytan icadıdır! Radyoları toplatın, müzik çalınması yasaktır!": {"title":"A dispute on the airwaves","speaker":"Deputy Sheikh al-Islam","text":"Some listeners object to Western music and women’s voices on the radio. How shall the stations respond?"}
+      "Galiyev haindir! Yaşasın Stalin, yaşasın enternasyonalizm! (Bildiriyi İmzala)": {
+        "title": "The arrest of Sultan Galiyev",
+        "speaker": "Party headquarters",
+        "text": "Sultan Galiyev has been arrested. Stalin has turned against national communism. Where does that leave us?"
+      },
+      "Her Türk asker doğar! Bozkurt Ocakları kurulsun. Disiplin ve itaat esastır!": {
+        "title": "The next generation",
+        "speaker": "Education Minister",
+        "text": "How shall we educate the young people of Turan? The choice of curriculum will shape the country they inherit."
+      },
+      "Halkın parası yok, tüccar yok. Her fabrikayı Devlet kuracak! Devletçilik esastır.": {
+        "title": "Rebuilding the economy",
+        "speaker": "İzmir Economic Congress",
+        "text": "The fighting is over, but there is little capital and scarcely a factory left. Who will lead reconstruction?"
+      },
+      "Şeytan icadıdır! Radyoları toplatın, müzik çalınması yasaktır!": {
+        "title": "A dispute on the airwaves",
+        "speaker": "Deputy Sheikh al-Islam",
+        "text": "Some listeners object to Western music and women’s voices on the radio. How shall the stations respond?"
+      }
     },
     "ch3_62": {
-      "Yakın o bez parçalarını! Kadınlar özgürleşmeden toplum özgürleşmez. Mollaları ezin!": {"title":"A campaign in the square","speaker":"Tashkent party office","text":"The party plans a public campaign on 8 March in the name of women’s emancipation. Will you support its demands?"},
-      "Güneşin doğduğu yerden gelen dostlar! Teklif kabuldür. Turan ve Japonya Asya'nın hakimidir!": {"title":"A meeting in private","speaker":"Japanese attaché","text":"The emperor has sent a proposal in the name of Asian unity. Are you willing to listen?"},
-      "Egemenlikte ortaklık olmaz! Hilafet derhal kaldırılsın, Osmanlı hanedanı yurt dışına çıkarılsın!": {"title":"The office of Caliph","speaker":"Çankaya","text":"The republic is here. Abdülmecid Efendi still holds the office of Caliph in İstanbul. Can the two coexist?"},
-      "İlim kadın erkek herkese farzdır! Jandarma o yobazları dağıtsın. Kızlar okuyacak!": {"title":"Girls at the schoolhouse door","speaker":"Education council","text":"Some provincial leaders oppose schooling for girls. What guidance will you give our teachers?"}
+      "Yakın o bez parçalarını! Kadınlar özgürleşmeden toplum özgürleşmez. Mollaları ezin!": {
+        "title": "A campaign in the square",
+        "speaker": "Tashkent party office",
+        "text": "The party plans a public campaign on 8 March in the name of women’s emancipation. Will you support its demands?"
+      },
+      "Güneşin doğduğu yerden gelen dostlar! Teklif kabuldür. Turan ve Japonya Asya'nın hakimidir!": {
+        "title": "A meeting in private",
+        "speaker": "Japanese attaché",
+        "text": "The emperor has sent a proposal in the name of Asian unity. Are you willing to listen?"
+      },
+      "Egemenlikte ortaklık olmaz! Hilafet derhal kaldırılsın, Osmanlı hanedanı yurt dışına çıkarılsın!": {
+        "title": "The office of Caliph",
+        "speaker": "Çankaya",
+        "text": "The republic is here. Abdülmecid Efendi still holds the office of Caliph in İstanbul. Can the two coexist?"
+      },
+      "İlim kadın erkek herkese farzdır! Jandarma o yobazları dağıtsın. Kızlar okuyacak!": {
+        "title": "Girls at the schoolhouse door",
+        "speaker": "Education council",
+        "text": "Some provincial leaders oppose schooling for girls. What guidance will you give our teachers?"
+      }
     },
     "ch3_63": {
-      "Emredersiniz Yoldaş! Parti tüzüğüne uymayanlar derhal ihraç edilecek. (Staline Boyun Eğ)": {"title":"An inquiry in Tashkent","speaker":"Soviet inspector","text":"Reports on the Communist Party of Turkestan have reached Moscow. The inspectors are asking you to account for its conduct."},
-      "Kan kanı çeker! Ordu Doğu'ya! Çin Seddi'ni aşacağız! (Savaş)": {"title":"An uprising across the border","speaker":"Frontier messenger","text":"Uyghur communities have risen against Chinese rule. Their appeals have reached our frontier."},
-      "Devletin bekası her şeyden önce gelir. Kanunu çıkarın, demir yumruğumuzu vuralım!": {"title":"A crisis in the east","speaker":"İsmet Pasha","text":"We face signs of revolt in the east just as the Mosul talks reach a critical stage. How shall we respond?"},
-      "Fitneye geçit yok! Çarşaf ve peçe zorunludur. Uymayanlara ceza kesilsin!": {"title":"Changing fashions","speaker":"Public morals office","text":"Women in the cities have begun to wear coats and scarves instead of the full cloak. Do you wish us to intervene?"}
+      "Emredersiniz Yoldaş! Parti tüzüğüne uymayanlar derhal ihraç edilecek. (Staline Boyun Eğ)": {
+        "title": "An inquiry in Tashkent",
+        "speaker": "Soviet inspector",
+        "text": "Reports on the Communist Party of Turkestan have reached Moscow. The inspectors are asking you to account for its conduct.",
+        "historicalDate": "Summer 1922"
+      },
+      "Kan kanı çeker! Ordu Doğu'ya! Çin Seddi'ni aşacağız! (Savaş)": {
+        "title": "An uprising across the border",
+        "speaker": "Frontier messenger",
+        "text": "Uyghur communities have risen against Chinese rule. Their appeals have reached our frontier.",
+        "historicalDate": "Summer 1931"
+      },
+      "Devletin bekası her şeyden önce gelir. Kanunu çıkarın, demir yumruğumuzu vuralım!": {
+        "title": "A crisis in the east",
+        "speaker": "İsmet Pasha",
+        "text": "We face signs of revolt in the east just as the Mosul talks reach a critical stage. How shall we respond?",
+        "historicalDate": "Spring 1925"
+      },
+      "Fitneye geçit yok! Çarşaf ve peçe zorunludur. Uymayanlara ceza kesilsin!": {
+        "title": "Changing fashions",
+        "speaker": "Public morals office",
+        "text": "Women in the cities have begun to wear coats and scarves instead of the full cloak. Do you wish us to intervene?",
+        "historicalDate": "Summer 1926"
+      }
     },
     "ch3_64": {
-      "Emir demiri keser. Moskova'ya gidiyorum. Stalin yoldaşımdır, bana zarar vermez. (Tuzağa Git - KÖTÜ SON)": {"title":"An invitation to Moscow","speaker":"Telegram from Stalin","text":"Comrade Enver, your achievements in Turkestan have attracted the attention of the leadership in Moscow."},
-      "Geri çekilin! Onları çöllere çekip aç ve susuz bırakacağız. Kurt kapanı kurulacak!": {"title":"Two armies close in","speaker":"Border post","text":"Russian forces are coming from the north and Chinese forces from the east. They are closing on our position."},
-      "Korkup saklanacak değiliz! Seyahat devam edecek. Suçluları suçüstü yakalayın ve İstiklal Mahkemesi'ne verin!": {"title":"A plot in İzmir","speaker":"Intelligence office","text":"We have uncovered a plan to assassinate you and Gazi Pasha during your visit to İzmir. How shall we proceed?"},
-      "Bu caniler ibret-i alem için asılacak! Bölgeye orduyu gönderin, taş üstünde taş kalmasın!": {"title":"The Menemen incident","speaker":"Report from Manisa","text":"Derviş Mehmet has gathered a following in Menemen. The authorities need your decision."}
+      "Emir demiri keser. Moskova'ya gidiyorum. Stalin yoldaşımdır, bana zarar vermez. (Tuzağa Git - KÖTÜ SON)": {
+        "title": "An invitation to Moscow",
+        "speaker": "Telegram from Stalin",
+        "text": "Comrade Enver, your achievements in Turkestan have attracted the attention of the leadership in Moscow."
+      },
+      "Geri çekilin! Onları çöllere çekip aç ve susuz bırakacağız. Kurt kapanı kurulacak!": {
+        "title": "Two armies close in",
+        "speaker": "Border post",
+        "text": "Russian forces are coming from the north and Chinese forces from the east. They are closing on our position."
+      },
+      "Korkup saklanacak değiliz! Seyahat devam edecek. Suçluları suçüstü yakalayın ve İstiklal Mahkemesi'ne verin!": {
+        "title": "A plot in İzmir",
+        "speaker": "Intelligence office",
+        "text": "We have uncovered a plan to assassinate you and Gazi Pasha during your visit to İzmir. How shall we proceed?"
+      },
+      "Bu caniler ibret-i alem için asılacak! Bölgeye orduyu gönderin, taş üstünde taş kalmasın!": {
+        "title": "The Menemen incident",
+        "speaker": "Report from Manisa",
+        "text": "Derviş Mehmet has gathered a following in Menemen. The authorities need your decision."
+      }
     },
     "ch3_65": {
-      "Beni zehirlediniz Stalin! Ama imanımı alamazsınız! (Son Nefesle Şehadet Getir)": {"title":"A last glass in the Kremlin","speaker":"Alternate history","text":"The wine burns in your chest. As you collapse, the men surrounding you fade from view. What will your last words be?","historicalDate":"Moscow, 1924"},
-      "Vatan sağ olsun! Gözüm arkada değil... (Şehadet ile Veda)": {"title":"In sight of the Great Wall","speaker":"Alternate history","text":"Your army has broken through. An arrow has pierced your chest and you are slipping from the saddle. Your soldiers turn to hear you speak.","historicalDate":"1928"},
-      "Emaneti sahibine teslim etme vakti... (Huzurla Şehadet Getir)": {"title":"Midnight at the general staff","speaker":"Alternate history","text":"A map of Hatay lies open on your desk. The pain in your chest is unbearable. Your aide bends close to hear you.","historicalDate":"Ankara, 1939"},
-      "Dinim, devletim ve milletim için... (Kanlar İçinde Şehadet)": {"title":"The standard at Hagia Sophia","speaker":"Alternate history","text":"Shots ring out across the square. Wounded, you keep the standard from falling. Your last words echo beneath the dome.","historicalDate":"İstanbul, 1926"},
-      "Son": {"title":"Farewell","speaker":"Field record","text":"Your campaign has come to an end."}
+      "Beni zehirlediniz Stalin! Ama imanımı alamazsınız! (Son Nefesle Şehadet Getir)": {
+        "title": "A last glass in the Kremlin",
+        "speaker": "Alternate history",
+        "text": "The wine burns in your chest. As you collapse, the men surrounding you fade from view. What will your last words be?",
+        "historicalDate": "Moscow, 1924"
+      },
+      "Vatan sağ olsun! Gözüm arkada değil... (Şehadet ile Veda)": {
+        "title": "In sight of the Great Wall",
+        "speaker": "Alternate history",
+        "text": "Your army has broken through. An arrow has pierced your chest and you are slipping from the saddle. Your soldiers turn to hear you speak.",
+        "historicalDate": "1928"
+      },
+      "Emaneti sahibine teslim etme vakti... (Huzurla Şehadet Getir)": {
+        "title": "Midnight at the general staff",
+        "speaker": "Alternate history",
+        "text": "A map of Hatay lies open on your desk. The pain in your chest is unbearable. Your aide bends close to hear you.",
+        "historicalDate": "Ankara, 1939"
+      },
+      "Dinim, devletim ve milletim için... (Kanlar İçinde Şehadet)": {
+        "title": "The standard at Hagia Sophia",
+        "speaker": "Alternate history",
+        "text": "Shots ring out across the square. Wounded, you keep the standard from falling. Your last words echo beneath the dome.",
+        "historicalDate": "İstanbul, 1926"
+      },
+      "Son": {
+        "title": "Farewell",
+        "speaker": "Field record",
+        "text": "Your campaign has come to an end."
+      }
     }
   },
   "report": {
-    "UNUTULAN KOMUTAN": {"title":"The Forgotten Commander","rank":"The Dreamer","text":"Çegan Hill falls silent on 4 August 1922. Later generations remember an adventurer in pursuit of an impossible dream."},
-    "HÜZÜNLÜ DESTAN": {"title":"A Sombre Epic","rank":"The Honoured Martyr","text":"News of your death reaches İstanbul on the morning of Eid. The dream of Turan dies with you."},
-    "DOĞU'NUN EBEDİ KILICI": {"title":"The Eternal Sword of the East","rank":"Turan’s Eternal Commander","text":"Your death on Çegan Hill inspires a legend that survives the defeat."},
-    "KUMDAN KALE": {"title":"A Castle of Sand","rank":"The Solitary Khan","text":"The empire falls apart as quickly as it came together."},
-    "KANLI TAHT": {"title":"A Bloody Throne","rank":"Tiger of Asia","text":"The borders stretch far, but your people are exhausted. They remember a merciless ruler."},
-    "İKİNCİ METE HAN DÖNEMİ": {"title":"The Age of a Second Mete Khan","rank":"The Second Mete Khan","text":"Your victories and your statecraft bring a common peace to the lands of Turan."},
-    "SİBİRYA SÜRGÜNÜ": {"title":"Exile in Siberia","rank":"The Condemned Trotskyist","text":"The revolution consumes one of its own. No one knows where you are buried."},
-    "DEMİR PERDE": {"title":"The Iron Curtain","rank":"The Iron Comrade","text":"You govern quietly in Stalin’s shadow and follow his orders."},
-    "KIZIL ELMA'DAN KIZIL YILDIZ'A": {"title":"From the Red Apple to the Red Star","rank":"Lenin of the East","text":"You establish a socialist movement shaped by Turkish and Islamic traditions."},
-    "YARIM KALAN DEVRİM": {"title":"An Unfinished Revolution","rank":"The Deposed Leader","text":"Economic crises and coups leave your reforms unfinished."},
-    "BÜROKRATİK CUMHURİYET": {"title":"A Republic of Officials","rank":"National Chief","text":"The state survives, but power rests with one man. Democracy never takes root."},
-    "MUASIR MEDENİYETLER SEVİYESİ": {"title":"Among the Modern Nations","rank":"Champion of Democracy","text":"Türkiye rises to prominence in Europe. You become its president for life."},
-    "TAASSUP VE ÇÖKÜŞ": {"title":"Intolerance and Collapse","rank":"The Short-sighted Vizier","text":"Science is cast aside. The country falls into poverty and foreign rule."},
-    "YALNIZ KALE": {"title":"The Lonely Fortress","rank":"Guardian of the Faith","text":"The empire turns inward. Others respect it as a relic of the past."},
-    "NİZAM-I ALEM": {"title":"An Order for the World","rank":"Sword of the Faithful","text":"Your reign opens a new age of scholarship and prosperity in the Islamic world."},
-    "SEVR'İN GÖLGESİ": {"title":"In the Shadow of Sèvres","rank":"The Defeated Veteran","text":"The country wins independence at a terrible cost."},
-    "YAŞASIN TAM BAĞIMSIZ TÜRKİYE!": {"title":"An Independent Türkiye","rank":"Founding Liberator","text":"At Lausanne you secure recognition for a free, independent state."}
+    "UNUTULAN KOMUTAN": {
+      "title": "The Forgotten Commander",
+      "rank": "The Dreamer",
+      "text": "Çegan Hill falls silent on 4 August 1922. Later generations remember an adventurer in pursuit of an impossible dream."
+    },
+    "HÜZÜNLÜ DESTAN": {
+      "title": "A Sombre Epic",
+      "rank": "The Honoured Martyr",
+      "text": "News of your death reaches İstanbul on the morning of Eid. The dream of Turan dies with you."
+    },
+    "DOĞU'NUN EBEDİ KILICI": {
+      "title": "The Eternal Sword of the East",
+      "rank": "Turan’s Eternal Commander",
+      "text": "Your death on Çegan Hill inspires a legend that survives the defeat."
+    },
+    "KUMDAN KALE": {
+      "title": "A Castle of Sand",
+      "rank": "The Solitary Khan",
+      "text": "The empire falls apart as quickly as it came together."
+    },
+    "KANLI TAHT": {
+      "title": "A Bloody Throne",
+      "rank": "Tiger of Asia",
+      "text": "The borders stretch far, but your people are exhausted. They remember a merciless ruler."
+    },
+    "İKİNCİ METE HAN DÖNEMİ": {
+      "title": "The Age of a Second Mete Khan",
+      "rank": "The Second Mete Khan",
+      "text": "Your victories and your statecraft bring a common peace to the lands of Turan."
+    },
+    "SİBİRYA SÜRGÜNÜ": {
+      "title": "Exile in Siberia",
+      "rank": "The Condemned Trotskyist",
+      "text": "The revolution consumes one of its own. No one knows where you are buried."
+    },
+    "DEMİR PERDE": {
+      "title": "The Iron Curtain",
+      "rank": "The Iron Comrade",
+      "text": "You govern quietly in Stalin’s shadow and follow his orders."
+    },
+    "KIZIL ELMA'DAN KIZIL YILDIZ'A": {
+      "title": "From the Red Apple to the Red Star",
+      "rank": "Lenin of the East",
+      "text": "You establish a socialist movement shaped by Turkish and Islamic traditions."
+    },
+    "YARIM KALAN DEVRİM": {
+      "title": "An Unfinished Revolution",
+      "rank": "The Deposed Leader",
+      "text": "Economic crises and coups leave your reforms unfinished."
+    },
+    "BÜROKRATİK CUMHURİYET": {
+      "title": "A Republic of Officials",
+      "rank": "National Chief",
+      "text": "The state survives, but power rests with one man. Democracy never takes root."
+    },
+    "MUASIR MEDENİYETLER SEVİYESİ": {
+      "title": "Among the Modern Nations",
+      "rank": "Champion of Democracy",
+      "text": "Türkiye rises to prominence in Europe. You become its president for life."
+    },
+    "TAASSUP VE ÇÖKÜŞ": {
+      "title": "Intolerance and Collapse",
+      "rank": "The Short-sighted Vizier",
+      "text": "Science is cast aside. The country falls into poverty and foreign rule."
+    },
+    "YALNIZ KALE": {
+      "title": "The Lonely Fortress",
+      "rank": "Guardian of the Faith",
+      "text": "The empire turns inward. Others respect it as a relic of the past."
+    },
+    "NİZAM-I ALEM": {
+      "title": "An Order for the World",
+      "rank": "Sword of the Faithful",
+      "text": "Your reign opens a new age of scholarship and prosperity in the Islamic world."
+    },
+    "SEVR'İN GÖLGESİ": {
+      "title": "In the Shadow of Sèvres",
+      "rank": "The Defeated Veteran",
+      "text": "The country wins independence at a terrible cost."
+    },
+    "YAŞASIN TAM BAĞIMSIZ TÜRKİYE!": {
+      "title": "An Independent Türkiye",
+      "rank": "Founding Liberator",
+      "text": "At Lausanne you secure recognition for a free, independent state."
+    }
   },
   "echoes": {
-    "Harbiye Telgrafında İlk Tereddüt": {"title":"A doubt at the War Ministry","speaker":"Talat Pasha","text":"Brother, the reports carry both hope and exhaustion. In a few months every decision will come back to us, through the palace gates or from the street.","memoryNote":"Talat remembers which fronts you put first."},
-    "İhtiyat ve Lojistik Uyarısı": {"title":"A warning about supplies","speaker":"Mustafa Kemal Bey","text":"Pasha, every arrow on that map stands for people walking through snow and heat. Courage alone cannot hold the front if supplies fail.","memoryNote":"The staff remember what you said about supplies."},
-    "Güneyden Gelen İkmal Raporu": {"title":"Supplies for the south","speaker":"Cemal Pasha","text":"Enver, we lack rail wagons and coal. If we neglect Syria and Iraq while we catch our breath at the Dardanelles, history will judge us harshly.","memoryNote":"Pressure on southern supplies has grown."},
-    "Cephe Gerisi Sessiz Fısıltılar": {"title":"Whispers behind the lines","speaker":"Special Organisation representative","text":"The long war is wearing down public patience and the trust of our allies. We need restraint as much as we need weapons.","memoryNote":"Our agents are tracking public fatigue."},
-    "Son Safha ve Vicdan Muhasebesi": {"title":"A reckoning","speaker":"General staff","text":"The human cost of each decision outlives the borders drawn on a map. Long after the journey ends, we carry those memories.","memoryNote":"The staff have recorded the cost of your choices."},
-    "Cephe Gerisi ve İç Denge Raporu": {"title":"Strain at home","speaker":"Cemal Pasha","text":"Enver, tension in the capital is rising along with the cost of feeding the front. If order breaks down here, even the strongest army will falter.","memoryNote":"Supplies and public order are under strain."}
+    "Harbiye Telgrafında İlk Tereddüt": {
+      "title": "A doubt at the War Ministry",
+      "speaker": "Talat Pasha",
+      "text": "Brother, the reports carry both hope and exhaustion. In a few months every decision will come back to us, through the palace gates or from the street.",
+      "memoryNote": "Talat remembers which fronts you put first."
+    },
+    "İhtiyat ve Lojistik Uyarısı": {
+      "title": "A warning about supplies",
+      "speaker": "Mustafa Kemal Bey",
+      "text": "Pasha, every arrow on that map stands for people walking through snow and heat. Courage alone cannot hold the front if supplies fail.",
+      "memoryNote": "The staff remember what you said about supplies."
+    },
+    "Güneyden Gelen İkmal Raporu": {
+      "title": "Supplies for the south",
+      "speaker": "Cemal Pasha",
+      "text": "Enver, we lack rail wagons and coal. If we neglect Syria and Iraq while we catch our breath at the Dardanelles, history will judge us harshly.",
+      "memoryNote": "Pressure on southern supplies has grown."
+    },
+    "Cephe Gerisi Sessiz Fısıltılar": {
+      "title": "Whispers behind the lines",
+      "speaker": "Special Organisation representative",
+      "text": "The long war is wearing down public patience and the trust of our allies. We need restraint as much as we need weapons.",
+      "memoryNote": "Our agents are tracking public fatigue."
+    },
+    "Son Safha ve Vicdan Muhasebesi": {
+      "title": "A reckoning",
+      "speaker": "General staff",
+      "text": "The human cost of each decision outlives the borders drawn on a map. Long after the journey ends, we carry those memories.",
+      "memoryNote": "The staff have recorded the cost of your choices."
+    },
+    "Cephe Gerisi ve İç Denge Raporu": {
+      "title": "Strain at home",
+      "speaker": "Cemal Pasha",
+      "text": "Enver, tension in the capital is rising along with the cost of feeding the front. If order breaks down here, even the strongest army will falter.",
+      "memoryNote": "Supplies and public order are under strain."
+    }
   }
 }

@@ -83,11 +83,25 @@ public final class ClassicTerminal extends PrintStream {
         });
     }
 
+    private static String lookupLine(JsonNode lines, String key) {
+        String exact = lines.path(key).asText(null);
+        if (exact != null) return exact;
+        if (key == null || key.isEmpty()) return null;
+        java.util.Iterator<java.util.Map.Entry<String, JsonNode>> it = lines.fields();
+        while (it.hasNext()) {
+            java.util.Map.Entry<String, JsonNode> e = it.next();
+            if (e.getKey().equalsIgnoreCase(key)) {
+                return e.getValue().asText(null);
+            }
+        }
+        return null;
+    }
+
     private static String dynamic(JsonNode lines, String key) {
         Matcher m = DELTA.matcher(key);
         if (m.matches()) {
             String label = m.group(1);
-            String name = lines.path(label).asText(null);
+            String name = lookupLine(lines, label);
             if (name == null && label.endsWith(" Hakimiyeti")) {
                 name = "Control of " + StoryLocalization.englishDisplayTerm(label.substring(0, label.lastIndexOf(' ')));
             }
@@ -119,7 +133,7 @@ public final class ClassicTerminal extends PrintStream {
         if (!key.contains(":")) return key;
         return STATUS.matcher(key).replaceAll(part -> {
             String label = part.group(1).strip();
-            String name = lines.path(label).asText(null);
+            String name = lookupLine(lines, label);
             if (name == null && label.contains(" ")
                     && label.toUpperCase(Locale.forLanguageTag("tr-TR")).endsWith(" HAKİMİYETİ")) {
                 name = "Control of " + StoryLocalization.englishDisplayTerm(label.substring(0, label.lastIndexOf(' ')));

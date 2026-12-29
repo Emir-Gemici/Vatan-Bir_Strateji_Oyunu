@@ -7,7 +7,7 @@ import com.vatan.ui.UiI18n;
 import java.util.*;
 
 /**
- * Detroit: Become Human tarzı dallanan Karar Akış Şeması (Flowchart) veri modeli.
+ * Dallanan Karar Akış Şeması (Flowchart) veri modeli.
  * Tüm 5 bölüm için keşfedilen / bu oturumda seçilen / kilitli '?' düğümleri üretir.
  * TR / EN dilleri dinamik olarak UiI18n üzerinden sunulur.
  */

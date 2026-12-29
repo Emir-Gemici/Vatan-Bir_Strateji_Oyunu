@@ -100,4 +100,32 @@ class DigitalTwinGeoTest {
             }
         }
     }
+
+    @Test
+    void regionFocusDetectorFalsePositivesAndEnglishAliasesHold() {
+        var otto = WarMapLayout.MapProfile.OTTOMAN_GRAND;
+        assertNull(com.vatan.ui.model.RegionFocusDetector.detect("Gümrük kapıları kapatıldı.", "", null, otto));
+        assertNull(com.vatan.ui.model.RegionFocusDetector.detect("Düşman boğazına kadar dayandı.", "", null, otto));
+        assertNull(com.vatan.ui.model.RegionFocusDetector.detect("Tüccarlar boğazlandı.", "", null, otto));
+        assertEquals("Kars", com.vatan.ui.model.RegionFocusDetector.detect("Gümrü Antlaşması imzalandı.", "", null, otto));
+        assertEquals("Istanbul", com.vatan.ui.model.RegionFocusDetector.detect("Boğaziçi'nde gemiler görüldü.", "", null, otto));
+        assertEquals("Selanik", com.vatan.ui.model.RegionFocusDetector.detect("News from Salonika arrived.", "", null, otto));
+        assertEquals("Kibris", com.vatan.ui.model.RegionFocusDetector.detect("Cyprus garrison alerted.", "", null, otto));
+        assertEquals("Bagdat", com.vatan.ui.model.RegionFocusDetector.detect("Telegraph from Baghdad.", "", null, otto));
+    }
+
+    @Test
+    void enCh5TerminalHasNoCaseInsensitiveDuplicateKeys() throws Exception {
+        String raw = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/i18n/en_ch5.json"),
+                java.nio.charset.StandardCharsets.UTF_8);
+        var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(raw);
+        var seen = new java.util.HashSet<String>();
+        var it = root.path("terminal").fields();
+        while (it.hasNext()) {
+            String key = it.next().getKey();
+            assertTrue(seen.add(key.toLowerCase(java.util.Locale.ROOT)),
+                    "Case-insensitive duplicate key in en_ch5.json terminal: " + key);
+        }
+    }
 }

@@ -33,6 +33,8 @@ public interface MapRendererBackend {
 
     void setAtmosphere(double crisisLevel, String seasonOverride, float timeOfDayNormalized);
 
+    default void resetSessionState() {}
+
     void applySettings(GraphicsSettings settings);
 
     void setPaused(boolean paused);

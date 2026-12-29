@@ -226,7 +226,7 @@ public class WarMap3DView extends StackPane {
                 : (clamped > 55.0
                 ? (-42.0 - ((clamped - 55.0) / 57.0) * 18.0)
                 : -35.0);
-        // Blend softly so manual drag pitch still responds while zoom naturally arcs like Total War / Bannerlord
+        // Blend softly so manual drag pitch still responds while zoom naturally arcs along terrain
         return Math.max(-72.0, Math.min(-22.0, userPitchDeg * 0.45 + targetBand * 0.55));
     }
 
@@ -874,8 +874,15 @@ public class WarMap3DView extends StackPane {
         mapGroup.getChildren().clear();
     }
 
+    public void resetSessionState() {
+        if (glBackend != null) {
+            glBackend.resetSessionState();
+        }
+    }
+
     public void loadAtlasEra(String chapterId) {
         seasonOverride = null;
+        directCameraLock = false;
         this.atlasMode = true;
         applyDecisionState(WorldDecisionVisualState.EMPTY);
         EraTheme theme = EraTheme.forChapter(chapterId);
@@ -947,6 +954,7 @@ public class WarMap3DView extends StackPane {
         if (!snapshot.chapterId().equalsIgnoreCase(currentChapterId)
                 || snapshot.mapProfile() != currentProfile
                 || snapshot.theme() != currentTheme) {
+            seasonOverride = null;
             rebuildTerrain(snapshot.chapterId(), snapshot.mapProfile(), snapshot.theme());
         }
         currentCapital = WarMapLayout.primaryHqFor(snapshot.chapterId());
@@ -1890,7 +1898,7 @@ public class WarMap3DView extends StackPane {
             routeArcGroup.getChildren().add(dot);
         }
 
-        // Bannerlord tarzı 3D sefer alayı (zemin kaidesi, öncü birlik, altın sancak direği, dalgalanan bayrak)
+        // 3D sefer alayı (zemin kaidesi, öncü birlik, altın sancak direği, dalgalanan bayrak)
         Group reg = new Group();
         Cylinder base = new Cylinder(6.5, 2.0);
         base.setMaterial(pooledMaterial("regBase", Color.web("#f3d98f"), Color.WHITE, 45));

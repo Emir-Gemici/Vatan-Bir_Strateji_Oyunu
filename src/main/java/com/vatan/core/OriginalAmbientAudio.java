@@ -17,11 +17,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * %100 özgün, harici örnek içermeyen, ticari ve yayıncı (YouTube/Twitch/Steam) dostu
- * prosedürel dönem atmosfer müziği sentezleyicisi ve HOI4 tarzı çoklu parça çalma motoru
+ * prosedürel dönem atmosfer müziği sentezleyicisi ve çoklu parça çalma motoru
  * (16-bit 22.05 kHz döngüsel PCM).
  */
 public final class OriginalAmbientAudio {
-    /** HOI4 tarzı arka plan müzik çalma sırası modu. */
+    /** Arka plan müzik çalma sırası modu. */
     public enum PlaylistMode {
         SHUFFLE,
         SEQUENTIAL;
@@ -50,6 +50,7 @@ public final class OriginalAmbientAudio {
 
     private static final AtomicInteger SESSION_GEN = new AtomicInteger(0);
     private static final AtomicInteger SKIP_GEN = new AtomicInteger(0);
+    private static final AtomicInteger RESTART_GEN = new AtomicInteger(0);
     private static volatile String activeChapter = null;
     private static volatile String currentTrackKey = null;
     private static volatile PlaylistMode playlistMode = PlaylistMode.SHUFFLE;
@@ -147,7 +148,7 @@ public final class OriginalAmbientAudio {
     }
 
     /**
-     * HOI4 tarzı torba-karıştırma (bag-shuffle) ve sıralı çalma yöneticisi.
+     * Torba-karıştırma (bag-shuffle) ve sıralı çalma yöneticisi.
      * - Başlangıçta her zaman istenen ilk parçayla başlar.
      * - SHUFFLE modunda tüm parçalar çalınmadan liste yeniden karıştırılmaz ve art arda tekrar olmaz.
      * - SEQUENTIAL modunda mevcut parçadan sonraki parçaya sararak ilerler.
@@ -212,9 +213,16 @@ public final class OriginalAmbientAudio {
         private boolean firstCycle = true;
     }
 
+    static List<AudioFormat> formatCandidates(float sampleRate) {
+        return List.of(
+                new AudioFormat(sampleRate, 16, 1, true, false),
+                new AudioFormat(sampleRate, 16, 2, true, false)
+        );
+    }
+
     public static double computeEffectiveGain(boolean soundEnabled, double musicVolume, boolean voicePlaying) {
         if (!soundEnabled || mutedByUser) return 0.0;
-        double base = Math.max(0.0, Math.min(1.0, musicVolume)) * 0.28;
+        double base = Math.max(0.0, Math.min(1.0, musicVolume)) * 0.56;
         return voicePlaying ? base * 0.38 : base;
     }
 
@@ -301,12 +309,21 @@ public final class OriginalAmbientAudio {
         if (running && activeChapter != null && activeChapter.startsWith("ending:")) {
             menuPending = true;
         } else {
-            start("menu");
+            startFromLead("menu");
         }
     }
 
     private static synchronized void finishEnding(int generation, String playing) {
-        if (menuPending && generation == SESSION_GEN.get() && playing.equals(activeChapter)) start("menu");
+        if (menuPending && generation == SESSION_GEN.get() && playing.equals(activeChapter)) startFromLead("menu");
+    }
+
+    /** Starts the requested cue group explicitly from its lead track (e.g. VATAN main theme on menu return). */
+    public static void startFromLead(String chapterId) {
+        RESTART_GEN.incrementAndGet();
+        synchronized (MUTE_LOCK) {
+            MUTE_LOCK.notifyAll();
+        }
+        start(chapterId);
     }
 
     public static void start(String chapterId) {
@@ -412,23 +429,46 @@ public final class OriginalAmbientAudio {
         int remaining = 0;
         long rendered = 0;
         int seenSkipGen = SKIP_GEN.get();
+        int seenRestartGen = RESTART_GEN.get();
         int activeTransition = ROUTE_TRANSITION_FRAMES;
         Random rng = new Random();
 
-        AudioFormat fmt = new AudioFormat(loopRate, 16, 1, true, false);
         SourceDataLine line = null;
+        boolean lineStarted = false;
         try {
             if (!running || SESSION_GEN.get() != myGen || Thread.currentThread().isInterrupted()) {
                 return;
             }
-            line = AudioSystem.getSourceDataLine(fmt);
-            line.open(fmt, CHUNK_SAMPLES * 4);
+            AudioFormat chosenFmt = null;
+            Exception lastOpenEx = null;
+            for (AudioFormat candidate : formatCandidates(loopRate)) {
+                SourceDataLine attempt = null;
+                try {
+                    attempt = AudioSystem.getSourceDataLine(candidate);
+                    attempt.open(candidate, CHUNK_SAMPLES * 4 * candidate.getChannels());
+                    line = attempt;
+                    chosenFmt = candidate;
+                    break;
+                } catch (LineUnavailableException | IllegalArgumentException ex) {
+                    lastOpenEx = ex;
+                    if (attempt != null) {
+                        try { attempt.close(); } catch (Exception ignored) { }
+                    }
+                }
+            }
+            if (line == null || chosenFmt == null) {
+                if (lastOpenEx instanceof LineUnavailableException lue) throw lue;
+                if (lastOpenEx instanceof IllegalArgumentException iae) throw iae;
+                throw new LineUnavailableException("No supported PCM audio format for " + loopRate + " Hz");
+            }
+            int channels = chosenFmt.getChannels();
             synchronized (OriginalAmbientAudio.class) {
                 if (!running || SESSION_GEN.get() != myGen) return;
                 activeLine = line;
                 line.start();
+                lineStarted = true;
             }
-            byte[] buf = new byte[CHUNK_SAMPLES * 2];
+            byte[] buf = new byte[CHUNK_SAMPLES * 2 * channels];
             double fadeIn = 0.0;
             double smoothGain = 0.0;
             while (running && SESSION_GEN.get() == myGen && !Thread.currentThread().isInterrupted()) {
@@ -451,7 +491,12 @@ public final class OriginalAmbientAudio {
                 if (skipRequested) {
                     seenSkipGen = latestSkipGen;
                 }
-                if (!requested.equals(playingGroup)) {
+                int latestRestartGen = RESTART_GEN.get();
+                boolean restartRequested = latestRestartGen != seenRestartGen;
+                if (restartRequested) {
+                    seenRestartGen = latestRestartGen;
+                }
+                if (!requested.equals(playingGroup) || restartRequested) {
                     boolean oneShot = isOneShotCue(requested);
                     List<String> playlist = getPlaylistFor(requested);
                     String startKey = oneShot ? requested : (!playlist.isEmpty() ? playlist.get(0) : requested);
@@ -485,8 +530,18 @@ public final class OriginalAmbientAudio {
                         if (--remaining == 0) previous = null;
                     }
                     short pcm = smoothGain <= 0.0001 ? 0 : (short) (mixed * smoothGain * fadeIn);
-                    buf[i * 2] = (byte) (pcm & 0xFF);
-                    buf[i * 2 + 1] = (byte) ((pcm >> 8) & 0xFF);
+                    byte lo = (byte) (pcm & 0xFF);
+                    byte hi = (byte) ((pcm >> 8) & 0xFF);
+                    if (channels == 2) {
+                        int off = i * 4;
+                        buf[off] = lo;
+                        buf[off + 1] = hi;
+                        buf[off + 2] = lo;
+                        buf[off + 3] = hi;
+                    } else {
+                        buf[i * 2] = lo;
+                        buf[i * 2 + 1] = hi;
+                    }
                 }
                 line.write(buf, 0, buf.length);
                 rendered += CHUNK_SAMPLES;
@@ -495,8 +550,10 @@ public final class OriginalAmbientAudio {
                     finishEnding(myGen, playingTrack);
                 }
             }
-        } catch (LineUnavailableException | IllegalArgumentException | SecurityException ignored) {
-            // Başsız (headless) veya ses donanımsız ortamda sessizce kapan
+        } catch (LineUnavailableException | IllegalArgumentException | SecurityException ex) {
+            if (!java.awt.GraphicsEnvironment.isHeadless()) {
+                System.err.println("[VATAN-AUDIO] Ambient audio device unavailable: " + ex.getClass().getSimpleName() + ": " + ex.getMessage());
+            }
         } finally {
             synchronized (OriginalAmbientAudio.class) {
                 if (activeLine == line) activeLine = null;
@@ -504,7 +561,7 @@ public final class OriginalAmbientAudio {
                     running = false;
                     workerThread = null;
                     currentTrackKey = null;
-                    if (line == null) activeChapter = null;
+                    if (!lineStarted) activeChapter = null;
                 }
             }
             if (line != null) {

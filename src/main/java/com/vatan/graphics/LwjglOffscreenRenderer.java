@@ -146,6 +146,10 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     private String lastReflSeason = null;
     private int lastReflGxMask = -1;
     private long lastReflRenderFrame = -1L;
+    private double lastReflCrisis = Double.NaN;
+    private final AtomicBoolean sessionResetRequested = new AtomicBoolean(false);
+    private volatile long lastFxPulseNs = 0L;
+    private volatile long fxPulsePeriodNs = 0L;
 
     private float smoothPivotX = 0f, smoothPivotY = 0f, smoothPivotZ = 0f;
     private float smoothYawDeg = 0f, smoothPitchDeg = -35f, smoothDist = 52f;
@@ -545,6 +549,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
     }
 
     @Override
+    public void resetSessionState() {
+        sessionResetRequested.set(true);
+        wakeGl();
+    }
+
+    @Override
     public void setAtmosphere(double crisisLevel, String seasonOverride, float timeOfDayNormalized) {
         this.crisisLevel = Math.max(0.0, Math.min(1.0, crisisLevel));
         this.seasonOverride = seasonOverride;
@@ -885,7 +895,17 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                 ensureShadowTarget(gs.shadowResolution());
 
                 PendingEra nextEra = pendingEraRef.getAndSet(null);
+                boolean resetSession = sessionResetRequested.getAndSet(false);
                 if (nextEra != null) {
+                    boolean chapterChanged = currentLoadedEra != null
+                            && !Objects.equals(currentLoadedEra.chapterId, nextEra.chapterId);
+                    if (resetSession || chapterChanged) {
+                        approachController.resetHistory();
+                        prevWetness = 0f;
+                        lastReflHasState = false;
+                        lastReflCrisis = Double.NaN;
+                        planarReflection.markInvalid();
+                    }
                     long load0 = System.nanoTime();
                     uploadEraResources(nextEra, gs);
                     currentLoadedEra = nextEra;
@@ -895,6 +915,12 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     lastArcFocusRegion = null;
                     lastLoadTimeMs = Math.round((System.nanoTime() - load0) / 1_000_000.0);
                     camSnapped = false;
+                } else if (resetSession) {
+                    approachController.resetHistory();
+                    prevWetness = 0f;
+                    lastReflHasState = false;
+                    lastReflCrisis = Double.NaN;
+                    planarReflection.markInvalid();
                 } else if (currentLoadedEra != null
                         && (lastForestQuality != gs.quality() || Math.abs(lastForestDensity - gs.foliageDensity()) > 0.05)) {
                     rebuildForestOnly(currentLoadedEra, gs);
@@ -1184,6 +1210,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                             || Math.abs(planeY - lastReflPlaneY) > 1e-3f
                             || Math.abs(lit.sunDir()[0] - lastReflSunX) + Math.abs(lit.sunDir()[1] - lastReflSunY) + Math.abs(lit.sunDir()[2] - lastReflSunZ) > 1e-4f
                             || Math.abs(env.cloudCoverage() - lastReflCloudCov) > 0.01f
+                            || Math.abs(crisisLevel - lastReflCrisis) > 0.01
                             || !Objects.equals(envSeason, lastReflSeason)
                             || gxFeatureMask != lastReflGxMask;
                     long sinceRefl = lastReflRenderFrame < 0L ? Long.MAX_VALUE : (glFrameCounter - lastReflRenderFrame);
@@ -1269,6 +1296,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                         lastReflPlaneY = planeY;
                         lastReflSunX = lit.sunDir()[0]; lastReflSunY = lit.sunDir()[1]; lastReflSunZ = lit.sunDir()[2];
                         lastReflCloudCov = env.cloudCoverage();
+                        lastReflCrisis = crisisLevel;
                         lastReflSeason = envSeason;
                         lastReflGxMask = gxFeatureMask;
                         lastReflRenderFrame = glFrameCounter;
@@ -1722,6 +1750,7 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
                     nextFrameDeadlineNs += targetNs;
                     long nowNs = System.nanoTime();
                     if (nextFrameDeadlineNs < nowNs - targetNs) nextFrameDeadlineNs = nowNs;
+                    nextFrameDeadlineNs = phaseAlignedDeadlineNs(nextFrameDeadlineNs, lastFxPulseNs, fxPulsePeriodNs, targetNs);
                     long remNs = nextFrameDeadlineNs - nowNs;
                     if (remNs > 2_500_000L) {
                         long sleepNs = remNs - 2_000_000L;
@@ -2139,6 +2168,16 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
             AnimationTimer timer = new AnimationTimer() {
                 @Override
                 public void handle(long now) {
+                    long pulseNow = System.nanoTime();
+                    long prevPulse = lastFxPulseNs;
+                    if (prevPulse > 0L) {
+                        long dt = pulseNow - prevPulse;
+                        if (dt >= 5_000_000L && dt <= 50_000_000L) {
+                            long cur = fxPulsePeriodNs;
+                            fxPulsePeriodNs = (cur == 0L) ? dt : (cur * 7L + dt) / 8L;
+                        }
+                    }
+                    lastFxPulseNs = pulseNow;
                     if (disposed.get() || frameTargetRef.get() != ft) {
                         stop();
                         return;
@@ -2200,6 +2239,27 @@ public final class LwjglOffscreenRenderer implements MapRendererBackend {
         int result = glClientWaitSync(fence, 0, 2_000_000L);
         maxFenceStallNs = Math.max(maxFenceStallNs, System.nanoTime() - start);
         return result;
+    }
+
+    static long phaseAlignedDeadlineNs(long nextDeadlineNs, long lastFxPulseNs, long fxPulsePeriodNs, long targetNs) {
+        if (lastFxPulseNs <= 0L || fxPulsePeriodNs <= 0L || targetNs < 10_000_000L || targetNs > 40_000_000L) {
+            return nextDeadlineNs;
+        }
+        if (Math.abs(fxPulsePeriodNs - targetNs) > 350_000L) {
+            return nextDeadlineNs;
+        }
+        if (Math.abs(nextDeadlineNs - lastFxPulseNs) >= 250_000_000L) {
+            return nextDeadlineNs;
+        }
+        long desiredLeadNs = Math.min(4_500_000L, targetNs / 3L);
+        long targetPhase = lastFxPulseNs - desiredLeadNs;
+        long rawErr = Math.floorMod(nextDeadlineNs - targetPhase, targetNs);
+        if (rawErr > targetNs / 2L) rawErr -= targetNs;
+        if (Math.abs(rawErr) <= 1_500_000L) {
+            return nextDeadlineNs;
+        }
+        long clampedErr = rawErr < 0L ? -Math.min(200_000L, -rawErr) : Math.min(120_000L, rawErr);
+        return nextDeadlineNs - clampedErr;
     }
 
     private void performAsyncPboReadback() {

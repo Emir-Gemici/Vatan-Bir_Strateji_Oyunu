@@ -295,6 +295,18 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 OriginalAmbientAudio.PlaylistMode.fromString(profileManager.getMusicPlaylistMode()));
         boolean cleanAudioArg = rawArgs.contains("--clean-audio") || "true".equalsIgnoreCase(getParameters().getNamed().get("clean-audio"));
         MuzikKutusu.setCleanAudioOnly(profileManager.isCleanAudioOnly() || cleanAudioArg);
+        Map<String, String> namedArgs = getParameters().getNamed();
+        boolean suppressStartupTheme = namedArgs.containsKey("auto-start")
+                || namedArgs.containsKey("go-bench")
+                || namedArgs.containsKey("perf-probe")
+                || namedArgs.containsKey("perf-probe-v6")
+                || namedArgs.containsKey("soak-minutes")
+                || namedArgs.containsKey("gpu-probe-out")
+                || namedArgs.containsKey("screenshot")
+                || namedArgs.containsKey("screen-probe");
+        if (!suppressStartupTheme) {
+            playLeadScore("menu");
+        }
         mapView = new WarMap3DView();
         GraphicsSettings baseGs = profileManager.getGraphicsSettings();
         String qualityParam = getParameters().getNamed().get("quality");
@@ -2225,7 +2237,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         rightCol.setPickOnBounds(false);
         hud.setRight(rightCol);
 
-        // Bottom Suzerain-style briefing panel (60/30/10 adaptive compact height <= 28% viewport, 100% opaque)
+        // Bottom briefing panel (60/30/10 adaptive compact height <= 28% viewport, 100% opaque)
         VBox briefing = new VBox(6);
         briefing.getStyleClass().add("briefing-panel");
         briefing.setMaxHeight(Region.USE_PREF_SIZE);
@@ -2696,6 +2708,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         activeChapterId = chapterId;
         cheatUsedThisRun = false;
         activeHistory.clear();
+        activeHistoricalDate = "";
+        activeHistoricalNote = "";
+        activeFocusRegionName = "";
+        if (mapView != null) {
+            mapView.applySeasonHint(null);
+            mapView.resetSessionState();
+        }
         activeEventId = "";
         frontStripExpanded = false;
         amasyaPlate.display(false, 0);
@@ -2913,7 +2932,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 activeFocusRegionName = focus == null ? "" : focus;
                 // Weather follows the scenario, independent of the interface language.
                 final String seasonHint = ev.getHistoricalDate();
-                Platform.runLater(() -> mapView.applySeasonHint(seasonHint));
+                Platform.runLater(() -> {
+                    if (!fxUI.isAborted() && activeFxUI == fxUI) {
+                        mapView.applySeasonHint(seasonHint);
+                    }
+                });
                 if (focus != null && !focus.isBlank() && !preparedRegionName.isBlank()
                         && focus.toLowerCase(Locale.ROOT).equals(preparedRegionName.toLowerCase(Locale.ROOT))) {
                     String prepRegion = preparedRegionName;
@@ -3795,8 +3818,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (mapView != null && ("ch3".equals(activeChapterId) || "ch5".equals(activeChapterId))) {
             int turn = lastSnapshot != null ? lastSnapshot.turn() : Math.max(1, activeTurnTracked);
             String eventId = activeChapterId + "_" + String.format(Locale.ROOT, "%02d", turn);
-            var climateEvent = StoryLocalization.translateEventForced(activeChapterId, eventId);
-            mapView.applySeasonHint(climateEvent == null ? null : climateEvent.historicalDate());
+            String routeDate = StoryLocalization.classicClimateDate(activeChapterId, turn, resolvedTitle);
+            if (routeDate != null && !routeDate.isBlank()) {
+                mapView.applySeasonHint(routeDate);
+            } else {
+                var climateEvent = StoryLocalization.translateEventForced(activeChapterId, eventId);
+                mapView.applySeasonHint(climateEvent == null ? null : climateEvent.historicalDate());
+            }
         }
         // The classic event already supplied its route-specific briefing. Replacing
         // it by turn number would silently restore another route's date and story.
@@ -5683,7 +5711,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 }, profileManager::setVoiceVolume);
         Slider sfxSlider = makeVolumeSlider(profileManager.getSfxVolume(),
                 UiSoundEffects::setSfxVolume, profileManager::setSfxVolume);
-        String shuffleOpt = UiI18n.t("Rastgele (HOI4)", "Shuffle (HOI4)");
+        String shuffleOpt = UiI18n.t("Rastgele (Çoklu Liste)", "Shuffle (Playlist)");
         String seqOpt = UiI18n.t("Sıralı", "Sequential");
         ComboBox<String> playlistBox = new ComboBox<>();
         playlistBox.getItems().addAll(shuffleOpt, seqOpt);
@@ -7496,9 +7524,14 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         mapView.setRightOverlayInset(0.0, 0.0);
         mapView.setRenderingPaused(true);
         menuOverlay.setVisible(true);
+        activeHistoricalDate = "";
+        activeHistoricalNote = "";
+        activeFocusRegionName = "";
+        mapView.applySeasonHint(null);
+        mapView.resetSessionState();
         mapView.setIdleOrbit(true);
         mapView.resetCamera();
-        playScore("menu");
+        playLeadScore("menu");
     }
 
     private String statIconFor(String id, String label) {
@@ -8038,6 +8071,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
     private void playScore(String key) {
         activeScore = key;
         if (MuzikKutusu.isSesEtkin()) OriginalAmbientAudio.start(key);
+    }
+
+    private void playLeadScore(String key) {
+        activeScore = key;
+        if (MuzikKutusu.isSesEtkin()) OriginalAmbientAudio.startFromLead(key);
     }
 
     private void resumeBackgroundAudioIfEnabled() {

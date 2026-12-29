@@ -1,4 +1,4 @@
-/* VATAN 3D War Room Theme — Suzerain / CK3 / Victoria 3 / Frostpunk aesthetic */
+/* VATAN 3D War Room Theme — Historical grand strategy aesthetic */
 .root {
     -fx-font-family: "Georgia", "Segoe UI", serif;
     -fx-background-color: #0e0b09;
@@ -658,7 +658,7 @@
     -fx-padding: 8 16 8 16;
 }
 
-/* v4.7 Detroit: Become Human styles */
+/* v4.7 Branching decision choice styles */
 .choice-card-unlocked {
     -fx-background-color: linear-gradient(to right, rgba(32, 60, 46, 0.96), rgba(34, 42, 24, 0.96));
     -fx-border-color: #6ee7b7;

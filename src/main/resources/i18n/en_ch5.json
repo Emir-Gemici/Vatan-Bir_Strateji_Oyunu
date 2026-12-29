@@ -9,7 +9,6 @@
     "Onaylamak için enter a basın": "Press Enter to confirm",
     "Onaylamak için Enter'a basın": "Press Enter to confirm",
     "Bölge Hakimiyeti": "Regional control",
-    "Tsk Gücü": "Army strength",
     "TSK Gücü": "Army strength",
     "Kurmay Desteği": "Staff support",
     "Ankara Desteği": "Ankara support",
@@ -34,23 +33,108 @@
   "subtitle": "Hakkari Mountain & Commando Brigade (1993–1995)",
   "eraLabel": "1993–1995 • High-Altitude Frontier",
   "events": {
-    "ch5_01": { "title": "Assuming Command in Hakkari (1993)", "speaker": "Brigade Staff", "historicalDate": "August 1993", "text": "Welcome, Commander. The Hakkari Mountain and Commando Brigade stands ready. After nearly a decade of frontier ambushes, how shall we set our first operational directive?" },
-    "ch5_02": { "title": "Orders from Ankara", "speaker": "Chief of General Staff Doğan Güreş", "historicalDate": "Autumn 1993", "text": "Brigadier General Pamukoğlu, dispatches from our surviving border outposts are grave. We need disciplined leadership across the mountain passes." },
-    "ch5_03": { "title": "İkiyaka Mountains Plan", "speaker": "Staff Captain", "historicalDate": "October 1993", "text": "Commander, operational plans are prepared to clear fortified positions across the İkiyaka peaks. Your decision sets the tempo for the entire season." },
-    "ch5_04": { "title": "Pressure on the High Ridge", "speaker": "Staff Captain", "historicalDate": "Late Autumn 1993", "text": "We advance along your chosen axis, Commander, yet steep terrain and bitter winds test every unit's endurance." },
-    "ch5_05": { "title": "Joining the Forward Push", "speaker": "Staff Captain", "historicalDate": "Late 1993", "text": "Following your return from Yüksekova HQ, our forward battalions completed the ridge operation under freezing skies." },
-    "ch5_06": { "title": "Dispatches & Commendation from Ankara", "speaker": "Staff Captain", "historicalDate": "1994", "text": "Pasha, fresh commendations and political dispatches have arrived from Ankara regarding our mountain operations." },
-    "ch5_07": { "title": "Winter Readiness in the Peaks", "speaker": "Staff Captain", "historicalDate": "Early 1994 (Winter)", "text": "Heavy snow has blanketed the passes. Do we maintain high-altitude winter patrols to deny shelter, or preserve troop strength inside valley bases?" },
-    "ch5_08": { "title": "Attack at Tuzla Train Station", "speaker": "Staff Captain", "historicalDate": "12 February 1994", "text": "Pasha, a bombing at the Tuzla Train Station in Istanbul has martyred five reserve officer cadets and a civilian. Anger and grief sweep the brigade." },
-    "ch5_09": { "title": "Security Sweep After Mardin", "speaker": "Staff Captain", "historicalDate": "Spring 1994", "text": "Following an attack in Mardin, reconnaissance teams report suspicious cross-border movements demanding rapid intelligence verification." },
-    "ch5_10": { "title": "Illicit Smuggling & Funding Routes", "speaker": "Staff Captain", "historicalDate": "Spring 1994", "text": "Intelligence confirms large-scale narcotics trafficking financing armed groups across the border valleys. Disrupting the routes could weaken their logistics." },
-    "ch5_11": { "title": "Balkaya Ridge Operation", "speaker": "Staff Captain", "historicalDate": "1994", "text": "On final authorization, we initiate the high-altitude Balkaya operation. Steep cliffs and narrow passes leave zero margin for error." },
-    "ch5_12": { "title": "Kato Mountain Stronghold", "speaker": "Staff Captain", "historicalDate": "1994", "text": "Pasha, securing Balkaya alone is not enough — rugged Kato Mountain remains heavily fortified. Prepare the next coordinated push?" },
-    "ch5_13": { "title": "Exhaustion After Balkaya", "speaker": "Intelligence Lieutenant", "historicalDate": "1994", "text": "Balkaya succeeded, Pasha, yet our soldiers are deeply fatigued after days at extreme altitude. Balance rest against momentum." },
-    "ch5_14": { "title": "Securing Cilo & Buzul Peaks", "speaker": "Staff Captain", "historicalDate": "Late 1994", "text": "Following Balkaya, Kato, and Buzul operations, fortified mountain camps within the border zone have been cleared." },
-    "ch5_15": { "title": "Meeting the Provincial Governor", "speaker": "Governor Mehmet Lütfullah Bilgin", "historicalDate": "1995", "text": "Pasha, I commend the brigade's discipline across these difficult heights. Civilian confidence now matters as much as security." },
-    "ch5_16": { "title": "Recognition from Ankara", "speaker": "Prime Minister Tansu Çiller", "historicalDate": "1995", "text": "Brigadier General Pamukoğlu, two years of sustained effort have drawn national attention. Your public standing and future assignment are discussed in Ankara." },
-    "ch5_17": { "title": "Transfer Orders & Farewell to Hakkari", "speaker": "Staff Captain", "historicalDate": "August 1995", "text": "Osman Pasha, this morning transfer orders arrived from the General Staff. Through harsh winters and sleepless nights, the brigade bids you farewell." }
+    "ch5_01": {
+      "title": "Assuming Command in Hakkari (1993)",
+      "speaker": "Brigade Staff",
+      "historicalDate": "August 1993",
+      "text": "Welcome, Commander. The Hakkari Mountain and Commando Brigade stands ready. After nearly a decade of frontier ambushes, how shall we set our first operational directive?"
+    },
+    "ch5_02": {
+      "title": "Orders from Ankara",
+      "speaker": "Chief of General Staff Doğan Güreş",
+      "historicalDate": "Autumn 1993",
+      "text": "Brigadier General Pamukoğlu, dispatches from our surviving border outposts are grave. We need disciplined leadership across the mountain passes."
+    },
+    "ch5_03": {
+      "title": "İkiyaka Mountains Plan",
+      "speaker": "Staff Captain",
+      "historicalDate": "October 1993",
+      "text": "Commander, operational plans are prepared to clear fortified positions across the İkiyaka peaks. Your decision sets the tempo for the entire season."
+    },
+    "ch5_04": {
+      "title": "Pressure on the High Ridge",
+      "speaker": "Staff Captain",
+      "historicalDate": "Late Autumn 1993",
+      "text": "We advance along your chosen axis, Commander, yet steep terrain and bitter winds test every unit's endurance."
+    },
+    "ch5_05": {
+      "title": "Joining the Forward Push",
+      "speaker": "Staff Captain",
+      "historicalDate": "Late 1993",
+      "text": "Following your return from Yüksekova HQ, our forward battalions completed the ridge operation under freezing skies."
+    },
+    "ch5_06": {
+      "title": "Dispatches & Commendation from Ankara",
+      "speaker": "Staff Captain",
+      "historicalDate": "1994",
+      "text": "Pasha, fresh commendations and political dispatches have arrived from Ankara regarding our mountain operations."
+    },
+    "ch5_07": {
+      "title": "Winter Readiness in the Peaks",
+      "speaker": "Staff Captain",
+      "historicalDate": "Early 1994 (Winter)",
+      "text": "Heavy snow has blanketed the passes. Do we maintain high-altitude winter patrols to deny shelter, or preserve troop strength inside valley bases?"
+    },
+    "ch5_08": {
+      "title": "Attack at Tuzla Train Station",
+      "speaker": "Staff Captain",
+      "historicalDate": "12 February 1994",
+      "text": "Pasha, a bombing at the Tuzla Train Station in Istanbul has martyred five reserve officer cadets and a civilian. Anger and grief sweep the brigade."
+    },
+    "ch5_09": {
+      "title": "Security Sweep After Mardin",
+      "speaker": "Staff Captain",
+      "historicalDate": "Spring 1994",
+      "text": "Following an attack in Mardin, reconnaissance teams report suspicious cross-border movements demanding rapid intelligence verification."
+    },
+    "ch5_10": {
+      "title": "Illicit Smuggling & Funding Routes",
+      "speaker": "Staff Captain",
+      "historicalDate": "Spring 1994",
+      "text": "Intelligence confirms large-scale narcotics trafficking financing armed groups across the border valleys. Disrupting the routes could weaken their logistics."
+    },
+    "ch5_11": {
+      "title": "Balkaya Ridge Operation",
+      "speaker": "Staff Captain",
+      "historicalDate": "1994",
+      "text": "On final authorization, we initiate the high-altitude Balkaya operation. Steep cliffs and narrow passes leave zero margin for error."
+    },
+    "ch5_12": {
+      "title": "Kato Mountain Stronghold",
+      "speaker": "Staff Captain",
+      "historicalDate": "1994",
+      "text": "Pasha, securing Balkaya alone is not enough — rugged Kato Mountain remains heavily fortified. Prepare the next coordinated push?"
+    },
+    "ch5_13": {
+      "title": "Exhaustion After Balkaya",
+      "speaker": "Intelligence Lieutenant",
+      "historicalDate": "1994",
+      "text": "Balkaya succeeded, Pasha, yet our soldiers are deeply fatigued after days at extreme altitude. Balance rest against momentum."
+    },
+    "ch5_14": {
+      "title": "Securing Cilo & Buzul Peaks",
+      "speaker": "Staff Captain",
+      "historicalDate": "Late 1994",
+      "text": "Following Balkaya, Kato, and Buzul operations, fortified mountain camps within the border zone have been cleared."
+    },
+    "ch5_15": {
+      "title": "Meeting the Provincial Governor",
+      "speaker": "Governor Mehmet Lütfullah Bilgin",
+      "historicalDate": "1995",
+      "text": "Pasha, I commend the brigade's discipline across these difficult heights. Civilian confidence now matters as much as security."
+    },
+    "ch5_16": {
+      "title": "Recognition from Ankara",
+      "speaker": "Prime Minister Tansu Çiller",
+      "historicalDate": "1995",
+      "text": "Brigadier General Pamukoğlu, two years of sustained effort have drawn national attention. Your public standing and future assignment are discussed in Ankara."
+    },
+    "ch5_17": {
+      "title": "Transfer Orders & Farewell to Hakkari",
+      "speaker": "Staff Captain",
+      "historicalDate": "August 1995",
+      "text": "Osman Pasha, this morning transfer orders arrived from the General Staff. Through harsh winters and sleepless nights, the brigade bids you farewell."
+    }
   },
   "choiceTexts": {
     "Irak Sınırına harekat planlayın. Sınırdan geçiş yollarını kapatmalıyız.": "Plan an operation along the Iraqi border. We must seal the crossing routes.",
@@ -133,98 +217,358 @@
     "Bu milletin ahı yerde kalmaz demiştik. Cehenneme kadar yolu var!": "This nation's grief will not go unanswered!"
   },
   "endings": {
-    "END_1": { "title": "Legend of the Mountains", "rank": "EXEMPLARY COMMAND", "text": "High operational discipline, strong morale, and civilian respect defined your two years across Hakkari." },
-    "END_2": { "title": "Steadfast Commander", "rank": "DISTINGUISHED SERVICE", "text": "You safeguarded critical frontier passes through relentless winters while protecting troop cohesion." },
-    "END_3": { "title": "Balanced Frontier Security", "rank": "DUTY FULFILLED", "text": "Pragmatic pacing kept both the brigade and border communities resilient." },
-    "END_4": { "title": "Costly Campaign", "rank": "HARD-FOUGHT END", "text": "Objectives were reached, though fatigue and steep costs weighed heavily on the ranks." },
-    "END_5": { "title": "Strained Command", "rank": "CONTESTED TENURE", "text": "Friction with Ankara and mountain supply setbacks limited long-term gains." },
-    "END_6": { "title": "Early Relief", "rank": "INCOMPLETE TENURE", "text": "Escalating losses prompted an early command transition." },
-    "END_7": { "title": "Harsh Winter Recall", "rank": "RECALLED", "text": "Severe setbacks across high-altitude passes closed the campaign early." }
+    "END_1": {
+      "title": "Legend of the Mountains",
+      "rank": "EXEMPLARY COMMAND",
+      "text": "High operational discipline, strong morale, and civilian respect defined your two years across Hakkari."
+    },
+    "END_2": {
+      "title": "Steadfast Commander",
+      "rank": "DISTINGUISHED SERVICE",
+      "text": "You safeguarded critical frontier passes through relentless winters while protecting troop cohesion."
+    },
+    "END_3": {
+      "title": "Balanced Frontier Security",
+      "rank": "DUTY FULFILLED",
+      "text": "Pragmatic pacing kept both the brigade and border communities resilient."
+    },
+    "END_4": {
+      "title": "Costly Campaign",
+      "rank": "HARD-FOUGHT END",
+      "text": "Objectives were reached, though fatigue and steep costs weighed heavily on the ranks."
+    },
+    "END_5": {
+      "title": "Strained Command",
+      "rank": "CONTESTED TENURE",
+      "text": "Friction with Ankara and mountain supply setbacks limited long-term gains."
+    },
+    "END_6": {
+      "title": "Early Relief",
+      "rank": "INCOMPLETE TENURE",
+      "text": "Escalating losses prompted an early command transition."
+    },
+    "END_7": {
+      "title": "Harsh Winter Recall",
+      "rank": "RECALLED",
+      "text": "Severe setbacks across high-altitude passes closed the campaign early."
+    }
   },
   "dispatches": {
     "ch5_04": {
-      "Taarruza ne olursa olsun devam! Onları izole ettik kaçıramayız!": {"title":"A difficult advance","speaker":"Staff captain","text":"We are still moving as ordered, Commander, but the going is as hard as we feared. The men are waiting for your decision."},
-      "3 hat halinde dağı iyice çevreleyin ve ilerlemeye devam edin! Hainleri imha etmeliyiz!": {"title":"A change in formation","speaker":"Staff captain","text":"The companies have reorganised down to the last squad. The officers want to know what you expect of them now."},
-      "İsterse Başbakan gelse umrumda değil,ateşe devam!": {"title":"The nights at İkiyaka","speaker":"Staff captain","text":"The bombardment of İkiyaka has gone on day and night. We need to decide how much longer this can continue."}
+      "Taarruza ne olursa olsun devam! Onları izole ettik kaçıramayız!": {
+        "title": "A difficult advance",
+        "speaker": "Staff captain",
+        "text": "We are still moving as ordered, Commander, but the going is as hard as we feared. The men are waiting for your decision."
+      },
+      "3 hat halinde dağı iyice çevreleyin ve ilerlemeye devam edin! Hainleri imha etmeliyiz!": {
+        "title": "A change in formation",
+        "speaker": "Staff captain",
+        "text": "The companies have reorganised down to the last squad. The officers want to know what you expect of them now."
+      },
+      "İsterse Başbakan gelse umrumda değil,ateşe devam!": {
+        "title": "The nights at İkiyaka",
+        "speaker": "Staff captain",
+        "text": "The bombardment of İkiyaka has gone on day and night. We need to decide how much longer this can continue."
+      }
     },
     "ch5_05": {
-      "Zorlanıyoruz ama yine de eşkıya seviyesine inemeyiz. Şehitlerimizi ailelerine güvenle gönderin ve derhal sahadaki durum hakkında rapor hazırlayın.": {"title":"A report from the front","speaker":"Staff captain","text":"While you were at headquarters in Yüksekova the operation continued. We need your decision on how to proceed."},
-      "Hain eşkıya zayıfladı ancak daha yok edilmedi asker. Daha yapılacak çok iş var.": {"title":"While you were away","speaker":"Staff captain","text":"The situation changed during your brief return to Yüksekova. The men have sent word from the field."},
-      "Emredersiniz Komutanım!": {"title":"A call from the general staff","speaker":"Doğan Güreş","text":"Colonel Pamukoğlu, your operation at İkiyaka has succeeded. We need to discuss your next assignment."}
+      "Zorlanıyoruz ama yine de eşkıya seviyesine inemeyiz. Şehitlerimizi ailelerine güvenle gönderin ve derhal sahadaki durum hakkında rapor hazırlayın.": {
+        "title": "A report from the front",
+        "speaker": "Staff captain",
+        "text": "While you were at headquarters in Yüksekova the operation continued. We need your decision on how to proceed."
+      },
+      "Hain eşkıya zayıfladı ancak daha yok edilmedi asker. Daha yapılacak çok iş var.": {
+        "title": "While you were away",
+        "speaker": "Staff captain",
+        "text": "The situation changed during your brief return to Yüksekova. The men have sent word from the field."
+      },
+      "Emredersiniz Komutanım!": {
+        "title": "A call from the general staff",
+        "speaker": "Doğan Güreş",
+        "text": "Colonel Pamukoğlu, your operation at İkiyaka has succeeded. We need to discuss your next assignment."
+      }
     },
     "ch5_06": {
-      "Ankara'nın emirlerini yerine getirin. Eşkıyayı şehire sokmamalıyız.": {"title":"A message with your promotion","speaker":"Staff captain","text":"Congratulations on your promotion, General. A new message from Ankara has just arrived."},
-      "Sayın Başbakan, müsterih olunuz. Hain eşkıyanın sonunu getireceğime söz veriyorum!": {"title":"A call from the prime minister","speaker":"Prime Minister Çiller","text":"Brigadier General Pamukoğlu, congratulations on the operation at İkiyaka. I want to hear your thoughts."},
-      "Gölgelerin içinde kalanlarla işim olmaz. Teşekkürler Albayım ama hayır, kalsın.": {"title":"An unexpected caller","speaker":"Veli Küçük","text":"General, you are probably wondering why a gendarmerie colonel is calling. Will you hear me out?"}
+      "Ankara'nın emirlerini yerine getirin. Eşkıyayı şehire sokmamalıyız.": {
+        "title": "A message with your promotion",
+        "speaker": "Staff captain",
+        "text": "Congratulations on your promotion, General. A new message from Ankara has just arrived."
+      },
+      "Sayın Başbakan, müsterih olunuz. Hain eşkıyanın sonunu getireceğime söz veriyorum!": {
+        "title": "A call from the prime minister",
+        "speaker": "Prime Minister Çiller",
+        "text": "Brigadier General Pamukoğlu, congratulations on the operation at İkiyaka. I want to hear your thoughts."
+      },
+      "Gölgelerin içinde kalanlarla işim olmaz. Teşekkürler Albayım ama hayır, kalsın.": {
+        "title": "An unexpected caller",
+        "speaker": "Veli Küçük",
+        "text": "General, you are probably wondering why a gendarmerie colonel is calling. Will you hear me out?"
+      }
     },
     "ch5_07": {
-      "Doğru bir fikir gibi duruyor. Kafasını çıkaranı indirin!": {"title":"The first winter","speaker":"Staff captain","text":"Winter has set in. The armed groups have withdrawn to shelter. What should we ask of the men in this weather?"},
-      "Hainleri hem karadan hem havadan ateşe boğacağız komutanım!": {"title":"Winter on the frontier","speaker":"Doğan Güreş","text":"Osman Pasha, the weather has changed conditions in the mountains. What do you make of the situation?"},
-      "Yapacağınız işin...": {"title":"Contact lost","speaker":"Staff captain","text":"We have lost contact with the incoming airborne troops, Commander. Their fate is uncertain."}
+      "Doğru bir fikir gibi duruyor. Kafasını çıkaranı indirin!": {
+        "title": "The first winter",
+        "speaker": "Staff captain",
+        "text": "Winter has set in. The armed groups have withdrawn to shelter. What should we ask of the men in this weather?",
+        "historicalDate": "Early 1994 (Winter)"
+      },
+      "Hainleri hem karadan hem havadan ateşe boğacağız komutanım!": {
+        "title": "Winter on the frontier",
+        "speaker": "Doğan Güreş",
+        "text": "Osman Pasha, the weather has changed conditions in the mountains. What do you make of the situation?",
+        "historicalDate": "Early 1994 (Winter)"
+      },
+      "Yapacağınız işin...": {
+        "title": "Contact lost",
+        "speaker": "Staff captain",
+        "text": "We have lost contact with the incoming airborne troops, Commander. Their fate is uncertain.",
+        "historicalDate": "Spring 1994"
+      }
     },
     "ch5_08": {
-      "Şüphelendiğimiz köyleri boşaltın, bu kadar müsamaha yeter!": {"title":"An attack in Tuzla","speaker":"Staff captain","text":"News has reached the brigade of a bombing in Tuzla, İstanbul. The men want to know what has happened."},
-      "Allah yardımcınız olsun. Bölücü eşkıyayı birbirine kırdırırsak işimiz iyice kolaylaşır.": {"title":"A report on funding","speaker":"Intelligence lieutenant","text":"The latest intelligence concerns sources of money across the border. How should we respond to the report?"},
-      "Tugaya yeni birlikleri bağlamanız yaklaşan harekatlarda bizi rahatlatacaktır komutanım.": {"title":"A call from army command","speaker":"İsmail Hakkı Karadayı","text":"Osman Pasha, let me congratulate you on your new rank. There is another matter we need to discuss."}
+      "Şüphelendiğimiz köyleri boşaltın, bu kadar müsamaha yeter!": {
+        "title": "An attack in Tuzla",
+        "speaker": "Staff captain",
+        "text": "News has reached the brigade of a bombing in Tuzla, İstanbul. The men want to know what has happened.",
+        "historicalDate": "12 February 1994"
+      },
+      "Allah yardımcınız olsun. Bölücü eşkıyayı birbirine kırdırırsak işimiz iyice kolaylaşır.": {
+        "title": "A report on funding",
+        "speaker": "Intelligence lieutenant",
+        "text": "The latest intelligence concerns sources of money across the border. How should we respond to the report?",
+        "historicalDate": "Spring 1994"
+      },
+      "Tugaya yeni birlikleri bağlamanız yaklaşan harekatlarda bizi rahatlatacaktır komutanım.": {
+        "title": "A call from army command",
+        "speaker": "İsmail Hakkı Karadayı",
+        "text": "Osman Pasha, let me congratulate you on your new rank. There is another matter we need to discuss.",
+        "historicalDate": "Spring 1994"
+      }
     },
     "ch5_09": {
-      "Alçak eşkıyanın kara yüzünü açığa koyalım!": {"title":"After the attack in Mardin","speaker":"Staff captain","text":"Our teams have returned with a report from the area following the attack in Mardin."},
-      "İyice zayıflatalım ki kafalarını kaldıramasınlar. Hemen hazırlanın, gidiyoruz!": {"title":"A shifting alliance","speaker":"Intelligence lieutenant","text":"Our sources have sent word about relations between the Peshmerga and the PKK. We need your assessment."},
-      "Doğru, kontrolü toptan kaybettik. Başka müdahale yöntemleri kullanmalıyız.": {"title":"Questions from Europe","speaker":"Staff captain","text":"The events at İkiyaka have reached the European Parliament. The brigade is being asked for an explanation."}
+      "Alçak eşkıyanın kara yüzünü açığa koyalım!": {
+        "title": "After the attack in Mardin",
+        "speaker": "Staff captain",
+        "text": "Our teams have returned with a report from the area following the attack in Mardin."
+      },
+      "İyice zayıflatalım ki kafalarını kaldıramasınlar. Hemen hazırlanın, gidiyoruz!": {
+        "title": "A shifting alliance",
+        "speaker": "Intelligence lieutenant",
+        "text": "Our sources have sent word about relations between the Peshmerga and the PKK. We need your assessment."
+      },
+      "Doğru, kontrolü toptan kaybettik. Başka müdahale yöntemleri kullanmalıyız.": {
+        "title": "Questions from Europe",
+        "speaker": "Staff captain",
+        "text": "The events at İkiyaka have reached the European Parliament. The brigade is being asked for an explanation."
+      }
     },
     "ch5_10": {
-      "Kesinlikle. Vatandaşlara zehir satan katil eşkıyanın can damarlarını koparmalıyız.": {"title":"The money trail","speaker":"Staff captain","text":"We knew the organisation was profiting from the drug trade. The latest report has raised new questions."},
-      "Balkaya tarafını iyice izlemeye alın. Zamanı geldi.": {"title":"A coded message from Ankara","speaker":"Intelligence lieutenant","text":"General, a message has arrived from the capital concerning deliberations in Parliament. You should read it."},
-      "Vereceğiz elbet Mahmut, vereceğiz.": {"title":"An introduction","speaker":"Mahmut Yıldırım","text":"Veli Küçük described you as a friend I could trust, General. I hope he was right."}
+      "Kesinlikle. Vatandaşlara zehir satan katil eşkıyanın can damarlarını koparmalıyız.": {
+        "title": "The money trail",
+        "speaker": "Staff captain",
+        "text": "We knew the organisation was profiting from the drug trade. The latest report has raised new questions."
+      },
+      "Balkaya tarafını iyice izlemeye alın. Zamanı geldi.": {
+        "title": "A coded message from Ankara",
+        "speaker": "Intelligence lieutenant",
+        "text": "General, a message has arrived from the capital concerning deliberations in Parliament. You should read it."
+      },
+      "Vereceğiz elbet Mahmut, vereceğiz.": {
+        "title": "An introduction",
+        "speaker": "Mahmut Yıldırım",
+        "text": "Veli Küçük described you as a friend I could trust, General. I hope he was right."
+      }
     },
     "ch5_11": {
-      "Temennimiz birdir, asker.": {"title":"Orders for Balkaya","speaker":"Staff captain","text":"New orders concerning Balkaya have arrived. The officers are waiting for you to confirm the decision."},
-      "Sağol Komutanım!": {"title":"The government decides","speaker":"İsmail Hakkı Karadayı","text":"Osman Pasha, the government has made its final decision. I want to speak to you before we proceed."},
-      "Derhal operasyon yapmamız en mantıklı olandır.Bu eşkiyaların sağı solu belli olmaz.": {"title":"A second conversation","speaker":"Mahmut Yıldırım","text":"Thank you for hearing me out, General. There is more to the information I brought you."}
+      "Temennimiz birdir, asker.": {
+        "title": "Orders for Balkaya",
+        "speaker": "Staff captain",
+        "text": "New orders concerning Balkaya have arrived. The officers are waiting for you to confirm the decision."
+      },
+      "Sağol Komutanım!": {
+        "title": "The government decides",
+        "speaker": "İsmail Hakkı Karadayı",
+        "text": "Osman Pasha, the government has made its final decision. I want to speak to you before we proceed."
+      },
+      "Derhal operasyon yapmamız en mantıklı olandır.Bu eşkiyaların sağı solu belli olmaz.": {
+        "title": "A second conversation",
+        "speaker": "Mahmut Yıldırım",
+        "text": "Thank you for hearing me out, General. There is more to the information I brought you."
+      }
     },
     "ch5_12": {
-      "Her yerde, aynı anda eşkıyayı ezmeliyiz. Kato'ya da piyadeleri gönderin!": {"title":"Beyond Balkaya","speaker":"Staff captain","text":"The fighting at Balkaya has not settled the crisis. Reports from Kato are now on your desk."},
-      "Topçu bataryaları yeterli olacaktır asker. Merak etme yardım yetişecektir.": {"title":"An unexpected turn at Balkaya","speaker":"Staff captain","text":"The men report an initial success at Balkaya. The operation has taken an unexpected turn."},
-      "Evet. Taarruzu durduramayız, hainleri kendi inlerinde dahi rahat bırakmayın!": {"title":"A report from the border","speaker":"Staff captain","text":"The opposing force has withdrawn. We have received news from the Avaşin area near the border."}
+      "Her yerde, aynı anda eşkıyayı ezmeliyiz. Kato'ya da piyadeleri gönderin!": {
+        "title": "Beyond Balkaya",
+        "speaker": "Staff captain",
+        "text": "The fighting at Balkaya has not settled the crisis. Reports from Kato are now on your desk."
+      },
+      "Topçu bataryaları yeterli olacaktır asker. Merak etme yardım yetişecektir.": {
+        "title": "An unexpected turn at Balkaya",
+        "speaker": "Staff captain",
+        "text": "The men report an initial success at Balkaya. The operation has taken an unexpected turn."
+      },
+      "Evet. Taarruzu durduramayız, hainleri kendi inlerinde dahi rahat bırakmayın!": {
+        "title": "A report from the border",
+        "speaker": "Staff captain",
+        "text": "The opposing force has withdrawn. We have received news from the Avaşin area near the border."
+      }
     },
     "ch5_13": {
-      "Askerimiz biraz kendini toparlasın o vakit.Savunmaya önem verelim.": {"title":"An exhausted brigade","speaker":"Intelligence lieutenant","text":"Balkaya was a success, but the men are exhausted. How much more can we ask of them?"},
-      "Hava İndirmecileri gönderin, hain eşkıyanın tepesine askerlerimizi indirmemiz gerek!": {"title":"The march continues","speaker":"Staff captain","text":"After Balkaya the men have continued towards Kato and Buzul as ordered. They are asking for support."},
-      "Gelen her desteğe ihtiyacımız var komutanım, sağolun.": {"title":"The general staff responds","speaker":"Doğan Güreş","text":"Congratulations, Pamukoğlu. Your results have drawn attention at headquarters. We need to discuss what follows."}
+      "Askerimiz biraz kendini toparlasın o vakit.Savunmaya önem verelim.": {
+        "title": "An exhausted brigade",
+        "speaker": "Intelligence lieutenant",
+        "text": "Balkaya was a success, but the men are exhausted. How much more can we ask of them?"
+      },
+      "Hava İndirmecileri gönderin, hain eşkıyanın tepesine askerlerimizi indirmemiz gerek!": {
+        "title": "The march continues",
+        "speaker": "Staff captain",
+        "text": "After Balkaya the men have continued towards Kato and Buzul as ordered. They are asking for support."
+      },
+      "Gelen her desteğe ihtiyacımız var komutanım, sağolun.": {
+        "title": "The general staff responds",
+        "speaker": "Doğan Güreş",
+        "text": "Congratulations, Pamukoğlu. Your results have drawn attention at headquarters. We need to discuss what follows."
+      }
     },
     "ch5_14": {
-      "Allah bizi muzaffer kıldı asker. Şimdi iyice dinlenin. Aktif müdahale dönemi bitti diyebiliriz.": {"title":"After three operations","speaker":"Staff captain","text":"The men have come through Balkaya, Kato and Buzul. They are looking to you for a decision on their future."},
-      "Hepimizin İlker Paşam, hepimizin.": {"title":"A meeting with the gendarmerie","speaker":"İlker Başbuğ","text":"Osman Pasha, I am glad we can finally meet. Our commands have much to discuss."},
-      "O vakit terörist ele başını yakalayıp şu belayı artık memleketin başından atalım.": {"title":"After Avaşin","speaker":"Intelligence lieutenant","text":"Our reports suggest the organisation has suffered a serious setback at Avaşin. We await your assessment."}
+      "Allah bizi muzaffer kıldı asker. Şimdi iyice dinlenin. Aktif müdahale dönemi bitti diyebiliriz.": {
+        "title": "After three operations",
+        "speaker": "Staff captain",
+        "text": "The men have come through Balkaya, Kato and Buzul. They are looking to you for a decision on their future."
+      },
+      "Hepimizin İlker Paşam, hepimizin.": {
+        "title": "A meeting with the gendarmerie",
+        "speaker": "İlker Başbuğ",
+        "text": "Osman Pasha, I am glad we can finally meet. Our commands have much to discuss."
+      },
+      "O vakit terörist ele başını yakalayıp şu belayı artık memleketin başından atalım.": {
+        "title": "After Avaşin",
+        "speaker": "Intelligence lieutenant",
+        "text": "Our reports suggest the organisation has suffered a serious setback at Avaşin. We await your assessment."
+      }
     },
     "ch5_15": {
-      "Muhakkak sayın valim. Memleketimizin vatandaşlarının hizmetkarıyız.": {"title":"The governor’s visit","speaker":"Governor Bilgin","text":"General, congratulations on your recent operations. I would like to talk about what they mean for the province."},
-      "Hava indirmecilerle taarruza destek vermek bana şereftir paşam! İşinizi kolaylaştıracağız.": {"title":"A final review","speaker":"Doğan Güreş","text":"Osman Pasha, I believe the preparations are complete. Do you share my view?"},
-      "Teşekkür ederim paşam. Desteğinize minnettarım!": {"title":"Word from Syria","speaker":"Veli Küçük","text":"I hear you are looking for Öcalan in Syria. We need to discuss what you have learned."}
+      "Muhakkak sayın valim. Memleketimizin vatandaşlarının hizmetkarıyız.": {
+        "title": "The governor’s visit",
+        "speaker": "Governor Bilgin",
+        "text": "General, congratulations on your recent operations. I would like to talk about what they mean for the province."
+      },
+      "Hava indirmecilerle taarruza destek vermek bana şereftir paşam! İşinizi kolaylaştıracağız.": {
+        "title": "A final review",
+        "speaker": "Doğan Güreş",
+        "text": "Osman Pasha, I believe the preparations are complete. Do you share my view?"
+      },
+      "Teşekkür ederim paşam. Desteğinize minnettarım!": {
+        "title": "Word from Syria",
+        "speaker": "Veli Küçük",
+        "text": "I hear you are looking for Öcalan in Syria. We need to discuss what you have learned."
+      }
     },
     "ch5_16": {
-      "Sayın Başbakan, bu teklifinizi seve seve kabul ederim.": {"title":"Two years in command","speaker":"Prime Minister Çiller","text":"Your two years of service in the region have drawn attention across the country. What are your plans now?"},
-      "Hakkari'ye dönelim. Buraları mekanize piyadeler yeterli şekilde tutacaktır.": {"title":"A difficult road to Kandil","speaker":"Staff captain","text":"The men are on their way to Kandil. The latest reports have complicated the situation."},
-      "Eğer evine gizlice girmeye çalışırsak kaçmaya kalkmaz.Dolayısıyla birkaç kişi ile beraber Apo'yu yakalamaya çalışın.": {"title":"News from the intelligence service","speaker":"Intelligence lieutenant","text":"Commander, intelligence has come in about Öcalan’s whereabouts. We are waiting for your decision."}
+      "Sayın Başbakan, bu teklifinizi seve seve kabul ederim.": {
+        "title": "Two years in command",
+        "speaker": "Prime Minister Çiller",
+        "text": "Your two years of service in the region have drawn attention across the country. What are your plans now?"
+      },
+      "Hakkari'ye dönelim. Buraları mekanize piyadeler yeterli şekilde tutacaktır.": {
+        "title": "A difficult road to Kandil",
+        "speaker": "Staff captain",
+        "text": "The men are on their way to Kandil. The latest reports have complicated the situation."
+      },
+      "Eğer evine gizlice girmeye çalışırsak kaçmaya kalkmaz.Dolayısıyla birkaç kişi ile beraber Apo'yu yakalamaya çalışın.": {
+        "title": "News from the intelligence service",
+        "speaker": "Intelligence lieutenant",
+        "text": "Commander, intelligence has come in about Öcalan’s whereabouts. We are waiting for your decision."
+      }
     },
     "ch5_17": {
-      "Elbet karşılaşacağız. Ama unutma vatansız köpek, o karşılaşmadan sağ çıkacak olan ben olacağım.": {"title":"A message from an adversary","speaker":"Abdullah Öcalan","text":"You thought you had caught me, Osman Pasha. I escaped. We will meet again."},
-      "Bu milletin ahı yerde kalmaz demiştik. Cehenneme kadar yolu var!": {"title":"The last transmission","speaker":"Intelligence lieutenant","text":"Commander, the latest intercepts suggest the organisation has lost its leader. The men believe the campaign is over."}
+      "Elbet karşılaşacağız. Ama unutma vatansız köpek, o karşılaşmadan sağ çıkacak olan ben olacağım.": {
+        "title": "A message from an adversary",
+        "speaker": "Abdullah Öcalan",
+        "text": "You thought you had caught me, Osman Pasha. I escaped. We will meet again."
+      },
+      "Bu milletin ahı yerde kalmaz demiştik. Cehenneme kadar yolu var!": {
+        "title": "The last transmission",
+        "speaker": "Intelligence lieutenant",
+        "text": "Commander, the latest intercepts suggest the organisation has lost its leader. The men believe the campaign is over."
+      }
     }
   },
   "report": {
-    "EFSANEVİ ZAFER - DAĞLARIN FATİHİ": {"title":"Legendary Victory","rank":"Conqueror of the Mountains","text":"The fighting in Hakkari subsides. Residents feel safe again, and the brigade has broken the PKK’s hold on the area.","answer":"Long live the homeland.","originalAnswer":"Vatan Sağ Olsun! (Chapter 5 Tamamlandı)"},
-    "ASKERİ HEZİMET - ÇÖKÜŞ": {"title":"Military Defeat","rank":"Collapse","text":"The brigade can no longer hold its ground. Command has broken down and the campaign ends in defeat.","answer":"We have failed.","originalAnswer":"Başaramadık... (Oyun Bitti)"},
-    "HALK İSYANI - GÖNÜLLERİ KAYBETTİK": {"title":"Popular Revolt","rank":"The Loss of Public Trust","text":"The people you were sent to protect have turned against the brigade. Without their trust, the campaign falls apart.","answer":"There is no state without its people.","originalAnswer":"Halksız devlet olmaz... (Chapter 5 Tamamlandı)"},
-    "POLİTİK YÜKSELİŞ - ANKARA'NIN GÖZBEBEĞİ": {"title":"Political Ascent","rank":"Ankara’s Favourite","text":"Your standing in Ankara opens the way to a political career beyond the brigade.","answer":"The survival of the state comes first.","originalAnswer":"Devletin bekası her şeyden önemlidir. (Chapter 5 Tamamlandı)"},
-    "TERÖRÜN YÜKSELİŞİ - KAOS": {"title":"The Rise of Terror","rank":"Chaos","text":"Violence spreads. Armed groups gain strength while the region slips out of the brigade’s control.","answer":"We will keep resisting.","originalAnswer":"Direnmeye devam edeceğiz! (Chapter 5 Tamamlandı)"},
-    "YALNIZ KURT - DESTEKSİZ MÜCADELE": {"title":"Lone Wolf","rank":"A Struggle Without Support","text":"You continue the campaign with little help from the authorities. The burden rests on your own command.","answer":"We can count on ourselves.","originalAnswer":"Biz bize yeteriz! (Chapter 5 Tamamlandı)"},
-    "TARİHSEL GERÇEKLİK - BİTMEYEN MÜCADELE": {"title":"The Historical Path","rank":"The Unfinished Struggle","text":"The brigade gives Hakkari a winter of relative calm. The danger remains, and the fighting may return in spring.","answer":"The struggle will continue.","originalAnswer":"Mücadele devam edecek. (Chapter 5 Tamamlandı)"}
+    "EFSANEVİ ZAFER - DAĞLARIN FATİHİ": {
+      "title": "Legendary Victory",
+      "rank": "Conqueror of the Mountains",
+      "text": "The fighting in Hakkari subsides. Residents feel safe again, and the brigade has broken the PKK’s hold on the area.",
+      "answer": "Long live the homeland.",
+      "originalAnswer": "Vatan Sağ Olsun! (Chapter 5 Tamamlandı)"
+    },
+    "ASKERİ HEZİMET - ÇÖKÜŞ": {
+      "title": "Military Defeat",
+      "rank": "Collapse",
+      "text": "The brigade can no longer hold its ground. Command has broken down and the campaign ends in defeat.",
+      "answer": "We have failed.",
+      "originalAnswer": "Başaramadık... (Oyun Bitti)"
+    },
+    "HALK İSYANI - GÖNÜLLERİ KAYBETTİK": {
+      "title": "Popular Revolt",
+      "rank": "The Loss of Public Trust",
+      "text": "The people you were sent to protect have turned against the brigade. Without their trust, the campaign falls apart.",
+      "answer": "There is no state without its people.",
+      "originalAnswer": "Halksız devlet olmaz... (Chapter 5 Tamamlandı)"
+    },
+    "POLİTİK YÜKSELİŞ - ANKARA'NIN GÖZBEBEĞİ": {
+      "title": "Political Ascent",
+      "rank": "Ankara’s Favourite",
+      "text": "Your standing in Ankara opens the way to a political career beyond the brigade.",
+      "answer": "The survival of the state comes first.",
+      "originalAnswer": "Devletin bekası her şeyden önemlidir. (Chapter 5 Tamamlandı)"
+    },
+    "TERÖRÜN YÜKSELİŞİ - KAOS": {
+      "title": "The Rise of Terror",
+      "rank": "Chaos",
+      "text": "Violence spreads. Armed groups gain strength while the region slips out of the brigade’s control.",
+      "answer": "We will keep resisting.",
+      "originalAnswer": "Direnmeye devam edeceğiz! (Chapter 5 Tamamlandı)"
+    },
+    "YALNIZ KURT - DESTEKSİZ MÜCADELE": {
+      "title": "Lone Wolf",
+      "rank": "A Struggle Without Support",
+      "text": "You continue the campaign with little help from the authorities. The burden rests on your own command.",
+      "answer": "We can count on ourselves.",
+      "originalAnswer": "Biz bize yeteriz! (Chapter 5 Tamamlandı)"
+    },
+    "TARİHSEL GERÇEKLİK - BİTMEYEN MÜCADELE": {
+      "title": "The Historical Path",
+      "rank": "The Unfinished Struggle",
+      "text": "The brigade gives Hakkari a winter of relative calm. The danger remains, and the fighting may return in spring.",
+      "answer": "The struggle will continue.",
+      "originalAnswer": "Mücadele devam edecek. (Chapter 5 Tamamlandı)"
+    }
   },
   "echoes": {
-    "İlk Karar Sonrası Tugay Sessizliği": {"title":"Silence in the brigade","speaker":"Chief of staff","text":"Commander, every company heard your first order. The young officers are determined. Their eyes are on how we keep the men safe and supplied through that first winter night.","memoryNote":"The officers remember your first decision."},
-    "Kışlık İkmal ve Sivil Güvenlik": {"title":"Winter supplies and safety","speaker":"Local residents","text":"The storm is getting worse beyond the mountains. Villagers want fair treatment and open passes as much as they want safety.","memoryNote":"Your conduct in the field affects public trust."},
-    "Yüksek Rakım Koordinasyonu": {"title":"Coordination in the mountains","speaker":"General staff","text":"Ankara is following the brigade’s discipline at altitude. Protecting civilians and keeping spirits up are half the battle.","memoryNote":"Headquarters is assessing your coordination."},
-    "Harekât Sonrası İnsani Bilanço": {"title":"The human cost","speaker":"Chief of staff","text":"When the wind dies down on the peaks, the brigade’s ledger will still bear the weight of every loss and every effort.","memoryNote":"The brigade has recorded the human cost."}
+    "İlk Karar Sonrası Tugay Sessizliği": {
+      "title": "Silence in the brigade",
+      "speaker": "Chief of staff",
+      "text": "Commander, every company heard your first order. The young officers are determined. Their eyes are on how we keep the men safe and supplied through that first winter night.",
+      "memoryNote": "The officers remember your first decision."
+    },
+    "Kışlık İkmal ve Sivil Güvenlik": {
+      "title": "Winter supplies and safety",
+      "speaker": "Local residents",
+      "text": "The storm is getting worse beyond the mountains. Villagers want fair treatment and open passes as much as they want safety.",
+      "memoryNote": "Your conduct in the field affects public trust."
+    },
+    "Yüksek Rakım Koordinasyonu": {
+      "title": "Coordination in the mountains",
+      "speaker": "General staff",
+      "text": "Ankara is following the brigade’s discipline at altitude. Protecting civilians and keeping spirits up are half the battle.",
+      "memoryNote": "Headquarters is assessing your coordination."
+    },
+    "Harekât Sonrası İnsani Bilanço": {
+      "title": "The human cost",
+      "speaker": "Chief of staff",
+      "text": "When the wind dies down on the peaks, the brigade’s ledger will still bear the weight of every loss and every effort.",
+      "memoryNote": "The brigade has recorded the human cost."
+    }
   }
 }

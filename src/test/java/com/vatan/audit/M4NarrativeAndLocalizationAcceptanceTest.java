@@ -254,10 +254,10 @@ class M4NarrativeAndLocalizationAcceptanceTest {
 
     @Test
     void versionStampingAndDeterministicWindowsLauncherExtraction() throws Exception {
-        assertEquals("7.7.0", GameVersion.version());
+        assertEquals("7.8.0", GameVersion.version());
         assertFalse(GameVersion.channel().isBlank());
         assertFalse(GameVersion.profile().isBlank());
-        String tag = "Release".equalsIgnoreCase(GameVersion.channel()) ? "v7.7" : "v7.7.0-" + GameVersion.channel();
+        String tag = "Release".equalsIgnoreCase(GameVersion.channel()) ? "v7.8" : "v7.8.0-" + GameVersion.channel();
         assertTrue(GameVersion.displayTag().startsWith(tag + " • " + GameVersion.profile()));
 
         String launcher = Files.readString(Path.of("scripts/WindowsLauncher.cs"));

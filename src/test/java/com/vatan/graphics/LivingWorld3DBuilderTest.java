@@ -664,4 +664,84 @@ class LivingWorld3DBuilderTest {
         for (float v : m.nrm()) assertTrue(Float.isFinite(v), label + " NaN/Inf nrm");
         for (int ix : m.idx()) assertTrue(ix >= 0 && ix < m.vertexCount(), label + " invalid index " + ix);
     }
+
+    @Test
+    void digitalTwinGroundingDesertBiomeRoadsAndAmasyaRiverHoldAcrossAllChapters() {
+        var ottoman = DigitalTwinTerrainLoader.load(WarMapLayout.MapProfile.OTTOMAN_GRAND);
+        var hakkari = DigitalTwinTerrainLoader.load(WarMapLayout.MapProfile.HAKKARI_MOUNTAINS);
+        assertNotNull(ottoman);
+        assertNotNull(hakkari);
+
+        for (String ch : List.of("ch1", "ch2", "ch3", "ch4", "ch5")) {
+            var profile = "ch5".equals(ch)
+                    ? WarMapLayout.MapProfile.HAKKARI_MOUNTAINS
+                    : WarMapLayout.MapProfile.OTTOMAN_GRAND;
+            var grid = "ch5".equals(ch) ? hakkari : ottoman;
+            var scene = LivingWorldSceneBuilder.build(ch, profile, grid, 1200);
+
+            if (profile == WarMapLayout.MapProfile.OTTOMAN_GRAND) {
+                for (var entry : scene.forestInstancesBySpecies().entrySet()) {
+                    float[] inst = entry.getValue();
+                    for (int i = 0; i < inst.length; i += 4) {
+                        double nx = EraWorldBuilder.nxFromWorldX(inst[i]);
+                        double nz = EraWorldBuilder.nzFromWorldZ(inst[i + 2]);
+                        double h = grid.sampleHeightNormalized(nx, nz);
+                        assertFalse(LivingWorldSceneBuilder.isAridDesert(profile, nx, nz, h),
+                                ch + " tree spawned inside arid desert: " + entry.getKey());
+                        if ("ch4".equals(ch) && entry.getKey() == Historical3DAssetBuilder.TreeSpecies.SNOW_SPRUCE) {
+                            double lat = DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT
+                                    - (nz + 1.0) * 0.5 * (DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT - DigitalTwinTerrainLoader.OTTOMAN_MIN_LAT);
+                            assertTrue(lat >= 37.0, "ch4 SNOW_SPRUCE south of 37N: lat=" + lat);
+                        }
+                    }
+                }
+                for (var b : scene.banners()) {
+                    assertTrue(LivingWorldSceneBuilder.isLandWorld(grid, profile, b.x(), b.z()),
+                            ch + " banner placed on water");
+                }
+                for (var s : scene.smokeAnchors()) {
+                    assertTrue(LivingWorldSceneBuilder.isLandWorld(grid, profile, s.x(), s.z()),
+                            ch + " smoke placed on water");
+                }
+            }
+
+            // Grounding: banners, campfires/beacons, smoke must sit at or above local DEM height
+            for (var b : scene.banners()) {
+                float ty = EraWorldBuilder.worldYAt(grid, profile,
+                        EraWorldBuilder.nxFromWorldX(b.x()), EraWorldBuilder.nzFromWorldZ(b.z()));
+                assertTrue(b.y() >= ty - 0.05f, ch + " banner buried below DEM: " + b.y() + " < " + ty);
+            }
+            for (var c : scene.campfires()) {
+                float ty = EraWorldBuilder.worldYAt(grid, profile,
+                        EraWorldBuilder.nxFromWorldX(c.x()), EraWorldBuilder.nzFromWorldZ(c.z()));
+                assertTrue(c.y() >= ty - 0.05f, ch + " campfire/beacon buried below DEM: " + c.y() + " < " + ty);
+            }
+            for (var s : scene.smokeAnchors()) {
+                float ty = EraWorldBuilder.worldYAt(grid, profile,
+                        EraWorldBuilder.nxFromWorldX(s.x()), EraWorldBuilder.nzFromWorldZ(s.z()));
+                assertTrue(s.y() >= ty - 0.05f, ch + " smoke buried below DEM: " + s.y() + " < " + ty);
+            }
+
+            if ("ch1".equals(ch)) {
+                // Istanbul lighthouse glow aligned to tower
+                var ist = WarMapLayout.coordFor(profile, "Istanbul");
+                assertNotNull(ist);
+                float expectedLx = EraWorldBuilder.worldXFromNx(ist.nx()) + Historical3DAssetBuilder.ISTANBUL_LIGHTHOUSE_OFFSET_X;
+                float expectedLz = EraWorldBuilder.worldZFromNz(ist.nz()) + Historical3DAssetBuilder.ISTANBUL_LIGHTHOUSE_OFFSET_Z;
+                boolean matched = scene.campfires().stream().anyMatch(c ->
+                        Math.hypot(c.x() - expectedLx, c.z() - expectedLz) < 0.02);
+                assertTrue(matched, "Istanbul lighthouse glow must align with tower coordinates");
+
+                // Amasya river vertices must all clear DEM floor
+                assertNotNull(scene.amasyaRiverPatch());
+                float[] rPos = scene.amasyaRiverPatch().riverWaterMesh().pos();
+                for (int i = 0; i < rPos.length; i += 3) {
+                    float ty = EraWorldBuilder.worldYAt(grid, profile,
+                            EraWorldBuilder.nxFromWorldX(rPos[i]), EraWorldBuilder.nzFromWorldZ(rPos[i + 2]));
+                    assertTrue(rPos[i + 1] >= ty + 0.05f,
+                            "Amasya river vertex buried below DEM: " + rPos[i + 1] + " < " + ty);
+                }
+            }
+        }
+    }
 }

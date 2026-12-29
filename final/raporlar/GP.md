@@ -79,7 +79,7 @@
 
 ## Ek deney • Wave 2 Intel HIGH (29 Aralık 2026 · HDR açık · 6 aktif overlay · 3×60 s)
 
-[Ham özet](../kanit/RC/review29/t1-opt-intel.json) · Wave 2 Intel `HIGH` GPU optimizasyonları + 80 cue HOI4 BGM rotasyonu (`b5579b5` temeli; yayımlı `102a9c6` içinde yer alır). Her koşul `1920×1080`, `fpsLimit=60`, `Intel(R) Graphics` (`32.0.101.8860`), `3×60 s` ortanca (`HDR=true`, `thermalAborted=false`). **Uyarı:** Yeniden başlatma sonrasında 6 overlay (`RTSS`, `MSIAfterburner`, `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay`, `PresentMonService/PresentMon_x64`, `AsusOSD`) aktifti; kapatılmadı ve RTX koşusu yapılmadı.
+[Ham özet](../kanit/RC/review29/t1-opt-intel.json) · Wave 2 Intel `HIGH` GPU optimizasyonları + 80 cue çoklu BGM rotasyonu (`b5579b5` temeli; yayımlı `102a9c6` içinde yer alır). Her koşul `1920×1080`, `fpsLimit=60`, `Intel(R) Graphics` (`32.0.101.8860`), `3×60 s` ortanca (`HDR=true`, `thermalAborted=false`). **Uyarı:** Yeniden başlatma sonrasında 6 overlay (`RTSS`, `MSIAfterburner`, `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay`, `PresentMonService/PresentMon_x64`, `AsusOSD`) aktifti; kapatılmadı ve RTX koşusu yapılmadı.
 
 | Profil · bölüm | VSync | GL | FX | FX p95 | FX alt %1 | GPU (ms) | ΔGPU vs `a575` | ΔFX vs `a575` | WM |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|

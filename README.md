@@ -8,7 +8,7 @@
 
 **Oyun sürümü** `0c9739b` · `20261229T161638Z` · Üç EXE de Java 21 içerir (`-Pwindows-x64`, yabancı native `0`), `WindowsLauncher` TR/EN + eski runtime temizliğine sahiptir ve imzasızdır. [İmza planı](CHANGELOG.md).
 
-`Full` beş bölüm, 546 Türkçe sentetik konuşma ve **80** özgün müzik/efekt (`47` kapanış + HOI4 çoklu arka plan müziği rotasyonu) içerir. `CommercialClean` beş bölümü, `Demo` yalnız ilk bölümü (`16`/`6` cue) içerir. İkisinde de müzik var, MP3 ve LGPL bileşenleri yok.
+`Full` beş bölüm, 546 Türkçe sentetik konuşma ve **80** özgün müzik/efekt (`47` kapanış + çoklu arka plan müziği rotasyonu) içerir. `CommercialClean` beş bölümü, `Demo` yalnız ilk bölümü (`16`/`6` cue) içerir. İkisinde de müzik var, MP3 ve LGPL bileşenleri yok.
 
 - `CommercialClean` · SHA-256 `65d1c6bef979c8d6b076b57722839b25fed9eb772337abb65df805d9c07383a2`
 - `Demo` · SHA-256 `14398bd48724dceba9440894bce11d049c303ce5fbe258900bba087b2bd60067`
@@ -49,7 +49,7 @@ Bu sürümde `TerrainIndices` LOD dikiş kapatma (`16→4` ortak indeks tamponu,
 - **PE32+ `.vgpu` Çift-Ana Bilgisayar GPU Yönlendirmesi:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (Java'sız 3 RC EXE'nin tamamında doğrulandı).
 - **Birincil LWJGL 3.3.4 / OpenGL 3.3 Core 3D Motor:** Billboard parçacıklar, temel etekli 6 dönem mimarisi, 3 katmanlı köklü çamlar, 12 noktalı Poisson PCF gölge, ACES kıyı köpüklü su, kuzey-yukarı SRTM hizalaması (**0 deniz ağacı**) ve güvenli JavaFX 3D fallback.
 - **Ch3 ve Ch5 konuşmaları.** Güncel yerel sürümde Türkçe replikler yeniden seslendirildi. Önceki insan kayıtları Git geçmişinde korundu.
-- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **Yaşayan 3D Dünya** (ters-VP atmosferik gökyüzü, ufuk eteği, kubbeli İstanbul/4 minare, surlu şehirler, kadırga/zırhlı filolar, dalgalanan sancaklar, modern Ch5 Hakkâri karakol/helipad/radar/monoton projektör, safir batimetrik su, `geo/*.png` dijital ikiz kabartma), **277 Olay** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Türkçe sentetik seslendirme** (`195` senaryo + `304` klasik + `47` kapanış; `CommercialClean`/`Demo` `MP3=0`), **80 özgün müzik/efekt** (HOI4 çoklu arka plan müziği rotasyonu), **60/30/10 HUD UX** (Miller `6+çekmece` Ch3, `124px` portre, bağlamsal Tur 1–3 ipucu), **Tam TR/EN yerelleştirme** ve **`v7.7` (`0c9739b`) için `359/359` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `354+5` atlama) JUnit 5 testi** (bkz. [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
+- **6 Grafik Profili (`POTATO` → `CINEMATIC`)**, **Yaşayan 3D Dünya** (ters-VP atmosferik gökyüzü, ufuk eteği, kubbeli İstanbul/4 minare, surlu şehirler, kadırga/zırhlı filolar, dalgalanan sancaklar, modern Ch5 Hakkâri karakol/helipad/radar/monoton projektör, safir batimetrik su, `geo/*.png` dijital ikiz kabartma), **277 Olay** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Türkçe sentetik seslendirme** (`195` senaryo + `304` klasik + `47` kapanış; `CommercialClean`/`Demo` `MP3=0`), **80 özgün müzik/efekt** (çoklu arka plan müziği rotasyonu), **60/30/10 HUD UX** (Miller `6+çekmece` Ch3, `124px` portre, bağlamsal Tur 1–3 ipucu), **Tam TR/EN yerelleştirme** ve **`v7.7` (`0c9739b`) için `359/359` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `354+5` atlama) JUnit 5 testi** (bkz. [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 ---
 

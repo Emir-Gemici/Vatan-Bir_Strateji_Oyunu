@@ -8,7 +8,7 @@
 
 **Game build** `0c9739b` · `20261229T161638Z` · All three executables bundle Java 21 (`-Pwindows-x64`, `0` foreign natives), include TR/EN `WindowsLauncher` with stale runtime pruning, and are unsigned. [Signing plan](CHANGELOG.md).
 
-`Full` includes all five chapters, 546 Turkish voice recordings, and **80** original music/effect cues (47 distinct ending scores + HOI4 multi-track BGM rotation). `CommercialClean` contains all five chapters. `Demo` contains only Chapter 1 (`16`/`6` cues). Both omit MP3 files and LGPL components.
+`Full` includes all five chapters, 546 Turkish voice recordings, and **80** original music/effect cues (47 distinct ending scores + multi-track BGM rotation). `CommercialClean` contains all five chapters. `Demo` contains only Chapter 1 (`16`/`6` cues). Both omit MP3 files and LGPL components.
 
 - `CommercialClean` · SHA-256 `65d1c6bef979c8d6b076b57722839b25fed9eb772337abb65df805d9c07383a2`
 - `Demo` · SHA-256 `14398bd48724dceba9440894bce11d049c303ce5fbe258900bba087b2bd60067`
@@ -51,7 +51,7 @@ This release adds `TerrainIndices` LOD seam stitching (`16→4` shared index buf
 - **PE32+ `.vgpu` Dual-Host GPU Routing:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (verified Java-free across all 3 RC EXEs).
 - **Primary LWJGL 3.3.4 / OpenGL 3.3 Core 3D Engine:** Soft billboard particles, grounded 6-era architecture, 3-tier root-seated pine forests, 12-tap Poisson PCF shadows, ACES coastal-foam water, North-up SRTM alignment (**0 sea trees**), and safe JavaFX 3D fallback.
 - **Chapter 3 and 5 voices.** The current local build uses newly synthesized Turkish dialogue. The earlier human recordings remain in Git history.
-- **6 Graphics Tiers (`POTATO` → `CINEMATIC`)**, **Living 3D World** (camera-ray sky dome, seamless horizon skirt, domed Istanbul/4 minarets, walled towns, kadırga/ironclad fleets, waving banners, modern Ch5 Hakkari karakols/helipads/radar/monotonic searchlights, sapphire bathymetric water, `geo/*.png` digital-twin relief), **277 Events** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Turkish synthetic voices** (`195` scenario + `304` classic + `47` closing; `CommercialClean`/`Demo` `MP3=0`), **80 original cues** (HOI4 multi-track BGM rotation), **60/30/10 HUD UX** (Miller `6+drawer` Ch3, `124px` portrait, contextual Turn 1–3 tip), **full TR/EN localization**, and **`v7.7` (`0c9739b`) `359/359` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `354+5` skipped) JUnit 5 tests** (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
+- **6 Graphics Tiers (`POTATO` → `CINEMATIC`)**, **Living 3D World** (camera-ray sky dome, seamless horizon skirt, domed Istanbul/4 minarets, walled towns, kadırga/ironclad fleets, waving banners, modern Ch5 Hakkari karakols/helipads/radar/monotonic searchlights, sapphire bathymetric water, `geo/*.png` digital-twin relief), **277 Events** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Turkish synthetic voices** (`195` scenario + `304` classic + `47` closing; `CommercialClean`/`Demo` `MP3=0`), **80 original cues** (multi-track BGM rotation), **60/30/10 HUD UX** (Miller `6+drawer` Ch3, `124px` portrait, contextual Turn 1–3 tip), **full TR/EN localization**, and **`v7.7` (`0c9739b`) `359/359` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `354+5` skipped) JUnit 5 tests** (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 ---
 

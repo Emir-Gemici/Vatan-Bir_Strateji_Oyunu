@@ -24,25 +24,26 @@ public final class AtmosphericSkyPass {
         String ch = chapterId == null ? "ch1" : chapterId.trim().toLowerCase(java.util.Locale.ROOT);
         float c = (float) Math.max(0.0, Math.min(1.0, crisisLevel));
         boolean winter = "WINTER".equalsIgnoreCase(seasonOverride);
+        boolean highlands = "HIGHLANDS".equalsIgnoreCase(seasonOverride);
         return switch (ch) {
             case "ch2" -> new SkyConfig(
-                    new float[]{0.07f, 0.13f, 0.28f},
-                    new float[]{0.27f, 0.26f, 0.36f},
-                    new float[]{0.86f, 0.56f, 0.34f},
-                    new float[]{1.00f, 0.80f, 0.54f},
-                    0.46f, 0.38f, 0.18f, 0.0f);
+                    winter ? new float[]{0.09f, 0.16f, 0.30f} : (highlands ? new float[]{0.08f, 0.15f, 0.29f} : new float[]{0.07f, 0.13f, 0.28f}),
+                    winter ? new float[]{0.30f, 0.34f, 0.42f} : (highlands ? new float[]{0.29f, 0.30f, 0.38f} : new float[]{0.27f, 0.26f, 0.36f}),
+                    winter ? new float[]{0.68f, 0.72f, 0.78f} : (highlands ? new float[]{0.74f, 0.62f, 0.48f} : new float[]{0.86f, 0.56f, 0.34f}),
+                    winter ? new float[]{0.94f, 0.94f, 0.96f} : (highlands ? new float[]{0.98f, 0.86f, 0.68f} : new float[]{1.00f, 0.80f, 0.54f}),
+                    winter ? 0.58f : (highlands ? 0.52f : 0.46f), winter ? 0.34f : 0.38f, 0.18f, 0.0f);
             case "ch3" -> new SkyConfig(
                     new float[]{0.11f, 0.13f, 0.20f},
-                    new float[]{0.34f + c * 0.06f, 0.24f, 0.21f},
-                    new float[]{0.78f + c * 0.06f, 0.48f, 0.30f},
-                    new float[]{1.00f, 0.72f, 0.46f},
+                    highlands ? new float[]{0.32f + c * 0.05f, 0.28f, 0.27f} : new float[]{0.34f + c * 0.06f, 0.24f, 0.21f},
+                    winter ? new float[]{0.68f + c * 0.04f, 0.64f, 0.60f} : (highlands ? new float[]{0.70f + c * 0.05f, 0.56f, 0.42f} : new float[]{0.78f + c * 0.06f, 0.48f, 0.30f}),
+                    new float[]{1.00f, highlands ? 0.78f : 0.72f, highlands ? 0.58f : 0.46f},
                     0.62f, 0.52f, 0.0f, 0.0f);
             case "ch4" -> new SkyConfig(
-                    new float[]{0.22f, 0.31f, 0.44f},
-                    new float[]{0.46f, 0.54f, 0.64f},
-                    new float[]{0.74f, 0.80f, 0.86f},
-                    new float[]{0.98f, 0.96f, 0.92f},
-                    0.68f, 0.34f, 0.0f, 0.0f);
+                    (winter || highlands) ? new float[]{0.22f, 0.31f, 0.44f} : new float[]{0.14f, 0.30f, 0.54f},
+                    (winter || highlands) ? new float[]{0.46f, 0.54f, 0.64f} : new float[]{0.42f, 0.54f, 0.66f},
+                    (winter || highlands) ? new float[]{0.74f, 0.80f, 0.86f} : new float[]{0.86f, 0.74f, 0.58f},
+                    (winter || highlands) ? new float[]{0.98f, 0.96f, 0.92f} : new float[]{1.04f, 0.92f, 0.72f},
+                    winter ? 0.68f : (highlands ? 0.58f : 0.40f), (winter || highlands) ? 0.34f : 0.20f, 0.0f, 0.0f);
             case "ch5" -> new SkyConfig(
                     new float[]{0.015f, 0.032f, 0.095f},
                     new float[]{0.042f, 0.092f, 0.195f},
@@ -50,11 +51,11 @@ public final class AtmosphericSkyPass {
                     new float[]{0.78f, 0.88f, 1.00f},
                     0.32f, 0.65f, 1.0f, 1.0f);
             default -> new SkyConfig(
-                    winter ? new float[]{0.18f, 0.30f, 0.44f} : new float[]{0.13f, 0.30f, 0.56f},
-                    winter ? new float[]{0.45f, 0.52f, 0.58f} : new float[]{0.42f, 0.50f, 0.58f},
-                    winter ? new float[]{0.78f, 0.80f, 0.82f} : new float[]{0.92f, 0.68f, 0.40f},
-                    winter ? new float[]{0.95f, 0.94f, 0.92f} : new float[]{1.05f, 0.86f, 0.56f},
-                    winter ? 0.58f : 0.46f, winter ? 0.30f : 0.18f, 0.0f, 0.0f);
+                    winter ? new float[]{0.18f, 0.30f, 0.44f} : (highlands ? new float[]{0.16f, 0.30f, 0.49f} : new float[]{0.13f, 0.30f, 0.56f}),
+                    winter ? new float[]{0.45f, 0.52f, 0.58f} : (highlands ? new float[]{0.43f, 0.50f, 0.58f} : new float[]{0.42f, 0.50f, 0.58f}),
+                    winter ? new float[]{0.78f, 0.80f, 0.82f} : (highlands ? new float[]{0.78f, 0.71f, 0.58f} : new float[]{0.92f, 0.68f, 0.40f}),
+                    winter ? new float[]{0.95f, 0.94f, 0.92f} : (highlands ? new float[]{1.00f, 0.89f, 0.70f} : new float[]{1.05f, 0.86f, 0.56f}),
+                    winter ? 0.58f : (highlands ? 0.52f : 0.46f), winter ? 0.30f : (highlands ? 0.24f : 0.18f), 0.0f, 0.0f);
         };
     }
 

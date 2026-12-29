@@ -164,6 +164,31 @@ class AmbientPlaylistRotationTest {
     }
 
     @Test
+    void mainThemeGainIsAudibleWithoutClippingAndStereoFallbackExists() throws Exception {
+        double defaultGain = OriginalAmbientAudio.computeEffectiveGain(true, 0.72, false);
+        double maxGain = OriginalAmbientAudio.computeEffectiveGain(true, 1.0, false);
+        double ducked = OriginalAmbientAudio.computeEffectiveGain(true, 0.72, true);
+        assertTrue(defaultGain >= 0.38, "Default main theme gain too quiet: " + defaultGain);
+        assertTrue(maxGain <= 0.65, "Max BGM gain risks clipping loud cues: " + maxGain);
+        assertEquals(defaultGain * 0.38, ducked, 1e-6);
+
+        var fmts = OriginalAmbientAudio.formatCandidates(22050.0f);
+        assertEquals(2, fmts.size());
+        assertEquals(1, fmts.get(0).getChannels());
+        assertEquals(2, fmts.get(1).getChannels());
+        assertEquals(22050.0f, fmts.get(1).getSampleRate(), 0.01f);
+
+        String ambientSrc = java.nio.file.Files.readString(
+                Path.of("src/main/java/com/vatan/core/OriginalAmbientAudio.java"), java.nio.charset.StandardCharsets.UTF_8);
+        String fxSrc = java.nio.file.Files.readString(
+                Path.of("src/main/java/com/vatan/ui/fx/VatanFxApplication.java"), java.nio.charset.StandardCharsets.UTF_8);
+        assertFalse(ambientSrc.toLowerCase(java.util.Locale.ROOT).contains("hoi4"),
+                "OriginalAmbientAudio must not reference HOI4");
+        assertFalse(fxSrc.toLowerCase(java.util.Locale.ROOT).contains("hoi4"),
+                "VatanFxApplication must not reference HOI4");
+    }
+
+    @Test
     void profilePersistsMusicPlaylistModeBackwardCompatibly(@TempDir Path tmp) throws Exception {
         String legacyJson = "{\"completedChapters\":[\"ch1\"],\"musicVolume\":0.65}";
         ObjectMapper mapper = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);

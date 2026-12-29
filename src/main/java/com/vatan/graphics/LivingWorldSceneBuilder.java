@@ -140,36 +140,46 @@ public final class LivingWorldSceneBuilder {
             if ("ch5".equals(ch)) {
                 Historical3DAssetBuilder.buildHakkariOutpost(arch, wx, wy, wz, isHq, place.key(), rnd, grid, profile);
                 // Crisp emerald/amber tactical beacons & subtle watchtower searchlights against night snow
-                campfires.add(new CampfireGlow(wx, wy + 2.8f, wz, 0.48f, 1.95f, 1.45f, rnd.nextFloat() * 6.28f, true));
-                campfires.add(new CampfireGlow(wx - 3.6f, wy + 1.4f, wz + 0.6f, 2.1f, 1.55f, 0.42f, rnd.nextFloat() * 6.28f, true));
+                float b1y = groundedY(grid, profile, wx, wz, wy);
+                float b2x = wx - 3.6f, b2z = wz + 0.6f;
+                float b2y = groundedY(grid, profile, b2x, b2z, wy);
+                float smx = wx - 0.5f, smz = wz - 0.4f;
+                float smy = groundedY(grid, profile, smx, smz, wy);
+                campfires.add(new CampfireGlow(wx, b1y + 2.8f, wz, 0.48f, 1.95f, 1.45f, rnd.nextFloat() * 6.28f, true));
+                campfires.add(new CampfireGlow(b2x, b2y + 1.4f, b2z, 2.1f, 1.55f, 0.42f, rnd.nextFloat() * 6.28f, true));
                 float[] mount = Historical3DAssetBuilder.primaryWatchtowerMount(wx, wy, wz, isHq, grid, profile);
                 searchlights.add(new SearchlightCone(mount[0], mount[1], mount[2],
                         0.6f + rnd.nextFloat() * 1.4f, 0.55f, 0.42f, rnd.nextFloat() * 6.28f));
-                smokeAnchors.add(new SmokeAnchor(wx - 0.5f, wy + 1.8f, wz - 0.4f, 0.55f, 0.9f, 0.35f));
+                smokeAnchors.add(new SmokeAnchor(smx, smy + 1.8f, smz, 0.55f, 0.9f, 0.35f));
             } else if (isCapital) {
                 Historical3DAssetBuilder.buildImperialCapital(arch, wx, wy, wz, ch, grid, profile);
-                // Imperial crimson war banner atop Topkapı/Yıldız gate
-                float sPoleY = wy + 3.2f;
-                arch.cylinder(wx + 1.3f, wy + 0.6f, wz - 2.9f, 0.08f, 0.05f, 3.3f, 6, 0.88f, 0.72f, 0.30f, true);
-                banners.add(new BannerActor(wx + 1.3f, sPoleY, wz - 2.9f, 1.25f, 0.2f, 0.80f, 0.14f, 0.14f));
-                // Warm lighthouse lantern glow
-                campfires.add(new CampfireGlow(wx + 4.95f, Math.max(0.18f, sampleY(grid, profile, wx + 4.95f, wz + 2.45f, 0.2f)) + 2.2f,
-                        wz + 2.45f, 2.4f, 1.85f, 0.65f, 0.5f, false));
-                // Gentle city hearth smoke wisps
-                smokeAnchors.add(new SmokeAnchor(wx - 2.5f, wy + 1.5f, wz + 4.2f, 0.75f, 0.65f, 0.28f));
-                smokeAnchors.add(new SmokeAnchor(wx + 3.4f, wy + 1.4f, wz - 1.2f, 0.70f, 0.55f, 0.26f));
+                // Imperial crimson war banner atop Topkapı/Yıldız gate (snapped onto solid land)
+                float[] bp = snapToNearestLand(grid, profile, wx + 1.3f, wz - 2.9f, 4.5f);
+                float bBaseY = groundedY(grid, profile, bp[0], bp[1], wy);
+                arch.cylinder(bp[0], bBaseY + 0.6f, bp[1], 0.08f, 0.05f, 3.3f, 6, 0.88f, 0.72f, 0.30f, true);
+                banners.add(new BannerActor(bp[0], bBaseY + 3.2f, bp[1], 1.25f, 0.2f, 0.80f, 0.14f, 0.14f));
+                // Warm lighthouse lantern glow aligned directly on top of the lighthouse tower
+                float lhx = wx + Historical3DAssetBuilder.ISTANBUL_LIGHTHOUSE_OFFSET_X;
+                float lhz = wz + Historical3DAssetBuilder.ISTANBUL_LIGHTHOUSE_OFFSET_Z;
+                float lhy = Math.max(0.18f, sampleY(grid, profile, lhx, lhz, 0.12f)) + 2.2f;
+                campfires.add(new CampfireGlow(lhx, lhy, lhz, 2.4f, 1.85f, 0.65f, 0.5f, false));
+                // Gentle city hearth smoke wisps snapped onto land
+                float[] s1 = snapToNearestLand(grid, profile, wx - 2.5f, wz + 4.2f, 4.5f);
+                float[] s2 = snapToNearestLand(grid, profile, wx + 3.4f, wz - 1.2f, 4.5f);
+                smokeAnchors.add(new SmokeAnchor(s1[0], groundedY(grid, profile, s1[0], s1[1], wy) + 1.5f, s1[1], 0.75f, 0.65f, 0.28f));
+                smokeAnchors.add(new SmokeAnchor(s2[0], groundedY(grid, profile, s2[0], s2[1], wy) + 1.4f, s2[1], 0.70f, 0.55f, 0.26f));
             } else if ("ch4".equals(ch) && easternSnowHubs.contains(place.key())) {
                 Historical3DAssetBuilder.buildEasternBasaltFortress(arch, wx, wy, wz, isHq, place.key(), rnd, grid, profile);
-                addCityBannerAndSmoke(arch, banners, smokeAnchors, wx, wy, wz, isHq ? 1.05f : 0.82f, rnd, 0.76f, 0.15f, 0.15f);
+                addCityBannerAndSmoke(arch, banners, smokeAnchors, grid, profile, wx, wy, wz, isHq ? 1.05f : 0.82f, rnd, 0.76f, 0.15f, 0.15f);
             } else if ("ch3".equals(ch)) {
                 Historical3DAssetBuilder.buildWarfrontTabya(arch, wx, wy, wz, isHq, place.key(), rnd, grid, profile);
-                addCityBannerAndSmoke(arch, banners, smokeAnchors, wx, wy, wz, isHq ? 1.05f : 0.85f, rnd, 0.78f, 0.14f, 0.14f);
+                addCityBannerAndSmoke(arch, banners, smokeAnchors, grid, profile, wx, wy, wz, isHq ? 1.05f : 0.85f, rnd, 0.78f, 0.14f, 0.14f);
             } else if ("ch2".equals(ch)) {
                 Historical3DAssetBuilder.buildLateOttomanKonak(arch, wx, wy, wz, isHq, place.key(), rnd, grid, profile);
-                addCityBannerAndSmoke(arch, banners, smokeAnchors, wx, wy, wz, isHq ? 1.0f : 0.80f, rnd, 0.78f, 0.16f, 0.16f);
+                addCityBannerAndSmoke(arch, banners, smokeAnchors, grid, profile, wx, wy, wz, isHq ? 1.0f : 0.80f, rnd, 0.78f, 0.16f, 0.16f);
             } else {
                 Historical3DAssetBuilder.buildClassicalOttomanCitadel(arch, wx, wy, wz, isHq, place.key(), rnd, grid, profile);
-                addCityBannerAndSmoke(arch, banners, smokeAnchors, wx, wy, wz, isHq ? 1.08f : 0.82f, rnd, 0.78f, 0.16f, 0.14f);
+                addCityBannerAndSmoke(arch, banners, smokeAnchors, grid, profile, wx, wy, wz, isHq ? 1.08f : 0.82f, rnd, 0.78f, 0.16f, 0.14f);
             }
         }
 
@@ -216,12 +226,16 @@ public final class LivingWorldSceneBuilder {
 
     private static void addCityBannerAndSmoke(Historical3DAssetBuilder.MeshBuilder arch,
                                               List<BannerActor> banners, List<SmokeAnchor> smokeAnchors,
+                                              TerrainGrid grid, WarMapLayout.MapProfile profile,
                                               float wx, float wy, float wz, float scale, Random rnd,
                                               float br, float bg, float bb) {
-        float px = wx - 0.9f * scale, pz = wz - 0.8f * scale;
-        arch.cylinder(px, wy + 0.6f, pz, 0.06f, 0.04f, 2.75f * scale, 6, 0.85f, 0.70f, 0.30f, true);
-        banners.add(new BannerActor(px, wy + 2.65f * scale, pz, scale, rnd.nextFloat() * 6.28f, br, bg, bb));
-        smokeAnchors.add(new SmokeAnchor(wx + 0.7f, wy + 1.4f, wz + 0.5f, 0.55f * scale, 0.55f, 0.28f));
+        float[] bp = snapToNearestLand(grid, profile, wx - 0.9f * scale, wz - 0.8f * scale, 4.5f);
+        float by = groundedY(grid, profile, bp[0], bp[1], wy);
+        arch.cylinder(bp[0], by + 0.6f, bp[1], 0.06f, 0.04f, 2.75f * scale, 6, 0.85f, 0.70f, 0.30f, true);
+        banners.add(new BannerActor(bp[0], by + 2.65f * scale, bp[1], scale, rnd.nextFloat() * 6.28f, br, bg, bb));
+        float[] sp = snapToNearestLand(grid, profile, wx + 0.7f, wz + 0.5f, 4.5f);
+        float sy = groundedY(grid, profile, sp[0], sp[1], wy);
+        smokeAnchors.add(new SmokeAnchor(sp[0], sy + 1.4f, sp[1], 0.55f * scale, 0.55f, 0.28f));
     }
 
     private static void buildDrapedRoadsAndBridges(Historical3DAssetBuilder.MeshBuilder roads,
@@ -296,7 +310,11 @@ public final class LivingWorldSceneBuilder {
                 float y1 = EraWorldBuilder.worldYAt(grid, profile, nx1, nz1);
 
                 // Strictly NEVER build roads or bridges over open seas/Bosphorus!
-                boolean waterSeg = (profile != WarMapLayout.MapProfile.HAKKARI_MOUNTAINS) && (h0 < 0.018 || h1 < 0.018);
+                boolean waterSeg = (profile != WarMapLayout.MapProfile.HAKKARI_MOUNTAINS)
+                        && (h0 < 0.018 || h1 < 0.018
+                        || !isLandAt(grid, nx0, nz0)
+                        || !isLandAt(grid, nx1, nz1)
+                        || !isLandAt(grid, (nx0 + nx1) * 0.5, (nz0 + nz1) * 0.5));
                 if (waterSeg) {
                     inGap = true;
                     continue;
@@ -351,26 +369,66 @@ public final class LivingWorldSceneBuilder {
             }
         }
 
-        // Add iconic inland stone river bridges right beside key river cities (skip legacy Ch1 Amasya bridge since SettlementLayerBuilder builds the Yeşilırmak valley bridge!)
+        // Add iconic inland stone river bridges in the lowest flat-banked valley beside key hubs (skip Ch1 Amasya built by SettlementLayerBuilder)
         if ("ch5".equals(ch)) {
             WarMapLayout.RegionCoord hk = WarMapLayout.coordFor(profile, "Hakkari");
             if (hk != null) {
-                float hx = EraWorldBuilder.worldXFromNx(hk.nx()) + 4.8f;
-                float hz = EraWorldBuilder.worldZFromNz(hk.nz()) + 2.6f;
-                float hy = sampleY(grid, profile, hx, hz, 2.0f);
-                Historical3DAssetBuilder.addArchedBridge(arch, hx - 2.2f, hy, hz - 0.6f, hx + 2.2f, hy, hz + 0.6f,
-                        0.85f, 0.56f, 0.58f, 0.56f);
+                float[] vb = findValleyBridgeSite(grid, profile,
+                        EraWorldBuilder.worldXFromNx(hk.nx()), EraWorldBuilder.worldZFromNz(hk.nz()), 2.1f, 0.55f);
+                if (vb != null) {
+                    Historical3DAssetBuilder.addArchedBridge(arch, vb[0], vb[1], vb[2], vb[3], vb[4], vb[5],
+                            0.85f, 0.56f, 0.58f, 0.56f);
+                }
             }
         } else if (!"ch1".equals(ch)) {
             WarMapLayout.RegionCoord am = WarMapLayout.coordFor(profile, "Amasya");
             if (am != null) {
-                float ax = EraWorldBuilder.worldXFromNx(am.nx()) - 4.4f;
-                float az = EraWorldBuilder.worldZFromNz(am.nz()) + 1.8f;
-                float ay = sampleY(grid, profile, ax, az, 1.0f);
-                Historical3DAssetBuilder.addArchedBridge(arch, ax - 1.9f, ay, az, ax + 1.9f, ay, az + 0.5f,
-                        0.82f, 0.78f, 0.71f, 0.58f);
+                float[] vb = findValleyBridgeSite(grid, profile,
+                        EraWorldBuilder.worldXFromNx(am.nx()), EraWorldBuilder.worldZFromNz(am.nz()), 1.9f, 0.55f);
+                if (vb != null) {
+                    Historical3DAssetBuilder.addArchedBridge(arch, vb[0], vb[1], vb[2], vb[3], vb[4], vb[5],
+                            0.82f, 0.78f, 0.71f, 0.58f);
+                }
             }
         }
+    }
+
+    private static float[] findValleyBridgeSite(TerrainGrid grid, WarMapLayout.MapProfile profile,
+                                                float hubX, float hubZ, float halfSpan, float maxAbutmentDelta) {
+        if (grid == null) {
+            return new float[]{hubX - halfSpan, 1.0f, hubZ, hubX + halfSpan, 1.0f, hubZ + 0.5f};
+        }
+        float[] best = null;
+        float bestScore = Float.MAX_VALUE;
+        for (float dx = -6.0f; dx <= 6.0f; dx += 0.6f) {
+            for (float dz = -6.0f; dz <= 6.0f; dz += 0.6f) {
+                float dist = (float) Math.hypot(dx, dz);
+                if (dist < 2.7f || dist > 6.6f) continue;
+                float cx = hubX + dx, cz = hubZ + dz;
+                if (!isLandWorld(grid, profile, cx, cz)) continue;
+                float yC = sampleY(grid, profile, cx, cz, 0f);
+                for (int dir = 0; dir < 2; dir++) {
+                    float sx = dir == 0 ? halfSpan : 0f;
+                    float sz = dir == 0 ? 0f : halfSpan;
+                    float lx = cx - sx, lz = cz - sz;
+                    float rx = cx + sx, rz = cz + sz;
+                    if (!isLandWorld(grid, profile, lx, lz) || !isLandWorld(grid, profile, rx, rz)) continue;
+                    float yL = sampleY(grid, profile, lx, lz, yC);
+                    float yR = sampleY(grid, profile, rx, rz, yC);
+                    float delta = Math.abs(yL - yR);
+                    if (delta > maxAbutmentDelta) continue;
+                    float score = yC + delta * 1.6f;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        best = new float[]{lx, yL, lz, rx, yR, rz};
+                    }
+                }
+            }
+        }
+        if (best != null) return best;
+        float[] land = snapToNearestLand(grid, profile, hubX + 3.2f, hubZ + 1.8f, 5.0f);
+        float ly = sampleY(grid, profile, land[0], land[1], 1.0f);
+        return new float[]{land[0] - halfSpan * 0.6f, ly, land[1], land[0] + halfSpan * 0.6f, ly, land[1]};
     }
 
     private static void buildMilitaryEncampments(Historical3DAssetBuilder.MeshBuilder arch,
@@ -416,33 +474,40 @@ public final class LivingWorldSceneBuilder {
             if (rc == null) continue;
             float cx = EraWorldBuilder.worldXFromNx(rc.nx()) + Float.parseFloat(spec[1]);
             float cz = EraWorldBuilder.worldZFromNz(rc.nz()) + Float.parseFloat(spec[2]);
-            double nx = EraWorldBuilder.nxFromWorldX(cx), nz = EraWorldBuilder.nzFromWorldZ(cz);
             if (profile != WarMapLayout.MapProfile.HAKKARI_MOUNTAINS && grid != null
-                    && grid.sampleHeightNormalized(nx, nz) < 0.025) {
-                continue;
+                    && (!isLandWorld(grid, profile, cx, cz)
+                    || grid.sampleHeightNormalized(EraWorldBuilder.nxFromWorldX(cx), EraWorldBuilder.nzFromWorldZ(cz)) < 0.025)) {
+                float[] snapped = snapToNearestLand(grid, profile, cx, cz, 4.5f);
+                if (!isLandWorld(grid, profile, snapped[0], snapped[1])) continue;
+                cx = snapped[0];
+                cz = snapped[1];
             }
             float cy = lowestCornerY(grid, profile, cx, cz, 1.8f, 1.8f);
             boolean modernFob = "FOB".equals(spec[3]);
             boolean imperialOtag = "OTAG".equals(spec[3]);
             Historical3DAssetBuilder.addArmyCamp(arch, cx, cy, cz, modernFob, imperialOtag, rnd, grid, profile);
 
-            // Tall waving battle banner pole beside camp
-            float bx = cx - 1.2f, bz = cz - 0.9f;
-            arch.cylinder(bx, cy - 0.1f, bz, 0.055f, 0.04f, 2.85f, 6, 0.85f, 0.68f, 0.28f, true);
-            banners.add(new BannerActor(bx, cy + 2.15f, bz, imperialOtag ? 1.15f : 0.92f,
+            // Tall waving battle banner pole beside camp (snapped to land & grounded to local DEM)
+            float[] bp = snapToNearestLand(grid, profile, cx - 1.2f, cz - 0.9f, 4.0f);
+            float bBaseY = groundedY(grid, profile, bp[0], bp[1], cy);
+            arch.cylinder(bp[0], bBaseY - 0.1f, bp[1], 0.055f, 0.04f, 2.85f, 6, 0.85f, 0.68f, 0.28f, true);
+            banners.add(new BannerActor(bp[0], bBaseY + 2.15f, bp[1], imperialOtag ? 1.15f : 0.92f,
                     rnd.nextFloat() * 6.28f,
                     modernFob ? 0.82f : 0.78f,
                     modernFob ? 0.16f : 0.14f,
                     modernFob ? 0.18f : 0.14f));
 
-            // Warm flickering campfire light & rising hearth smoke wisp
+            // Warm flickering campfire light & rising hearth smoke wisp (snapped & grounded)
             if (!modernFob) {
-                campfires.add(new CampfireGlow(cx + 0.95f, cy + 0.65f, cz + 0.85f,
+                float[] fp = snapToNearestLand(grid, profile, cx + 0.95f, cz + 0.85f, 4.0f);
+                float fBaseY = groundedY(grid, profile, fp[0], fp[1], cy);
+                campfires.add(new CampfireGlow(fp[0], fBaseY + 0.65f, fp[1],
                         2.15f, 1.05f, 0.28f, rnd.nextFloat() * 6.28f, false));
-                smokeAnchors.add(new SmokeAnchor(cx + 0.95f, cy + 0.35f, cz + 0.85f,
+                smokeAnchors.add(new SmokeAnchor(fp[0], fBaseY + 0.35f, fp[1],
                         0.68f, 0.72f, 0.30f));
             } else {
-                campfires.add(new CampfireGlow(cx, cy + 1.4f, cz,
+                float fBaseY = groundedY(grid, profile, cx, cz, cy);
+                campfires.add(new CampfireGlow(cx, fBaseY + 1.4f, cz,
                         0.55f, 1.75f, 1.20f, rnd.nextFloat() * 6.28f, true));
             }
         }
@@ -524,10 +589,10 @@ public final class LivingWorldSceneBuilder {
         boolean alpine = profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS;
         float[] lowCol = alpine
                 ? new float[]{0.14f, 0.21f, 0.25f}
-                : ("ch4".equals(ch) ? new float[]{0.44f, 0.50f, 0.56f} : new float[]{0.28f, 0.29f, 0.26f});
+                : ("ch4".equals(ch) ? new float[]{0.38f, 0.41f, 0.44f} : new float[]{0.28f, 0.29f, 0.26f});
         float[] peakCol = alpine
                 ? new float[]{0.56f, 0.64f, 0.72f}
-                : ("ch4".equals(ch) ? new float[]{0.82f, 0.87f, 0.92f} : new float[]{0.46f, 0.42f, 0.36f});
+                : ("ch4".equals(ch) ? new float[]{0.58f, 0.60f, 0.63f} : new float[]{0.46f, 0.42f, 0.36f});
 
         int segs = 72;
         float innerRx = EraWorldBuilder.MAP_W * 0.50f;
@@ -613,12 +678,16 @@ public final class LivingWorldSceneBuilder {
         float minH = "ch5".equals(ch) ? 0.14f : 0.055f;
         float maxTreeH = "ch5".equals(ch) ? 0.44f : ("ch4".equals(ch) ? 0.56f : 0.62f);
 
-        while (placed < totalBudget && tries < totalBudget * 32) {
+        int effectiveBudget = (profile == WarMapLayout.MapProfile.OTTOMAN_GRAND)
+                ? Math.max(1, (int) Math.round(totalBudget * 0.65))
+                : totalBudget;
+        while (placed < effectiveBudget && tries < effectiveBudget * 64) {
             tries++;
             double nx = (rnd.nextDouble() * 1.90) - 0.95;
             double nz = (rnd.nextDouble() * 1.88) - 0.94;
             double h = grid.sampleHeightNormalized(nx, nz);
             if (h < minH || h > maxTreeH) continue;
+            if (isAridDesert(profile, nx, nz, h)) continue;
             int rows = grid.getRows(), cols = grid.getCols();
             int gr = Math.max(0, Math.min(rows - 1, (int) Math.round((nz + 1.0) * 0.5 * (rows - 1))));
             int gc = Math.max(0, Math.min(cols - 1, (int) Math.round((nx + 1.0) * 0.5 * (cols - 1))));
@@ -651,8 +720,10 @@ public final class LivingWorldSceneBuilder {
             if ("ch5".equals(ch)) {
                 target = h > 0.30 ? snowSpruce : pine;
             } else if ("ch4".equals(ch)) {
-                // Trabzon coast (low elev) stays green pine/oak; snow spruce ONLY on high eastern plateau!
-                boolean easternHigh = nx > 0.20 && MapSnow.coverage(nx, nz, h, false, true) > 0.5;
+                // Trabzon coast (low elev) stays green pine/oak; snow spruce ONLY on high eastern Anatolian plateau (>= 37.1°N)!
+                double lat = DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT
+                        - (nz + 1.0) * 0.5 * (DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT - DigitalTwinTerrainLoader.OTTOMAN_MIN_LAT);
+                boolean easternHigh = nx > 0.20 && lat >= 37.1 && MapSnow.coverage(nx, nz, h, false, true) > 0.5;
                 target = easternHigh ? snowSpruce : (h < 0.16 && rnd.nextFloat() < 0.45f ? oak : pine);
             } else {
                 if (nearCity && rnd.nextFloat() < 0.55f) {
@@ -824,6 +895,60 @@ public final class LivingWorldSceneBuilder {
             mb.ellipsoid(x, y, z, rad, rad * 0.72f, rad, 6, 4, 0.99f, 0.85f, 0.36f);
         }
         return mb.build();
+    }
+
+    static boolean isAridDesert(WarMapLayout.MapProfile profile, double nx, double nz, double hNorm) {
+        if (profile != WarMapLayout.MapProfile.OTTOMAN_GRAND) return false;
+        double lon = DigitalTwinTerrainLoader.OTTOMAN_MIN_LON
+                + (nx + 1.0) * 0.5 * (DigitalTwinTerrainLoader.OTTOMAN_MAX_LON - DigitalTwinTerrainLoader.OTTOMAN_MIN_LON);
+        double lat = DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT
+                - (nz + 1.0) * 0.5 * (DigitalTwinTerrainLoader.OTTOMAN_MAX_LAT - DigitalTwinTerrainLoader.OTTOMAN_MIN_LAT);
+        if (lon < 34.8 && lat < 31.8) return true; // Sahara / Libya / Egypt desert
+        if (lon >= 34.8 && lat < 30.2) return true; // Arabian / Hejaz / Red Sea desert
+        return lon >= 37.2 && lon <= 45.8 && lat >= 30.2 && lat < 34.5 && hNorm < 0.24; // Interior Syrian/Iraqi steppe desert
+    }
+
+    static boolean isLandAt(TerrainGrid grid, double nx, double nz) {
+        if (grid == null) return true;
+        int rows = grid.getRows(), cols = grid.getCols();
+        int gr = Math.max(0, Math.min(rows - 1, (int) Math.round((nz + 1.0) * 0.5 * (rows - 1))));
+        int gc = Math.max(0, Math.min(cols - 1, (int) Math.round((nx + 1.0) * 0.5 * (cols - 1))));
+        return grid.isLand(gr, gc);
+    }
+
+    static boolean isLandWorld(TerrainGrid grid, WarMapLayout.MapProfile profile, float wx, float wz) {
+        if (grid == null || profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS) return true;
+        return isLandAt(grid, EraWorldBuilder.nxFromWorldX(wx), EraWorldBuilder.nzFromWorldZ(wz));
+    }
+
+    static float[] snapToNearestLand(TerrainGrid grid, WarMapLayout.MapProfile profile,
+                                     float wx, float wz, float maxRadius) {
+        if (grid == null || profile == WarMapLayout.MapProfile.HAKKARI_MOUNTAINS) {
+            return new float[]{wx, wz};
+        }
+        double nx = EraWorldBuilder.nxFromWorldX(wx), nz = EraWorldBuilder.nzFromWorldZ(wz);
+        if (isLandAt(grid, nx, nz) && grid.sampleHeightNormalized(nx, nz) >= 0.02) {
+            return new float[]{wx, wz};
+        }
+        for (float r = 0.4f; r <= maxRadius; r += 0.4f) {
+            for (int i = 0; i < 16; i++) {
+                double ang = (i / 16.0) * Math.PI * 2.0;
+                float cx = wx + (float) Math.cos(ang) * r;
+                float cz = wz + (float) Math.sin(ang) * r;
+                double cnx = EraWorldBuilder.nxFromWorldX(cx), cnz = EraWorldBuilder.nzFromWorldZ(cz);
+                if (Math.abs(cnx) <= 0.99 && Math.abs(cnz) <= 0.99
+                        && isLandAt(grid, cnx, cnz)
+                        && grid.sampleHeightNormalized(cnx, cnz) >= 0.02) {
+                    return new float[]{cx, cz};
+                }
+            }
+        }
+        return new float[]{wx, wz};
+    }
+
+    static float groundedY(TerrainGrid grid, WarMapLayout.MapProfile profile,
+                           float wx, float wz, float fallbackY) {
+        return Math.max(fallbackY, sampleY(grid, profile, wx, wz, fallbackY));
     }
 
     public static float lowestCornerY(TerrainGrid grid, WarMapLayout.MapProfile profile,

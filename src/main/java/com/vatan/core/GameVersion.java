@@ -10,7 +10,7 @@ import java.util.Properties;
  * {@code META-INF/vatan-build.properties} stamped by Maven / {@code package-windows.ps1}.
  */
 public final class GameVersion {
-    public static final String VERSION = loadProp("build.version", "7.7.0");
+    public static final String VERSION = loadProp("build.version", "7.8.0");
     public static final String CHANNEL = loadProp("build.channel", "Release");
     public static final String PROFILE = loadProp("build.profile", "Full");
     public static final String GIT_SHA = loadProp("build.git.sha", "local");
