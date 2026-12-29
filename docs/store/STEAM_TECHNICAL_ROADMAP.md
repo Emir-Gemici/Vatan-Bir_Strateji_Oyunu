@@ -28,6 +28,6 @@
 | Gamepad (`GamepadBridge` — GLFW) | **Gerçek (Kod)** | Xbox / DualSense / Steam Input uyumlu GLFW yoklayıcısı (fiziksel kol bağlı değilken sessiz no-op). |
 | `THIRD_PARTY_NOTICES.txt` | **Gerçek** | Hem standart hem `-Pcommercial-clean` JAR içinde paketlenir. |
 
-## 5. Yerelleştirme Kapsamı (`v6.0.0`)
+## 5. Yerelleştirme Kapsamı (`v7.0.0-M4`)
 - **Tam 5 Bölüm İngilizce (`en`):** Arayüz kromu + **Ch1 (65), Ch2 (65), Ch3 (65), Ch4 (65), Ch5 (17) = 277 olayın tamamı** + tüm bölüm sonları + benzersiz kişisel/toplumsal epiloglar + dönem özel görevleri (`EraDispatchChallengeEngine`).
-- **Klasik Bölüm Koruma Notu (`Ch3` / `Ch5`):** Kırmızı çizgi gereği orijinal `Beta V3.0` Java sınıfları (`Chapter3_*.java` / `Chapter5_*.java`) tek byte değiştirilmediğinden, İngilizce modda olay başlık/konuşmacı/tarih/özet/epilog İngilizce sunulurken ham `Cevap N:` mekanik seçenek dizeleri özgün hâliyle korunur.
+- **Klasik Bölüm Koruma Notu (`Ch3` / `Ch5`):** Kırmızı çizgi gereği orijinal `Ch3`/`Ch5` hikâyesi, kararları ve stat dengesi değiştirilmeden korunur; İngilizce modda olay, rapor, harita etiketi ve seçenek metinleri sunum katmanında yerelleştirilir.

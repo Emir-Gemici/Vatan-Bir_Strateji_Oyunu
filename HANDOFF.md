@@ -1,8 +1,17 @@
 # VATAN — Zero-Context Geliştirici Devir Kılavuzu (`HANDOFF.md`)
 
-## 29 Aralık 2026 · Önce bu kayıt
+## 29 Aralık 2026 · Önce bu kayıt (`235d5ac` — yerel commit, pushlanmadı)
 
-**Yerel Windows adayları** · `f5d13ef` · `20261228T223440Z`
+- **`main` (yerel):** **`235d5ac`** (`235d5aca1b2a0bc1964082f207be73910db311dd`), `BUILD_ID=20261229T022919Z` (Wave 2 düzeltmeleri + `ChapterOneImage.java:312-319` Demo kredi temizliği). Push/etiket/release/Drive yapılmadı.
+- **`origin/main`:** **`4957ab2`** — yeşil CI [`52419245020`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52419245020) (Windows `162150664458` & Ubuntu `162150664173`). `57` hatalı ses kaydı (`18` klasik + `39` senaryo) `4957ab2`'de yenilendi, `20` çözülmemiş kayıt onay beklediği için korundu.
+- **Paketler (`final/kanit/RC/packages/235d5ac/`, `243` dosya, `13` lisans, `11` eski MP3 = `0`):**
+  - `CommercialClean` (`67.595.776` B, `MP3=0`, `LGPL=0`, `324+5` atlama) · SHA-256 `bbbf2a004abd3b3aafe98bfd8bf1774b1093681b7f29e4d83123e490dc7926cd`
+  - `Demo` (`57.790.464` B, yalnız Ch1, `MP3=0`, `LGPL=0`, `324+5` atlama, `Pamukoğlu` = `0`) · SHA-256 `d83a366bc78effbe9821d352fa6137dc16685c2bbe6c0c40fc71085dc757d0d6`
+  - `Full` (`150.892.544` B, `546` MP3 `4957ab2` ile bayt-özdeş, `329/329` TR/EN, `63` parça) · SHA-256 `66b3ca87c37f6424e7e5a08824a27c6dc3acf062469cac63bfff5abca7bbd6a8`
+- **Doğrulama özeti (`235d5ac`):** `Full` (`tr-TR`/`en-US`) `329/329`, `Clean`/`Demo` `324+5` atlama; `CLI 4/4` (`cli_235d5ac/`), `creditsContent(true)`, `OriginalAmbientAudio` (`openAfter=0`), canlı 4 katman tespiti ve `V2/V5/V7` `8/8` (`out-235d5ac/`) geçti. **`verified-4957ab2/`:** `546/546` çözme, medyan `−16,4 LUFS` (57 yenilemede `−17,4 LUFS`), en yüksek tepe `−1,4 dBTP`, `47/47` kapanış kuyruğu (insan dinlemesi açık).
+- **Süren ve açık işler:** **`soak235d5ac_intelFull` (1 saat Intel `Full`, 4 overlay açık) tamamlandı:** `3.600,338 s`, `exit=0`, `nvlddmkm=0`, `appErr=0`, `24/24` dönüş/ses, `gl=205`, `committed 816→288 MiB`, `direct 24,73→12,04 MiB`, ikinci yarı `Code +4,79 MiB` (watcher `java.exe` `36952` yerine başlatıcı stub `33864`’ü izlediği için OS bellek/GPU sayacı yeniden ölçülmeli; `T3` açık). Katmansız RTX 1 saatlik soak açık (`e2ea32a` `478,94 s`'te `nvoglv64.dll` `0xc0000409` ile çöktü). `Full` dış dağıtımı için özgün `scripts/licenses/LGPL-2.1.txt` eksik (`196` toplam / `162` `.class` girdi; eski `187` notu uzlaştırılmalı). C2: Ch5 kişi adı/alternatif tarih oyun içinde korunur; mağaza/tanıtımda adı, benzerliği ve sesi kullanılmaz (`final/SORULAR.md`). Aktif `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` hâlâ `f5d13ef` (üzerine yazılmadı).
+
+### Arşiv · `f5d13ef` · `20261228T223440Z`
 
 Ana tema 84 saniye sürüyor. Oyunun ürettiği 63 parça arasında 42 puan raporu, üç erken bitiş ve Ch3’ün 60. turundaki iki karar için ayrı müzikler var. `Full` sürümünde 304 klasik sahne, 195 senaryo olayı ve 47 kapanış için 546 Türkçe konuşma kaydı bulunuyor. Ch3 ve Ch5’te 302 kayıt TTS ile yeniden okundu. Ch3’ün 56. ve 65. turlarındaki eksik iki kayıt tamamlandı. On bir eski müzik ve efekt kaydının hiçbiri pakette yok. `CommercialClean` ve `Demo` müzik içerir, MP3 içermez.
 

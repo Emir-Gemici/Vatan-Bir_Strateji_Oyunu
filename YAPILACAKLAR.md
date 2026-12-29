@@ -29,19 +29,22 @@
 
 - `3f5a550` · Intel üzerinde GL çalışanı uygulama içinden kontrollü durduruldu. [Önceki boş arazi](final/kanit/RC/review29/glOld5R29/after.png), [düzeltilen Ch5](final/kanit/RC/review29/glFix5R29/after.png) ve [Ch3](final/kanit/RC/review29/glFix3R29/after.png). Geçiş sırasında arazi, ışık, seçim ve odak geri geliyor. Yerel sürücü hatasıyla tüm sürecin kapanması hâlâ mümkün.
 - `6e15037` · Ch3 ve Ch5 için İngilizce harita etiketleri ve bölge bilgisi düzeltildi. `47d9330` ile ses kapatıldığında tekrar dinleme de devre dışı.
-- Ch3 64. tur telgrafı Türkçe Ahmet sesiyle güncellendi. İkinci okumada hitap ve tren cümlesi doğrulandı.
+- `4957ab2` (`origin/main`, CI [`52419245020`](final/kanit/RC/review29/ci-4957ab2.json) yeşil): `57` hatalı okuma yenilendi ([`verified-4957ab2/`](final/kanit/RC/voice28/verified-4957ab2/audio-summary.json): medyan `-16,4 LUFS`, tepe `-1,4 dBTP`, `47/47` kapanış; `57` klip `-17,4 LUFS`, `20` belirsiz replik korundu).
+- **`235d5ac` (Wave 2, yerel, `329/329` `tr-TR`/`en-US`, `Clean`/`Demo` `324+5`):** `Vatan.detectActiveOverlays()` Windows’ta `tasklist /FO CSV /NH` ile genişletildi — canlıda **4 overlay** (`RTSS`, `MSIAfterburner`, `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay`) tespit edildi. `OriginalAmbientAudio.stop()` kilit dışı `join(500)` ile güncellendi; `LwjglOffscreenRenderer.rebuildRenderTargets()` `glFinish()` sonrası reset kontrolü ve MSAA `targetRegistry` koruması aldı. `ChapterOneImage.java:312-319` Demo’da EN+TR `Pamukoğlu` kredi sızıntısını kapattı. [`cli_235d5ac/`](final/kanit/RC/cli_235d5ac/summary.json) 4/4, `V2/V5/V7` `8/8`.
+- **D2 kök analizi (`#262`):** `intelFull29` ve `intelGain29` ikinci yarılarında doğrusal `rest` sızıntısı yok; dar `D2` bandını aşan sıçramalar JIT `Code` (`+7,3–8,1 MiB/sa`), `Arena Chunk` (`+24 MiB`) ve `idleF5Intel29` tekil `+7,47 MiB` native adımından kaynaklanıyor.
+- **Intel 1 saatlik soak (`235d5ac` `Full`, `soak235d5ac_intelFull`, 4 aktif overlay açık):** **`3.600,338 s`**, `exit.txt=0`, `nvlddmkm=0`, `appErr=0`, `24/24` dönüş/ses (`errors=[]`, `togglePairs=24/24`, `maxOffset=2,769 s`), `gl=205` sabit, `jvmThreads=23/25`, `committed 816→288 MiB`, `heap 218,61→61,30 MiB` (`exceeds3=['heap']` yalnız `band=0` nedeniyle GC öncesi örnekler), `direct 24,73→12,04 MiB`, ikinci yarı `nativeNmt +5,28 MiB` (`Code +4,79`, `Metaspace +0,57`), `maxTemp=54,03 °C` (yalnız `nvidia-smi`), stderr'de 4 overlay ve NVIDIA uyarısı doğrulandı. **Watcher sınırı:** PowerShell izleyici alt `java.exe` (`36952`) yerine başlatıcı stub’ını (`33864`, `2,23 MiB`) örneklediği için OS `private`/`workingSet`/`handles`/`osThreads`/GPU-process sayaçları yeniden alınmalıdır.
 
 ### Kalan Dış / Doğrulama Adımları
 1. **Kullanıcı onayı gereken sistem tarafı:** `NVIDIA Overlay`’in NVIDIA App’ten kalıcı kapatılması; sürücü `621.47` yerine kararlı WHQL sürücüye dönüş (ör. `617.42` temiz kurulum / DDU). Sistem ayarı/sürücü otomatik değiştirilmez.
-2. **Yeni EXE + ayrıştırılmış `T3` 1 saatlik soak (`intelFull29` bittikten sonra):**
-   - Bu düzeltmeleri yeni Commit/EXE’ye paketle.
-   - `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay`, `OBS` ve `RTSS` kapalıyken `soak=24,150` (1 saat) koş → çökme kesiliyor mu?
+2. **Yeni EXE + ayrıştırılmış `T3` 1 saatlik soak (`soak235d5ac_intelFull` sonrası):**
+   - `NVIDIA Overlay`, `IntelGraphicsSoftware.Overlay`, `OBS` ve `RTSS` kapalıyken RTX `soak=24,150` (1 saat) koş → çökme kesiliyor mu?
    - Sadece `RTSS` açıkken (`Application detection level: Low` ve `None`) tekrar dene.
 3. **Kabul kriteri:** **`soak=24,150`** koşusunun `audit_one_hour.py` + `rotation_audit.py` + `longnmt1h.py` ile **`nvlddmkm=0`, `exit.txt=0`, `measurement1h=True`** vermesi (`T3`).
 
 ## Diğer Açık Maddeler (Kayıtlı)
 - `G2` / `G6`: Osman tasarım kararı bekleniyor (denge/eşik değiştirilmeyecek).
-- `A1` / `A4`: Dış dağıtım hak doğrulaması ve insan dinleme incelemesi.
-- `T1`: Intel HIGH 60 FPS donanım bütçesi (`final/raporlar/GP.md`).
+- `A1` / `A4`: `LGPL-2.1.txt` (`Full` için eksik; JAR `196` girdi / `162` `.class` sayım notu), `20` belirsiz replik (`14 FAIL + 6 WARN`), insan dinleme incelemesi ve dış dağıtım hak doğrulaması.
+- `T1`: Intel HIGH 60 FPS donanım bütçesi (`final/raporlar/GP.md`); `#264` `review29_intel_high_off` eşzamanlı yükle çakıştığı için boşta tekrar ölçüm, `AnimationTimer` VSync tüketimi ve `fpsLimit==0` PBO okuma sınırlaması.
+- Sonraki sürüm teknik hijyeni: `LwjglOffscreenRenderer.java:976-977` ölü HDR kapısı (`ensureTargets`, V1:A onayı öncesi açma), Ch5 çadır eteği (`Historical3DAssetBuilder.java:861-865`, `V4`), `CharacterPsychologyEngine` `"Janissary Çorbacı"` bağ anahtarı, `BitisEkrani.java:86` `"Mustafa Kamal"` editör kontrolü, `Vatan.java` `tasklist` CP857 notu, `OriginalAmbientAudio.start()` `join` hijyeni.
 - Kod imzalama: Geniş dağıtım öncesi Authenticode sertifikası (SmartScreen / App Control).
 - Yayın komutları (`T3` kapandıktan sonra kullanıcı onayıyla): `git push origin main`, `rclone copy ... drive:Vatan/`, `gh release upload v7.0.0-M4 ... --clobber`.

@@ -6,17 +6,19 @@
 
 **Download v7.0.0-M4 for Windows x64 (Pre-release)** · [Full — With Audio (184.82 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Full-c81889c-20261228T140807Z-Windows-x64.exe) · [CommercialClean — MP3=0 (64.40 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-CommercialClean-9c1294a-20261228T132002Z-Windows-x64.exe) · [Demo — Chapter 1 (55.08 MiB)](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/VATAN-v7.0.0-M4-Demo-9c1294a-20261228T132002Z-Windows-x64.exe) · [SHA-256](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/download/v7.0.0-M4/SHA256SUMS-v7.0.0-M4.txt)
 
-**Local Windows builds** · `f5d13ef` · `20261228T223440Z`
+**Local Windows builds (local commit, not pushed yet)** · **`235d5ac`** · `20261229T022919Z` (`origin/main`: `4957ab2`, green CI [`52419245020`](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52419245020) — Windows `162150664458` & Ubuntu `162150664173`)
 
-The game renders 63 original cues, including an 84-second menu theme and 47 scores for ending scenes. `Full` has 546 Turkish voice recordings covering 304 classic scenes, 195 scenario events and 47 closing narrations. TTS replaces 302 classic recordings and fills two missing lines in Chapter 3. All builds exclude the eleven retired music and effects recordings. `CommercialClean` and `Demo` play the score without MP3 files.
+The game renders 63 original cues (`Demo`: 11), including an 84-second menu theme and 47 scores for ending scenes. `Full` has 546 Turkish synthetic voice recordings covering 304 classic scenes, 195 scenario events, and 47 closing narrations (`546/546` byte-identical to `4957ab2`; `4957ab2` replaced 57 faulty readings and kept 20 unresolved clips pending approval; median `−16.4 LUFS`, max true peak `−1.4 dBTP`, `47/47` closing tails complete). All builds exclude the eleven retired music and effects recordings. `CommercialClean` and `Demo` play the score without MP3 or LGPL-2.1 libraries.
 
-- `CommercialClean` · SHA-256 `ffd3144ee09b8a5c0e3580049ca726c332d280fe2b1b08f6050e24d4e2cfe97a`
-- `Demo` · SHA-256 `d8c23214998b4f1fb048e80e45f15df4c91741a424f24255cc52f10a5c3aa9aa`
-- `Full` · SHA-256 `a1c03afa4a9e70bcfd0eb4102b68e7f88a7eb8d64fad149cc9f1dd45725a9e88`
+- `CommercialClean` (`67,595,776` B, `MP3=0`, `LGPL=0`, `324+5` skipped) · SHA-256 `bbbf2a004abd3b3aafe98bfd8bf1774b1093681b7f29e4d83123e490dc7926cd`
+- `Demo` (`57,790,464` B, Chapter 1 only, `MP3=0`, `LGPL=0`, `324+5` skipped, `Pamukoğlu` hits = `0`) · SHA-256 `d83a366bc78effbe9821d352fa6137dc16685c2bbe6c0c40fc71085dc757d0d6`
+- `Full` (`150,892,544` B, `546` MP3s, `329/329` TR/EN) · SHA-256 `66b3ca87c37f6424e7e5a08824a27c6dc3acf062469cac63bfff5abca7bbd6a8`
 
-We lowered 18 closing narrations and one scene by 1.5 dB. All 546 recordings meet the true peak limit of −1 dBTP. The unsigned executables include Java. The NVIDIA OpenGL driver crashed during the previous `e2ea32a` CommercialClean test. [Evidence and open issues](YAPILACAKLAR.md). The public pre-release links above refer to older builds.
+Wave 2 fixes (`Vatan.detectActiveOverlays` Windows `tasklist` detecting all 4 active overlays, `OriginalAmbientAudio.stop()` lock-free `join(500)`, `LwjglOffscreenRenderer` MSAA/`glFinish` hardening, TR/EN & `Demo` credit stripping, C2/license docs) are included; `CLI 4/4` (`cli_235d5ac/`), `V2/V5/V7` (`8/8`), and `creditsContent(true)` passed. **`soak235d5ac_intelFull` (1-hour Intel iGPU `Full`, 4 overlays active) finished cleanly:** `3,600.338 s`, `exit=0`, `nvlddmkm=0`, `appErr=0`, `24/24` restores/audio toggles, `gl=205`, `committed 816→288 MiB`, `direct 24.73→12.04 MiB` (watcher polled launcher stub `33864` instead of child `java.exe` `36952`, so OS memory/GPU counters are unmeasured; `T3` remains open). The unsigned executables include Java. The NVIDIA OpenGL driver crashed during the previous `e2ea32a` CommercialClean test (`478.94 s`, `0xc0000409`); an overlay-free 1-hour RTX soak remains open. Before external `Full` distribution, the authentic GNU `LGPL-2.1.txt` must be added and the stale `187`-class note reconciled (`196` total / `162` `.class` entries). Active `O:\Vatan\VATAN-Sesli-28\VATAN-Sesli-x64.exe` is still `f5d13ef`. Human listening and external rights review remain open. [Evidence and open issues](YAPILACAKLAR.md) · [Changes](CHANGELOG.md). The `f5d13ef`, `9c1294a`/`c64c902`, and `v6.0.0` blocks below are preserved as historical archives / older pre-release links.
 
-**Pre-release · 28 December 2026** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c64c902` (`Full`, includes `Canakkale` fix; build `20261228T144410Z`)
+*Earlier local archive:* `f5d13ef` · `20261228T223440Z` — `CommercialClean` `ffd3144ee09b8a5c0e3580049ca726c332d280fe2b1b08f6050e24d4e2cfe97a`, `Demo` `d8c23214998b4f1fb048e80e45f15df4c91741a424f24255cc52f10a5c3aa9aa`, `Full` `a1c03afa4a9e70bcfd0eb4102b68e7f88a7eb8d64fad149cc9f1dd45725a9e88`.
+
+*Earlier GitHub pre-release links (archive):* **Pre-release · 28 December 2026** &nbsp; `9c1294a` (`CommercialClean` / `Demo`) · `c64c902` (`Full`, includes `Canakkale` fix; build `20261228T144410Z`)
 
 All three unsigned Windows builds bundle Java. `CommercialClean` includes all five chapters and `Demo` includes Chapter 1 (`MP3=0`, `LGPL=0`). `Full` includes all five chapters plus `508` MP3s and `LGPL-2.1` libraries (existing filename kept; internal `BUILD.json` records `c64c902`; file-by-file audio redistribution audit pending). See [build notes](CHANGELOG.md). [v6.0.0](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/releases/tag/v6.0.0) remains marked `Latest`.
 
@@ -49,12 +51,12 @@ All three unsigned Windows builds bundle Java. `CommercialClean` includes all fi
 
 ---
 
-## Highlights (`v6.0.0 — Definitive Edition`)
+## Highlights (Historical `v6.0.0` Baseline — Archive Summary)
 
 - **PE32+ `.vgpu` Dual-Host GPU Routing:** `VATAN.exe` → **RTX 5080**, `VATAN-PowerSave.exe` → **Intel iGPU** (verified Java-free across all 3 RC EXEs).
 - **Primary LWJGL 3.3.4 / OpenGL 3.3 Core 3D Engine:** Soft billboard particles, grounded 6-era architecture, 3-tier root-seated pine forests, 12-tap Poisson PCF shadows, ACES coastal-foam water, North-up SRTM alignment (**0 sea trees**), and safe JavaFX 3D fallback.
 - **Chapter 3 and 5 voices.** The current local build uses newly synthesized Turkish dialogue. The earlier human recordings remain in Git history.
-- **6 Graphics Tiers (`POTATO` → `CINEMATIC`)**, **Living 3D World** (camera-ray sky dome, seamless horizon skirt, domed Istanbul/4 minarets, walled towns, kadırga/ironclad fleets, waving banners, modern Ch5 Hakkari karakols/helipads/radar/searchlights, sapphire bathymetric water, bake-free relief `geo/*.png`), **277 Events** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **195/195 new-chapter voices** (`-16.3 LUFS`, 4 neural voices), **60/30/10 HUD UX** (Miller `6+drawer` Ch3, `124px` portrait, contextual Turn 1–3 tip), **full TR/EN localization**, and **`208 / 208` dual-locale (`default` + `tr-TR`) JUnit 5 tests** (`-Pcommercial-clean`: `208` total / `5` skipped MP3 tests, `0` failures).
+- **6 Graphics Tiers (`POTATO` → `CINEMATIC`)**, **Living 3D World** (camera-ray sky dome, seamless horizon skirt, domed Istanbul/4 minarets, walled towns, kadırga/ironclad fleets, waving banners, modern Ch5 Hakkari karakols/helipads/radar/searchlights, sapphire bathymetric water, `geo/*.png` relief — note: `hakkari_ch5_1993.png` and `ottoman_ch3_1914.png` still contain baked Turkish labels, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), **277 Events** (`Ch1:65 + Ch2:65 + Ch3:65 + Ch4:65 + Ch5:17`), **`Full` 546 Turkish synthetic voices** (`195` scenario + `304` classic + `47` closing; `CommercialClean`/`Demo` `MP3=0`), **63 original cues**, **60/30/10 HUD UX** (Miller `6+drawer` Ch3, `124px` portrait, contextual Turn 1–3 tip), **full TR/EN localization**, and **`235d5ac` `329/329` (`tr-TR`/`en-US`, `CommercialClean`/`Demo` `324+5` skipped) JUnit 5 tests** (historical `v6.0.0` baseline was `208/208`).
 
 ---
 
@@ -78,12 +80,12 @@ All three unsigned Windows builds bundle Java. `CommercialClean` includes all fi
 
 | Feature | `Beta V3.0` (`orijinal-v3`) | `v4.8.0` | `v5.2.0` | `v6.0.0` | Current `v7.0.0-M4` (`main`) |
 |---|---|---|---|---|---|
-| Chapters / Events | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 events) | 5 / 5 (127 events) | 5 / 5 (277 events) | **5 / 5 (277 events: 65+65+65+65+17)** — 195/195 voices |
+| Chapters / Events | 2 / 5 (Ch3, Ch5) | 5 / 5 (127 events) | 5 / 5 (127 events) | 5 / 5 (277 events) | **5 / 5 (277 events: 65+65+65+65+17)** — `Full`: `546` TTS, `63` cues |
 | Primary 3D Renderer | ANSI terminal | JavaFX 3D | JavaFX 3D (+prototype) | LWJGL 3.3.4 / OpenGL 3.3 | **LWJGL 3.3.4 / OpenGL 3.3 Core** + JavaFX 3D fallback |
 | Discrete GPU Routing | None | None | None | PE32+ `.vgpu` Dual-Host | **PE32+ `.vgpu` Dual-Host (`VATAN.exe` → RTX 5080, `PowerSave` → Intel)** |
 | Ch3/Ch5 Audio Quality | Raw (`35 LU` spread, 274 clip) | Raw | Raw | Remastered | **Remastered (`2.72 LU`, `0` clip, `0.30×` ducking)** |
 | Graphics Profiles | None | 3 | 3 | 6 | **6 (`POTATO` → `CINEMATIC`)**, MSAA, 4K shadows, 3,600 trees |
-| Automated Tests | 0 | 72 | 152 | 208 | **`312 / 312` (`default` + `tr-TR`, `0` failures; Windows & Ubuntu CI green)** |
+| Automated Tests | 0 | 72 | 152 | 208 | **`329 / 329` (`235d5ac` TR/EN; Clean/Demo `324+5` skipped; `origin/main` `4957ab2` CI green)** |
 
 ---
 
@@ -106,7 +108,7 @@ Reports: [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md) · [PERFORMANCE_FINAL.
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
-# Dual-locale automated tests (default and tr-TR — 312/312)
+# Dual-locale automated tests (default and tr-TR — 235d5ac: 329/329)
 .\mvnw.cmd -B clean test "-Dfile.encoding=UTF-8"
 .\mvnw.cmd -B test "-Dfile.encoding=UTF-8" "-Duser.language=tr" "-Duser.country=TR"
 
@@ -122,5 +124,6 @@ $env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
 
 ## Honest Disclosures
 - Executables are **unsigned** (requires an EV/OV Authenticode certificate).
-- **`-Pcommercial-clean` and `-DemoBuild`** strip all legacy `.mp3`/`voice/**` assets and LGPL-2.1 MP3 libraries (`mp3spi`/`jlayer`/`tritonus-share`) (`MP3=0`, `LGPL=0`).
-- External human closed-beta testing, native Steamworks SDK linking, physical **4K** monitor testing, and live **Linux/AMD** GPU validation have **not** been executed yet (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
+- **`-Pcommercial-clean` and `-DemoBuild`** strip all legacy `.mp3`/`voice/**` assets and LGPL-2.1 MP3 libraries (`mp3spi`/`jlayer`/`tritonus-share`) (`MP3=0`, `LGPL=0`). **`Full`** includes those three libraries (`196` total / `162` `.class` entries; reconcile the older `187` doc count) and requires adding the authentic `scripts/licenses/LGPL-2.1.txt` before external distribution.
+- **C2 (Chapter 5 real-person rule):** Chapter 5 real name and alternate history are preserved in-game (portrait accepted locally only); name, likeness, and voice are excluded from store/marketing copy ([SORULAR.md](final/SORULAR.md), [ASSET_LICENSES.md](docs/ASSET_LICENSES.md)).
+- External human closed-beta testing, human listening on all 546 clips, native Steamworks SDK linking, physical **4K** monitor testing, live **Linux/AMD** GPU validation, overlay-free 1-hour RTX soak, and the in-progress `soak235d5ac_intelFull` run are **not** complete yet (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [YAPILACAKLAR.md](YAPILACAKLAR.md)).
