@@ -5,6 +5,8 @@ Son yerel aday `f5d13ef` (`20261228T223440Z`). [Ses, bölüm ve arşiv denetimi]
 
 ## Tamamlananlar
 
+- A5 · [Gerçek ses çıkışı ve düğmeler](kanit/RC/review29/audio-controls.json). Sessizde Tekrar Dinle etkin kalıyordu. Ana ses kapalıyken ve konuşma seviyesi sıfırdayken düğmeler devre dışı kalıyor. Ch1, Ch2 ve Ch4 Türkçe tekrar dinleme, ses kapatma, geri açma, temiz müzik seçimi ve Ch2 İngilizce düğme gizleme doğrulandı. 322/322 test geçti.
+
 - N1/N2 · Dört Türkçe ve İngilizce grafik arayüz koşusunda harita adları yanlış dilden geliyordu. Kayıt anahtarları ve özgün metinler korunarak etiket, balon, bilgi kartı, mesafe, harekât listesi ve 28 eksik İngilizce yer notu düzeltildi. [Yeniden oynanan Ch3 ve Ch5](kanit/RC/review29/map-language.json) 65 ve 17. tura iki dilde ulaştı. Son 237 ekran metninde aranan hatalı etiketler sıfır. Ters JVM dili, tek Windows kurulumu. TR ve EN JDK 21 testleri ayrı ayrı 322/322.
 
 - 29 Aralık devam · AGY beş commit’i `1526679` dahil main’e fast-forward gönderdi. [Windows ve Ubuntu](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52414635068) ve [iş kimlikleri](kanit/RC/review29/ci-1526679.json) doğrulandı. Etiket ve dağıtım yok.

@@ -2405,6 +2405,13 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (audioBtn != null) {
             audioBtn.setText(MuzikKutusu.isSesEtkin() ? UiI18n.t("Ses: Açık", "Audio: On") : UiI18n.t("Ses: Kapalı", "Audio: Off"));
         }
+        syncReplayAvailability();
+    }
+
+    private void syncReplayAvailability() {
+        boolean muted = !MuzikKutusu.isSesEtkin() || MuzikKutusu.getVoiceVolume() <= 0.0;
+        if (replayVoiceBtn != null) replayVoiceBtn.setDisable(muted);
+        if (reliefPanel != null) reliefPanel.replayButton().setDisable(muted);
     }
 
     private void applyReadingPreferences() {
@@ -5651,7 +5658,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         Slider musicSlider = makeVolumeSlider(profileManager.getMusicVolume(),
                 MuzikKutusu::setMusicVolume, profileManager::setMusicVolume);
         Slider voiceSlider = makeVolumeSlider(profileManager.getVoiceVolume(),
-                MuzikKutusu::setVoiceVolume, profileManager::setVoiceVolume);
+                level -> {
+                    MuzikKutusu.setVoiceVolume(level);
+                    syncReplayAvailability();
+                }, profileManager::setVoiceVolume);
         Slider sfxSlider = makeVolumeSlider(profileManager.getSfxVolume(),
                 UiSoundEffects::setSfxVolume, profileManager::setSfxVolume);
         if (MuzikKutusu.isCommercialCleanBuild()) {
@@ -7381,6 +7391,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 }
                 replayVoiceBtn.setVisible(hasVoice);
                 replayVoiceBtn.setManaged(hasVoice);
+                syncReplayAvailability();
             }
         });
     }
