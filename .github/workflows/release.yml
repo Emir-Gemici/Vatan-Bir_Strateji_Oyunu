@@ -4,9 +4,6 @@ permissions:
   contents: read
 
 on:
-  push:
-    tags:
-      - "v[4-9]*"
   workflow_dispatch:
 
 jobs:

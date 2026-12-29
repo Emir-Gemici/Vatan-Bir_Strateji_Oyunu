@@ -442,7 +442,7 @@ public final class ChapterOneImage {
             s=s.replaceAll("(?s)if \\(uEraId == 4 && uSnowIntensity > 0\\.0\\) \\{[^{}]*}\\s*(?:else if \\(uEraId == 5\\) \\{[^{}]*}\\s*)?else \\{","{")
                .replaceAll("(?s)if \\(uEraId == 4 && uSnowIntensity > 0\\.0\\) \\{[^{}]*}","")
                .replaceAll("(?s)if \\(uEraId == 5 && uMaterialMode == 1\\) \\{[^{}]*}","")
-               .replaceAll("(?m)\\(uEraId != 5\\) \\? (smoothstep.*) : 0\\.0;","$1;")
+               .replaceAll("(?m)\\(uEraId != 5\\) \\? ((?:\\(1\\.0 - )?smoothstep.*) : 0\\.0;","$1;")
                .replace(" && uEraId != 4","").replace(" && uEraId != 5","")
                .replace("(uEraId == 4 ? windExposure * 0.06 : 0.0)","0.0")
                .replace("(uEraId == 5 ? 0.09 : 0.19)","0.19")
