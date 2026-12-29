@@ -1997,7 +1997,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         WarMapLayout.MapProfile profile = WarMapLayout.profileForChapter(atlasEraId);
         HistoricalGazetteer.GeoPlace place = HistoricalGazetteer.find(profile, regionName);
         if (place == null) return;
-        atlasIntelTitle.setText(place.displayName());
+        atlasIntelTitle.setText(StoryLocalization.translateDisplayTerm(place.displayName()));
         HistoricalGazetteer.GeoPlace hq = HistoricalGazetteer.find(profile, WarMapLayout.primaryHqFor(atlasEraId));
         String distStr = "";
         if (hq != null && !hq.key().equals(place.key())) {
@@ -2006,7 +2006,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     UiI18n.isEnglish()
                             ? "\nDistance (%s): ≈%.0f km • %s"
                             : "\nMesafe (%s): ≈%.0f km • %s",
-                    hq.displayName(), km, HistoricalGazetteer.formatPeriodTravelTime(atlasEraId, km));
+                    StoryLocalization.translateDisplayTerm(hq.displayName()), km, HistoricalGazetteer.formatPeriodTravelTime(atlasEraId, km));
         }
         atlasIntelCoords.setText(UiI18n.t("Rol: ", "Role: ") + describePlaceRole(atlasEraId, place) + "\n" + place.formattedCoords() + distStr);
         atlasIntelNote.setText(UiI18n.isEnglish()
@@ -5206,10 +5206,11 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
         if (hq != null && !hq.key().equals(place.key())) {
             double km = HistoricalGazetteer.distanceKm(hq, place);
             distStr = String.format(Locale.ROOT, UiI18n.t("\nMesafe (%s): ≈%.0f km • %s", "\nDistance (%s): ≈%.0f km • %s"),
-                    hq.displayName(), km, HistoricalGazetteer.formatPeriodTravelTime(activeChapterId, km));
+                    StoryLocalization.translateDisplayTerm(hq.displayName()), km, HistoricalGazetteer.formatPeriodTravelTime(activeChapterId, km));
         }
         regionIntelCoords.setText(UiI18n.t("Rol: ", "Role: ") + describePlaceRole(activeChapterId, place) + "\n" + place.formattedCoords() + hakStr + distStr);
-        regionIntelNote.setText(place.historicalNote());
+        regionIntelNote.setText(StoryLocalization.translateOverlayText("atlasNotes", place.key(),
+                UiI18n.t(place.historicalNote(), "No additional note for this location.")));
         fortifyIntelBtn.setDisable(commandPoints.get() <= 0);
         regionIntelCard.setVisible(true);
         regionIntelCard.setManaged(true);
@@ -6174,7 +6175,7 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                     : (!activeFocusRegionName.isBlank() ? activeFocusRegionName : sorted.get(0).name());
             for (HudSnapshot.RegionSnapshot r : sorted) {
                 HistoricalGazetteer.GeoPlace gp = HistoricalGazetteer.find(lastSnapshot.mapProfile(), r.name());
-                String disp = (gp != null ? gp.displayName() : r.name()) + " (" + r.value() + "/" + r.max()
+                String disp = StoryLocalization.translateDisplayTerm(gp != null ? gp.displayName() : r.name()) + " (" + r.value() + "/" + r.max()
                         + (r.value() <= 8 ? UiI18n.t(" • KRİTİK", " • CRITICAL") : "") + ")";
                 displayToKey.put(disp, r.name());
                 targetBox.getItems().add(disp);
@@ -6556,8 +6557,10 @@ public class VatanFxApplication extends Application implements FxGameUI.Listener
                 String distTxt = "";
                 if (hq != null && !hq.key().equals(place.key())) {
                     double km = HistoricalGazetteer.distanceKm(hq, place);
-                    distTxt = String.format(Locale.ROOT, "  •  %s'den ≈%.0f km (%s)",
-                            hq.displayName(), km, HistoricalGazetteer.formatPeriodTravelTime(activeChapterId, km));
+                    distTxt = String.format(Locale.ROOT,
+                            UiI18n.t("  •  %s'den ≈%.0f km (%s)", "  •  From %s ≈%.0f km (%s)"),
+                            StoryLocalization.translateDisplayTerm(hq.displayName()), km,
+                            HistoricalGazetteer.formatPeriodTravelTime(activeChapterId, km));
                 }
                 Label geoLbl = new Label(StoryLocalization.translateDisplayTerm(place.displayName()) + " • " + place.formattedCoords() + distTxt);
                 geoLbl.setStyle("-fx-text-fill: #8ecae6; -fx-font-size: 10.5px;");

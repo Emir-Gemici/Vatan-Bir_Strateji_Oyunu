@@ -11,6 +11,8 @@ import com.vatan.main.Vatan;
 import com.vatan.ui.StoryLocalization;
 import com.vatan.ui.UiI18n;
 import com.vatan.ui.model.ClassicRandomEventFormatter;
+import com.vatan.ui.model.HistoricalGazetteer;
+import com.vatan.ui.model.WarMapLayout;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -100,6 +102,25 @@ class GLClassicLocalizationAndUiTest {
         assertTrue(out.contains("Iraqi border"), "Ch5_01 CLI must show English choice 1");
         assertFalse(out.contains("Vatanın bağrına dönme vaktidir"), "No raw TR Ch3_01 choice in EN CLI");
         assertFalse(out.contains("Ankara'dan destek isteyelim"), "No raw TR Ch5_01 choice in EN CLI");
+    }
+
+    @Test
+    void mapLabelsAndNotesUseTheSelectedLanguageWithoutRenamingRegionKeys() {
+        UiI18n.setLanguage("en");
+        assertEquals("Hakkari Brigade", StoryLocalization.translateDisplayTerm("Hakkari Tugayı"));
+        assertEquals("Northern Iraq Border", StoryLocalization.translateDisplayTerm("Kuzey Irak Sınırı"));
+        assertEquals("Gallipoli (Canakkale)", StoryLocalization.translateDisplayTerm("Çanakkale"));
+        for (var profile : WarMapLayout.MapProfile.values()) {
+            HistoricalGazetteer.placesFor(profile).forEach((key, place) -> {
+                assertEquals(key, place.key());
+                String note = StoryLocalization.translateOverlayText("atlasNotes", key, "");
+                assertFalse(note.isBlank(), key);
+                assertNotEquals(place.historicalNote(), note, key);
+            });
+        }
+        UiI18n.setLanguage("tr");
+        assertEquals("Hakkari Tugayı", StoryLocalization.translateDisplayTerm("Hakkari Tugayı"));
+        assertEquals("Özgün metin", StoryLocalization.translateOverlayText("atlasNotes", "Hakkari", "Özgün metin"));
     }
 
     @Test

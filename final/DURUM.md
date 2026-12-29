@@ -5,6 +5,8 @@ Son yerel aday `f5d13ef` (`20261228T223440Z`). [Ses, bölüm ve arşiv denetimi]
 
 ## Tamamlananlar
 
+- N1/N2 · Dört Türkçe ve İngilizce grafik arayüz koşusunda harita adları yanlış dilden geliyordu. Kayıt anahtarları ve özgün metinler korunarak etiket, balon, bilgi kartı, mesafe, harekât listesi ve 28 eksik İngilizce yer notu düzeltildi. [Yeniden oynanan Ch3 ve Ch5](kanit/RC/review29/map-language.json) 65 ve 17. tura iki dilde ulaştı. Son 237 ekran metninde aranan hatalı etiketler sıfır. Ters JVM dili, tek Windows kurulumu. TR ve EN JDK 21 testleri ayrı ayrı 322/322.
+
 - 29 Aralık devam · AGY beş commit’i `1526679` dahil main’e fast-forward gönderdi. [Windows ve Ubuntu](https://github.com/Emir-Gemici/Vatan-Bir_Strateji_Oyunu/actions/runs/52414635068) ve [iş kimlikleri](kanit/RC/review29/ci-1526679.json) doğrulandı. Etiket ve dağıtım yok.
 - [T3 karşılaştırması](kanit/RC/review29/d2.json) · Önceki bir saatlik kaydın boşta bölümü analiz başlamadan bitmişti. Aynı EXE, Intel ve ses açıkken ısınmanın ardından 310 saniyede 63 yeni örnek alındı. Java yığını, ayrılan kapasite ve GC sayısı sabitken özel bellek 10,9 MiB, çalışma kümesi 17,9 MiB arttı. Etkin oyunun son yarım saatinde özel bellek 9,7 MiB arttı. Bunun 3,5 MiB’ı JVM kodu. Bu veri tek başına sızıntı kanıtlamaz. D2 sınırları korunuyor.
 - T3 · AGY’nin grafik korumalarıyla yapılan [ilk kontrollü durdurmada](kanit/RC/review29/glOld5R29/run.txt) açık JavaFX sahnesinde arazi yoktu. Güncel arazi ve ışığı geri kurduk. [Ch5 EN](kanit/RC/review29/glFix5R29/run.txt) ve [Ch3 TR](kanit/RC/review29/glFix3R29/run.txt) geçişinde harita ve karar korunup bir sonraki tura geçildi. NVML kapanışında örnekleme kilit altında duruyor. Düzeltme İngilizce profilde 321/321. Bu deneme yerel sürücü çökmesini taklit etmez.

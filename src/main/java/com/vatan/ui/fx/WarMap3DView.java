@@ -1,6 +1,7 @@
 package com.vatan.ui.fx;
 
 import com.vatan.ui.UiI18n;
+import com.vatan.ui.StoryLocalization;
 
 import com.vatan.gpu.ActiveGpuContextReport;
 import com.vatan.gpu.GpuAdapterInfo;
@@ -665,7 +666,9 @@ public class WarMap3DView extends StackPane {
                 plan.targetAdapter().name(),
                 graphicsSettings.gpuPreference().name(),
                 false,
-                glFallbackReason.isBlank() ? "JavaFX 3D uyumluluk modu aktif." : glFallbackReason,
+                glFallbackReason.isBlank()
+                        ? UiI18n.t("JavaFX 3D uyumluluk modu aktif.", "JavaFX 3D compatibility mode is active.")
+                        : glFallbackReason,
                 -1, -1, -1, -1.0,
                 "Prism D3D/ES2"
         );
@@ -1740,18 +1743,18 @@ public class WarMap3DView extends StackPane {
             String tip;
             String labelText;
             boolean en = UiI18n.isEnglish();
+            String pinName = StoryLocalization.translateDisplayTerm(coord.displayName());
+            String tipName = place == null ? pinName : StoryLocalization.translateDisplayTerm(place.displayName());
             if (atlasMode && place != null) {
                 String elevStr = String.format(en ? Locale.US : Locale.forLanguageTag("tr-TR"), "%,d m", place.elevationMeters());
-                labelText = roleBadge + coord.displayName() + " • " + elevStr;
-                tip = place.displayName() + " — " + roleTitle
+                labelText = roleBadge + pinName + " • " + elevStr;
+                tip = tipName + " — " + roleTitle
                         + (en ? "\nReal Elevation: " : "\nGerçek Rakım: ") + elevStr + "\n" + place.formattedCoords();
             } else {
-                labelText = roleBadge + coord.displayName() + " • " + snap.value() + "/" + snap.max();
-                tip = place != null
-                        ? place.displayName() + " — " + roleTitle
-                        + (en ? "\nRegional Control: " : "\nBölge Hakimiyeti: ") + snap.value() + "/" + snap.max() + "\n" + place.formattedCoords()
-                        : coord.displayName() + " — " + roleTitle
-                        + (en ? "\nRegional Control: " : "\nBölge Hakimiyeti: ") + snap.value() + "/" + snap.max();
+                labelText = roleBadge + pinName + " • " + snap.value() + "/" + snap.max();
+                tip = tipName + " — " + roleTitle
+                        + (en ? "\nRegional Control: " : "\nBölge Hakimiyeti: ") + snap.value() + "/" + snap.max()
+                        + (place == null ? "" : "\n" + place.formattedCoords());
             }
             Tooltip.install(marker, new Tooltip(tip));
 
